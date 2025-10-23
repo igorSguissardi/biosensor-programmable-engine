@@ -12,13 +12,13 @@ Este resumo da Matriz do Oceano Azul identifica que o mercado atual de reabilita
 
 ### 1.2. Contexto do problema
 
-Sintoma: Barreiras significativas no acesso da população a tecnologias assistivas (TA), que são essenciais para promover a funcionalidade, autonomia e inclusão social de pessoas com deficiência ou mobilidade reduzida. No dia a dia clínico, terapeutas ocupacionais frequentemente utilizam técnicas simples e com baixo nível de tecnologia para a reabilitação da preensão manual, limitando a capacidade de coleta de dados precisos sobre a evolução do paciente ao longo do tempo.
+**Sintoma:** Barreiras significativas no acesso da população a tecnologias assistivas (TA), que são essenciais para promover a funcionalidade, autonomia e inclusão social de pessoas com deficiência ou mobilidade reduzida. No dia a dia clínico, terapeutas ocupacionais frequentemente utilizam técnicas simples e com baixo nível de tecnologia para a reabilitação da preensão manual, limitando a capacidade de coleta de dados precisos sobre a evolução do paciente ao longo do tempo.
 
-Causa Principal: A Organização Mundial da Saúde (OMS) aponta diversas causas para as barreiras de acesso à TA, como impedimentos financeiros e falta de produtos disponíveis<sub>[1](#ref1)</sub>. Isso é agravado pelo fato de que equipamentos de reabilitação com sensores, quando existentes, são muito caros, tornando a tecnologia de difícil acesso para muitas instituições. Além disso, mesmo quando tecnologias avançadas são adquiridas, elas por vezes não são intuitivas ou exigem capacidade técnica que os profissionais de saúde não possuem, levando ao subaproveitamento ou abandono desses equipamentos.
+**Causa Principal:** A Organização Mundial da Saúde (OMS) aponta diversas causas para as barreiras de acesso à TA, como impedimentos financeiros e falta de produtos disponíveis<sub>[1](#ref1)</sub>. Isso é agravado pelo fato de que equipamentos de reabilitação com sensores, quando existentes, são muito caros, tornando a tecnologia de difícil acesso para muitas instituições. Além disso, mesmo quando tecnologias avançadas são adquiridas, elas por vezes não são intuitivas ou exigem capacidade técnica que os profissionais de saúde não possuem, levando ao subaproveitamento ou abandono desses equipamentos.
 
-Risco de Impacto Social/Clínico: A falta de acesso a tecnologias assistivas acessíveis e utilizáveis perpetua a dificuldade de pessoas com limitações funcionais em alcançar independência e qualidade de vida. Clinicamente, o risco é a dificuldade em aplicar planos de tratamento customizados e realizar o acompanhamento detalhado dos ganhos de força e coordenação dos pacientes, limitando o potencial terapêutico e a eficiência do tratamento ao longo do tempo.
+**Risco de Impacto Social/Clínico:** A falta de acesso a tecnologias assistivas acessíveis e utilizáveis perpetua a dificuldade de pessoas com limitações funcionais em alcançar independência e qualidade de vida. Clinicamente, o risco é a dificuldade em aplicar planos de tratamento customizados e realizar o acompanhamento detalhado dos ganhos de força e coordenação dos pacientes, limitando o potencial terapêutico e a eficiência do tratamento ao longo do tempo.
 
-Oportunidade: Existe a oportunidade de desenvolver uma Interface de Desenvolvimento (IDE) que se posicione como uma tecnologia assistiva nacional, mais acessível financeiramente. A diferenciação do projeto está em criar uma ferramenta que implementa mais tecnologia no acompanhamento diário, mas que é projetada para ser intuitiva e programável pelo próprio terapeuta. Isso resolve o problema de usabilidade, permitindo a customização do tratamento e o registro de métricas para um acompanhamento funcional eficiente ao longo do tempo de tratamentos, sem exigir conhecimento técnico avançado em programação por parte do profissional de saúde.
+**Oportunidade:** Existe a oportunidade de desenvolver uma Interface de Desenvolvimento (IDE) que se posicione como uma tecnologia assistiva nacional, mais acessível financeiramente. A diferenciação do projeto está em criar uma ferramenta que implementa mais tecnologia no acompanhamento diário, mas que é projetada para ser intuitiva e programável pelo próprio terapeuta. Isso resolve o problema de usabilidade, permitindo a customização do tratamento e o registro de métricas para um acompanhamento funcional eficiente ao longo do tempo de tratamentos, sem exigir conhecimento técnico avançado em programação por parte do profissional de saúde.
 
 ### 1.3. Contexto competitivo
 
@@ -28,24 +28,24 @@ Além disso, é notável que essa tecnologia específica de reabilitação senso
 
 #### Neofect (ex: Rapael Smart Glove):
 
-Descrição: Player global líder em reabilitação gamificada. A plataforma utiliza sensores de movimento (IMU de 9 eixos e sensores de flexão) para medir os movimentos dos dígitos, punho e antebraço.\
-Capacidade Sensorial: Focado primariamente em movimento e timing da preensão. Embora meça o movimento individual dos dedos, não é otimizado para a coleta e análise de dados de pressão graduada de cada dedo, um requisito chave do projeto RehabSense para que o terapeuta possa avaliar a força aplicada.\
-Usabilidade (Terapeuta): A interface é "fechada". O terapeuta seleciona jogos e a IA ajusta a dificuldade, mas ele não pode programar novos exercícios. Isso se alinha ao problema de "falta de intuição" para customização; é fácil de operar, mas impossível de adaptar clinicamente sem capacidade técnica de programação (que a plataforma nem oferece).\
-Preço: Alto custo. A aquisição de sistemas clínicos completos exige contato para demonstração e orçamento (modelo "Request a Demo"), e as versões domésticas são oferecidas em modelos de assinatura caros (ex: $99/mês para aluguel) <sub>[2](#ref2)</sub>.
+**Descrição:** Player global líder em reabilitação gamificada. A plataforma utiliza sensores de movimento (IMU de 9 eixos e sensores de flexão) para medir os movimentos dos dígitos, punho e antebraço.\
+**Capacidade Sensorial:** Focado primariamente em movimento e timing da preensão. Embora meça o movimento individual dos dedos, não é otimizado para a coleta e análise de dados de pressão graduada de cada dedo, um requisito chave do projeto RehabSense para que o terapeuta possa avaliar a força aplicada.\
+**Usabilidade (Terapeuta):** A interface é "fechada". O terapeuta seleciona jogos e a IA ajusta a dificuldade, mas ele não pode programar novos exercícios. Isso se alinha ao problema de "falta de intuição" para customização; é fácil de operar, mas impossível de adaptar clinicamente sem capacidade técnica de programação (que a plataforma nem oferece).\
+**Preço:** Alto custo. A aquisição de sistemas clínicos completos exige contato para demonstração e orçamento (modelo "Request a Demo"), e as versões domésticas são oferecidas em modelos de assinatura caros (ex: $99/mês para aluguel) <sub>[2](#ref2)</sub>.
 
 #### Flint Rehab (ex: MusicGlove):
 
-Descrição: Player com forte foco em reabilitação domiciliar de alta repetição, baseado em uma mecânica de jogo de ritmo musical. \
-Capacidade Sensorial: O sensor é focado em timing e contato (tocar o polegar nos dedos), não em medir a força ou pressão aplicada em cada dedo. É insuficiente para o acompanhamento detalhado de força exigido pelos terapeutas da FMUSP. \
-Usabilidade (Terapeuta): Extremamente fácil de usar (intuitivo) para o paciente, mas oferece customização terapêutica quase nula. O terapeuta não pode criar atividades nem adaptar o software para os seis padrões de preensão do SHAP. \
-Preço: Mais acessível que a Neofect, mas ainda representa um custo <sub>[3](#ref3)</sub>. A versão doméstica é vendida por $449. As versões clínicas (com múltiplas luvas) são vendidas sob orçamento, sendo significativamente mais caras.
+**Descrição:** Player com forte foco em reabilitação domiciliar de alta repetição, baseado em uma mecânica de jogo de ritmo musical. \
+**Capacidade Sensorial:** O sensor é focado em timing e contato (tocar o polegar nos dedos), não em medir a força ou pressão aplicada em cada dedo. É insuficiente para o acompanhamento detalhado de força exigido pelos terapeutas da FMUSP. \
+**Usabilidade (Terapeuta):** Extremamente fácil de usar (intuitivo) para o paciente, mas oferece customização terapêutica quase nula. O terapeuta não pode criar atividades nem adaptar o software para os seis padrões de preensão do SHAP. \
+**Preço:** Mais acessível que a Neofect, mas ainda representa um custo <sub>[3](#ref3)</sub>. A versão doméstica é vendida por $449. As versões clínicas (com múltiplas luvas) são vendidas sob orçamento, sendo significativamente mais caras.
 
 #### Sistemas Robóticos Clínicos (ex: Syrebo):
 
-Descrição: Categoria de "exo-luvas" robóticas, muitas vezes de fabricação internacional (OEM) e revendidas no Brasil<sub>[4](#ref4)</sub>.\
-Capacidade Sensorial: O foco principal é a atuação passiva (luvas pneumáticas que movem a mão do paciente). A tecnologia não é focada em medir o feedback sensorial (pressão ativa) do paciente, mas sim em executar movimento.\
-Usabilidade (Terapeuta): A interface é geralmente um controle físico com modos pré-programados (ex: "passivo", "espelho"). É simples de operar, mas não é uma plataforma de software; a customização é zero, exemplificando o problema de equipamentos que não podem ser adaptados pelo terapeuta.\
-Preço: Altíssimo custo. Modelos clínicos de ponta representam a barreira de "equipamentos caros". Mesmo as versões domésticas mais simples (foco pneumático) custam entre $199 e $599, sem oferecer a capacidade de medição de dados que o RehabSense propõe.
+**Descrição:** Categoria de "exo-luvas" robóticas, muitas vezes de fabricação internacional (OEM) e revendidas no Brasil<sub>[4](#ref4)</sub>.\
+**Capacidade Sensorial:** O foco principal é a atuação passiva (luvas pneumáticas que movem a mão do paciente). A tecnologia não é focada em medir o feedback sensorial (pressão ativa) do paciente, mas sim em executar movimento.\
+**Usabilidade (Terapeuta):** A interface é geralmente um controle físico com modos pré-programados (ex: "passivo", "espelho"). É simples de operar, mas não é uma plataforma de software; a customização é zero, exemplificando o problema de equipamentos que não podem ser adaptados pelo terapeuta.\
+**Preço:** Altíssimo custo. Modelos clínicos de ponta representam a barreira de "equipamentos caros". Mesmo as versões domésticas mais simples (foco pneumático) custam entre $199 e $599, sem oferecer a capacidade de medição de dados que o RehabSense propõe.
 
 ### 1.4. Strategy Canvas
 Para construir a nova curva de valor do projeto RehabSense, foram definidos 8 fatores de competição relevantes para o público-alvo (terapeutas ocupacionais e fisioterapeutas). Estes fatores foram analisados sob a ótica da Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar) para diferenciar a solução das alternativas existentes.
@@ -101,21 +101,21 @@ Analisando os principais concorrentes e a prática atual, elaborou-se a Tabela 1
 
 Os 8 fatores foram selecionados para refletir diretamente os problemas e oportunidades identificados no contexto do projeto:
 
-Custo de Aquisição: Aborda diretamente o problema de "impedimentos financeiros" e o alto custo dos concorrentes importados. A "Prática Atual" (sem tecnologia) tem nota 10 por ser virtualmente gratuita (massinhas, elásticos).
+- Custo de Aquisição: Aborda diretamente o problema de "impedimentos financeiros" e o alto custo dos concorrentes importados. A "Prática Atual" (sem tecnologia) tem nota 10 por ser virtualmente gratuita (massinhas, elásticos).
 
-Complexidade Técnica (p/ Terapeuta): Aborda o problema de tecnologias existentes serem "não intuitivas" e subutilizadas. A "Prática Atual" é nota 10 por ser simples, e a proposta RehabSense tenta ser o mais intuitiva possível, mas ainda é mais complexa.
+- Complexidade Técnica (p/ Terapeuta): Aborda o problema de tecnologias existentes serem "não intuitivas" e subutilizadas. A "Prática Atual" é nota 10 por ser simples, e a proposta RehabSense tenta ser o mais intuitiva possível, mas ainda é mais complexa.
 
-Foco em Atuação Passiva (Robótica): Fator de eliminação. É a tecnologia principal da Syrebo, mas não faz parte do escopo do RehabSense, que foca em sensores.
+- Foco em Atuação Passiva (Robótica): Fator de eliminação. É a tecnologia principal da Syrebo, mas não faz parte do escopo do RehabSense, que foca em sensores.
 
-Dependência de "Catálogo" Fechado: Fator de eliminação. É o modelo de negócio da Neofect e Flint Rehab (software fechado), que impede a customização desejada pelos terapeutas.
+- Dependência de "Catálogo" Fechado: Fator de eliminação. É o modelo de negócio da Neofect e Flint Rehab (software fechado), que impede a customização desejada pelos terapeutas.
 
-Medição de Força/Pressão (por Dedo): Fator de aumento/criação. É um requisito técnico central do projeto que os concorrentes, focados em movimento, não atendem bem.
+- Medição de Força/Pressão (por Dedo): Fator de aumento/criação. É um requisito técnico central do projeto que os concorrentes, focados em movimento, não atendem bem.
 
-Coleta e Análise de Dados Digitais: Fator de aumento. É um objetivo específico para permitir o "registro da evolução clínica", substituindo a coleta manual (nota 0) da prática atual.
+- Coleta e Análise de Dados Digitais: Fator de aumento. É um objetivo específico para permitir o "registro da evolução clínica", substituindo a coleta manual (nota 0) da prática atual.
 
-Customização Digital (IDE): Fator de criação. Este é o core do Oceano Azul, o objetivo geral do projeto. Nenhum concorrente oferece uma IDE para terapeutas (notas 0 ou 1).
+- Customização Digital (IDE): Fator de criação. Este é o core do Oceano Azul, o objetivo geral do projeto. Nenhum concorrente oferece uma IDE para terapeutas (notas 0 ou 1).
 
-Métricas Digitais de Protocolos (SHAP): Fator de criação. Mede a capacidade da solução de se alinhar a protocolos clínicos formais, como o SHAP, um requisito específico do projeto.
+- Métricas Digitais de Protocolos (SHAP): Fator de criação. Mede a capacidade da solução de se alinhar a protocolos clínicos formais, como o SHAP, um requisito específico do projeto.
 
 </div>
 
@@ -124,7 +124,7 @@ A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figur
 <div align="center">
 <sub>Figura x - Strategy Canvas</sub>
 
-![Strategy Canvas](/artefatos/assets/Neofect,%20Flint%20Rehab,%20Syrebo%20(Robótico),%20Prática%20Atual%20(FMUSP)%20e%20Proposta%20RehabSense%20(1).png)
+![Strategy Canvas](/artefatos/assets/grafico-oceano-azul.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 

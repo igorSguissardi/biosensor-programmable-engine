@@ -101,23 +101,6 @@ Para hospedar a API REST que processa os dados sensoriais das luvas e gerencia a
 
 O **banco de dados PostgreSQL** será hospedado no **Neon.tech** ou Railway, serviços especializados que fornecem backups automáticos, alta disponibilidade e recursos de análise. Com um custo de **R$ 50,00 por mês** (R$ 150,00 no total), essa escolha garante que os dados dos exercícios, métricas de desempenho e histórico dos pacientes sejam armazenados com segurança e acessados rapidamente.
 
-O **frontend da IDE** — interface onde terapeutas e pacientes interagem com o sistema — será hospedado no **Vercel** ou **Netlify**, plataformas que oferecem planos gratuitos para projetos acadêmicos e startups. Essa decisão elimina custos de hospedagem web no período inicial, permitindo foco total no desenvolvimento das funcionalidades essenciais.
-
-#### **Tabela 2 — Custos Tecnológicos (3 meses de operação)**
-
-| **Recurso** | **Descrição / Serviço** | **Custo mensal (R$)** | **Custo total (R$)** | **Fornecedor** |
-|--------------|--------------------------|-----------------------:|---------------------:|----------------|
-| Backend (API REST) | Hospedagem da API (Render / Railway) | 40,00 | 120,00 | Railway / Render |
-| Banco de Dados | PostgreSQL (Neon.tech / Railway) | 50,00 | 150,00 | Neon.tech |
-| Hospedagem Web | Frontend (Vercel / Netlify) | 0,00 | 0,00 | Vercel |
-| **Total (3 meses)** | — | — | **270,00** | — |
-
-**Observações importantes:**
-- A infraestrutura foi dimensionada para suportar **até 50 usuários simultâneos** durante a fase de testes, suficiente para validação clínica.
-- Todos os serviços escolhidos **permitem migração facilitada** caso o projeto precise de recursos mais robustos no futuro.
-- O uso estratégico de **planos gratuitos e de baixo custo** reduz barreiras financeiras, permitindo que o orçamento seja concentrado no desenvolvimento humano e nos componentes de hardware.
-
----
 
 ### 5.3. **Custos de Desenvolvimento Humano**
 
@@ -173,27 +156,51 @@ A tabela abaixo apresenta uma projeção conservadora dos custos operacionais a 
 
 #### **Formação do Preço de Assinatura (Modelo SaaS)**
 
-Para garantir a sustentabilidade financeira do projeto, é necessário calcular o valor da assinatura mensal da plataforma considerando custos operacionais, margem de lucro e impostos. Considerando uma meta de **120 assinaturas ativas** (clínicas e profissionais de saúde):
+Para garantir a sustentabilidade financeira do projeto, é necessário calcular o preço de assinatura mensal da plataforma. A lógica de precificação parte do princípio de **quanto a empresa precisa receber** (custos + margem de lucro) e então calcula o preço de venda que, após o pagamento dos impostos, resulta nesse valor líquido desejado.
 
-**Cálculo do custo por assinatura:**
+Considerando uma meta de **120 assinaturas ativas** (clínicas e profissionais de saúde), o cálculo segue os seguintes passos:
+
+**Passo 1: Determinar o custo operacional por assinatura**
 - Custo operacional anual: R$ 86.640,00
 - Custo mensal total: R$ 7.220,00
 - Custo por assinatura/mês: R$ 7.220,00 ÷ 120 = **R$ 60,17**
+
+**Passo 2: Adicionar a margem de lucro desejada**
+- Margem de lucro: 40% sobre o custo operacional
+- Valor da margem: R$ 60,17 × 0,40 = **R$ 24,07**
+- **Valor líquido necessário (custo + lucro): R$ 84,24**
+
+**Passo 3: Calcular o preço de venda considerando impostos**
+
+Para que a empresa receba R$ 84,24 após pagar 27% de impostos (PIS 1,65% + COFINS 7,6% + ISS 5% + Simples 12,75%), o preço de venda deve ser calculado pela fórmula:
+
+**Preço de venda = Valor líquido necessário ÷ (1 - alíquota de impostos)**
+
+**Preço de venda = R$ 84,24 ÷ (1 - 0,27) = R$ 84,24 ÷ 0,73 = R$ 115,40**
+
+**Verificação do cálculo:**
+- Cliente paga: **R$ 115,40**
+- Impostos devidos (27%): R$ 115,40 × 0,27 = **R$ 31,16**
+- Valor líquido recebido: R$ 115,40 - R$ 31,16 = **R$ 84,24** ✓
+- Menos custos operacionais: R$ 84,24 - R$ 60,17 = **R$ 24,07 de lucro** ✓
 
 **Composição do preço final:**
 
 | **Item** | **Valor (R$)** | **% sobre preço final** |
 |----------|---------------:|------------------------:|
-| Custo operacional base | 60,17 | 33,4% |
-| Margem de lucro (40%) | 72,20 | 40,0% |
-| Impostos (27%: PIS 1,65% + COFINS 7,6% + ISS 5% + Simples 12,75%) | 48,63 | 27,0% |
-| **Preço de assinatura mensal** | **R$ 180,00** | **100%** |
+| Custo operacional base | 60,17 | 52,1% |
+| Margem de lucro (40% sobre custo) | 24,07 | 20,9% |
+| Impostos (27% sobre preço de venda) | 31,16 | 27,0% |
+| **Preço de assinatura mensal** | **R$ 115,40** | **100%** |
 
 **Receita anual projetada:**
-- 120 assinaturas × R$ 180,00 × 12 meses = **R$ 259.200,00/ano**
-- Lucro líquido anual: R$ 259.200,00 - R$ 86.640,00 (custos) - R$ 69.984,00 (impostos) = **R$ 102.576,00**
+- 120 assinaturas × R$ 115,40 × 12 meses = **R$ 166.176,00/ano**
+- Impostos pagos: R$ 166.176,00 × 0,27 = **R$ 44.867,52**
+- Receita líquida: R$ 166.176,00 - R$ 44.867,52 = **R$ 121.308,48**
+- Custos operacionais: **R$ 86.640,00**
+- **Lucro líquido anual: R$ 34.668,48**
 
-Este modelo de precificação garante **cobertura total dos custos operacionais**, **margem de lucro saudável** para reinvestimento em melhorias e **conformidade com obrigações fiscais**.
+Este modelo de precificação garante **cobertura total dos custos operacionais**, **margem de lucro de 40% sobre os custos** para reinvestimento em melhorias e **conformidade com obrigações fiscais**.
 
 ---
 

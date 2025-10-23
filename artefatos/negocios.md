@@ -30,6 +30,7 @@
 - Curva de aprendizado longa e necessidade de treinamento constante para a equipe
 - Dificuldade em simular tarefas da vida diária (TVD) de forma precisa e mensurável
 - Falta de tempo na sessão para personalizar e aplicar o treino de forma ideal
+
 #### Analgésicos
 - Dados objetivos e em tempo real da força de preensão para ajuste imediato da terapia
 - Solução com custo-benefício acessível e menor custo de manutenção/treinamento (baixo custo de propriedade)
@@ -48,8 +49,8 @@
 
 #### Criadores de Ganho
 - Interface de execução de treino clara e rápida, minimizando interrupções na sessão
-- Acesso à plataforma de qualquer dispositivo com navegação web
-- Conectividade sem fio estável e imediata (Bluetooth) para mobilidade e conforto
+- Acesso à plataforma via computador da clínica
+- Conectividade sem fio estável e imediata (Bluetooth) da luva para mobilidade e conforto
 - Módulo de Programação em Blocos para criação intuitiva de treinos, e IA para geração de roteiros de TVD (Tarefas da Vida Diária) automaticamente
 - Desenvolvimento e produção local garantindo preço competitivo e suporte ágil
 - Biblioteca de Sensores e Parâmetros (Capacidade de medir força máxima, tempo de preensão, repetições e uniformidade da força)
@@ -57,12 +58,11 @@
 #### Tarefas do Cliente
 - Avaliar com precisão o nível atual de força de preensão e coordenação motora do paciente
 - Desenvolver e aplicar planos de reabilitação motora individualizados e progressivos
-- Desenvolver e aplicar planos de reabilitação motora individualizados e progressivos
 - Garantir a segurança e a correta execução dos exercícios pelo paciente
 - Comunicar o progresso do paciente de forma clara e profissional para familiares, outros médicos e convênios
 
 #### Produtos e Serviços
-- App Mobile para a execução e acompanhamento dos treinos pelo paciente
-- IDE Programação em Blocos
-- Aplicação Web para gestão centralizada de todas as sessões e relatórios.
+- Aplicação Mobile para a execução e acompanhamento dos treinos pelo terapeuta
+- IDE para a programação em Blocos
+- Aplicação Desktop para gestão centralizada de todas as sessões e relatórios.
 - Luva Sensorial Bluetooth

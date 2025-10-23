@@ -1,5 +1,4 @@
 # Entendimento de Negócio
-# Entendimento de Negócio
 
 ## 1. Matriz de avaliação de valor do Oceano Azul
 

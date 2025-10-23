@@ -8,11 +8,14 @@
 </div>
 
 ## Apresentação do Canvas Proposta de Valor
-
-<div align="center" style="margin-top: 20px; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center;">
+<div align="center" style="text-align: center;">
+  
   <sup>Figura X: Canvas Proposta de Valor</sup>
-  <img style="margin-top: 20px; margin-bottom: 20px;" src="./assets/canva_proposta_de_valor.svg" alt="Canvas Proposta de Valor" width="600"/>
+  
+  ![Canva Proposta de Valor](./assets/canva_proposta_de_valor.svg)
+  
   <sub>Fonte: Material produzidos pelos autores</sub>
+  
 </div>
 
 ## Componentes do Canvas Proposta de Valor

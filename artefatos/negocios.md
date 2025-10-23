@@ -59,10 +59,6 @@ Necessário para prender o módulo no pulso (como "pulseira") e organizar cabos.
   <p><em>Figura 5: Fita velcro autoadesiva para fixação</em></p>
 </div>
 
-#### Case para o Módulo
-
-Não foi encontrado um modelo específico pronto; sugere-se usar uma caixa plástica genérica (ABS) ou case impresso em 3D. Por exemplo, caixas de montagem eletrônica (aproximadamente 50 × 30 × 15 mm) custam em torno de R$ 20,00. Alternativamente, kits que incluem case customizado para ESP32 C3 estão na faixa de R$ 60 a 80 (módulo incluso), mas como a placa já está disponível, um case simples é suficiente. O valor em tabela (R$ 20) é estimado para caixa ABS neutra.
-
 #### Luvas de Tecido (4 fios)
 
 Foram escolhidas luvas simples de algodão tricotado (pigmentadas ou não) para suportar os sensores. Um par sai muito barato: por exemplo, um kit de 3 pares custa R$ 22,66 (pix)<sub>[7](#ref7)</sub>, ou cerca de R$ 7,55 por par. Assim, dois pares (um por montagem) custam aproximadamente R$ 15,10. Na tabela foram utilizados R$ 15,10 (valor de 2 pares). Em geral essas luvas são flexíveis e permitem colar ou costurar os FSR na ponta dos dedos e palma.

@@ -175,6 +175,32 @@ A tabela abaixo apresenta uma projeção conservadora dos custos operacionais a 
 | Licenciamento, domínio e certificações | 100,00 | 1.200,00 | Certificados SSL, conformidade LGPD |
 | **Total anual (ano 2 em diante)** | — | **~86.640,00** | — |
 
+#### **Formação do Preço de Assinatura (Modelo SaaS)**
+
+Para garantir a sustentabilidade financeira do projeto, é necessário calcular o valor da assinatura mensal da plataforma considerando custos operacionais, margem de lucro e impostos. Considerando uma meta de **120 assinaturas ativas** (clínicas e profissionais de saúde):
+
+**Cálculo do custo por assinatura:**
+- Custo operacional anual: R$ 86.640,00
+- Custo mensal total: R$ 7.220,00
+- Custo por assinatura/mês: R$ 7.220,00 ÷ 120 = **R$ 60,17**
+
+**Composição do preço final:**
+
+| **Item** | **Valor (R$)** | **% sobre preço final** |
+|----------|---------------:|------------------------:|
+| Custo operacional base | 60,17 | 33,4% |
+| Margem de lucro (40%) | 72,20 | 40,0% |
+| Impostos (27%: PIS 1,65% + COFINS 7,6% + ISS 5% + Simples 12,75%) | 48,63 | 27,0% |
+| **Preço de assinatura mensal** | **R$ 180,00** | **100%** |
+
+**Receita anual projetada:**
+- 120 assinaturas × R$ 180,00 × 12 meses = **R$ 259.200,00/ano**
+- Lucro líquido anual: R$ 259.200,00 - R$ 86.640,00 (custos) - R$ 69.984,00 (impostos) = **R$ 102.576,00**
+
+Este modelo de precificação garante **cobertura total dos custos operacionais**, **margem de lucro saudável** para reinvestimento em melhorias e **conformidade com obrigações fiscais**.
+
+---
+
 É importante destacar que, com a **entrada de receitas** a partir do segundo ano, esses custos deixam de ser apenas investimento e passam a integrar o **custo operacional** de um produto consolidado no mercado. Possíveis fontes de receita incluem:
 
 - **Venda direta de kits de luvas sensoriais** para clínicas e hospitais

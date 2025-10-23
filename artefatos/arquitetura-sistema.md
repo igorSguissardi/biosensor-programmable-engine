@@ -2,7 +2,7 @@
 
 ## Introdução
 
-Este documento tem como finalidade apresentar a arquitetura completa do sistema Paperbite, especificando detalhadamente os componentes de hardware e software que compõem a solução. A documentação oferece uma visão técnica abrangente da integração entre dispositivos computacionais, sensores e interfaces de comunicação, demonstrando como estes elementos trabalham em conjunto para viabilizar a funcionalidade do sistema. A apresentação é estruturada de forma didática, combinando diagramas visuais e descrições técnicas para facilitar a compreensão da arquitetura proposta e suas respectivas implementações.
+Este documento tem como finalidade apresentar a arquitetura completa do sistema RehabSense, especificando detalhadamente os componentes de hardware e software que compõem a solução. A documentação oferece uma visão técnica abrangente da integração entre dispositivos computacionais, sensores e interfaces de comunicação, demonstrando como estes elementos trabalham em conjunto para viabilizar a funcionalidade do sistema. A apresentação é estruturada de forma didática, combinando diagramas visuais e descrições técnicas para facilitar a compreensão da arquitetura proposta e suas respectivas implementações.
 
 ## (1) Diagrama de Blocos do Hardware
 
@@ -71,10 +71,10 @@ Este documento tem como finalidade apresentar a arquitetura completa do sistema 
 - Processamento avançado dos padrões de pressão capturados
 - Apresentação da interface de usuário
 - Armazenamento e sincronização de dados de leitura
-- Interpretação dos padrões de toque para funcionalidades do Paperbite
+- Interpretação dos padrões de toque para funcionalidades do RehabSense
 
 **Componentes de software:**
-- **Aplicação Paperbite** (desenvolvida pelo grupo):
+- **Aplicação RehabSense** (desenvolvida pelo grupo):
   - Cliente BLE para conexão com as luvas
   - Motor de processamento de gestos/padrões
   - Interface de usuário (UI/UX)
@@ -157,7 +157,7 @@ Os sensores FSR 402 são resistores sensíveis à força que diminuem sua resist
 ### (2.b) Principais Componentes de Software Desenvolvidos pelo Grupo
 
 #### No ESP32-C3-SUPER-MINI:
-- **Firmware embarcado customizado Paperbite**:
+- **Firmware embarcado customizado RehabSense**:
   - Módulo de aquisição de dados (ADC driver)
   - Biblioteca de calibração dos sensores FSR
   - Stack Bluetooth Low Energy (BLE)
@@ -165,7 +165,7 @@ Os sensores FSR 402 são resistores sensíveis à força que diminuem sua resist
   - Buffer circular para armazenamento temporário
 
 #### No Dispositivo Externo:
-- **Aplicação Paperbite**:
+- **Aplicação RehabSense**:
   - Cliente BLE para conexão com as luvas
   - Motor de processamento de gestos/padrões
   - Interface de usuário (UI/UX)
@@ -180,7 +180,7 @@ Os sensores FSR 402 são resistores sensíveis à força que diminuem sua resist
 - **Gerenciador de energia**: Alterna entre modos ativo e sleep para otimizar bateria
 - **Buffer circular**: Armazena leituras temporariamente durante interrupções de conexão
 
-#### Componentes da Aplicação Paperbite:
+#### Componentes da Aplicação RehabSense:
 - **Cliente BLE**: Estabelece conexão, recebe dados dos sensores e gerencia reconexões
 - **Motor de processamento**: Analisa padrões temporais/espaciais para identificar gestos
 - **Interface de usuário**: Apresenta feedback visual/tátil das interações capturadas

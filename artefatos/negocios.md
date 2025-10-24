@@ -223,7 +223,7 @@ O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando p
   
   <sup>Figura 4: Matriz de risco e oportunidade</sup>
   
-  ![Canva Proposta de Valor](./assets/matriz_de_risco.png)
+  ![Matriz de Risco e oportunidade](./assets/matriz_de_risco.png)
   
   <sub>Fonte: Material produzidos pelos autores</sub>
   

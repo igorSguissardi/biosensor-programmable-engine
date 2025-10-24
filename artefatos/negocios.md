@@ -221,7 +221,7 @@ Esse valor será alocado da seguinte forma:
 
 &emsp;Caso os resultados dos testes clínicos sejam positivos e haja interesse de instituições de saúde em adotar a tecnologia, o projeto poderá evoluir para uma **fase de produção em escala e comercialização**. Nesse cenário, os custos aumentarão, mas serão compensados por receitas provenientes de licenciamento, venda de dispositivos ou parcerias institucionais.
 
-A tabela abaixo apresenta uma projeção conservadora dos custos operacionais a partir do **segundo ano**, considerando um modelo de negócio sustentável:
+&emsp;A tabela abaixo apresenta uma projeção conservadora dos custos operacionais a partir do **segundo ano**, considerando um modelo de negócio sustentável:
 </div>
 
 | **Categoria** | **Custo mensal (R$)** | **Custo anual (R$)** | **Observações** |

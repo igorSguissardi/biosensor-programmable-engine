@@ -2,15 +2,15 @@
 
 ## 1. Matriz de avaliação de valor do Oceano Azul
 
-A Estratégia do Oceano Azul (Blue Ocean Strategy) é um conceito de negócios que propõe a busca por novos espaços de mercado inexplorados, chamados "oceanos azuis", onde a concorrência é inexistente ou irrelevante. Em oposição, os "oceanos vermelhos" representam os mercados tradicionais, saturados pela competição acirrada, onde as empresas disputam uma demanda já existente, muitas vezes em guerras de preço e funcionalidades.
+&emsp; A Estratégia do Oceano Azul (Blue Ocean Strategy) é um conceito de negócios que propõe a busca por novos espaços de mercado inexplorados, chamados "oceanos azuis", onde a concorrência é inexistente ou irrelevante. Em oposição, os "oceanos vermelhos" representam os mercados tradicionais, saturados pela competição acirrada, onde as empresas disputam uma demanda já existente, muitas vezes em guerras de preço e funcionalidades.
 
-O pilar central dessa abordagem é a "inovação de valor", que busca simultaneamente diferenciar a oferta e reduzir custos. Para isso, utiliza-se a matriz ERRC (Eliminar-Reduzir-Elevar-Criar), que analisa quais atributos valorizados pela indústria podem ser eliminados ou reduzidos, e quais novos elementos de valor podem ser elevados ou criados para atrair um novo público e redefinir as fronteiras do mercado.
+&emsp; O pilar central dessa abordagem é a "inovação de valor", que busca simultaneamente diferenciar a oferta e reduzir custos. Para isso, utiliza-se a matriz ERRC (Eliminar-Reduzir-Elevar-Criar), que analisa quais atributos valorizados pela indústria podem ser eliminados ou reduzidos, e quais novos elementos de valor podem ser elevados ou criados para atrair um novo público e redefinir as fronteiras do mercado.
 
 ### 1.2 Contexto competitivo
 
-O mercado de tecnologia para reabilitação da mão, embora crescente, apresenta lacunas significativas de custo, flexibilidade e acessibilidade que o projeto RehabSense visa solucionar. Os principais concorrentes falham em entregar uma solução que combine acessibilidade financeira com a alta capacidade de customização exigida pelos terapeutas.
+&emsp; O mercado de tecnologia para reabilitação da mão, embora crescente, apresenta lacunas significativas de custo, flexibilidade e acessibilidade que o projeto RehabSense visa solucionar. Os principais concorrentes falham em entregar uma solução que combine acessibilidade financeira com a alta capacidade de customização exigida pelos terapeutas.
 
-Além disso, é notável que essa tecnologia específica de reabilitação sensorial não é fortemente desenvolvida no mercado nacional. O cenário competitivo é dominado por players internacionais, como os listados abaixo, que são majoritariamente norte-americanos ou asiáticos. No Brasil, o que se observa são distribuidores de equipamentos importados — o que agrava o problema do alto custo e da falta de produtos disponíveis  — ou startups focadas em tecnologias adjacentes, mas não em luvas sensoriais integradas a uma IDE flexível. Esta lacuna reforça a oportunidade do projeto e seu alinhamento com o estímulo à criação de tecnologias assistivas nacionais.
+&emsp; Além disso, é notável que essa tecnologia específica de reabilitação sensorial não é fortemente desenvolvida no mercado nacional. O cenário competitivo é dominado por players internacionais, como os listados abaixo, que são majoritariamente norte-americanos ou asiáticos. No Brasil, o que se observa são distribuidores de equipamentos importados — o que agrava o problema do alto custo e da falta de produtos disponíveis  — ou startups focadas em tecnologias adjacentes, mas não em luvas sensoriais integradas a uma IDE flexível. Esta lacuna reforça a oportunidade do projeto e seu alinhamento com o estímulo à criação de tecnologias assistivas nacionais.
 
 #### Neofect (ex: Rapael Smart Glove):
 
@@ -34,11 +34,11 @@ Além disso, é notável que essa tecnologia específica de reabilitação senso
 * **Preço:** Altíssimo custo. Modelos clínicos de ponta representam a barreira de "equipamentos caros". Mesmo as versões domésticas mais simples (foco pneumático) custam entre $199 e $599, sem oferecer a capacidade de medição de dados que o RehabSense propõe.
 
 ### 1.3 Strategy Canvas
-Para construir a nova curva de valor do projeto RehabSense, foram definidos 8 fatores de competição relevantes para o público-alvo (terapeutas ocupacionais e fisioterapeutas). Estes fatores foram analisados sob a ótica da Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar) para diferenciar a solução das alternativas existentes.
+&emsp; Para construir a nova curva de valor do projeto RehabSense, foram definidos 8 fatores de competição relevantes para o público-alvo (terapeutas ocupacionais e fisioterapeutas). Estes fatores foram analisados sob a ótica da Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar) para diferenciar a solução das alternativas existentes.
 
 #### Matriz ERRC - RehabSense
 
-Para definir a nova curva de valor do projeto RehabSense, foi aplicada a Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar). Esta ferramenta detalha as ações estratégicas tomadas para diferenciar a solução das alternativas de mercado existentes — tanto os concorrentes importados quanto a prática clínica atual. A matriz a seguir resume como o projeto redefine os fatores de competição para criar seu Oceano Azul.
+&emsp; Para definir a nova curva de valor do projeto RehabSense, foi aplicada a Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar). Esta ferramenta detalha as ações estratégicas tomadas para diferenciar a solução das alternativas de mercado existentes — tanto os concorrentes importados quanto a prática clínica atual. A matriz a seguir resume como o projeto redefine os fatores de competição para criar seu Oceano Azul.
 
 <div align="center">
 <sub>Figura 1 - Matriz ERRC</sub>
@@ -52,7 +52,7 @@ Para definir a nova curva de valor do projeto RehabSense, foi aplicada a Matriz 
 
 #### Tabela de Dados do Strategy Canvas
 
-Analisando os principais concorrentes e a prática atual, elaborou-se a Tabela 1, que elenca valores de 0 a 10 para cada fator com base na qualidade ou ênfase fornecida por cada alternativa.
+&emsp; Analisando os principais concorrentes e a prática atual, elaborou-se a Tabela 1, que elenca valores de 0 a 10 para cada fator com base na qualidade ou ênfase fornecida por cada alternativa.
 
 <div align="center"> <sub>Tabela 1 - Tabela de dados do Strategy Canvas (RehabSense)</sub>
 
@@ -72,7 +72,7 @@ Analisando os principais concorrentes e a prática atual, elaborou-se a Tabela 1
 </div>
 
 
-A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figura 1, que permite uma visualização simplificada de como as forças e fraquezas de cada competidor se relacionam:
+&emsp; A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figura 1, que permite uma visualização simplificada de como as forças e fraquezas de cada competidor se relacionam:
 
 <div align="center">
 <sub>Figura 2 - Strategy Canvas</sub>
@@ -83,14 +83,14 @@ A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figur
 
 </div>
 
-Nesse contexto, nota-se que a expectativa é que o projeto possa superar os competidores, principalmente em pontos que eles sejam menos proeminentes.
+&emsp; Nesse contexto, nota-se que a expectativa é que o projeto possa superar os competidores, principalmente em pontos que eles sejam menos proeminentes.
 
 
 ## 2. TAM, SAM e SOM - RehabSense
 
 ### TAM (Mercado Total Endereçável)
 
-O TAM representa o potencial total de receita se o produto atingisse 100% do mercado alvo<sup>[1](#ref1)</sup>. Para o RehabSense, estimamos 50.000 clínicas de reabilitação no Brasil. Cada clínica investiria em média R$ 1.222,79 em hardware (par de luvas sensoriais) e R$ 1.384,80/ano em assinatura do software (R$ 115,40/mês × 12 meses). Assim, o faturamento total potencial é de aproximadamente 50.000 × (1.222,79 + 1.384,80) ≈ R$ 130,4 milhões.
+&emsp; O TAM representa o potencial total de receita se o produto atingisse 100% do mercado alvo<sup>[1](#ref1)</sup>. Para o RehabSense, estimamos 50.000 clínicas de reabilitação no Brasil. Cada clínica investiria em média R$ 1.222,79 em hardware (par de luvas sensoriais) e R$ 1.384,80/ano em assinatura do software (R$ 115,40/mês × 12 meses). Assim, o faturamento total potencial é de aproximadamente 50.000 × (1.222,79 + 1.384,80) ≈ R$ 130,4 milhões.
 
 A tabela abaixo resume esse cálculo:
 
@@ -98,33 +98,33 @@ A tabela abaixo resume esse cálculo:
 |--------------|-------------:|------------------:|--------------------:|------------------:|----------------------:|---------------:|
 | TAM (Brasil) | 50.000 | 1.222,79 | 61.139.500 | 1.384,80 | 69.240.000 | 130.379.500 |
 
-Essa estimativa segue a metodologia tradicional de calcular o TAM como (clientes potenciais) × (receita média por cliente)<sup>[1](#ref1)</sup>. Adotamos os valores de hardware e SaaS fornecidos, obtendo cerca de R$ 61,14 milhões em hardware e R$ 69,24 milhões em SaaS, totalizando ~R$ 130,4 milhões.
+&emsp; Essa estimativa segue a metodologia tradicional de calcular o TAM como (clientes potenciais) × (receita média por cliente)<sup>[1](#ref1)</sup>. Adotamos os valores de hardware e SaaS fornecidos, obtendo cerca de R$ 61,14 milhões em hardware e R$ 69,24 milhões em SaaS, totalizando ~R$ 130,4 milhões.
 
 ---
 
 ### SAM (Mercado Endereçável Acessível)
 
-O SAM é a parcela do TAM que é realmente acessível e relevante para o negócio<sup>[2](#ref2)</sup>. Considerando apenas as clínicas mais propensas à adoção digital (por exemplo, instituições já informatizadas e abertas a novas tecnologias), projetamos que isso corresponda a 30–40% do TAM. 
+&emsp; O SAM é a parcela do TAM que é realmente acessível e relevante para o negócio<sup>[2](#ref2)</sup>. Considerando apenas as clínicas mais propensas à adoção digital (por exemplo, instituições já informatizadas e abertas a novas tecnologias), projetamos que isso corresponda a 30–40% do TAM. 
 
-Essa faixa baseia-se no perfil de mercado – sabemos que 89% dos estabelecimentos de saúde brasileiros já usam sistemas eletrônicos de registro<sup>[3](#ref3)</sup>, mas a adesão a novas tecnologias ainda cresce gradualmente (apenas ~30% dos médicos fizeram treinamento recente em TI em saúde<sup>[4](#ref4)</sup>). 
+&emsp; Essa faixa baseia-se no perfil de mercado – sabemos que 89% dos estabelecimentos de saúde brasileiros já usam sistemas eletrônicos de registro<sup>[3](#ref3)</sup>, mas a adesão a novas tecnologias ainda cresce gradualmente (apenas ~30% dos médicos fizeram treinamento recente em TI em saúde<sup>[4](#ref4)</sup>). 
 
-Dessa forma, estimamos 15.000 clínicas (30%) a 20.000 clínicas (40%) como nosso SAM. A tabela abaixo mostra o faturamento anual resultante para esses cenários:
+&emsp; Dessa forma, estimamos 15.000 clínicas (30%) a 20.000 clínicas (40%) como nosso SAM. A tabela abaixo mostra o faturamento anual resultante para esses cenários:
 
 | **Critério** | **Clínicas** | **Preço HW (R$)** | **Receita HW (R$)** | **SaaS/ano (R$)** | **Receita SaaS (R$)** | **Total (R$)** |
 |--------------|-------------:|------------------:|--------------------:|------------------:|----------------------:|---------------:|
 | SAM (30% do TAM) | 15.000 | 1.222,79 | 18.341.850 | 1.384,80 | 20.772.000 | 39.113.850 |
 | SAM (40% do TAM) | 20.000 | 1.222,79 | 24.455.800 | 1.384,80 | 27.696.000 | 52.151.800 |
 
-No cenário de 30% do TAM, a receita anual projetada seria ~R$ 39,1 milhões (18,34M em hardware + 20,77M em SaaS). No de 40%, chega a R$ 52,2 milhões (24,46M + 27,70M). Esses valores refletem um mercado atingível de forma conservadora, filtrando apenas as clínicas mais engajadas tecnologicamente<sup>[2](#ref2)[3](#ref3)[4](#ref4)</sup>.
+&emsp; No cenário de 30% do TAM, a receita anual projetada seria ~R$ 39,1 milhões (18,34M em hardware + 20,77M em SaaS). No de 40%, chega a R$ 52,2 milhões (24,46M + 27,70M). Esses valores refletem um mercado atingível de forma conservadora, filtrando apenas as clínicas mais engajadas tecnologicamente<sup>[2](#ref2)[3](#ref3)[4](#ref4)</sup>.
 
 ---
 
 ### SOM (Mercado Obtido Realisticamente)
 
-O SOM é a parte do SAM que a empresa pode capturar realisticamente no horizonte considerado<sup>[5](#ref5)</sup>. Para o RehabSense, fizemos uma projeção conservadora de 3 anos, com os seguintes pressupostos:
+&emsp; O SOM é a parte do SAM que a empresa pode capturar realisticamente no horizonte considerado<sup>[5](#ref5)</sup>. Para o RehabSense, fizemos uma projeção conservadora de 3 anos, com os seguintes pressupostos:
 
 #### **Ano 1 (Validação do MVP)**
-Foco em testes com até 50 usuários simultâneos (em contexto acadêmico ou pilotos clínicos), sem vendas ou receita esperadas neste estágio inicial.
+&emsp; Foco em testes com até 50 usuários simultâneos (em contexto acadêmico ou pilotos clínicos), sem vendas ou receita esperadas neste estágio inicial.
 
 #### **Ano 2**
 Inicia-se a produção em pequena escala – 10 pares de luvas/mês (120 pares/ano) – com preço de venda R$ 1.222,79 por par. Supondo venda de 120 pares (a 120 clínicas), a receita de hardware seria R$ 146.734,80. Paralelamente, esperamos cadastrar 120 clínicas na plataforma SaaS a R$ 1.384,80/ano cada, gerando R$ 166.176,00 em SaaS. Total 2º ano: R$ 312.910,80.
@@ -231,82 +231,81 @@ O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando p
 
 ### 4.1. Atrasos na implementação da luva
 
-**Descrição:** Delays no desenvolvimento do hardware da luva sensorial podem comprometer todo o cronograma do projeto.
+&emsp; **Descrição:** Delays no desenvolvimento do hardware da luva sensorial podem comprometer todo o cronograma do projeto.
 
-**Estratégia de Mitigação:** Desenvolvimento em sprints iterativos com validações semanais junto aos terapeutas da FMUSP. Implementação de prototipagem paralela de componentes críticos e estabelecimento de marcos intermediários de validação técnica.
+&emsp; **Estratégia de Mitigação:** Desenvolvimento em sprints iterativos com validações semanais junto aos terapeutas da FMUSP. Implementação de prototipagem paralela de componentes críticos e estabelecimento de marcos intermediários de validação técnica.
 
 ### 4.2. Problemas de conectividade com dispositivos sem BLE
 
-**Descrição:** Limitação da compatibilidade com equipamentos legados utilizados em ambientes clínicos da FMUSP pode restringir a aplicabilidade da solução.
+&emsp; **Descrição:** Limitação da compatibilidade com equipamentos legados utilizados em ambientes clínicos da FMUSP pode restringir a aplicabilidade da solução.
 
-**Estratégia de Mitigação:** Desenvolvimento de múltiplos protocolos de comunicação (USB, WiFi) como alternativas ao BLE. Criação de adaptadores de retrocompatibilidade em parceria com a equipe técnica da FMUSP.
+&emsp; **Estratégia de Mitigação:** Desenvolvimento de múltiplos protocolos de comunicação (USB, WiFi) como alternativas ao BLE. Criação de adaptadores de retrocompatibilidade em parceria com a equipe técnica da FMUSP.
 
 ### 4.3. Resistência dos terapeutas e pacientes à nova tecnologia
 
-**Descrição:** Baixa aderência dos usuários finais pode comprometer a validação clínica e aplicabilidade real da solução.
+&emsp; **Descrição:** Baixa aderência dos usuários finais pode comprometer a validação clínica e aplicabilidade real da solução.
 
-**Estratégia de Mitigação:** Co-design contínuo com terapeutas da FMUSP através da coordenação da Prof. Gabriela Zeoti. Realização de workshops práticos e desenvolvimento de interface intuitiva baseada no feedback dos usuários.
+&emsp; **Estratégia de Mitigação:** Co-design contínuo com terapeutas da FMUSP através da coordenação da Prof. Gabriela Zeoti. Realização de workshops práticos e desenvolvimento de interface intuitiva baseada no feedback dos usuários.
 
 ### 4.4. Cibersegurança e proteção de dados sensíveis
 
-**Descrição:** Vulnerabilidades de segurança podem comprometer dados clínicos sensíveis e gerar responsabilidades legais sob a LGPD.
+&emsp; **Descrição:** Vulnerabilidades de segurança podem comprometer dados clínicos sensíveis e gerar responsabilidades legais sob a LGPD.
 
-**Estratégia de Mitigação:** Implementação de criptografia end-to-end desde a arquitetura inicial. Conformidade rigorosa com LGPD através de consultoria especializada e auditorias de segurança periódicas.
+&emsp; **Estratégia de Mitigação:** Implementação de criptografia end-to-end desde a arquitetura inicial. Conformidade rigorosa com LGPD através de consultoria especializada e auditorias de segurança periódicas.
 
 ### 4.5. Baixa confiabilidade no tempo de resposta dos sensores
 
-**Descrição:** Latência inadequada no feedback dos sensores pode comprometer a eficácia terapêutica e a experiência do usuário.
+&emsp; **Descrição:** Latência inadequada no feedback dos sensores pode comprometer a eficácia terapêutica e a experiência do usuário.
 
-**Estratégia de Mitigação:** Implementação de testes rigorosos de latência em ambiente controlado. Otimização de protocolos de comunicação e validação contínua com casos clínicos reais da FMUSP.
+&emsp; **Estratégia de Mitigação:** Implementação de testes rigorosos de latência em ambiente controlado. Otimização de protocolos de comunicação e validação contínua com casos clínicos reais da FMUSP.
 
 ### 4.6. Disponibilidade limitada de componentes de hardware
 
-**Descrição:** Escassez de sensores específicos e componentes da luva pode atrasar a prototipagem e testes.
+&emsp; **Descrição:** Escassez de sensores específicos e componentes da luva pode atrasar a prototipagem e testes.
 
-**Estratégia de Mitigação:** Mapeamento de fornecedores alternativos nacionais e internacionais. Desenvolvimento de especificações flexíveis que permitam substituição de componentes sem comprometer funcionalidades essenciais.
+&emsp; **Estratégia de Mitigação:** Mapeamento de fornecedores alternativos nacionais e internacionais. Desenvolvimento de especificações flexíveis que permitam substituição de componentes sem comprometer funcionalidades essenciais.
 
 ### 4.7. Falha na validação clínica com terapeutas da FMUSP
 
-**Descrição:** O protótipo pode não atender às necessidades clínicas reais identificadas pela equipe de terapia ocupacional.
+&emsp; **Descrição:** O protótipo pode não atender às necessidades clínicas reais identificadas pela equipe de terapia ocupacional.
 
-**Estratégia de Mitigação:** Ciclos iterativos de feedback com reuniões semanais coordenadas pela Prof. Gabriela Zeoti. Co-validação com a Liga da Dor e implementação de métricas de usabilidade clínica.
+&emsp; **Estratégia de Mitigação:** Ciclos iterativos de feedback com reuniões semanais coordenadas pela Prof. Gabriela Zeoti. Co-validação com a Liga da Dor e implementação de métricas de usabilidade clínica.
 
 ### 4.8. Calibração imprecisa dos sensores de força/pressão
 
-**Descrição:** Medições incorretas podem gerar métricas inadequadas de evolução do paciente e comprometer a credibilidade da solução.
+&emsp; **Descrição:** Medições incorretas podem gerar métricas inadequadas de evolução do paciente e comprometer a credibilidade da solução.
 
-**Estratégia de Mitigação:** Desenvolvimento de rotinas de calibração automática e validação cruzada com equipamentos padrão-ouro utilizados na FMUSP. Estabelecimento de protocolos de verificação periódica.
+&emsp; **Estratégia de Mitigação:** Desenvolvimento de rotinas de calibração automática e validação cruzada com equipamentos padrão-ouro utilizados na FMUSP. Estabelecimento de protocolos de verificação periódica.
 
 ### 4.9. Curva de aprendizado elevada para programação da IDE
 
-**Descrição:** Complexidade excessiva na interface de programação pode levar ao abandono da ferramenta pelos terapeutas.
+&emsp; **Descrição:** Complexidade excessiva na interface de programação pode levar ao abandono da ferramenta pelos terapeutas.
 
-**Estratégia de Mitigação:** Desenvolvimento de interface visual simplificada com drag-and-drop. Criação de templates pré-configurados de exercícios comuns e material de treinamento específico para terapeutas ocupacionais.
+&emsp; **Estratégia de Mitigação:** Desenvolvimento de interface visual simplificada com drag-and-drop. Criação de templates pré-configurados de exercícios comuns e material de treinamento específico para terapeutas ocupacionais.
 
 ### 4.10. Coordenação insuficiente entre Inteli e FMUSP
 
-**Descrição:** Desalinhamento de expectativas e cronogramas entre as instituições pode comprometer os resultados do projeto.
+&emsp; **Descrição:** Desalinhamento de expectativas e cronogramas entre as instituições pode comprometer os resultados do projeto.
 
-**Estratégia de Mitigação:** Estabelecimento de reuniões semanais obrigatórias com atas documentadas. Designação da Prof. Gabriela Zeoti como ponto focal ativo e criação de canal de comunicação direto entre equipes técnicas.
+&emsp; **Estratégia de Mitigação:** Estabelecimento de reuniões semanais obrigatórias com atas documentadas. Designação da Prof. Gabriela Zeoti como ponto focal ativo e criação de canal de comunicação direto entre equipes técnicas.
 
 ### 4.11. Baixa adaptação a cenários clínicos inesperados
 
-**Descrição:** A solução pode apresentar limitações quando aplicada em casos clínicos atípicos ou condições não previstas inicialmente.
+&emsp; **Descrição:** A solução pode apresentar limitações quando aplicada em casos clínicos atípicos ou condições não previstas inicialmente.
 
-**Estratégia de Mitigação:** Desenvolvimento de arquitetura modular com parâmetros ajustáveis. Realização de testes com diversidade de casos clínicos disponíveis na FMUSP e implementação de funcionalidades de personalização.
+&emsp; **Estratégia de Mitigação:** Desenvolvimento de arquitetura modular com parâmetros ajustáveis. Realização de testes com diversidade de casos clínicos disponíveis na FMUSP e implementação de funcionalidades de personalização.
 
 ### 4.12. Problemas com duração da bateria
 
-**Descrição:** Autonomia insuficiente da bateria pode interromper sessões terapêuticas e gerar frustração nos usuários.
+&emsp; **Descrição:** Autonomia insuficiente da bateria pode interromper sessões terapêuticas e gerar frustração nos usuários.
 
-**Estratégia de Mitigação:** Otimização do consumo energético através de protocolos de comunicação eficientes. Implementação de modos de economia de energia e sistema de alertas preventivos de bateria baixa.
+&emsp; **Estratégia de Mitigação:** Otimização do consumo energético através de protocolos de comunicação eficientes. Implementação de modos de economia de energia e sistema de alertas preventivos de bateria baixa.
 
 ### 4.13. Resumo
 
-Os riscos identificados abrangem quatro categorias principais: técnicos (implementação, conectividade, sensores), adoção (resistência de usuários, curva de aprendizado), segurança (cibersegurança, LGPD) e coordenação (alinhamento institucional). 
+&emsp; Os riscos identificados abrangem quatro categorias principais: técnicos (implementação, conectividade, sensores), adoção (resistência de usuários, curva de aprendizado), segurança (cibersegurança, LGPD) e coordenação (alinhamento institucional). 
 
-As estratégias de mitigação priorizam o co-design com a FMUSP, desenvolvimento iterativo e arquitetura flexível, garantindo que o projeto RehabSense atenda às necessidades clínicas reais enquanto mantém padrões técnicos e éticos adequados.
-
+&emsp; As estratégias de mitigação priorizam o co-design com a FMUSP, desenvolvimento iterativo e arquitetura flexível, garantindo que o projeto RehabSense atenda às necessidades clínicas reais enquanto mantém padrões técnicos e éticos adequados.
 
 
 ## 5. Análise Financeira

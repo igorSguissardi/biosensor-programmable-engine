@@ -34,6 +34,7 @@ A solução contempla:
   <img src="./assets/sensor.png" alt="Sensor FSR402" width="400"/>
 
   <sub>Fonte: [Mercado Livre](https://www.mercadolivre.com.br/sensor-de-forca-resistivo-05-fsr402/up/MLBU1961599157?matt_tool=18956390&pdp_filters=item_id:MLB1381105134)</sub>
+
 </div>
 
 #### Módulo ESP32-C3 Mini
@@ -61,6 +62,7 @@ A solução contempla:
 </div>
 
 <div align="center">
+
   <sup>Figura 3: Bateria CR2032 e suporte horizontal para fixação</sup>
 
   <img src="./assets/bateria.png" alt="Bateria CR2032 e suporte" width="400"/>
@@ -77,11 +79,13 @@ A solução contempla:
 </div>
 
 <div align="center">
+
   <sup>Figura X: Cabos jumper fêmea-macho de 4 vias</sup>
 
   <img src="./assets/jumper.png" alt="Cabos jumper" width="400"/>
 
   <sub>Fonte: [Amazon](https://www.amazon.com.br/CABO-WIRE-JUMPER-PROTOBOARD-F%C3%8AMEA-MACHO/dp/B0DV5PJ2H5/ref=asc_df_B0DV5PJ2H5?mcid=6e57a6cbac273d6b8b53b6c08024d4e6&hvadid=715067048070&hvpos=&hvnetw=g&hvrand=5972131869974402365&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9217442&hvtargid=pla-2421369361115&psc=1&language=pt_BR)</sub>
+
 </div>
 
 #### Velcro Adesivo
@@ -89,6 +93,7 @@ A solução contempla:
 <div align="justify">
 
 &emsp;Necessário para prender o módulo no pulso (como "pulseira") e organizar cabos. Uma fita autocolante de velcro (25 mm × 1 m) sai em torno de R$ 24,99<sub>[6](#ref6)</sub>. Exemplo: Fita Velfix autoadesiva 25 mm × 1 m (preto) por R$ 24,99 no Magalu. Cobre mais de um pulso e ainda sobra material para ajustes. Em todo caso, velcro pode ser comprado em outras larguras conforme necessidade (5 a 20 mm).
+
 </div>
 
 <div align="center">
@@ -98,6 +103,7 @@ A solução contempla:
   <img src="./assets/velcro.png" alt="Fita velcro" width="400"/>
   
   <sub>Fonte: [Magazine Luiza](https://www.magazineluiza.com.br/busca/fita+fecho+de+contato/)</sub>
+
 </div>
 
 #### Luvas de Tecido (4 fios)
@@ -108,11 +114,14 @@ A solução contempla:
 </div>
 
 <div align="center">
+
   <sup>Figura x: Luvas de algodão tricotado 4 fios</sup>
+
   <img src="./assets/luva.png" alt="Luvas de algodão" width="400"/>
 
   <sub>Fonte: [Magazine Luiza](
   https://www.magazineluiza.com.br/kit-3-pares-de-luva-cotton-preta-tricotada-4-fios-volk-ca36348-luva-algodao-frio-flexivel-confortavel-respiraveis-oem/p/gfkf2dd279/pi/lvpo/?seller_id=mrvendasonline)
+  </sub>
 </div>
 
 ---

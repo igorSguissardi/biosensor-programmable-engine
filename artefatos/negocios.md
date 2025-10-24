@@ -41,7 +41,7 @@ Para construir a nova curva de valor do projeto RehabSense, foram definidos 8 fa
 Para definir a nova curva de valor do projeto RehabSense, foi aplicada a Matriz ERRC (Eliminar, Reduzir, Aumentar, Criar). Esta ferramenta detalha as ações estratégicas tomadas para diferenciar a solução das alternativas de mercado existentes — tanto os concorrentes importados quanto a prática clínica atual. A matriz a seguir resume como o projeto redefine os fatores de competição para criar seu Oceano Azul.
 
 <div align="center">
-<sub>Figura x - Matriz ERRC</sub>
+<sub>Figura 1 - Matriz ERRC</sub>
 
 ![Strategy Canvas](/artefatos/assets/Matriz-ERRC.jpg)
 
@@ -75,7 +75,7 @@ Analisando os principais concorrentes e a prática atual, elaborou-se a Tabela 1
 A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figura 1, que permite uma visualização simplificada de como as forças e fraquezas de cada competidor se relacionam:
 
 <div align="center">
-<sub>Figura x - Strategy Canvas</sub>
+<sub>Figura 2 - Strategy Canvas</sub>
 
 ![Strategy Canvas](/artefatos/assets/grafico-oceano-azul.png)
 
@@ -158,7 +158,7 @@ O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando p
 ### Apresentação do Canvas Proposta de Valor
 <div align="center" style="text-align: center;">
   
-  <sup>Figura X: Canvas Proposta de Valor</sup>
+  <sup>Figura 3: Canvas Proposta de Valor</sup>
   
   ![Canva Proposta de Valor](./assets/canva_proposta_de_valor.svg)
   
@@ -217,6 +217,98 @@ O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando p
 
 ---
 
+## 4. Matriz de risco e oportunidade
+
+<div align="center" style="text-align: center;">
+  
+  <sup>Figura 4: Matriz de risco e oportunidade</sup>
+  
+  ![Canva Proposta de Valor](./assets/matriz_de_risco.png)
+  
+  <sub>Fonte: Material produzidos pelos autores</sub>
+  
+</div>
+
+### 4.1. Atrasos na implementação da luva
+
+**Descrição:** Delays no desenvolvimento do hardware da luva sensorial podem comprometer todo o cronograma do projeto.
+
+**Estratégia de Mitigação:** Desenvolvimento em sprints iterativos com validações semanais junto aos terapeutas da FMUSP. Implementação de prototipagem paralela de componentes críticos e estabelecimento de marcos intermediários de validação técnica.
+
+### 4.2. Problemas de conectividade com dispositivos sem BLE
+
+**Descrição:** Limitação da compatibilidade com equipamentos legados utilizados em ambientes clínicos da FMUSP pode restringir a aplicabilidade da solução.
+
+**Estratégia de Mitigação:** Desenvolvimento de múltiplos protocolos de comunicação (USB, WiFi) como alternativas ao BLE. Criação de adaptadores de retrocompatibilidade em parceria com a equipe técnica da FMUSP.
+
+### 4.3. Resistência dos terapeutas e pacientes à nova tecnologia
+
+**Descrição:** Baixa aderência dos usuários finais pode comprometer a validação clínica e aplicabilidade real da solução.
+
+**Estratégia de Mitigação:** Co-design contínuo com terapeutas da FMUSP através da coordenação da Prof. Gabriela Zeoti. Realização de workshops práticos e desenvolvimento de interface intuitiva baseada no feedback dos usuários.
+
+### 4.4. Cibersegurança e proteção de dados sensíveis
+
+**Descrição:** Vulnerabilidades de segurança podem comprometer dados clínicos sensíveis e gerar responsabilidades legais sob a LGPD.
+
+**Estratégia de Mitigação:** Implementação de criptografia end-to-end desde a arquitetura inicial. Conformidade rigorosa com LGPD através de consultoria especializada e auditorias de segurança periódicas.
+
+### 4.5. Baixa confiabilidade no tempo de resposta dos sensores
+
+**Descrição:** Latência inadequada no feedback dos sensores pode comprometer a eficácia terapêutica e a experiência do usuário.
+
+**Estratégia de Mitigação:** Implementação de testes rigorosos de latência em ambiente controlado. Otimização de protocolos de comunicação e validação contínua com casos clínicos reais da FMUSP.
+
+### 4.6. Disponibilidade limitada de componentes de hardware
+
+**Descrição:** Escassez de sensores específicos e componentes da luva pode atrasar a prototipagem e testes.
+
+**Estratégia de Mitigação:** Mapeamento de fornecedores alternativos nacionais e internacionais. Desenvolvimento de especificações flexíveis que permitam substituição de componentes sem comprometer funcionalidades essenciais.
+
+### 4.7. Falha na validação clínica com terapeutas da FMUSP
+
+**Descrição:** O protótipo pode não atender às necessidades clínicas reais identificadas pela equipe de terapia ocupacional.
+
+**Estratégia de Mitigação:** Ciclos iterativos de feedback com reuniões semanais coordenadas pela Prof. Gabriela Zeoti. Co-validação com a Liga da Dor e implementação de métricas de usabilidade clínica.
+
+### 4.8. Calibração imprecisa dos sensores de força/pressão
+
+**Descrição:** Medições incorretas podem gerar métricas inadequadas de evolução do paciente e comprometer a credibilidade da solução.
+
+**Estratégia de Mitigação:** Desenvolvimento de rotinas de calibração automática e validação cruzada com equipamentos padrão-ouro utilizados na FMUSP. Estabelecimento de protocolos de verificação periódica.
+
+### 4.9. Curva de aprendizado elevada para programação da IDE
+
+**Descrição:** Complexidade excessiva na interface de programação pode levar ao abandono da ferramenta pelos terapeutas.
+
+**Estratégia de Mitigação:** Desenvolvimento de interface visual simplificada com drag-and-drop. Criação de templates pré-configurados de exercícios comuns e material de treinamento específico para terapeutas ocupacionais.
+
+### 4.10. Coordenação insuficiente entre Inteli e FMUSP
+
+**Descrição:** Desalinhamento de expectativas e cronogramas entre as instituições pode comprometer os resultados do projeto.
+
+**Estratégia de Mitigação:** Estabelecimento de reuniões semanais obrigatórias com atas documentadas. Designação da Prof. Gabriela Zeoti como ponto focal ativo e criação de canal de comunicação direto entre equipes técnicas.
+
+### 4.11. Baixa adaptação a cenários clínicos inesperados
+
+**Descrição:** A solução pode apresentar limitações quando aplicada em casos clínicos atípicos ou condições não previstas inicialmente.
+
+**Estratégia de Mitigação:** Desenvolvimento de arquitetura modular com parâmetros ajustáveis. Realização de testes com diversidade de casos clínicos disponíveis na FMUSP e implementação de funcionalidades de personalização.
+
+### 4.12. Problemas com duração da bateria
+
+**Descrição:** Autonomia insuficiente da bateria pode interromper sessões terapêuticas e gerar frustração nos usuários.
+
+**Estratégia de Mitigação:** Otimização do consumo energético através de protocolos de comunicação eficientes. Implementação de modos de economia de energia e sistema de alertas preventivos de bateria baixa.
+
+### 4.13. Resumo
+
+Os riscos identificados abrangem quatro categorias principais: técnicos (implementação, conectividade, sensores), adoção (resistência de usuários, curva de aprendizado), segurança (cibersegurança, LGPD) e coordenação (alinhamento institucional). 
+
+As estratégias de mitigação priorizam o co-design com a FMUSP, desenvolvimento iterativo e arquitetura flexível, garantindo que o projeto RehabSense atenda às necessidades clínicas reais enquanto mantém padrões técnicos e éticos adequados.
+
+
+
 ## 5. Análise Financeira
 
 <div align="justify">
@@ -246,7 +338,7 @@ A solução contempla:
 
 <div align="center">
   
-  <sup>Figura X: Sensor de Força Resistivo FSR 0,5″ (FSR402)</sup>
+  <sup>Figura 5: Sensor de Força Resistivo FSR 0,5″ (FSR402)</sup>
 
   <img src="./assets/sensor.png" alt="Sensor FSR402" width="400"/>
 
@@ -263,7 +355,7 @@ A solução contempla:
 
 <div align="center">
 
-  <sup>Figura 2: Módulo ESP32-C3 Mini (placa de desenvolvimento)</sup>
+  <sup>Figura 6: Módulo ESP32-C3 Mini (placa de desenvolvimento)</sup>
 
   <img src="./assets/esp.png" alt="ESP32-C3 Mini" width="400"/>
 
@@ -280,7 +372,7 @@ A solução contempla:
 
 <div align="center">
 
-  <sup>Figura 3: Bateria CR2032 e suporte horizontal para fixação</sup>
+  <sup>Figura 7: Bateria CR2032 e suporte horizontal para fixação</sup>
 
   <img src="./assets/bateria.png" alt="Bateria CR2032 e suporte" width="400"/>
   
@@ -297,7 +389,7 @@ A solução contempla:
 
 <div align="center">
 
-  <sup>Figura X: Cabos jumper fêmea-macho de 4 vias</sup>
+  <sup>Figura 8: Cabos jumper fêmea-macho de 4 vias</sup>
 
   <img src="./assets/jumper.png" alt="Cabos jumper" width="400"/>
 
@@ -315,7 +407,7 @@ A solução contempla:
 
 <div align="center">
 
-  <sup>Figura X: Fita velcro autoadesiva para fixação</sup>
+  <sup>Figura 9: Fita velcro autoadesiva para fixação</sup>
 
   <img src="./assets/velcro.png" alt="Fita velcro" width="400"/>
   
@@ -332,7 +424,7 @@ A solução contempla:
 
 <div align="center">
 
-  <sup>Figura x: Luvas de algodão tricotado 4 fios</sup>
+  <sup>Figura 10: Luvas de algodão tricotado 4 fios</sup>
 
   <img src="./assets/luva.png" alt="Luvas de algodão" width="400"/>
 

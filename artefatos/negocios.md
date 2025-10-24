@@ -17,18 +17,18 @@ Além disso, é notável que essa tecnologia específica de reabilitação senso
 * **Descrição:** Player global líder em reabilitação gamificada. A plataforma utiliza sensores de movimento (IMU de 9 eixos e sensores de flexão) para medir os movimentos dos dígitos, punho e antebraço.
 * **Capacidade Sensorial:** Focado primariamente em movimento e timing da preensão. Embora meça o movimento individual dos dedos, não é otimizado para a coleta e análise de dados de pressão graduada de cada dedo, um requisito chave do projeto RehabSense para que o terapeuta possa avaliar a força aplicada.
 * **Usabilidade (Terapeuta):** A interface é "fechada". O terapeuta seleciona jogos e a IA ajusta a dificuldade, mas ele não pode programar novos exercícios. Isso se alinha ao problema de "falta de intuição" para customização; é fácil de operar, mas impossível de adaptar clinicamente sem capacidade técnica de programação (que a plataforma nem oferece).
-* **Preço:** Alto custo. A aquisição de sistemas clínicos completos exige contato para demonstração e orçamento (modelo "Request a Demo"), e as versões domésticas são oferecidas em modelos de assinatura caros (ex: $99/mês para aluguel) <sub>[2](#ref2)</sub>.
+* **Preço:** Alto custo. A aquisição de sistemas clínicos completos exige contato para demonstração e orçamento (modelo "Request a Demo"), e as versões domésticas são oferecidas em modelos de assinatura caros (ex: $99/mês para aluguel) <sub>[12](#ref12)</sub>.
 
 #### Flint Rehab (ex: MusicGlove):
 
 * **Descrição:** Player com forte foco em reabilitação domiciliar de alta repetição, baseado em uma mecânica de jogo de ritmo musical. 
 * **Capacidade Sensorial:** O sensor é focado em timing e contato (tocar o polegar nos dedos), não em medir a força ou pressão aplicada em cada dedo. É insuficiente para o acompanhamento detalhado de força exigido pelos terapeutas da FMUSP. 
 * **Usabilidade (Terapeuta):** Extremamente fácil de usar (intuitivo) para o paciente, mas oferece customização terapêutica quase nula. O terapeuta não pode criar atividades nem adaptar o software para os seis padrões de preensão do SHAP. 
-* **Preço:** Mais acessível que a Neofect, mas ainda representa um custo <sub>[3](#ref3)</sub>. A versão doméstica é vendida por $449. As versões clínicas (com múltiplas luvas) são vendidas sob orçamento, sendo significativamente mais caras.
+* **Preço:** Mais acessível que a Neofect, mas ainda representa um custo <sub>[13](#ref13)</sub>. A versão doméstica é vendida por $449. As versões clínicas (com múltiplas luvas) são vendidas sob orçamento, sendo significativamente mais caras.
 
 #### Sistemas Robóticos Clínicos (ex: Syrebo):
 
-* **Descrição:** Categoria de "exo-luvas" robóticas, muitas vezes de fabricação internacional (OEM) e revendidas no Brasil<sub>[4](#ref4)</sub>.
+* **Descrição:** Categoria de "exo-luvas" robóticas, muitas vezes de fabricação internacional (OEM) e revendidas no Brasil<sub>[14](#ref14)</sub>.
 * **Capacidade Sensorial:** O foco principal é a atuação passiva (luvas pneumáticas que movem a mão do paciente). A tecnologia não é focada em medir o feedback sensorial (pressão ativa) do paciente, mas sim em executar movimento.
 * **Usabilidade (Terapeuta):** A interface é geralmente um controle físico com modos pré-programados (ex: "passivo", "espelho"). É simples de operar, mas não é uma plataforma de software; a customização é zero, exemplificando o problema de equipamentos que não podem ser adaptados pelo terapeuta.
 * **Preço:** Altíssimo custo. Modelos clínicos de ponta representam a barreira de "equipamentos caros". Mesmo as versões domésticas mais simples (foco pneumático) custam entre $199 e $599, sem oferecer a capacidade de medição de dados que o RehabSense propõe.
@@ -86,6 +86,68 @@ A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figur
 Nesse contexto, nota-se que a expectativa é que o projeto possa superar os competidores, principalmente em pontos que eles sejam menos proeminentes.
 
 
+## 2. TAM, SAM e SOM - RehabSense
+
+### TAM (Mercado Total Endereçável)
+
+O TAM representa o potencial total de receita se o produto atingisse 100% do mercado alvo<sup>[1](#ref1)</sup>. Para o RehabSense, estimamos 50.000 clínicas de reabilitação no Brasil. Cada clínica investiria em média R$ 1.222,79 em hardware (par de luvas sensoriais) e R$ 1.384,80/ano em assinatura do software (R$ 115,40/mês × 12 meses). Assim, o faturamento total potencial é de aproximadamente 50.000 × (1.222,79 + 1.384,80) ≈ R$ 130,4 milhões.
+
+A tabela abaixo resume esse cálculo:
+
+| Critério | Clínicas | Preço HW (R$) | Receita HW (R$) | SaaS/ano (R$) | Receita SaaS (R$) | Total (R$) |
+|--------------|-------------:|------------------:|--------------------:|------------------:|----------------------:|---------------:|
+| TAM (Brasil) | 50.000 | 1.222,79 | 61.139.500 | 1.384,80 | 69.240.000 | 130.379.500 |
+
+Essa estimativa segue a metodologia tradicional de calcular o TAM como (clientes potenciais) × (receita média por cliente)<sup>[1](#ref1)</sup>. Adotamos os valores de hardware e SaaS fornecidos, obtendo cerca de R$ 61,14 milhões em hardware e R$ 69,24 milhões em SaaS, totalizando ~R$ 130,4 milhões.
+
+---
+
+### SAM (Mercado Endereçável Acessível)
+
+O SAM é a parcela do TAM que é realmente acessível e relevante para o negócio<sup>[2](#ref2)</sup>. Considerando apenas as clínicas mais propensas à adoção digital (por exemplo, instituições já informatizadas e abertas a novas tecnologias), projetamos que isso corresponda a 30–40% do TAM. 
+
+Essa faixa baseia-se no perfil de mercado – sabemos que 89% dos estabelecimentos de saúde brasileiros já usam sistemas eletrônicos de registro<sup>[3](#ref3)</sup>, mas a adesão a novas tecnologias ainda cresce gradualmente (apenas ~30% dos médicos fizeram treinamento recente em TI em saúde<sup>[4](#ref4)</sup>). 
+
+Dessa forma, estimamos 15.000 clínicas (30%) a 20.000 clínicas (40%) como nosso SAM. A tabela abaixo mostra o faturamento anual resultante para esses cenários:
+
+| **Critério** | **Clínicas** | **Preço HW (R$)** | **Receita HW (R$)** | **SaaS/ano (R$)** | **Receita SaaS (R$)** | **Total (R$)** |
+|--------------|-------------:|------------------:|--------------------:|------------------:|----------------------:|---------------:|
+| SAM (30% do TAM) | 15.000 | 1.222,79 | 18.341.850 | 1.384,80 | 20.772.000 | 39.113.850 |
+| SAM (40% do TAM) | 20.000 | 1.222,79 | 24.455.800 | 1.384,80 | 27.696.000 | 52.151.800 |
+
+No cenário de 30% do TAM, a receita anual projetada seria ~R$ 39,1 milhões (18,34M em hardware + 20,77M em SaaS). No de 40%, chega a R$ 52,2 milhões (24,46M + 27,70M). Esses valores refletem um mercado atingível de forma conservadora, filtrando apenas as clínicas mais engajadas tecnologicamente<sup>[2](#ref2)[3](#ref3)[4](#ref4)</sup>.
+
+---
+
+### SOM (Mercado Obtido Realisticamente)
+
+O SOM é a parte do SAM que a empresa pode capturar realisticamente no horizonte considerado<sup>[5](#ref5)</sup>. Para o RehabSense, fizemos uma projeção conservadora de 3 anos, com os seguintes pressupostos:
+
+#### **Ano 1 (Validação do MVP)**
+Foco em testes com até 50 usuários simultâneos (em contexto acadêmico ou pilotos clínicos), sem vendas ou receita esperadas neste estágio inicial.
+
+#### **Ano 2**
+Inicia-se a produção em pequena escala – 10 pares de luvas/mês (120 pares/ano) – com preço de venda R$ 1.222,79 por par. Supondo venda de 120 pares (a 120 clínicas), a receita de hardware seria R$ 146.734,80. Paralelamente, esperamos cadastrar 120 clínicas na plataforma SaaS a R$ 1.384,80/ano cada, gerando R$ 166.176,00 em SaaS. Total 2º ano: R$ 312.910,80.
+
+#### **Ano 3**
+Pressupondo maior aceitação e maior capacidade produtiva, dobramos a escala para 20 pares/mês (240 pares/ano). A R$ 1.222,79 cada, arrecadaria-se R$ 293.469,60 em hardware. Se igualmente 240 clínicas assinarem o SaaS (R$ 1.384,80/ano), a receita de software seria R$ 332.352,00. Total 3º ano: R$ 625.821,60.
+
+Esses valores estão condensados na tabela a seguir:
+
+| **Ano** | **HW vendidas (pares/ano)** | **Receita HW (R$)** | **Clínicas SaaS** | **Receita SaaS (R$)** | **Total (R$)** |
+|---------|----------------------------:|--------------------:|------------------:|----------------------:|---------------:|
+| Ano 1 (MVP) | 0 | 0 | 0 | 0 | 0 |
+| Ano 2 | 120 | 146.734,80 | 120 | 166.176,00 | 312.910,80 |
+| Ano 3 | 240 | 293.469,60 | 240 | 332.352,00 | 625.821,60 |
+
+#### Análise do SOM
+
+Esse SOM projetado é bastante conservador. Por exemplo, R$ 625,8 mil no 3º ano equivalem a apenas ~0,48% do TAM (R$ 130,4M) ou cerca de 1,6% do menor cenário de SAM (R$ 39,1M). Tais percentuais baixos reforçam que estamos considerando apenas uma penetração inicial focada em validação clínica e expansão gradual. 
+
+O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando pela capacidade real de produção, adoção inicial do mercado e reconhecimento de marca<sup>[5](#ref5)</sup>. A estratégia aqui descrita assegura metas realistas de crescimento ano a ano.
+
+---
+
 ## 5. Análise Financeira
 
 <div align="justify">
@@ -110,7 +172,7 @@ A solução contempla:
 
 <div align="justify">
 
-&emsp;Foram adotados sensores tipo FSR 0,5″ (FSR402) para a ponta dos dedos e palma. Cada sensor responde à pressão de aproximadamente 0,1 a 10 kg<sub>[1](#ref1)</sub>. No Usinainfo, o FSR402 sai por R$ 86,96 (pix/boleto)<sub>[2](#ref2)</sub>. Esses sensores são discretos e fáceis de fixar (ex.: cola ou fita) nas luvas.
+&emsp;Foram adotados sensores tipo FSR 0,5″ (FSR402) para a ponta dos dedos e palma. Cada sensor responde à pressão de aproximadamente 0,1 a 10 kg<sub>[6](#ref6)</sub>. No Usinainfo, o FSR402 sai por R$ 86,96 (pix/boleto)<sub>[6](#ref6)</sub>. Esses sensores são discretos e fáceis de fixar (ex.: cola ou fita) nas luvas.
 </div>
 
 <div align="center">
@@ -127,7 +189,7 @@ A solução contempla:
 
 <div align="justify">
 
-&emsp;Foi escolhida a placa ESP32-C3 Super Mini USB-C (16 pinos), que integra Wi-Fi e Bluetooth low-energy, suficiente para ler até 6 sensores analógicos por grupo. Cada módulo custa cerca de R$ 29,93 (pix) no Usinainfo<sub>[3](#ref3)</sub>. A placa possui saída USB-C para programação e saída de pinos preparados, facilitando conexão ao case. Duas unidades são necessárias (uma para cada luva/pulso), totalizando R$ 59,86.
+&emsp;Foi escolhida a placa ESP32-C3 Super Mini USB-C (16 pinos), que integra Wi-Fi e Bluetooth low-energy, suficiente para ler até 6 sensores analógicos por grupo. Cada módulo custa cerca de R$ 29,93 (pix) no Usinainfo<sub>[7](#ref7)</sub>. A placa possui saída USB-C para programação e saída de pinos preparados, facilitando conexão ao case. Duas unidades são necessárias (uma para cada luva/pulso), totalizando R$ 59,86.
 </div>
 
 <div align="center">
@@ -144,7 +206,7 @@ A solução contempla:
 
 <div align="justify">
 
-&emsp;Cada relógio-pulso será alimentado por 1 CR2032 (3 V). Sugere-se comprar em cartela de 5 unidades (exemplo Elgin, aproximadamente R$ 15,72)<sub>[4](#ref4)</sub>, ficando 2 usadas (restam sobras). Para fixar a pilha na placa, um suporte horizontal para CR2032 custa R$ 1,80 cada (vendido no site RMS Componentes<sub>[5](#ref5)</sub>). Portanto, 2 suportes saem R$ 3,60. Destaca-se que suportes com chave liga/desliga (ex. MakerHero) existem, mas o suporte básico é mais barato e ocupa menos espaço.
+&emsp;Cada relógio-pulso será alimentado por 1 CR2032 (3 V). Sugere-se comprar em cartela de 5 unidades (exemplo Elgin, aproximadamente R$ 15,72)<sub>[8](#ref8)</sub>, ficando 2 usadas (restam sobras). Para fixar a pilha na placa, um suporte horizontal para CR2032 custa R$ 1,80 cada (vendido no site RMS Componentes<sub>[9](#ref9)</sub>). Portanto, 2 suportes saem R$ 3,60. Destaca-se que suportes com chave liga/desliga (ex. MakerHero) existem, mas o suporte básico é mais barato e ocupa menos espaço.
 </div>
 
 <div align="center">
@@ -178,7 +240,7 @@ A solução contempla:
 
 <div align="justify">
 
-&emsp;Necessário para prender o módulo no pulso (como "pulseira") e organizar cabos. Uma fita autocolante de velcro (25 mm × 1 m) sai em torno de R$ 24,99<sub>[6](#ref6)</sub>. Exemplo: Fita Velfix autoadesiva 25 mm × 1 m (preto) por R$ 24,99 no Magalu. Cobre mais de um pulso e ainda sobra material para ajustes. Em todo caso, velcro pode ser comprado em outras larguras conforme necessidade (5 a 20 mm).
+&emsp;Necessário para prender o módulo no pulso (como "pulseira") e organizar cabos. Uma fita autocolante de velcro (25 mm × 1 m) sai em torno de R$ 24,99<sub>[10](#ref10)</sub>. Exemplo: Fita Velfix autoadesiva 25 mm × 1 m (preto) por R$ 24,99 no Magalu. Cobre mais de um pulso e ainda sobra material para ajustes. Em todo caso, velcro pode ser comprado em outras larguras conforme necessidade (5 a 20 mm).
 
 </div>
 
@@ -196,7 +258,7 @@ A solução contempla:
 
 <div align="justify">
 
-&emsp;Foram escolhidas luvas simples de algodão tricotado (pigmentadas ou não) para suportar os sensores. Um par sai muito barato: por exemplo, um kit de 3 pares custa R$ 22,66 (pix)<sub>[7](#ref7)</sub>, ou cerca de R$ 7,55 por par. Assim, dois pares (um por montagem) custam aproximadamente R$ 15,10. Na tabela foram utilizados R$ 15,10 (valor de 2 pares). Em geral essas luvas são flexíveis e permitem colar ou costurar os FSR na ponta dos dedos e palma.
+&emsp;Foram escolhidas luvas simples de algodão tricotado (pigmentadas ou não) para suportar os sensores. Um par sai muito barato: por exemplo, um kit de 3 pares custa R$ 22,66 (pix)<sub>[11](#ref11)</sub>, ou cerca de R$ 7,55 por par. Assim, dois pares (um por montagem) custam aproximadamente R$ 15,10. Na tabela foram utilizados R$ 15,10 (valor de 2 pares). Em geral essas luvas são flexíveis e permitem colar ou costurar os FSR na ponta dos dedos e palma.
 </div>
 
 <div align="center">
@@ -216,21 +278,21 @@ A solução contempla:
 
 <div align="justify">
 
-&emsp;Em resumo, usando os menores preços encontrados, o custo estimado por par de luvas é: **R$ 1.222,79**. A Tabela 1 abaixo detalha cada item, quantidade, preços unitários e links. Observações de qualidade/prazo: sensores FSR são precisos apenas para detectar pressão qualitativamente<sub>[1](#ref1)</sub> (não fornecem leitura exata de força), mas servem bem a protótipos. Os prazos variam por fornecedor (lojas locais como Usinainfo entregam em dias; compras via ML/AliExpress podem demorar semanas). Opções de entrega grátis aparecem em alguns anúncios (veja tabela).
+&emsp;Em resumo, usando os menores preços encontrados, o custo estimado por par de luvas é: **R$ 1.222,79**. A Tabela 1 abaixo detalha cada item, quantidade, preços unitários e links. Observações de qualidade/prazo: sensores FSR são precisos apenas para detectar pressão qualitativamente<sub>[6](#ref6)</sub> (não fornecem leitura exata de força), mas servem bem a protótipos. Os prazos variam por fornecedor (lojas locais como Usinainfo entregam em dias; compras via ML/AliExpress podem demorar semanas). Opções de entrega grátis aparecem em alguns anúncios (veja tabela).
 </div>
 
 ##### Tabela 1: Lista de Componentes e Custos
 
 | Item | Qtde | Preço unitário (R$) | Total (R$) | Link para compra | Fornecedor |
 |------|------|---------------------|------------|------------------|------------|
-| Sensor de força resistivo FSR 0,5″ | 12 | 86,96 | 1.043,52 | [FSR 0,5" – Usinainfo]<sub>[2](#ref2)</sub> | Usinainfo (RS) |
-| ESP32-C3 Mini (16 pinos, USB-C) | 2 | 29,93 | 59,86 | [ESP32-C3 Mini – Usinainfo]<sub>[3](#ref3)</sub> | Usinainfo (RS) |
-| Bateria CR2032 3V (cartela c/5) | 1 | 15,72 | 15,72 | [Bateria CR2032 – Magalu]<sub>[4](#ref4)</sub> | Magazine Luiza (via Napatinha) |
-| Suporte para CR2032 (porta-pilha) | 2 | 1,80 | 3,60 | [Suporte CR2032 – RMS]<sub>[5](#ref5)</sub> | RMS Componentes |
+| Sensor de força resistivo FSR 0,5″ | 12 | 86,96 | 1.043,52 | [FSR 0,5" – Usinainfo]<sub>[6](#ref6)</sub> | Usinainfo (RS) |
+| ESP32-C3 Mini (16 pinos, USB-C) | 2 | 29,93 | 59,86 | [ESP32-C3 Mini – Usinainfo]<sub>[7](#ref7)</sub> | Usinainfo (RS) |
+| Bateria CR2032 3V (cartela c/5) | 1 | 15,72 | 15,72 | [Bateria CR2032 – Magalu]<sub>[8](#ref8)</sub> | Magazine Luiza (via Napatinha) |
+| Suporte para CR2032 (porta-pilha) | 2 | 1,80 | 3,60 | [Suporte CR2032 – RMS]<sub>[9](#ref9)</sub> | RMS Componentes |
 | Cabos jumper 4 vias | — | ~10,00 (unid.) | ~40,00 | Kit genérico fêmea-macho | MercadoLivre (vários) |
-| Fita velcro autoadesiva (25×1000 mm) | 1 | 24,99 | 24,99 | [Velcro 25×1000mm – Magalu]<sub>[6](#ref6)</sub> | Magazine Luiza (Velfix) |
+| Fita velcro autoadesiva (25×1000 mm) | 1 | 24,99 | 24,99 | [Velcro 25×1000mm – Magalu]<sub>[10](#ref10)</sub> | Magazine Luiza (Velfix) |
 | Case protetor (ABS ou similar) | 1 | 20,00 (est.) | 20,00 | — | Eletrônica genérica |
-| Luva tricotada 4 fios (par) | 2 | 15,10 | 15,10 | [Kit 3 pares luva 4 fios – Magalu]<sub>[7](#ref7)</sub> | Magazine Luiza (via MR Vendas) |
+| Luva tricotada 4 fios (par) | 2 | 15,10 | 15,10 | [Kit 3 pares luva 4 fios – Magalu]<sub>[11](#ref11)</sub> | Magazine Luiza (via MR Vendas) |
 | **Total estimado (por par de luvas)** | — | — | **1.222,79** | | |
 
 
@@ -392,22 +454,32 @@ Considerando uma meta de **120 assinaturas ativas** (clínicas e profissionais d
 &emsp;Dessa forma, o projeto **equilibra rigor acadêmico com visão de mercado**, garantindo que a solução desenvolvida tenha potencial de impacto real na vida de pacientes e profissionais de saúde.
 </div>
 
-#### Referências
+## Referências
 
-<a id="ref1"></a>[1] [Sensor de Força Resistivo 0.5″ FSR402 - Usinainfo](https://www.usinainfo.com.br/outros-sensores-arduino/sensor-de-forca-resistivo-05-fsr402-5124.html)
+<a id="ref1"></a>[1] TAM, SAM e SOM: o que significam e como são calculados | Amazon Ads. Disponível em: https://advertising.amazon.com/pt-br/library/guides/tam-sam-som
 
-<a id="ref5"></a>[5] [ESP32-C3 Super Mini com WiFi e Bluetooth com USB-C - Usinainfo](https://www.usinainfo.com.br/esp32/esp32-c3-super-mini-com-wifi-e-bluetooth-com-usb-c-8967.html?srsltid=AfmBOoqiWNqGh3vScVmvJXPSKz3HUcMmWijMI7q4UDKxluGGk2yzklzT)
+<a id="ref2"></a>[2] TAM, SAM e SOM: o que significam e como são calculados | Amazon Ads. Disponível em: https://advertising.amazon.com/pt-br/library/guides/tam-sam-som
 
-<a id="ref6"></a>[6] [Bateria Cr2032 em Promoção no Magazine Luiza](https://www.magazineluiza.com.br/busca/bateria+cr2032/)
+<a id="ref3"></a>[3] Região do Centro-Oeste é destaque na adoção de tecnologias que otimizam a assistência ao paciente - FBH. Disponível em: https://fbh.com.br/regiao-do-centro-oeste-e-destaque-na-adocao-de-tecnologias-que-otimizam-a-assistencia-ao-paciente/
 
-<a id="ref7"></a>[7] [Suporte para Bateria CR2032 Horizontal – Porta Pilha 3V](https://www.rmscomponentes.com.br/site/suporte-para-bateria-cr2032-horizontal-porta-pilha-3v)
+<a id="ref4"></a>[4] Região do Centro-Oeste é destaque na adoção de tecnologias que otimizam a assistência ao paciente - FBH. Disponível em: https://fbh.com.br/regiao-do-centro-oeste-e-destaque-na-adocao-de-tecnologias-que-otimizam-a-assistencia-ao-paciente/
 
-<a id="ref8"></a>[8] [Fita Fecho De Contato em Promoção no Magazine Luiza](https://www.magazineluiza.com.br/busca/fita+fecho+de+contato/)
+<a id="ref5"></a>[5] TAM, SAM e SOM: o que significam e como são calculados | Amazon Ads. Disponível em: https://advertising.amazon.com/pt-br/library/guides/tam-sam-som
 
-<a id="ref9"></a>[9] [Kit 3 Pares de Luva Cotton Preta Tricotada 4 fios Volk - Magazine Luiza](https://www.magazineluiza.com.br/kit-3-pares-de-luva-cotton-preta-tricotada-4-fios-volk-ca36348-luva-algodao-frio-flexivel-confortavel-respiraveis-oem/p/gfkf2dd279/pi/lvpo/?seller_id=mrvendasonline)
+<a id="ref6"></a>[6] Sensor de Força Resistivo 0.5″ FSR402 - Usinainfo. Disponível em: https://www.usinainfo.com.br/outros-sensores-arduino/sensor-de-forca-resistivo-05-fsr402-5124.html
 
-<a id="ref2"></a>[2] Neofect Smart Glove. Disponível em: <https://www.neofect.com/smart-glove>. Acesso em: 23 out. 2025.
+<a id="ref7"></a>[7] ESP32-C3 Super Mini com WiFi e Bluetooth com USB-C - Usinainfo. Disponível em: https://www.usinainfo.com.br/esp32/esp32-c3-super-mini-com-wifi-e-bluetooth-com-usb-c-8967.html?srsltid=AfmBOoqiWNqGh3vScVmvJXPSKz3HUcMmWijMI7q4UDKxluGGk2yzklzT
 
-<a id="ref3"></a>[3] Order the MusicGlove Hand Therapy Glove for Stroke Patients. Disponível em: <https://www.flintrehab.com/product/musicglove-hand-therapy/>.
+<a id="ref8"></a>[8] Bateria Cr2032 em Promoção no Magazine Luiza. Disponível em: https://www.magazineluiza.com.br/busca/bateria+cr2032/
 
-<a id="ref4"></a>[4] Shanghai Siyi Intelligent Technology Co., Ltd. Disponível em: <https://www.syrebo.com/>.
+<a id="ref9"></a>[9] Suporte para Bateria CR2032 Horizontal – Porta Pilha 3V - RMS Componentes. Disponível em: https://www.rmscomponentes.com.br/site/suporte-para-bateria-cr2032-horizontal-porta-pilha-3v
+
+<a id="ref10"></a>[10] Fita Fecho De Contato em Promoção no Magazine Luiza. Disponível em: https://www.magazineluiza.com.br/busca/fita+fecho+de+contato/
+
+<a id="ref11"></a>[11] Kit 3 Pares de Luva Cotton Preta Tricotada 4 fios Volk - Magazine Luiza. Disponível em: https://www.magazineluiza.com.br/kit-3-pares-de-luva-cotton-preta-tricotada-4-fios-volk-ca36348-luva-algodao-frio-flexivel-confortavel-respiraveis-oem/p/gfkf2dd279/pi/lvpo/?seller_id=mrvendasonline
+
+<a id="ref12"></a>[12] Neofect Smart Glove. Disponível em: https://www.neofect.com/smart-glove. Acesso em: 23 out. 2025.
+
+<a id="ref13"></a>[13] Order the MusicGlove Hand Therapy Glove for Stroke Patients. Disponível em: https://www.flintrehab.com/product/musicglove-hand-therapy/
+
+<a id="ref14"></a>[14] Shanghai Siyi Intelligent Technology Co., Ltd. Disponível em: https://www.syrebo.com/

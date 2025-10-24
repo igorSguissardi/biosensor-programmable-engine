@@ -326,3 +326,22 @@ Plano de Ação: Durante a próxima Sprint Review, aproveitar a presença do par
 &emsp; O mapeamento das jornadas da terapeuta Sofia Santos demonstrou a capacidade da RehabSense de transformar uma experiência de trabalho marcada por sobrecarga e limitações em um processo produtivo, confiável e satisfatório. O design centrado no usuário permitiu identificar barreiras e propor melhorias práticas que aumentam a confiança da profissional na tecnologia.
 
 &emsp; A jornada final evidencia uma profunda mudança de percepção, na qual a terapeuta passa de uma postura de resistência à tecnologia para uma posição de protagonismo digital. A ferramenta se consolida, portanto, como um instrumento de empoderamento profissional, capaz de unir usabilidade, eficiência e propósito clínico no processo de reabilitação.
+
+## 5. Conclusão
+
+&emsp; O processo de entendimento da experiência do usuário foi importante para compreender o contexto humano, técnico e emocional em que a RehabSense será inserida. Através das metodologias aplicadas: Matriz CSD, Personas e Mapas de Jornada do Usuário, foi possível construir uma base para o desenvolvimento do produto, guiando as decisões de design e de priorização de funcionalidades de forma alinhada às reais necessidades dos usuários finais.
+
+&emsp; A Matriz CSD permitiu identificar e organizar as certezas, suposições e dúvidas do projeto, criando um ponto de partida estruturado para as investigações futuras. Essa etapa foi fundamental para esclarecer as limitações e os objetivos da solução, especialmente no que se refere à integração entre o hardware sensorial e o software de reabilitação, além de questões relacionadas à privacidade e coleta de dados clínicos simulados.
+
+&emsp; A construção das personas, tendo Marco Ruas como o paciente, e Sofia Santos, representando a terapeuta, trouxe clareza sobre os perfis de usuários que interagem diretamente com a RehabSense. Marco simboliza o paciente que busca resultados concretos, personalização e propósito nas terapias, enquanto Sofia representa a profissional que precisa de ferramentas acessíveis, intuitivas e baseadas em dados para oferecer um tratamento mais eficaz. A dualidade entre esses dois perfis destacou a importância de criar uma solução que equilibre tecnologia e empatia, garantindo benefícios para ambos os lados do processo terapêutico.
+
+&emsp; Os Mapas de Jornada do Usuário, por sua vez, evidenciaram as experiências práticas e emocionais desses dois personagens antes e depois da implementação da solução. No caso do paciente, observou-se a transição de um cenário de frustração e descrença para uma vivência engajadora e motivadora, sustentada por feedbacks visuais e acompanhamento em tempo real. Já na perspectiva da terapeuta, o projeto proporcionou uma mudança significativa de paradigma: de um processo manual, desgastante e subjetivo para uma rotina mais eficiente, precisa e recompensadora.
+
+&emsp; A análise dos picos e vales das jornadas confirmou o impacto emocional positivo da RehabSense sobre seus usuários. Enquanto os vales anteriores estavam associados à falta de propósito, insegurança e desmotivação, os novos picos representam confiança, satisfação e senso de realização. Esses resultados demonstram que o produto cumpre um papel não apenas funcional, mas também emocional, promovendo engajamento e valorização tanto do paciente quanto da terapeuta.
+
+&emsp; Por fim, os insights obtidos ao longo do processo reforçam que o sucesso da RehabSense depende de três pilares fundamentais:
+(1) Personalização, garantindo que cada exercício e sessão se adaptem às condições e objetivos individuais;
+(2) Usabilidade, assegurando que a interface seja intuitiva e agradável para diferentes perfis de usuários; e
+(3) Feedback inteligente, permitindo que dados e métricas sejam traduzidos em informações compreensíveis e motivadoras.
+
+&emsp; Em síntese, o entendimento da experiência do usuário confirmou que a RehabSense tem potencial para transformar o processo de reabilitação manual em uma experiência mais eficiente, empática e baseada em evidências. O projeto não apenas propõe uma ferramenta tecnológica, mas também redefine a relação entre terapeuta e paciente, tornando a reabilitação mais significativa, colaborativa e centrada nas pessoas.

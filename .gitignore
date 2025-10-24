@@ -1,0 +1,33 @@
+# Logs
+*.log
+logs/
+
+# Dependency directories
+node_modules/
+vendor/
+target/
+
+# Build output
+dist/
+build/
+*.o
+*.obj
+*.exe
+
+# Environment variables
+.env
+.env.local
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.bak
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Other temporary files
+*.tmp
+temp/

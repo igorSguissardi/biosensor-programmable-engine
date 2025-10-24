@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://www.inteli.edu.br/">
-    <img src="assets/logo_inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" width="35%" style="margin-right: 30px;">
+    <img src="assets/readme/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" width="35%" style="margin-right: 30px;">
   </a>
   <a href="https://www.fm.usp.br/fmusp/">
-    <img src="assets/logo_parceiro.png" alt="FMUSP - Faculdade de Medicina da USP" width="35%">
+    <img src="assets/readme/fmusp.png" alt="FMUSP - Faculdade de Medicina da USP" width="35%">
   </a>
 </p>
 
@@ -14,16 +14,21 @@
 ## 📘 Módulo: IDE Programável para Dispositivos Sensoriais
 
 ## 👨‍🎓 Integrantes
-> Liste aqui os nomes e links do LinkedIn dos integrantes do grupo:
->
-> - [Nome do aluno 1](https://www.linkedin.com/in/exemplo/)
-> - [Nome do aluno 2](https://www.linkedin.com/in/exemplo/)
-> - [Nome do aluno 3](https://www.linkedin.com/in/exemplo/)
-> - [Nome do aluno 4](https://www.linkedin.com/in/exemplo/)
-> - [Nome do aluno 5](https://www.linkedin.com/in/exemplo/)
-> - [Nome do aluno 6](https://www.linkedin.com/in/exemplo/)
 
----
+<div align="center">
+  <table>
+    <tr>
+     <td align="center"><a href="https://www.linkedin.com/in/gabriel-scarpelin-diniz-425258144/"><img width="100px" style="" src="assets/readme/scarpelin.png" alt=""/><br><sub><b>Gabriel Scarpelin</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/giovanna-britto/"><img style=""src="assets/readme/giovanna.png" alt="" width="100px"><br><sub><b>Giovanna Britto</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/igor-passo/"><img style="" src="assets/readme/igor.png" alt="" width="100px"/><br><sub><b> Igor Oliveira</b></sub></a></td>
+        <td align="center"><a href="https://www.linkedin.com/in/jonathanteoalves/"><img style="" width="100px" src="assets/readme/jonathan.png"  alt=""/><br><sub><b>Jonathan Alves</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/marcoruas/"><img style="" width="100px" src="assets/readme/marco.png" alt=""/><br><sub><b>Marco Peixoto</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/pedro-pinheiro-rodrigues-b129b62b7/"><img width="100px" style="" src="assets/readme/pedro.png" alt=""/><br><sub><b>Pedro Pinheiro</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/vinicius-testa-passos/"><img style="" width="100px" src="assets/readme/vinicius.png" alt=""/><br><sub><b>Vinicius Testa</b></sub></a></td>
+    </tr>
+  </table>
+</div>
+
 
 ## 👩‍🏫 Professores (Instrutores e Orientadores)
 
@@ -51,14 +56,16 @@ O sistema prevê a integração entre:
 
 ## 📁 Estrutura de Pastas
 
+```text
 /
-├── assets/ # Imagens e logos
-├── src/ # Código-fonte da aplicação e componentes
-├── artefatos/ # Documentos e entregas das sprints
-├── slides/ # Apresentações e reviews
+├── artefatos/        # Documentos e entregas das sprints
+│   └── assets/       # Imagens e logos usadas nos artefatos
+├── assets/           # Recursos públicos (imagens, logos, icons)
+├── src/              # Código-fonte da aplicação e componentes
+├── slides/           # Apresentações e reviews
 ├── .gitignore
 └── README.md
-
+```
 
 ---
 

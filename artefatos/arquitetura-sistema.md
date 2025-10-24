@@ -22,9 +22,9 @@
 
 <br>
 <div align="center">
-    <sub>Figura 2 - Arquitetura de Hardware</sub>
+    <sub>Figura 2 - Arquitetura do Microcontrolador</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
+    <img src="./assets/arquitetura-sistema/esp32.png" width="50%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -58,9 +58,9 @@
 
 <br>
 <div align="center">
-    <sub>Figura 3 - Arquitetura de Hardware</sub>
+    <sub>Figura 3 - Arquitetura da IDE</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
+    <img src="./assets/arquitetura-sistema/ide.png" width="50%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -90,9 +90,9 @@
 
 <br>
 <div align="center">
-    <sub>Figura 4 - Arquitetura de Hardware</sub>
+    <sub>Figura 4 - Arquitetura do Protótipo da Luva</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
+    <img src="./assets/arquitetura-sistema/luva.png" width="50%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -197,5 +197,5 @@ Os sensores FSR 402 são resistores sensíveis à força que diminuem sua resist
 #### 4.1 Bateria CR2032
 - **Tensão nominal**: 3V
 - **Capacidade**: ~220mAh
-- **Função**: Alimentação do módulo ESP32-C3-SUPER-MINI e sensores
+- **Função**: Alimentação do módulo ESP32-C3-SUPER-MINI-PLUS e sensores
 - **Autonomia estimada**: Várias horas de uso contínuo, otimizada através de modos de baixo consumo do ESP32

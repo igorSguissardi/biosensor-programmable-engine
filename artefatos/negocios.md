@@ -2,77 +2,118 @@
 
 ## 5. Análise Financeira
 
-O projeto **RehabSense** — parceria entre o **Inteli** e o curso de **Terapia Ocupacional da FMUSP (FOFITO)** — tem como objetivo desenvolver uma **Interface de Desenvolvimento (IDE)** que permita a terapeutas e fisioterapeutas **programar e personalizar atividades de reabilitação motora** voltadas à **preensão manual**.  
+<div align="justify">
+&emsp;O projeto **RehabSense** — parceria entre o **Inteli** e o curso de **Terapia Ocupacional da FMUSP (FOFITO)** — tem como objetivo desenvolver uma **Interface de Desenvolvimento (IDE)** que permita a terapeutas e fisioterapeutas **programar e personalizar atividades de reabilitação motora** voltadas à **preensão manual**.  
+</div>
 
 A solução contempla:
 
 - **Hardware:** par de **luvas sensoriais inteligentes**, equipadas com sensores FSR e módulos ESP32-C3 Mini.  
-- **Software:** **plataforma web interativa (IDE)** para criação e execução de programas terapêuticos personalizados, conectada às luvas via Wi-Fi/Bluetooth.  
+- **Software:** **aplicativo desktop interativo (IDE)** para criação e execução de programas terapêuticos personalizados, conectada às luvas via Wi-Fi/Bluetooth.  
 
 
 ### 5.1. **Componentes para Luvas Inteligentes**
 
-Para montar o par de luvas inteligentes (6 sensores FSR por luva, total 12; ESP32-C3 Mini no pulso; CR2032 no suporte; fios, velcro, case e luvas de lã), foram identificados os itens abaixo com fornecedores no Brasil. A Tabela 1 resume os componentes, quantidades, preços unitários (R$) e links para compra. Em seguida, são comentadas características e fontes.
+<div align="justify">
+&emsp;Para montar o par de luvas inteligentes (6 sensores FSR por luva, total 12; ESP32-C3 Mini no pulso; CR2032 no suporte; fios, velcro, case e luvas de lã), foram identificados os itens abaixo com fornecedores no Brasil. A Tabela 1 resume os componentes, quantidades, preços unitários (R$) e links para compra. Em seguida, são comentadas características e fontes.
+</div>
 
 #### Sensores FSR (Force Sensing Resistor)
 
-Foram adotados sensores tipo FSR 0,5″ (FSR402) para a ponta dos dedos e palma. Cada sensor responde à pressão de aproximadamente 0,1 a 10 kg<sub>[1](#ref1)</sub>. No Usinainfo, o FSR402 sai por R$ 86,96 (pix/boleto)<sub>[2](#ref2)</sub>. Esses sensores são discretos e fáceis de fixar (ex.: cola ou fita) nas luvas.
+<div align="justify">
+&emsp;Foram adotados sensores tipo FSR 0,5″ (FSR402) para a ponta dos dedos e palma. Cada sensor responde à pressão de aproximadamente 0,1 a 10 kg<sub>[1](#ref1)</sub>. No Usinainfo, o FSR402 sai por R$ 86,96 (pix/boleto)<sub>[2](#ref2)</sub>. Esses sensores são discretos e fáceis de fixar (ex.: cola ou fita) nas luvas.
+</div>
 
 <div align="center">
+  
+  <sup>Figura X: Sensor de Força Resistivo FSR 0,5″ (FSR402)</sup>
+
   <img src="./assets/sensor.png" alt="Sensor FSR402" width="400"/>
-  <p><em>Figura 1: Sensor de Força Resistivo FSR 0,5″ (FSR402)</em></p>
+
+  <sub>Fonte: [Mercado Livre](https://www.mercadolivre.com.br/sensor-de-forca-resistivo-05-fsr402/up/MLBU1961599157?matt_tool=18956390&pdp_filters=item_id:MLB1381105134)</sub>
 </div>
 
 #### Módulo ESP32-C3 Mini
 
-Foi escolhida a placa ESP32-C3 Super Mini USB-C (16 pinos), que integra Wi-Fi e Bluetooth low-energy, suficiente para ler até 6 sensores analógicos por grupo. Cada módulo custa cerca de R$ 29,93 (pix) no Usinainfo<sub>[3](#ref3)</sub>. A placa possui saída USB-C para programação e saída de pinos preparados, facilitando conexão ao case. Duas unidades são necessárias (uma para cada luva/pulso), totalizando R$ 59,86.
+<div align="justify">
+&emsp;Foi escolhida a placa ESP32-C3 Super Mini USB-C (16 pinos), que integra Wi-Fi e Bluetooth low-energy, suficiente para ler até 6 sensores analógicos por grupo. Cada módulo custa cerca de R$ 29,93 (pix) no Usinainfo<sub>[3](#ref3)</sub>. A placa possui saída USB-C para programação e saída de pinos preparados, facilitando conexão ao case. Duas unidades são necessárias (uma para cada luva/pulso), totalizando R$ 59,86.
+</div>
 
 <div align="center">
+
+  <sup>Figura 2: Módulo ESP32-C3 Mini (placa de desenvolvimento)</sup>
+
   <img src="./assets/esp.png" alt="ESP32-C3 Mini" width="400"/>
-  <p><em>Figura 2: Módulo ESP32-C3 Mini (placa de desenvolvimento)</em></p>
+
+  <sub>Fonte: [AliExpress](https://pt.aliexpress.com/item/1005009014269977.html?src=google&snps=y&snpsid=1&retailTag=FullHosting&traffic_server_nav=true&src=google&albch=shopping&acnt=752-015-9270&isdl=y&slnk=&plac=&mtctp=&albbt=Google_7_shopping&aff_platform=google&aff_short_key=_oDeeeiG&&albagn=888888&&ds_e_adid=768548202651&ds_e_matchtype=search&ds_e_device=c&ds_e_network=g&ds_e_product_group_id=2489814656527&ds_e_product_id=pt1005009014269977&ds_e_product_merchant_id=5551326180&ds_e_product_country=BR&ds_e_product_language=pt&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=22874896035&albag=187250438041&isSmbAutoCall=false&needSmbHouyi=false&gad_campaignid=22874896035)</sub>
+  
 </div>
 
 #### Pilha CR2032 e Suporte
 
-Cada relógio-pulso será alimentado por 1 CR2032 (3 V). Sugere-se comprar em cartela de 5 unidades (exemplo Elgin, aproximadamente R$ 15,72)<sub>[4](#ref4)</sub>, ficando 2 usadas (restam sobras). Para fixar a pilha na placa, um suporte horizontal para CR2032 custa R$ 1,80 cada (vendido no site RMS Componentes<sub>[5](#ref5)</sub>). Portanto, 2 suportes saem R$ 3,60. Destaca-se que suportes com chave liga/desliga (ex. MakerHero) existem, mas o suporte básico é mais barato e ocupa menos espaço.
+<div align="justify">
+&emsp;Cada relógio-pulso será alimentado por 1 CR2032 (3 V). Sugere-se comprar em cartela de 5 unidades (exemplo Elgin, aproximadamente R$ 15,72)<sub>[4](#ref4)</sub>, ficando 2 usadas (restam sobras). Para fixar a pilha na placa, um suporte horizontal para CR2032 custa R$ 1,80 cada (vendido no site RMS Componentes<sub>[5](#ref5)</sub>). Portanto, 2 suportes saem R$ 3,60. Destaca-se que suportes com chave liga/desliga (ex. MakerHero) existem, mas o suporte básico é mais barato e ocupa menos espaço.
+</div>
 
 <div align="center">
+  <sup>Figura 3: Bateria CR2032 e suporte horizontal para fixação</sup>
+
   <img src="./assets/bateria.png" alt="Bateria CR2032 e suporte" width="400"/>
-  <p><em>Figura 3: Bateria CR2032 e suporte horizontal para fixação</em></p>
+  
+  <sub>Fonte: [Elétrico Suzuki](https://www.eletricasuzuki.com.br/kit-5-bateria-litio-3v-cr-2032-intelbras)</sub>
+
 </div>
 
 #### Fios Jumpers 4 Vias
 
-Utilizam-se cabos multiconectores (fêmea-macho) para unir os sensores ao microcontrolador. Como medida de custo, pode-se adquirir um kit de jumper (ex. 5 cabos 4‑vias com pinagem 2,54 mm) por cerca de R$ 10 a 15 ou kits maiores (25 peças por aproximadamente R$ 40). Na estimativa abaixo, foram considerados R$ 40 para suprir cabos extras e eventuais reposições. Não foi encontrado fornecedor nacional específico, mas MercadoLivre e lojas de componentes vendem esses fios genéricos com várias cores.
+<div align="justify">
+&emsp;Utilizam-se cabos multiconectores (fêmea-macho) para unir os sensores ao microcontrolador. Como medida de custo, pode-se adquirir um kit de jumper (ex. 5 cabos 4‑vias com pinagem 2,54 mm) por cerca de R$ 10 a 15 ou kits maiores (25 peças por aproximadamente R$ 40). Na estimativa abaixo, foram considerados R$ 40 para suprir cabos extras e eventuais reposições. Não foi encontrado fornecedor nacional específico, mas MercadoLivre e lojas de componentes vendem esses fios genéricos com várias cores.
+</div>
 
 <div align="center">
+  <sup>Figura X: Cabos jumper fêmea-macho de 4 vias</sup>
+
   <img src="./assets/jumper.png" alt="Cabos jumper" width="400"/>
-  <p><em>Figura 4: Cabos jumper fêmea-macho de 4 vias</em></p>
+
+  <sub>Fonte: [Amazon](https://www.amazon.com.br/CABO-WIRE-JUMPER-PROTOBOARD-F%C3%8AMEA-MACHO/dp/B0DV5PJ2H5/ref=asc_df_B0DV5PJ2H5?mcid=6e57a6cbac273d6b8b53b6c08024d4e6&hvadid=715067048070&hvpos=&hvnetw=g&hvrand=5972131869974402365&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9217442&hvtargid=pla-2421369361115&psc=1&language=pt_BR)</sub>
 </div>
 
 #### Velcro Adesivo
 
-Necessário para prender o módulo no pulso (como "pulseira") e organizar cabos. Uma fita autocolante de velcro (25 mm × 1 m) sai em torno de R$ 24,99<sub>[6](#ref6)</sub>. Exemplo: Fita Velfix autoadesiva 25 mm × 1 m (preto) por R$ 24,99 no Magalu. Cobre mais de um pulso e ainda sobra material para ajustes. Em todo caso, velcro pode ser comprado em outras larguras conforme necessidade (5 a 20 mm).
+<div align="justify">
+&emsp;Necessário para prender o módulo no pulso (como "pulseira") e organizar cabos. Uma fita autocolante de velcro (25 mm × 1 m) sai em torno de R$ 24,99<sub>[6](#ref6)</sub>. Exemplo: Fita Velfix autoadesiva 25 mm × 1 m (preto) por R$ 24,99 no Magalu. Cobre mais de um pulso e ainda sobra material para ajustes. Em todo caso, velcro pode ser comprado em outras larguras conforme necessidade (5 a 20 mm).
+</div>
 
 <div align="center">
+
+  <sup>Figura X: Fita velcro autoadesiva para fixação</sup>
+
   <img src="./assets/velcro.png" alt="Fita velcro" width="400"/>
-  <p><em>Figura 5: Fita velcro autoadesiva para fixação</em></p>
+  
+  <sub>Fonte: [Magazine Luiza](https://www.magazineluiza.com.br/busca/fita+fecho+de+contato/)</sub>
 </div>
 
 #### Luvas de Tecido (4 fios)
 
-Foram escolhidas luvas simples de algodão tricotado (pigmentadas ou não) para suportar os sensores. Um par sai muito barato: por exemplo, um kit de 3 pares custa R$ 22,66 (pix)<sub>[7](#ref7)</sub>, ou cerca de R$ 7,55 por par. Assim, dois pares (um por montagem) custam aproximadamente R$ 15,10. Na tabela foram utilizados R$ 15,10 (valor de 2 pares). Em geral essas luvas são flexíveis e permitem colar ou costurar os FSR na ponta dos dedos e palma.
+<div align="justify">
+&emsp;Foram escolhidas luvas simples de algodão tricotado (pigmentadas ou não) para suportar os sensores. Um par sai muito barato: por exemplo, um kit de 3 pares custa R$ 22,66 (pix)<sub>[7](#ref7)</sub>, ou cerca de R$ 7,55 por par. Assim, dois pares (um por montagem) custam aproximadamente R$ 15,10. Na tabela foram utilizados R$ 15,10 (valor de 2 pares). Em geral essas luvas são flexíveis e permitem colar ou costurar os FSR na ponta dos dedos e palma.
+</div>
 
 <div align="center">
+  <sup>Figura x: Luvas de algodão tricotado 4 fios</sup>
   <img src="./assets/luva.png" alt="Luvas de algodão" width="400"/>
-  <p><em>Figura 6: Luvas de algodão tricotado 4 fios</em></p>
+
+  <sub>Fonte: [Magazine Luiza](
+  https://www.magazineluiza.com.br/kit-3-pares-de-luva-cotton-preta-tricotada-4-fios-volk-ca36348-luva-algodao-frio-flexivel-confortavel-respiraveis-oem/p/gfkf2dd279/pi/lvpo/?seller_id=mrvendasonline)
 </div>
 
 ---
 
 #### Resumo de Custos
 
-Em resumo, usando os menores preços encontrados, o custo estimado por par de luvas é: **R$ 1.222,79**. A Tabela 1 abaixo detalha cada item, quantidade, preços unitários e links. Observações de qualidade/prazo: sensores FSR são precisos apenas para detectar pressão qualitativamente<sub>[1](#ref1)</sub> (não fornecem leitura exata de força), mas servem bem a protótipos. Os prazos variam por fornecedor (lojas locais como Usinainfo entregam em dias; compras via ML/AliExpress podem demorar semanas). Opções de entrega grátis aparecem em alguns anúncios (veja tabela).
+<div align="justify">
+&emsp;Em resumo, usando os menores preços encontrados, o custo estimado por par de luvas é: **R$ 1.222,79**. A Tabela 1 abaixo detalha cada item, quantidade, preços unitários e links. Observações de qualidade/prazo: sensores FSR são precisos apenas para detectar pressão qualitativamente<sub>[1](#ref1)</sub> (não fornecem leitura exata de força), mas servem bem a protótipos. Os prazos variam por fornecedor (lojas locais como Usinainfo entregam em dias; compras via ML/AliExpress podem demorar semanas). Opções de entrega grátis aparecem em alguns anúncios (veja tabela).
+</div>
 
 ##### Tabela 1: Lista de Componentes e Custos
 
@@ -85,28 +126,33 @@ Em resumo, usando os menores preços encontrados, o custo estimado por par de lu
 | Cabos jumper 4 vias | — | ~10,00 (unid.) | ~40,00 | Kit genérico fêmea-macho | MercadoLivre (vários) |
 | Fita velcro autoadesiva (25×1000 mm) | 1 | 24,99 | 24,99 | [Velcro 25×1000mm – Magalu]<sub>[6](#ref6)</sub> | Magazine Luiza (Velfix) |
 | Case protetor (ABS ou similar) | 1 | 20,00 (est.) | 20,00 | — | Eletrônica genérica |
-| Luva tricotada 4 fios (par) | 2 | 7,55 (par) | 15,10 | [Kit 3 pares luva 4 fios – Magalu]<sub>[7](#ref7)</sub> | Magazine Luiza (via MR Vendas) |
+| Luva tricotada 4 fios (par) | 2 | 15,10 | 15,10 | [Kit 3 pares luva 4 fios – Magalu]<sub>[7](#ref7)</sub> | Magazine Luiza (via MR Vendas) |
 | **Total estimado (por par de luvas)** | — | — | **1.222,79** | | |
 
 
 ### 5.2. **Análise de Custos Tecnológicos**
 
-O desenvolvimento de uma IDE sensorial para reabilitação motora demanda não apenas componentes físicos, mas uma **infraestrutura tecnológica robusta e escalável**. Esta seção detalha os investimentos necessários em servidores, banco de dados, domínio e ferramentas de software que sustentarão o sistema durante os três primeiros meses de operação — período crítico para validação do MVP (Produto Mínimo Viável) e testes com usuários reais.
+<div align="justify">
+&emsp;O desenvolvimento de uma IDE sensorial para reabilitação motora demanda não apenas componentes físicos, mas uma **infraestrutura tecnológica robusta e escalável**. Esta seção detalha os investimentos necessários em servidores, banco de dados, domínio e ferramentas de software que sustentarão o sistema durante os três primeiros meses de operação — período crítico para validação do MVP (Produto Mínimo Viável) e testes com usuários reais.
 
-A estratégia adotada prioriza **serviços em nuvem de baixo custo** e **ferramentas com camadas gratuitas**, permitindo que o projeto acadêmico mantenha custos controlados sem comprometer a qualidade técnica ou a experiência do usuário. À medida que o sistema demonstrar viabilidade e atrair mais usuários, os custos poderão ser reavaliados e escalados de forma gradual.
+&emsp;A estratégia adotada prioriza **serviços em nuvem de baixo custo** e **ferramentas com camadas gratuitas**, permitindo que o projeto acadêmico mantenha custos controlados sem comprometer a qualidade técnica ou a experiência do usuário. À medida que o sistema demonstrar viabilidade e atrair mais usuários, os custos poderão ser reavaliados e escalados de forma gradual.
+</div>
 
 #### **Infraestrutura em Nuvem e Hospedagem**
 
-Para hospedar a API REST que processa os dados sensoriais das luvas e gerencia a comunicação com o frontend, optou-se por plataformas como **Railway** ou **Render**. Essas soluções oferecem deploy simplificado, escalabilidade automática e integração com Git, facilitando atualizações contínuas durante o desenvolvimento. O custo estimado é de **R$ 40,00 mensais**, totalizando **R$ 120,00** no trimestre inicial.
+<div align="justify">
+&emsp;Para hospedar a API REST que processa os dados sensoriais das luvas e gerencia a comunicação com o frontend, optou-se por plataformas como **Railway** ou **Render**. Essas soluções oferecem deploy simplificado, escalabilidade automática e integração com Git, facilitando atualizações contínuas durante o desenvolvimento. O custo estimado é de **R$ 40,00 mensais**, totalizando **R$ 120,00** no trimestre inicial.
 
 O **banco de dados PostgreSQL** será hospedado no **Neon.tech** ou Railway, serviços especializados que fornecem backups automáticos, alta disponibilidade e recursos de análise. Com um custo de **R$ 50,00 por mês** (R$ 150,00 no total), essa escolha garante que os dados dos exercícios, métricas de desempenho e histórico dos pacientes sejam armazenados com segurança e acessados rapidamente.
-
+</div>
 
 ### 5.3. **Custos de Desenvolvimento Humano**
 
-O coração do projeto está no trabalho da equipe multidisciplinar de **sete desenvolvedores estudantes do Inteli**, que combinarão conhecimentos em engenharia de software, design de interfaces, sistemas embarcados e análise de dados. Cada integrante dedicará **100 horas** ao longo de dez semanas, trabalhando de forma integrada para criar uma solução completa e funcional.
+<div align="justify">
+&emsp;O coração do projeto está no trabalho da equipe multidisciplinar de **sete desenvolvedores estudantes do Inteli**, que combinarão conhecimentos em engenharia de software, design de interfaces, sistemas embarcados e análise de dados. Cada integrante dedicará **100 horas** ao longo de dez semanas, trabalhando de forma integrada para criar uma solução completa e funcional.
 
-O valor-hora foi estimado em **R$ 30,00**, considerando a natureza acadêmica do projeto e a formação técnica avançada dos participantes. Esse investimento totaliza **R$ 21.000,00**, representando a maior parcela do orçamento e refletindo a complexidade do desenvolvimento de uma IDE sensorial com integração hardware-software.
+&emsp;O valor-hora foi estimado em **R$ 30,00**, considerando a natureza acadêmica do projeto e a formação técnica avançada dos participantes. Esse investimento totaliza **R$ 21.000,00**, representando a maior parcela do orçamento e refletindo a complexidade do desenvolvimento de uma IDE sensorial com integração hardware-software.
+</div>
 
 | **Descrição** | **Quantidade** | **Valor Hora (R$)** | **Custo Total (R$)** |
 |----------------|:--------------:|--------------------:|---------------------:|
@@ -115,8 +161,9 @@ O valor-hora foi estimado em **R$ 30,00**, considerando a natureza acadêmica do
 ---
 
 ### **Resumo Geral dos Custos**
-
-Consolidando todas as frentes de investimento, o projeto apresenta um orçamento equilibrado entre **desenvolvimento humano, infraestrutura tecnológica e hardware físico**. A maior parte dos recursos é direcionada ao time de desenvolvimento, refletindo a natureza inovadora e customizada da solução proposta.
+<div align="justify">
+&emsp;Consolidando todas as frentes de investimento, o projeto apresenta um orçamento equilibrado entre **desenvolvimento humano, infraestrutura tecnológica e hardware físico**. A maior parte dos recursos é direcionada ao time de desenvolvimento, refletindo a natureza inovadora e customizada da solução proposta.
+</div>
 
 | **Categoria** | **Descrição** | **Custo (R$)** |
 |----------------|----------------|----------------:|
@@ -125,15 +172,19 @@ Consolidando todas as frentes de investimento, o projeto apresenta um orçamento
 | **Hardware (luvas sensoriais)** | Componentes físicos (FSR, ESP32 etc.) | **1.222,79** |
 | **Total estimado** | — | **22.492,79** |
 
-Esse investimento inicial de **R$ 22.562,79** representa o capital necessário para desenvolver, testar e validar a solução ao longo de três meses. É importante ressaltar que se trata de um **projeto de pesquisa aplicada**, cujo objetivo primário é demonstrar viabilidade técnica e clínica, e não gerar receita imediata.
+<div align="justify">
+&emsp;Esse investimento inicial de **R$ 22.492,79** representa o capital necessário para desenvolver, testar e validar a solução ao longo de três meses. É importante ressaltar que se trata de um **projeto de pesquisa aplicada**, cujo objetivo primário é demonstrar viabilidade técnica e clínica, e não gerar receita imediata.
+</div>
 
 ---
 
 ### **Projeção Anual e Sustentabilidade Financeira**
 
-Por se tratar de um **projeto acadêmico vinculado ao Inteli e à FMUSP**, não há expectativa de receita no primeiro ano de operação. O foco está em construir uma prova de conceito robusta, coletar dados clínicos e publicar resultados que possam contribuir para o avanço da reabilitação motora assistida por tecnologia.
+<div align="justify">
+&emsp;Por se tratar de um **projeto acadêmico vinculado ao Inteli e à FMUSP**, não há expectativa de receita no primeiro ano de operação. O foco está em construir uma prova de conceito robusta, coletar dados clínicos e publicar resultados que possam contribuir para o avanço da reabilitação motora assistida por tecnologia.
+</div>
 
-**Investimento total projetado no 1º ano: R$ 22.562,79**
+**Investimento total projetado no 1º ano: R$ 22.492,79**
 
 Esse valor será alocado da seguinte forma:
 - **93,1%** em desenvolvimento humano (expertise técnica)
@@ -142,9 +193,11 @@ Esse valor será alocado da seguinte forma:
 
 #### **Planejamento para Escalabilidade e Comercialização**
 
-Caso os resultados dos testes clínicos sejam positivos e haja interesse de instituições de saúde em adotar a tecnologia, o projeto poderá evoluir para uma **fase de produção em escala e comercialização**. Nesse cenário, os custos aumentarão, mas serão compensados por receitas provenientes de licenciamento, venda de dispositivos ou parcerias institucionais.
+<div align="justify">
+&emsp;Caso os resultados dos testes clínicos sejam positivos e haja interesse de instituições de saúde em adotar a tecnologia, o projeto poderá evoluir para uma **fase de produção em escala e comercialização**. Nesse cenário, os custos aumentarão, mas serão compensados por receitas provenientes de licenciamento, venda de dispositivos ou parcerias institucionais.
 
 A tabela abaixo apresenta uma projeção conservadora dos custos operacionais a partir do **segundo ano**, considerando um modelo de negócio sustentável:
+</div>
 
 | **Categoria** | **Custo mensal (R$)** | **Custo anual (R$)** | **Observações** |
 |----------------|----------------------:|----------------------:|----------------|
@@ -156,9 +209,11 @@ A tabela abaixo apresenta uma projeção conservadora dos custos operacionais a 
 
 #### **Formação do Preço de Assinatura (Modelo SaaS)**
 
-Para garantir a sustentabilidade financeira do projeto, é necessário calcular o preço de assinatura mensal da plataforma. A lógica de precificação parte do princípio de **quanto a empresa precisa receber** (custos + margem de lucro) e então calcula o preço de venda que, após o pagamento dos impostos, resulta nesse valor líquido desejado.
+<div align="justify">
+&emsp;Para garantir a sustentabilidade financeira do projeto, é necessário calcular o preço de assinatura mensal da plataforma. A lógica de precificação parte do princípio de **quanto a empresa precisa receber** (custos + margem de lucro) e então calcula o preço de venda que, após o pagamento dos impostos, resulta nesse valor líquido desejado.
 
 Considerando uma meta de **120 assinaturas ativas** (clínicas e profissionais de saúde), o cálculo segue os seguintes passos:
+</div>
 
 **Passo 1: Determinar o custo operacional por assinatura**
 - Custo operacional anual: R$ 86.640,00
@@ -172,7 +227,9 @@ Considerando uma meta de **120 assinaturas ativas** (clínicas e profissionais d
 
 **Passo 3: Calcular o preço de venda considerando impostos**
 
-Para que a empresa receba R$ 84,24 após pagar 27% de impostos (PIS 1,65% + COFINS 7,6% + ISS 5% + Simples 12,75%), o preço de venda deve ser calculado pela fórmula:
+<div align="justify">
+&emsp;Para que a empresa receba R$ 84,24 após pagar 27% de impostos (PIS 1,65% + COFINS 7,6% + ISS 5% + Simples 12,75%), o preço de venda deve ser calculado pela fórmula:
+</div>
 
 **Preço de venda = Valor líquido necessário ÷ (1 - alíquota de impostos)**
 
@@ -200,18 +257,24 @@ Para que a empresa receba R$ 84,24 após pagar 27% de impostos (PIS 1,65% + COFI
 - Custos operacionais: **R$ 86.640,00**
 - **Lucro líquido anual: R$ 34.668,48**
 
-Este modelo de precificação garante **cobertura total dos custos operacionais**, **margem de lucro de 40% sobre os custos** para reinvestimento em melhorias e **conformidade com obrigações fiscais**.
+<div align="justify">
+&emsp;Este modelo de precificação garante **cobertura total dos custos operacionais**, **margem de lucro de 40% sobre os custos** para reinvestimento em melhorias e **conformidade com obrigações fiscais**.
+</div>
 
 ---
 
-É importante destacar que, com a **entrada de receitas** a partir do segundo ano, esses custos deixam de ser apenas investimento e passam a integrar o **custo operacional** de um produto consolidado no mercado. Possíveis fontes de receita incluem:
+<div align="justify">
+&emsp;É importante destacar que, com a **entrada de receitas** a partir do segundo ano, esses custos deixam de ser apenas investimento e passam a integrar o **custo operacional** de um produto consolidado no mercado. Possíveis fontes de receita incluem:
+</div>
 
 - **Venda direta de kits de luvas sensoriais** para clínicas e hospitais
 - **Assinatura mensal da plataforma** (modelo SaaS) para terapeutas
 - **Parcerias com planos de saúde** para reembolso de tratamentos
 - **Licenciamento da tecnologia** para fabricantes de dispositivos médicos
 
-Dessa forma, o projeto **equilibra rigor acadêmico com visão de mercado**, garantindo que a solução desenvolvida tenha potencial de impacto real na vida de pacientes e profissionais de saúde.
+<div align="justify">
+&emsp;Dessa forma, o projeto **equilibra rigor acadêmico com visão de mercado**, garantindo que a solução desenvolvida tenha potencial de impacto real na vida de pacientes e profissionais de saúde.
+</div>
 
 #### Referências
 

@@ -2,7 +2,7 @@
 
 ## Introdução
 
-Este documento tem como finalidade apresentar a arquitetura completa do sistema RehabSense, especificando detalhadamente os componentes de hardware e software que compõem a solução. A documentação oferece uma visão técnica abrangente da integração entre dispositivos computacionais, sensores e interfaces de comunicação, demonstrando como estes elementos trabalham em conjunto para viabilizar a funcionalidade do sistema. A apresentação é estruturada de forma didática, combinando diagramas visuais e descrições técnicas para facilitar a compreensão da arquitetura proposta e suas respectivas implementações.
+&emsp;Este documento tem como finalidade apresentar a arquitetura completa do sistema RehabSense, especificando detalhadamente os componentes de hardware e software que compõem a solução. A documentação oferece uma visão da integração entre dispositivos computacionais, sensores e interfaces de comunicação, demonstrando como estes elementos trabalham em conjunto para viabilizar a funcionalidade do sistema.
 
 ## (1) Diagrama de Blocos do Hardware
 
@@ -34,7 +34,7 @@ Este documento tem como finalidade apresentar a arquitetura completa do sistema 
 #### 1.1 ESP32-C3-SUPER-MINI (Sistema Embarcado - Módulo tipo Relógio)
 **Funções principais:**
 - Aquisição de dados dos sensores de pressão através de pinos ADC (Conversor Analógico-Digital)
-- Processamento inicial dos sinais analógicos (filtragem, normalização)
+- Processamento inicial dos sinais analógicos (filtragem e normalização)
 - Gerenciamento do consumo de energia para maximizar vida útil da bateria
 - Transmissão dos dados capturados via Bluetooth Low Energy
 - Coordenação temporal das leituras dos 12 sensores FSR (6 por luva)
@@ -54,7 +54,7 @@ Este documento tem como finalidade apresentar a arquitetura completa do sistema 
 - **Gerenciador de energia**: Alterna entre modos ativo e sleep profundo para otimizar consumo da bateria CR2032
 - **Buffer circular**: Armazena leituras temporariamente caso a conexão BLE seja interrompida, permitindo sincronização posterior
 
-#### 1.2 Dispositivo Computacional Externo (Smartphone/Tablet/Computador)
+#### 1.2 Dispositivo Computacional Externo (IDE para o terapeuta)
 
 <br>
 <div align="center">
@@ -83,7 +83,7 @@ Este documento tem como finalidade apresentar a arquitetura completa do sistema 
 **Funcionalidades dos componentes:**
 - **Cliente BLE**: Estabelece conexão com o ESP32, recebe stream de dados dos sensores e gerencia reconexões automáticas
 - **Motor de processamento**: Analisa padrões temporais e espaciais de pressão para identificar gestos de leitura, toques e interações
-- **Interface de usuário**: Apresenta feedback visual/tátil das interações capturadas e configurações do sistema
+- **Interface de usuário**: Apresenta feedback visual das interações capturadas e configurações do sistema
 - **Sistema de armazenamento**: Persiste dados de sessões de uso, sincroniza com backend para análises e machine learning
 
 ### (1.b) Dispositivos de Entrada (Sensores)

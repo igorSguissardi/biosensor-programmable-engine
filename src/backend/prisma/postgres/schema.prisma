@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../node_modules/.prisma-postgres" // isolado
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  THERAPIST
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  PRESENT
+  ABSENT
+  PENDING
+}
+
+enum SessionStatus {
+  CREATED
+  RUNNING
+  COMPLETED
+  CANCELLED
+}
+
+enum ConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  DEGRADED
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  role           Role     @default(THERAPIST)
+  specialty      String?
+  registryNumber String?
+  phone          String?
+  avatarUrl      String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  patients       Patient[]
+  appointments   Appointment[]
+  sessions       Session[]
+  therapyPlans         TherapyPlan[]
+  sessionObservations  SessionObservation[]
+}
+
+model Patient {
+  id                String        @id @default(uuid())
+  fullName          String
+  birthDate         DateTime?
+  cpf               String?       @unique
+  email             String?
+  phone             String?
+  address           String?
+  occupation        String?
+  workActivities    String?
+  dailyActivities   String?
+  medicalConditions String?
+  notes             String?
+  createdByUserId   String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  createdBy         User      @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  appointments      Appointment[]
+  sessions          Session[]
+  plans             TherapyPlan[]
+}
+
+model Appointment {
+  id           String   @id @default(uuid())
+  patientId    String
+  therapistId  String
+  date         DateTime
+  durationMin  Int
+  type         String
+  status       AppointmentStatus @default(SCHEDULED)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patient      Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  therapist    User     @relation(fields: [therapistId], references: [id], onDelete: SetNull)
+  session      Session?
+}
+
+model ExerciseDef {
+  id                 String        @id @default(uuid())
+  name               String
+  grip               String
+  description        String
+  defaultForcePct    Int?
+  defaultDurationSec Int?
+  defaultRepetitions Int?
+  isActive           Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+
+  planItems          TherapyPlanItem[]
+  sessionExercises   SessionExercise[]
+}
+
+model TherapyPlan {
+  id          String          @id @default(uuid())
+  patientId   String
+  therapistId String
+  title       String
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  patient     Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  therapist   User             @relation(fields: [therapistId], references: [id], onDelete: SetNull)
+  items       TherapyPlanItem[]
+  sessions    Session[]
+}
+
+model TherapyPlanItem {
+  id               String   @id @default(uuid())
+  planId           String
+  exerciseDefId    String
+  order            Int
+  targetForcePct   Int
+  durationSec      Int
+  repetitions      Int
+  notes            String?
+
+  plan             TherapyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  exerciseDef      ExerciseDef @relation(fields: [exerciseDefId], references: [id], onDelete: SetNull)
+}
+
+model Session {
+  id               String        @id @default(uuid())
+  patientId        String
+  therapistId      String
+  planId           String?
+  appointmentId    String?       @unique
+  status           SessionStatus   @default(CREATED)
+  startedAt        DateTime?
+  endedAt          DateTime?
+  successRatePct   Int?
+  totalDurationSec Int?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  
+
+  patient          Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  therapist        User          @relation(fields: [therapistId], references: [id], onDelete: SetNull)
+  plan             TherapyPlan?  @relation(fields: [planId], references: [id])
+  appointment      Appointment?  @relation(fields: [appointmentId], references: [id])
+  exercises        SessionExercise[]
+  observations     SessionObservation[]
+}
+
+model SessionExercise {
+  id                 String   @id @default(uuid())
+  sessionId          String
+  exerciseDefId      String
+  order              Int
+  targetForcePct     Int
+  durationSec        Int
+  repetitionsPlanned Int
+  repetitionsDone    Int      @default(0)
+  avgForcePct        Int?
+  successRatePct     Int?
+  notes              String?
+
+  session            Session     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseDef        ExerciseDef @relation(fields: [exerciseDefId], references: [id], onDelete: SetNull)
+}
+
+model SessionObservation {
+  id        String   @id @default(uuid())
+  sessionId String
+  authorId  String
+  text      String
+  createdAt DateTime @default(now())
+
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  author    User    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+}
+
+model Device {
+  id               String           @id @default(uuid())
+  name             String
+  serial           String           @unique
+  firmwareVersion  String?
+  connectionStatus ConnectionStatus @default(DISCONNECTED)
+  batteryPercent   Int?
+  signalQuality    Int?
+  lastSyncAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  sensors          Sensor[]
+}
+
+model Sensor {
+  id         String     @id @default(uuid())
+  deviceId   String
+  type       String
+  label      String
+  isHealthy  Boolean    @default(true)
+  healthPct  Int?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  device     Device     @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}

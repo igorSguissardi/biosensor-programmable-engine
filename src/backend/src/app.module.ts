@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { UsersModule } from './users/users.module';
+import { PatientsModule } from './patients/patients.module';
+import { AppointmentsModule } from './appointments/appointments.module';
+import { ExercisesModule } from './exercises/exercises.module';
+import { PlansModule } from './plans/plans.module';
+import { SessionsModule } from './sessions/sessions.module';
+import { DevicesModule } from './devices/devices.module';
+import { TelemetryModule } from './telemetry/telemetry.module';
+import { ReportsModule } from './reports/reports.module';
+import { FilesModule } from './files/files.module';
+
+@Module({
+  imports: [UsersModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}

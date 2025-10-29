@@ -1,12 +1,12 @@
-generator client {
+generator client_mongo {
   provider = "prisma-client-js"
-  output   = "../../node_modules/.prisma-mongo" // isolado
+  output   = "../../node_modules/.prisma-mongo"
 }
-
 datasource db {
   provider = "mongodb"
   url      = env("MONGO_URL")
 }
+
 
 model SessionReading {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId

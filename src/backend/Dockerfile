@@ -1,22 +1,36 @@
-FROM node:20 AS builder
+# Build stage
+FROM node:20-alpine AS builder
+
 WORKDIR /app
 
 COPY package*.json ./
+
 RUN npm ci
 
+COPY prisma ./prisma
+
+RUN npx prisma generate --schema=prisma/postgres/schema.prisma
+RUN npx prisma generate --schema=prisma/mongo/schema.prisma
+
 COPY . .
-RUN npm run db:gen:pg && npm run db:gen:mongo
 
 RUN npm run build
 
-FROM node:20-slim AS runner
-WORKDIR /app
-ENV NODE_ENV=production
+FROM node:20-alpine AS production
 
-COPY --from=builder /app/dist ./dist
+WORKDIR /app
+
 COPY package*.json ./
 
-RUN npm ci --omit=dev
+RUN npm ci --only=production && npm cache clean --force
+
+COPY prisma ./prisma
+
+RUN npx prisma generate --schema=prisma/postgres/schema.prisma
+RUN npx prisma generate --schema=prisma/mongo/schema.prisma
+
+COPY --from=builder /app/dist ./dist
 
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+
+CMD ["npm", "run", "start:prod"]

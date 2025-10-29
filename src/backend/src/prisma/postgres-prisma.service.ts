@@ -1,5 +1,4 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-// ajuste o caminho conforme o seu output do Prisma Postgres:
 import { PrismaClient } from '../../node_modules/.prisma-postgres';
 
 @Injectable()

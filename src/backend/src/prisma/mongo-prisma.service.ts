@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-// ajuste o caminho conforme o seu output do Prisma Mongo:
 import { PrismaClient } from '../../node_modules/.prisma-mongo';
+
 
 @Injectable()
 export class MongoPrismaService extends PrismaClient

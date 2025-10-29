@@ -337,7 +337,6 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          borderBottom: "1px solid #A0A0A0",
           padding: "10px",
         }}
       >

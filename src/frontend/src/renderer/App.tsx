@@ -12,12 +12,14 @@ import Sessoes from './pages/Sessoes';
 import ResumoSessao from './pages/ResumoSessao';
 import ConfiguracoesLuva from './pages/ConfiguracoesLuva';
 import Perfil from './pages/Perfil';
+import BluetoothTest from './components/BluetoothComponent';
 
 function App() {
   return (
    <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/" element={<BluetoothTest />} />
 
       <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />

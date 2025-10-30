@@ -14,19 +14,19 @@
 
 ## Resumo
 
-&emsp;A reabilitação da função manual enfrenta a falta de ferramentas acessíveis e personalizáveis para o monitoramento objetivo de pacientes. As soluções existentes são frequentemente caras, rígidas e limitam os terapeutas a atividades predefinidas, falhando em fornecer métricas de desempenho detalhadas, como a força de preensão. Este artigo apresenta o RehabSense, uma plataforma desenvolvida para abordar essa lacuna ao integrar dispositivos sensoriais, como luvas inteligentes, com um Ambiente de Desenvolvimento Integrado (IDE) programável. O sistema capacita terapeutas ocupacionais e fisioterapeutas a projetar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Ao capturar dados em tempo real de força e pressão, o RehabSense fornece feedback quantitativo e baseado em evidências, possibilitando terapia personalizada e avaliação objetiva do progresso. A solução proposta visa oferecer uma alternativa de baixo custo, flexível e centrada no usuário, transformando o processo de reabilitação.
+&emsp;A reabilitação de exercícios manuais enfrenta a falta de ferramentas acessíveis e personalizáveis para o monitoramento objetivo de pacientes. As soluções existentes são frequentemente caras, rígidas e limitam os terapeutas a atividades predefinidas, falhando em fornecer métricas de desempenho detalhadas, como a força de preensão. Este artigo apresenta o RehabSense, uma plataforma desenvolvida para abordar essa lacuna ao integrar dispositivos sensoriais, como luvas inteligentes, com um Ambiente de Desenvolvimento Integrado (IDE) programável. O sistema capacita terapeutas ocupacionais e fisioterapeutas a projetar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Ao capturar dados em tempo real de força e pressão, o RehabSense fornece feedback quantitativo e baseado em evidências, possibilitando terapia personalizada e avaliação objetiva do progresso. A solução proposta visa oferecer uma alternativa de baixo custo, flexível e centrada no usuário, transformando o processo de reabilitação.
 
 **Palavras-chave:** Reabilitação Manual, IDE Programável, Dispositivos Sensoriais, Padrões de Preensão Manual, Terapia Ocupacional.
 
 ## 1. Introdução
 
-\[Esta seção deve fornecer a **fundamentação teórica** e o **contexto do problema**. Comece apresentando o tema geral e sua relevância (ex: "A área de X tem crescido exponencialmente...").\]
+&emsp;A reabilitação da capacidade manual é uma área crítica da medicina física e reabilitação, com impacto direto na qualidade de vida e independência funcional de pacientes com déficits motores decorrentes de condições neurológicas, ortopédicas ou traumáticas. A integração de tecnologias digitais que possibilitem tanto a quantificação objetiva quanto a interpretação clínica contextualizada permanece como um desafio significativo na prática clínica contemporânea.
 
-\[Em seguida, defina claramente o problema específico que seu projeto irá abordar. Qual é a "dor" ou a lacuna que você identificou? (Contexto do Problema)\]
+&emsp;O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect), o MusicGlove (Flint Rehab) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares a mais de dez mil dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se majoritariamente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência de importação, pela escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas (NEOFECT, 2023; FLINT REHAB, 2023; RUISHI HEALTHCARE, 2024).
 
-\[Apresente os objetivos do trabalho. O que você espera alcançar? (ex: "Este trabalho tem como objetivo desenvolver um protótipo para...") (Critério 1b)\]
+&emsp;Este trabalho tem como objetivo desenvolver o RehabSense, uma plataforma que integra dispositivos sensoriais vestíveis (luvas inteligentes equipadas com sensores de pressão FSR 402) a uma Interface de Desenvolvimento Integrado (IDE) programável, especificamente projetada para capacitar profissionais de saúde a criar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Os objetivos específicos compreendem: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 12 sensores FSR para captura de dados de força e pressão em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE) garantindo confiabilidade e baixo consumo energético; (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados possibilitando registro da evolução clínica, visualização de métricas de desempenho e geração de relatórios de progresso.
 
-\[Finalize a introdução descrevendo brevemente a estrutura do restante deste documento (ex: "A Seção 2 apresenta os trabalhos relacionados...").\]
+&emsp;Este artigo está estruturado da seguinte forma: a Seção 2 apresenta os materiais e métodos empregados no desenvolvimento da plataforma RehabSense, detalhando as tecnologias, hardware, software e procedimentos metodológicos; a Seção 3 discute trabalhos relacionados e soluções comerciais existentes, identificando suas limitações e posicionando as contribuições diferenciais deste projeto; a Seção 4 apresentará os resultados obtidos e sua discussão (a ser desenvolvida nas próximas sprints); e a Seção 5 sintetizará as conclusões e perspectivas de trabalhos futuros.
 
 ## 2. Materiais e Métodos (ou Proposta Metodológica)
 
@@ -106,13 +106,8 @@
 
 ## Referências
 
-\[Liste aqui **todas** as fontes citadas nas Seções 1 e 2. A formatação deve seguir o padrão ABNT NBR 6023/2018. (Critério 4a, 4b, 4c)\]
+FLINT REHAB. MusicGlove – Hand Therapy Device for Stroke Recovery. Irvine, CA, 2023. Disponível em: https://www.flintrehab.com/product/musicglove-clinic. Acesso em: 30 out. 2025.
 
-\[**Exemplo (Artigo de Periódico):**\]
-\[SOBRENOME, N.; SOBRENOME, N. Título do artigo: subtítulo. **Nome do Periódico (em negrito)**, Cidade, v. X, n. Y, p. 10-20, mês. ano. DOI (se houver).\]
+NEOFECT. RAPAEL Smart Glove – Product Brochure. Seul: Neofect Inc., 2023. Disponível em: https://content.neofect.com/en/wp-content/uploads/2016/03/RAPAEL-GLOVE-Brochure_Eng.pdf. Acesso em: 30 out. 2025.
 
-\[**Exemplo (Trabalho de Conferência):**\]
-\[SOBRENOME, N. Título do trabalho apresentado. *In:* NOME DA CONFERÊNCIA (ex: CONGRESSO DA SOCIEDADE BRASILEIRA DE COMPUTAÇÃO), 30., 2022, Cidade. **Anais \[...\] (em negrito)**. Porto Alegre: SBC, 2022. p. 1-10.\]
-
-\[**Exemplo (Recurso Online):**\]
-\[AUTOR OU ORGANIZAÇÃO. *Título da página ou documento*. \[S.l.\]: \[s.n.\], ano. Disponível em: <URL completo>. Acesso em: dia mês. ano.\]
+RUISHI HEALTHCARE. RAPAEL Smart Glove – Neofect Smart Glove for Hand Rehabilitation. Shenzhen, 2024. Disponível em: https://www.ruishihealthcare.com/a/product/RehabilitationTreatmentModalities/StrokeRehabilitation/RAPAEL-Smart-Glove-Neofect-Smart-Glove-fo.html. Acesso em: 30 out. 2025.

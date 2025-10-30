@@ -12,9 +12,10 @@ import { TelemetryModule } from './telemetry/telemetry.module';
 import { ReportsModule } from './reports/reports.module';
 import { FilesModule } from './files/files.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
-  imports: [UsersModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule],
+  imports: [UsersModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule, HealthModule],
   controllers: [AppController],
   providers: [AppService],
 })

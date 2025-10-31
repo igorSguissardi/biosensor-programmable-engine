@@ -1,9 +1,10 @@
-import { Controller, Get } from '@nestjs/common';
-import { Transport } from '@nestjs/microservices';
+import { Controller, Get, Logger } from '@nestjs/common';
 import {
   HealthCheckService,
   HealthCheck,
-  MicroserviceHealthIndicator,
+  HttpHealthIndicator, // 1. Vamos usar para o 'live'
+  MemoryHealthIndicator, // 2. Adicionado para memória
+  DiskHealthIndicator,
   PrismaHealthIndicator, // 1. Indicador para o Prisma (PostgreSQL)
 } from '@nestjs/terminus';
 
@@ -12,43 +13,97 @@ import { MongoPrismaService } from '../prisma/mongo-prisma.service';
 
 @Controller('health')
 export class HealthController {
+  // Logger que você já adicionou, perfeito!
+  private readonly logger = new Logger(HealthController.name);
+
   constructor(
     private health: HealthCheckService,
     private prismaIndicator: PrismaHealthIndicator,
-    private microserviceIndicator: MicroserviceHealthIndicator,
-
-    // 2. Injete seus DOIS serviços Prisma
+    private http: HttpHealthIndicator,
+    private memory: MemoryHealthIndicator,
+    private disk: DiskHealthIndicator,
     private postgresService: PostgresPrismaService,
     private mongoService: MongoPrismaService,
   ) {}
 
-  @Get()
+  /**
+   * LIVENESS PROBE
+   * ...
+   */
+  @Get('live') // Nova rota: /health/live
   @HealthCheck()
-  check() {
-    return this.health.check([
-      // Verificação 1: PostgreSQL via Prisma
-      () =>
-        this.prismaIndicator.pingCheck(
-          'postgres-database', // Chave da verificação
-          this.postgresService as any,// O serviço a ser testado
-        ),
+  async checkLiveness() {
+    // 1. Método agora é 'async'
+    this.logger.log('Iniciando health check de "Vida" (Liveness)...');
+    try {
+      // 2. 'await' para esperar o resultado
+      const result = await this.health.check([
+        () => this.http.pingCheck('nestjs-docs', 'https://docs.nestjs.com'),
+      ]);
 
-      // Verificação 2: MongoDB via Prisma
-      () =>
-        this.prismaIndicator.pingCheck(
-          'mongo-database', // Chave da verificação
-          this.mongoService as any,// O serviço a ser testado
-        ),
+      this.logger.log('Check de "Vida" (Liveness) concluído com SUCESSO.');
+      return result;
+    } catch (error) {
+      this.logger.error('Check de "Vida" (Liveness) FALHOU.', error);
+      // 3. Re-jogar o erro é CRUCIAL
+      throw error;
+    }
+  }
 
-      // Verificação 3: Redis (conforme documento)
-      () =>
-        this.microserviceIndicator.pingCheck('redis-cache', {
-          transport: Transport.REDIS,
-          options: {
-            host: process.env.REDIS_HOST || 'localhost',
-            port: parseInt(process.env.REDIS_PORT, 10) || 6379,
-          },
-      }),
-    ]);
+  /**
+   * READINESS PROBE
+   * ...
+   */
+  @Get('ready') // Nova rota: /health/ready
+  @HealthCheck()
+  // 1. Método agora é 'async'
+  async checkReadiness() {
+    // 2. Adicionado log de início
+    this.logger.log('Iniciando health check de "Prontidão" (Readiness)...');
+
+    // 3. Adicionado bloco try...catch
+    try {
+      // 4. 'await' para esperar o resultado
+      const result = await this.health.check([
+        // 1. Verificação do PostgreSQL
+        () =>
+          this.prismaIndicator.pingCheck(
+            'postgres-database',
+            this.postgresService as any,
+          ),
+
+        // 2. Verificação do MongoDB
+        () =>
+          this.prismaIndicator.pingCheck(
+            'mongo-database',
+            this.mongoService as any,
+          ),
+
+        // 3. Verificação de Memória (Heap)
+        () => this.memory.checkHeap('memory_heap', 150 * 1024 * 1024),
+
+        // 4. Verificação de Memória (RSS)
+        () => this.memory.checkRSS('memory_rss', 300 * 1024 * 1024),
+
+        // 5. Verificação de Espaço em Disco
+        () =>
+          this.disk.checkStorage('disk_storage', {
+            thresholdPercent: 0.9,
+            path: '/', // No Windows, você talvez precise usar 'C:'
+          }),
+      ]);
+
+      // 5. Log de sucesso
+      this.logger.log(
+        'Check de "Prontidão" (Readiness) concluído com SUCESSO.',
+      );
+      return result;
+    } catch (error) {
+      // 6. Log de falha
+      this.logger.error('Check de "Prontidão" (Readiness) FALHOU.', error);
+
+      // 7. CRUCIAL: Re-jogue o erro!
+      throw error;
+    }
   }
 }

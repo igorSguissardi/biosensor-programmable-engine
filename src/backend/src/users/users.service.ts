@@ -9,8 +9,6 @@ export class UsersService {
 	async getMe(userId: string) {
 		const user = await this.prisma.user.findUnique({ where: { id: userId } });
 		if (!user) throw new NotFoundException('User not found');
-		// remove sensitive data
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const { passwordHash, ...rest } = user as any;
 		return rest;
 	}
@@ -46,8 +44,6 @@ export class UsersService {
 			if (role) where.role = role;
 			const users = await this.prisma.user.findMany({ where });
 		return users.map((u: any) => {
-			// strip passwordHash
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { passwordHash, ...rest } = u;
 			return rest;
 		});

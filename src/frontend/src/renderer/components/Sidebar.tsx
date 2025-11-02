@@ -6,11 +6,14 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 
 interface SidebarProps {
   open?: boolean;
   onClose?: () => void;
   variant?: "permanent" | "temporary";
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 const navigationItems = [
@@ -307,7 +310,13 @@ const logoutIcon = (
   </svg>
 );
 
-export default function Sidebar({ open = true, onClose, variant = "permanent" }: SidebarProps) {
+export default function Sidebar({
+  open = true,
+  onClose,
+  variant = "permanent",
+  collapsed = false,
+  onToggleCollapse,
+}: SidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -321,14 +330,17 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
     if (onClose) onClose();
   };
 
+  const sidebarWidth = collapsed ? 80 : 278;
+
   const drawerContent = (
     <Box
       sx={{
-        width: 278,
+        width: "100%",
         height: "100%",
         display: "flex",
         flexDirection: "column",
         backgroundColor: "#FFF",
+        position: "relative",
       }}
     >
       {/* Logo Header */}
@@ -337,18 +349,22 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          // borderBottom: "1px solid #A0A0A0",
           padding: "10px",
+          minHeight: "120px",
         }}
       >
-        <img
-          src="https://api.builder.io/api/v1/image/assets/TEMP/d8278c9a1b48349c536e0442890693a5fbd7832d?width=555"
-          alt="Rehab Sense"
-          style={{ width: "100%", height: "auto" }}
-        />
+        {!collapsed && (
+          <img
+            src="https://api.builder.io/api/v1/image/assets/TEMP/d8278c9a1b48349c536e0442890693a5fbd7832d?width=555"
+            alt="Rehab Sense"
+            style={{ width: "100%", height: "auto" }}
+          />
+        )}
       </Box>
 
       {/* Navigation Items */}
-      <Box sx={{ flex: 1, padding: "10px", overflowY: "auto" }}>
+      <Box sx={{ flex: 1, padding: "10px", overflowY: "auto", position: "relative" }}>
         <List disablePadding>
           {navigationItems.map((item) => (
             <ListItem key={item.path} disablePadding>
@@ -359,6 +375,7 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
                   padding: "10px",
                   gap: "10px",
                   borderRadius: "4px",
+                  justifyContent: collapsed ? "center" : "flex-start",
                   "&:hover": {
                     backgroundColor: "rgba(26, 83, 92, 0.08)",
                   },
@@ -371,15 +388,17 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
                 }}
               >
                 <ListItemIcon sx={{ minWidth: "24px" }}>{item.icon}</ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  primaryTypographyProps={{
-                    fontFamily: "Montserrat, sans-serif",
-                    fontSize: "16px",
-                    fontWeight: 500,
-                    color: "#1A535C",
-                  }}
-                />
+                {!collapsed && (
+                  <ListItemText
+                    primary={item.label}
+                    primaryTypographyProps={{
+                      fontFamily: "Montserrat, sans-serif",
+                      fontSize: "16px",
+                      fontWeight: 500,
+                      color: "#1A535C",
+                    }}
+                  />
+                )}
               </ListItemButton>
             </ListItem>
           ))}
@@ -393,7 +412,7 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
           sx={{
             padding: "10px",
             gap: "10px",
-            justifyContent: "center",
+            justifyContent: collapsed ? "center" : "flex-start",
             borderRadius: "4px",
             "&:hover": {
               backgroundColor: "rgba(26, 83, 92, 0.08)",
@@ -401,15 +420,17 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
           }}
         >
           <ListItemIcon sx={{ minWidth: "24px" }}>{logoutIcon}</ListItemIcon>
-          <ListItemText
-            primary="Sair da plataforma"
-            primaryTypographyProps={{
-              fontFamily: "Montserrat, sans-serif",
-              fontSize: "16px",
-              fontWeight: 500,
-              color: "#1A535C",
-            }}
-          />
+          {!collapsed && (
+            <ListItemText
+              primary="Sair da plataforma"
+              primaryTypographyProps={{
+                fontFamily: "Montserrat, sans-serif",
+                fontSize: "16px",
+                fontWeight: 500,
+                color: "#1A535C",
+              }}
+            />
+          )}
         </ListItemButton>
       </Box>
     </Box>
@@ -436,12 +457,15 @@ export default function Sidebar({ open = true, onClose, variant = "permanent" }:
     <Drawer
       variant="permanent"
       sx={{
-        width: 278,
+        width: sidebarWidth,
         flexShrink: 0,
         "& .MuiDrawer-paper": {
-          width: 278,
+          width: sidebarWidth,
           boxSizing: "border-box",
           borderRight: "1px solid #A0A0A0",
+          transition: "width 0.3s ease",
+          overflowX: "hidden",
+          position: "relative",
         },
       }}
     >

@@ -8,12 +8,19 @@ import Sidebar from "./Sidebar";
 
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
+
+  const handleToggleCollapse = () => {
+    setCollapsed(!collapsed);
+  };
+
+  const sidebarWidth = collapsed ? 80 : 278;
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
@@ -64,13 +71,49 @@ export default function DashboardLayout() {
 
       {/* Sidebar */}
       {isMobile ? (
-        <Sidebar
-          variant="temporary"
-          open={mobileOpen}
-          onClose={handleDrawerToggle}
-        />
+        <Sidebar variant="temporary" open={mobileOpen} onClose={handleDrawerToggle} />
       ) : (
-        <Sidebar variant="permanent" />
+        <Sidebar
+          variant="permanent"
+          collapsed={collapsed}
+        />
+      )}
+
+      {/* Desktop Toggle Button - positioned outside Drawer */}
+      {!isMobile && (
+        <IconButton
+          onClick={handleToggleCollapse}
+          sx={{
+            position: "fixed",
+            left: sidebarWidth - 16,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 36, // Aumentar ligeiramente o tamanho
+            height: 36,
+            backgroundColor: "#1A535C",
+            color: "#FFF",
+            borderRadius: "50%",
+            zIndex: 9999,
+            border: "3px solid #FFF", // Aumentar a borda para mais destaque
+            boxShadow: "0 2px 12px rgba(0, 0, 0, 0.2)", // Aumentar a sombra
+            transition: "left 0.3s ease, transform 0.2s ease",
+            "&:hover": {
+              backgroundColor: "#215761",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.3)",
+              transform: "translateY(-50%) scale(1.05)", // Efeito de hover mais visível
+            },
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+            <path
+              d={collapsed ? "M12 8L20 16L12 24" : "M20 24L12 16L20 8"}
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </IconButton>
       )}
 
       {/* Main Content */}
@@ -81,6 +124,9 @@ export default function DashboardLayout() {
           backgroundColor: "#F5F5F5",
           minHeight: "100vh",
           overflow: "auto",
+          width: "100%",
+          // Garantir que o conteúdo não seja sobreposto pelo botão mobile
+          paddingTop: { xs: isMobile ? "60px" : "0", md: "0" },
         }}
       >
         <Outlet />
@@ -88,3 +134,4 @@ export default function DashboardLayout() {
     </Box>
   );
 }
+  

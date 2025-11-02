@@ -1,5 +1,4 @@
 import { Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register'
 import NotFound from './pages/NotFound';
@@ -7,6 +6,7 @@ import DashboardLayout from './components/DashboardLayout';
 import Dashboard from './pages/Dashboard';
 import Pacientes from './pages/Pacientes';
 import NovoPaciente from './pages/NovoPaciente';
+import PatientDetail from './pages/PatientDetail';
 import Agenda from './pages/Agenda';
 import Sessoes from './pages/Sessoes';
 import ResumoSessao from './pages/ResumoSessao';
@@ -25,6 +25,7 @@ function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pacientes" element={<Pacientes />} />
             <Route path="/pacientes/novo" element={<NovoPaciente />} />
+            <Route path="/pacientes/:id" element={<PatientDetail />} />
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/sessoes" element={<Sessoes />} />
             <Route path="/sessoes/:id" element={<ResumoSessao />} />

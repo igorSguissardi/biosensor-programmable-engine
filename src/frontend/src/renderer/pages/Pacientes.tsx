@@ -277,10 +277,7 @@ export default function Pacientes() {
                 borderColor: "#1A535C",
               },
             }}
-            onClick={() => {
-              // Navegar para detalhes do paciente
-              console.log(`Abrir paciente ${patient.id}`);
-            }}
+            onClick={() => navigate(`/pacientes/${patient.id}`)}
           >
             {/* Header do card */}
             <Box

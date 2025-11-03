@@ -2,9 +2,7 @@ import { Controller, Get, Logger } from '@nestjs/common';
 import {
   HealthCheckService,
   HealthCheck,
-  HttpHealthIndicator,
   MemoryHealthIndicator,
-  DiskHealthIndicator,
   PrismaHealthIndicator,
 } from '@nestjs/terminus';
 
@@ -18,9 +16,7 @@ export class HealthController {
   constructor(
     private health: HealthCheckService,
     private prismaIndicator: PrismaHealthIndicator,
-    private http: HttpHealthIndicator,
     private memory: MemoryHealthIndicator,
-    private disk: DiskHealthIndicator,
     private postgresService: PostgresPrismaService,
     private mongoService: MongoPrismaService,
   ) {}
@@ -31,7 +27,10 @@ export class HealthController {
     this.logger.log('Iniciando health check de "Vida" (Liveness)...');
     try {
       const result = await this.health.check([
-        () => this.http.pingCheck('nestjs-docs', 'https://docs.nestjs.com'),
+        // Isso prova que o app está processando código e não está travado.
+        // O valor é alto (1.5GB) de propósito. Ele só falhará se
+        // o app tiver um vazamento de memória catastrófico.
+        () => this.memory.checkHeap('liveness_heap', 1.5 * 1024 * 1024 * 1024),
       ]);
 
       this.logger.log('Check de "Vida" (Liveness) concluído com SUCESSO.');
@@ -70,13 +69,6 @@ export class HealthController {
 
         // 4. Verificação de Memória (RSS)
         () => this.memory.checkRSS('memory_rss', 300 * 1024 * 1024),
-
-        // 5. Verificação de Espaço em Disco
-        () =>
-          this.disk.checkStorage('disk_storage', {
-            thresholdPercent: 0.9,
-            path: '/', // No Windows, você talvez precise usar 'C:'
-          }),
       ]);
 
       // 5. Log de sucesso

@@ -13,6 +13,7 @@ import ResumoSessao from './pages/ResumoSessao';
 import ConfiguracoesLuva from './pages/ConfiguracoesLuva';
 import Perfil from './pages/Perfil';
 import ExerciseProgramming from './pages/Programacao';
+import RehabilitationSession from './pages/RehabilitationSession';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
             <Route path="/pacientes/novo" element={<NovoPaciente />} />
             <Route path="/pacientes/:id" element={<PatientDetail />} />
             <Route path="/pacientes/:id/programacao" element={<ExerciseProgramming/>}/>
+            <Route path="/pacientes/:id/sessao" element={<RehabilitationSession/>}/>
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/sessoes" element={<Sessoes />} />
             <Route path="/sessoes/:id" element={<ResumoSessao />} />

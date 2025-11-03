@@ -380,7 +380,7 @@ export default function PatientDetail() {
         <Box sx={{ display: "flex", gap: "12px" }}>
           <Button
             variant="contained"
-            onClick={() => navigate(`/pacientes/${id}`)}
+            onClick={() => navigate(`/pacientes/${id}/sessao`)}
             startIcon={<PlayIcon />}
             sx={{
               backgroundColor: "#1A535C",

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
@@ -60,6 +61,7 @@ const getDayName = (day: number): string => {
 };
 
 export default function Agenda() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentDate, setCurrentDate] = useState(28);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
@@ -99,6 +101,13 @@ export default function Agenda() {
       `Registrado: ${selectedAppointment?.patientName} - ${status}`
     );
     handleCloseModal();
+  };
+
+  const handleStartSession = () => {
+    if (selectedAppointment) {
+      navigate(`/pacientes/${selectedAppointment.id}/sessao`);
+      handleCloseModal();
+    }
   };
 
   const handlePreviousDay = () => {
@@ -672,7 +681,7 @@ export default function Agenda() {
             Faltou
           </Button>
           <Button
-            onClick={() => handleRegisterPresence("PRESENTE")}
+            onClick={handleStartSession}
             sx={{
               fontFamily: "Roboto, sans-serif",
               fontSize: "14px",
@@ -689,7 +698,7 @@ export default function Agenda() {
             }}
             variant="contained"
           >
-            Presente
+            Iniciar Sessão
           </Button>
         </DialogActions>
       </Dialog>

@@ -6,13 +6,6 @@ import * as bcrypt from 'bcryptjs';
 export class UsersService {
 	constructor(private readonly prisma: PostgresPrismaService) {}
 
-	async getMe(userId: string) {
-		const user = await this.prisma.user.findUnique({ where: { id: userId } });
-		if (!user) throw new NotFoundException('User not found');
-		const { passwordHash, ...rest } = user as any;
-		return rest;
-	}
-
 	async updateProfile(userId: string, dto: { phone?: string; specialty?: string; registryNumber?: string; avatarUrl?: string }) {
 		const user = await this.prisma.user.findUnique({ where: { id: userId } });
 		if (!user) throw new NotFoundException('User not found');

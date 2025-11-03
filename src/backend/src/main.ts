@@ -7,8 +7,9 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('API de Estudo')
-    .setDescription('Documentação - consolelog.com.br')
+    .setDescription('Documentação da API - Sistema de Gestão de Pacientes e Terapeutas')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
 
   const documentFactory = () => SwaggerModule

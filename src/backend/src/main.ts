@@ -6,7 +6,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const config = new DocumentBuilder()
-    .setTitle('API de Estudo')
+    .setTitle('Documentação da API')
     .setDescription('Documentação da API - Sistema de Gestão de Pacientes e Terapeutas')
     .setVersion('1.0')
     .addBearerAuth()

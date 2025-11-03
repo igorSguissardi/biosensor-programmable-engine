@@ -12,20 +12,20 @@ import Sessoes from './pages/Sessoes';
 import ResumoSessao from './pages/ResumoSessao';
 import ConfiguracoesLuva from './pages/ConfiguracoesLuva';
 import Perfil from './pages/Perfil';
-import BluetoothTest from './components/BluetoothComponent';
+import ExerciseProgramming from './pages/Programacao';
 
 function App() {
   return (
    <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/" element={<BluetoothTest />} />
 
       <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pacientes" element={<Pacientes />} />
             <Route path="/pacientes/novo" element={<NovoPaciente />} />
             <Route path="/pacientes/:id" element={<PatientDetail />} />
+            <Route path="/pacientes/:id/programacao" element={<ExerciseProgramming/>}/>
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/sessoes" element={<Sessoes />} />
             <Route path="/sessoes/:id" element={<ResumoSessao />} />

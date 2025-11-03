@@ -380,7 +380,7 @@ export default function PatientDetail() {
         <Box sx={{ display: "flex", gap: "12px" }}>
           <Button
             variant="contained"
-            onClick={() => navigate(`/session/${id}`)}
+            onClick={() => navigate(`/pacientes/${id}`)}
             startIcon={<PlayIcon />}
             sx={{
               backgroundColor: "#1A535C",
@@ -402,7 +402,7 @@ export default function PatientDetail() {
           </Button>
           <Button
             variant="contained"
-            onClick={() => navigate(`/exercise-program/${id}`)}
+            onClick={() => navigate(`/pacientes/${id}/programacao`)}
             startIcon={<PlusIcon />}
             sx={{
               backgroundColor: "#4ECDC4",
@@ -918,7 +918,7 @@ export default function PatientDetail() {
         <Button
           fullWidth
           variant="outlined"
-          onClick={() => navigate(`/exercise-program/${id}`)}
+          onClick={() => navigate(`/pacientes/${id}/programacao`)}
           sx={{
             padding: "12px 24px",
             fontFamily: "Roboto, sans-serif",

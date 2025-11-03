@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
+import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { ExercisesModule } from './exercises/exercises.module';
@@ -15,7 +16,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
 
 @Module({
-  imports: [UsersModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule, HealthModule],
+  imports: [UsersModule, AuthModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule, HealthModule],
   controllers: [AppController],
   providers: [AppService],
 })

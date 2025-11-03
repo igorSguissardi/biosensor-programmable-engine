@@ -9,7 +9,10 @@ export class ExercisesService {
   constructor(private readonly pg: PostgresPrismaService) {}
 
   // Cria o Exercício
-  async create(dto: CreateExerciseDto) {
+  async create(userId: string, dto: CreateExerciseDto) {
+    const user = await this.pg.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
     return this.pg.exerciseDef.create({
       data: {
         name: dto.name,
@@ -24,7 +27,10 @@ export class ExercisesService {
   }
 
   // Retorna todos os exercícios
-  async findAll(query: QueryExerciseDto) {
+  async findAll(userId: string, query: QueryExerciseDto) {
+    const user = await this.pg.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
     const { search, grip, active, page = 1, pageSize = 10 } = query;
     const where: any = {};
 
@@ -61,14 +67,20 @@ export class ExercisesService {
   }
 
   // Busca apenas um exercício
-  async findOne(id: string) {
+  async findOne(userId:string, id: string) {
+    const user = await this.pg.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
     const found = await this.pg.exerciseDef.findUnique({ where: { id } });
     if (!found) throw new NotFoundException('Exercise not found');
     return found;
   }
 
-  async update(id: string, dto: UpdateExerciseDto) {
-    await this.findOne(id);
+  async update(userId: string, id: string, dto: UpdateExerciseDto) {
+    const user = await this.pg.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
+    await this.findOne(userId, id);
     return this.pg.exerciseDef.update({
       where: { id },
       data: {
@@ -84,8 +96,10 @@ export class ExercisesService {
   }
 
   // Remove exercício
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(userId: string, id: string) {
+    const user = await this.pg.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    await this.findOne(userId, id);
     return this.pg.exerciseDef.update({
       where: { id },
       data: { isActive: false },
@@ -94,8 +108,8 @@ export class ExercisesService {
 
   // Restaura um exercício
 
-  async restore(id: string) {
-    await this.findOne(id);
+  async restore(userId: string, id: string) {
+    await this.findOne(userId, id);
     return this.pg.exerciseDef.update({
       where: { id },
       data: { isActive: true },

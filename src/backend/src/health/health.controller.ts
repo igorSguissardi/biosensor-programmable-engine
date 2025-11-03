@@ -2,10 +2,10 @@ import { Controller, Get, Logger } from '@nestjs/common';
 import {
   HealthCheckService,
   HealthCheck,
-  HttpHealthIndicator, 
-  MemoryHealthIndicator, 
+  HttpHealthIndicator,
+  MemoryHealthIndicator,
   DiskHealthIndicator,
-  PrismaHealthIndicator, 
+  PrismaHealthIndicator,
 } from '@nestjs/terminus';
 
 import { PostgresPrismaService } from '../prisma/postgres-prisma.service';
@@ -25,14 +25,11 @@ export class HealthController {
     private mongoService: MongoPrismaService,
   ) {}
 
-
   @Get('live') // Nova rota: /health/live
   @HealthCheck()
   async checkLiveness() {
-
     this.logger.log('Iniciando health check de "Vida" (Liveness)...');
     try {
-
       const result = await this.health.check([
         () => this.http.pingCheck('nestjs-docs', 'https://docs.nestjs.com'),
       ]);
@@ -46,10 +43,8 @@ export class HealthController {
     }
   }
 
-
   @Get('ready') // Nova rota: /health/ready
   @HealthCheck()
-
   async checkReadiness() {
     this.logger.log('Iniciando health check de "Prontidão" (Readiness)...');
 

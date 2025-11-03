@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PostgresPrismaService } from 'src/prisma/postgres-prisma.service';
 import { CreatePatientDTO } from './dto/createPatient.dto';
 import { UpdatePatientDTO } from './dto/updatePatient.dto';
@@ -7,7 +7,11 @@ import { UpdatePatientDTO } from './dto/updatePatient.dto';
 export class PatientsService {
     constructor(private readonly prisma: PostgresPrismaService) {}
 
-    async createPatient(dto: CreatePatientDTO) {
+    async createPatient(userId: string, dto: CreatePatientDTO) {
+
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user) throw new NotFoundException('User not found');
+
         console.log(dto)
         const patient = await this.prisma.patient.create({
             data: dto
@@ -15,7 +19,11 @@ export class PatientsService {
         return patient;
     }
 
-    async listAllPatients(search?: string) {
+    async listAllPatients(userId: string, search?: string) {
+
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user) throw new NotFoundException('User not found');
+
         if (!search || !search.trim()) {
             return this.prisma.patient.findMany();
         }
@@ -31,12 +39,18 @@ export class PatientsService {
         });
     }
 
-    async getPatientById(id: string) {
+    async getPatientById(userId: string, id: string) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user) throw new NotFoundException('User not found');
+
         const patient = await this.prisma.patient.findUnique({ where: { id } });
         return patient;
     }
 
-    async updatePatient(id: string, dto: UpdatePatientDTO) {
+    async updatePatient(userId: string, id: string, dto: UpdatePatientDTO) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user) throw new NotFoundException('User not found');
+
         const patient = await this.prisma.patient.update({
             where: { id },
             data: dto,
@@ -44,7 +58,10 @@ export class PatientsService {
         return patient;
     }
 
-    async deletePatient(id: string) {
+    async deletePatient(userId: string, id: string) {
+        const user = await this.prisma.user.findUnique({ where: { id: userId } });
+        if (!user) throw new NotFoundException('User not found');
+
         const patient = await this.prisma.patient.delete({
             where: { id },
         });

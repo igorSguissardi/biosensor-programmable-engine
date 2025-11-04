@@ -5,7 +5,7 @@ import TextField from "@mui/material/TextField";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import { useNavigate } from "react-router-dom";
-import { Clock, Calendar, User, FileText, Filter } from "lucide-react";
+import { User, Filter } from "lucide-react";
 
 // Ícone de calendário
 const CalendarIcon = () => (

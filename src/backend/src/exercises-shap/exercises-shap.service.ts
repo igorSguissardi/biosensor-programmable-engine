@@ -31,7 +31,9 @@ export class ExercisesService {
     const user = await this.pg.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 
-    const { search, grip, active, page = 1, pageSize = 10 } = query;
+    const { search, grip, active } = query;
+    const page = query.page ? parseInt(String(query.page), 10) : 1;
+    const pageSize = query.pageSize ? parseInt(String(query.pageSize), 10) : 10;
     const where: any = {};
 
     if (typeof active === 'string') {

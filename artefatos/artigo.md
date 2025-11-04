@@ -30,43 +30,75 @@
 
 ## 2. Materiais e Métodos (ou Proposta Metodológica)
 
-\[Esta é a outra seção de peso 4.0. Comece descrevendo a abordagem geral do seu projeto (ex: "Será desenvolvida uma aplicação web...", "Será realizado um estudo comparativo...", "Será aplicado um modelo de Machine Learning..."). (Critério 2b)\]
+&emsp;Esta seção apresenta a metodologia do RehabSense, que integra um protótipo de hardware e uma IDE programável para terapeutas. São descritos os materiais, o fluxo de aquisição e transmissão dos dados de pressão, a arquitetura da aplicação e os procedimentos de validação.
 
 ### 2.1 Materiais e Ferramentas
 
-\[Liste e justifique as tecnologias que você **irá** utilizar. (Critério 2a)\]
+**Linguagens de Programação**
+- C/C++ (firmware do ESP32-C3): para aquisição via ADC, filtragem básica, calibração, BLE GATT e gerenciamento de energia no microcontrolador.
+- TypeScript: backend (NestJS) e aplicação desktop (Electron + React).
+- SQL: persistência relacional dos dados (PostgreSQL) utilizando Prisma ORM.
+- Python: linguagem escolhida para o desenvolvimento do transpilador que converte as instruções da linguagem do time para o firmware.
+- Linguagem Programável Customizada: linguagem desenvolvida pela equipe para ser utilizada na IDE, permitindo a criação de exercícios personalizados de reabilitação.
 
-* **Linguagens de Programação:** \[Ex: Python (devido às bibliotecas X e Y), JavaScript (para o frontend)...\]
+**Bibliotecas e Frameworks**
+- Firmware: ESP-IDF/Arduino Core no ESP32-C3 e stack BLE (GATT/ATT) para telemetria de 12 canais FSR.
+- Desktop (IDE RehabSense): Electron + Vite + React, UI com Material UI (MUI), TailwindCSS e styled-components; React Router para navegação.
+- Backend: NestJS (Node.js/Express) Prisma ORM (geradores para PostgreSQL) e JWT para autenticação.
+- Bancos de dados: PostgreSQL (dados relacionais — usuários, pacientes, planos, sessões).
 
-* **Bibliotecas e Frameworks:** \[Ex: React.js (para a interface), Pandas (para manipulação de dados), Scikit-learn (para o modelo)...\]
+**Ambientes e Ferramentas de Desenvolvimento**
+- VS Code como IDE principal do time.
+- Electron Forge para empacotamento e distribuição da aplicação desktop.
+- Node.js LTS e npm para gerenciamento de dependências e builds (frontend e backend).
+- VS Code e Arduino IDE para desenvolvimento e gravação do firmware no ESP32-C3.
+- Docker: utilizado para criar ambientes isolados e consistentes para desenvolvimento, testes e implantação.
 
-* **Ambiente de Desenvolvimento (IDEs):** \[Ex: VS Code, Google Colab, Android Studio...\]
-
-* **Fontes de Dados:** \[Ex: "Será utilizado o dataset público X", "Os dados serão coletados através de um formulário Y"...\]
-
-* **Hardware (se aplicável):** \[Ex: Sensores, microcontroladores (Arduino, Raspberry Pi)...\]
+**Hardware**
+- ESP32-C3-SUPER-MINI (módulo tipo relógio) com ADCs para 12 canais analógicos, BLE 5.0 e modos de baixo consumo.
+- 12× sensores FSR 402 distribuídos nas luvas têxteis com fios condutivos e conexão ao módulo.
+- Interface de comunicação: entradas analógicas (divisor de tensão) e enlace sem fio BLE (GATT/ATT) entre luvas e IDE desktop.
+- Alimentação: bateria CR2032 (3V, ~220 mAh), com estimativa de autonomia otimizada por modos sleep.
 
 ### 2.2 Procedimentos de Desenvolvimento e Análise
 
-\[Descreva os **métodos** que você usará. Como o projeto será construído? (Critério 2b)\]
+### 2.2.1 Coleta e Pré-processamento de Dados
+- Pipeline de coleta: 12 FSR 402 → divisores de tensão → ADC do ESP32-C3 → calibração por sensor → transmissão BLE (GATT/ATT) → cliente BLE da IDE → backend.
+- Sessões com taxa de amostragem configurável por canal e carimbo de tempo no dispositivo; uso de buffer circular para tolerar quedas de conexão e reconectar sem perda de dados.
+- Pré-processamento: recebimento dos dados brutos e transformação em dados mais facilmente interpretáveis pelo usuário.
+- Extração de características: pico de força, força média, área sob a curva força×tempo, tempo até o pico, taxa de subida/descida, regularidade entre repetições e, quando aplicável, índices comparativos entre dedos.
+- Persistência: leituras brutas e metadados clínico‑administrativos (usuários, pacientes, planos, sessões) armazenados em PostgreSQL.
 
-\[Divida em etapas claras, por exemplo:\]
+### 2.2.2 Desenvolvimento do Protótipo
+- Firmware (ESP32‑C3-SUPER-MINI-PLUS): módulos de aquisição (ADC driver), calibração FSR, serviço BLE (características GATT para stream e controle), gerenciamento de energia; desenvolvimento em C/C++ com ESP‑IDF/Arduino Core e build via PlatformIO/Arduino IDE.
+- IDE Desktop (Electron + React): cliente BLE (varredura/pareamento, reconexão), visualização em tempo real dos 12 canais, configuração de exercícios (tipo de preensão SHAP, força‑alvo, repetições/tempo), persistência local e exportação; UI com Tailwind e navegação com React Router.
+- Backend (NestJS): APIs para gestão de usuários/pacientes/planos/sessões, ingestão de telemetria, consolidação de métricas e autenticação, utilizando PostgreSQL para armazenamento de dados.
 
-1. **Revisão de Literatura:** \[Já iniciada nesta Sprint.\]
-
-2. **Coleta e Pré-processamento de Dados:** \[Como os dados serão limpos e preparados?\]
-
-3. **Desenvolvimento do Protótipo/Modelo:** \[Qual arquitetura será usada (ex: MVC)? Como o modelo será treinado?\]
-
-4. **Testes e Validação:** \[Como você saberá que funciona? (Será detalhado na próxima subseção)\]
+### 2.2.3 Testes e Validação
+- Firmware: testes em bancada com cargas conhecidas para checar calibração, estabilidade da taxa de amostragem, latência BLE e consumo energético do sistema de alimentação.
+- Backend: testes unitários e de integração cobrindo entidades em PostgreSQL, contratos de API e consistência de snapshots de métricas.
+- IDE Desktop: testes funcionais (stream em tempo real, reconexão BLE, persistência), além de avaliações de usabilidade com terapeutas (tarefas guiadas) e coleta de feedback qualitativo.
+- Validação funcional com protocolos: roteiros baseados nos padrões de preensão do SHAP para verificar reconhecimento/execução de exercícios e registro de métricas.
+- Confiabilidade e robustez: testes de queda e retomada de conexão BLE, tolerância a perda de pacotes (buffer/reenvio) e verificação de integridade ponta‑a‑ponta.
 
 ### 2.3 Coleta e Avaliação de Resultados
 
-\[Indique como você planeja medir o sucesso do seu projeto nas próximas Sprints. (Critério 2c)\]
+* **Coleta de Dados no Firmware ESP32:**
+  - O **ADC Driver** realiza a conversão dos sinais analógicos dos sensores FSR em valores digitais com uma taxa de amostragem configurável, garantindo precisão na captura de dados.
+  - O processamento dos valores brutos em unidades de pressão calibradas, permitindo uma interpretação consistente e padronizada.
+  - O **stack BLE** transmite os dados em tempo real para o cliente BLE da aplicação RehabSense, enquanto o **buffer circular** assegura que nenhuma leitura seja perdida durante interrupções de conexão.
+  - O **gerenciador de energia** otimiza o consumo da bateria, alternando entre modos ativo e sleep conforme necessário.
 
-* **Coleta de Dados (Resultados):** \[Ex: "Os resultados do modelo (ex: acurácia) serão registrados em tabelas...", "Serão coletados feedbacks de usuários através de questionários (ex: Escala Likert)..."\]
+* **Processamento e Utilização no Software RehabSense:**
+  - O **cliente BLE** estabelece a conexão com o dispositivo ESP32, gerencia reconexões automáticas e recebe os dados transmitidos.
+  - O **motor de processamento** analisa os padrões temporais e espaciais dos dados recebidos, identificando gestos e extraindo métricas como força média, regularidade e tempo até o pico.
+  - A **interface de usuário** apresenta feedback visual e tátil em tempo real, permitindo que o terapeuta acompanhe o desempenho do paciente durante as sessões.
+  - O **sistema de armazenamento** persiste os dados coletados, sincronizando-os com o backend para análises posteriores e geração de relatórios clínicos.
 
-* **Métricas de Avaliação:** \[Quais métricas você usará? (Ex: Acurácia, Precisão, Recall, F1-Score para ML; Tempo de resposta, Taxa de sucesso da tarefa para sistemas; Notas de usabilidade para interfaces...)\]
+* **Contribuições para a Terapia Ocupacional:**
+  - A integração entre hardware e software permite que os terapeutas ocupacionais obtenham métricas objetivas e detalhadas sobre os padrões de preensão manual dos pacientes.
+  - O feedback em tempo real auxilia na correção imediata de movimentos, enquanto os dados armazenados possibilitam o acompanhamento longitudinal do progresso clínico.
+  - A confiabilidade do sistema, garantida pelo buffer circular e pela calibração precisa, assegura que os dados coletados sejam representativos e úteis para a tomada de decisões terapêuticas.
 
 ## 3. Trabalhos Relacionados
 

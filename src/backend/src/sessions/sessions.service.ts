@@ -173,12 +173,14 @@ export class SessionsService {
     if (session.status !== SessionStatus.CREATED) {
       throw new BadRequestException('Session cannot be started');
     }
-
+    
+    const now = new Date();
+    console.log('Starting session at:', now);
     return this.prisma.session.update({
       where: { id: sessionId },
       data: {
         status: SessionStatus.RUNNING,
-        startedAt: new Date(),
+        startedAt: now,
       },
     });
   }

@@ -214,4 +214,17 @@ export class AppointmentsService {
     await this.pg.appointment.delete({ where: { id } });
     return { ok: true };
   }
+
+  async find(userId: string){
+    const user = await this.pg.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+
+    return this.pg.appointment.findMany({
+      where: { therapistId: userId },
+      include: {
+        patient: { select: { id: true, fullName: true } },
+      },
+      orderBy: { date: 'asc' },
+    });
+  }
 }

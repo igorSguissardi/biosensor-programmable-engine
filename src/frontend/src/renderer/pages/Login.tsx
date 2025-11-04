@@ -139,7 +139,7 @@ export default function Login() {
                     fontFamily: "Roboto",
                   }}
                 >
-                  Cadastra-se
+                  Cadastre-se
                 </Link>
               </div>
 

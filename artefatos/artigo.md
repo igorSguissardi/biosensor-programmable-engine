@@ -51,7 +51,8 @@
 - VS Code como IDE principal do time.
 - Electron Forge para empacotamento e distribuição da aplicação desktop.
 - Node.js LTS e npm para gerenciamento de dependências e builds (frontend e backend).
-- PlatformIO (VS Code) e Arduino IDE para desenvolvimento e gravação do firmware no ESP32-C3.
+- VS Code e Arduino IDE para desenvolvimento e gravação do firmware no ESP32-C3.
+- Docker: utilizado para criar ambientes isolados e consistentes para desenvolvimento, testes e implantação.
 
 **Hardware**
 - ESP32-C3-SUPER-MINI (módulo tipo relógio) com ADCs para 12 canais analógicos, BLE 5.0 e modos de baixo consumo.

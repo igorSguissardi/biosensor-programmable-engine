@@ -1,0 +1,4 @@
+const name := "VinTesta"
+if(name != "") {
+  print(f"Hello {name})
+}

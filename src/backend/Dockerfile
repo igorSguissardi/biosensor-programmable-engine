@@ -9,8 +9,7 @@ RUN npm ci
 
 COPY prisma ./prisma
 
-RUN npx prisma generate --schema=prisma/postgres/schema.prisma
-RUN npx prisma generate --schema=prisma/mongo/schema.prisma
+RUN npx prisma generate --schema=prisma/schema.prisma
 
 COPY . .
 
@@ -26,8 +25,7 @@ RUN npm ci --only=production && npm cache clean --force
 
 COPY prisma ./prisma
 
-RUN npx prisma generate --schema=prisma/postgres/schema.prisma
-RUN npx prisma generate --schema=prisma/mongo/schema.prisma
+RUN npx prisma generate --schema=prisma/schema.prisma
 
 COPY --from=builder /app/dist ./dist
 

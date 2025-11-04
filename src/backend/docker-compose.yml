@@ -19,26 +19,6 @@ services:
       timeout: 5s
       retries: 5
 
-  mongo:
-    image: mongo:6-jammy
-    container_name: rehabsense-mongo
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-mongo}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-mongo}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-rehabsense}
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodata:/data/db
-    networks:
-      - rehabsense-network
-    healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: .
@@ -53,16 +33,13 @@ services:
       PORT: 3000
       POSTGRES_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-rehabsense}?schema=public"
       POSTGRES_SHADOW_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-rehabsense}_shadow?schema=public"
-      MONGO_URL: "mongodb://${MONGO_ROOT_USER:-mongo}:${MONGO_ROOT_PASSWORD:-mongo}@mongo:27017/${MONGO_DB:-rehabsense}?authSource=admin"
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
     depends_on:
       postgres:
         condition: service_healthy
-      mongo:
-        condition: service_healthy
     networks:
       - rehabsense-network
-    command: sh -c "npx prisma db push --schema=prisma/postgres/schema.prisma --accept-data-loss && npx prisma db push --schema=prisma/mongo/schema.prisma --accept-data-loss && npm run start:prod"
+    command: sh -c "npx prisma db push --schema=prisma/schema.prisma --accept-data-loss && npm run start:prod"
 
 networks:
   rehabsense-network:
@@ -70,4 +47,3 @@ networks:
 
 volumes:
   pgdata:
-  mongodata:

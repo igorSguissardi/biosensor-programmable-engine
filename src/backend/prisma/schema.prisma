@@ -1,6 +1,5 @@
 generator client_postgres {
   provider = "prisma-client-js"
-  output   = "../../node_modules/.prisma-postgres"
 }
 datasource db {
   provider          = "postgresql"
@@ -215,4 +214,40 @@ model Sensor {
   updatedAt  DateTime   @updatedAt
 
   device     Device     @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+}
+
+model SessionReading {
+  id        String   @id @default(uuid())
+  sessionId String
+  sensorId  String?
+  timestamp DateTime
+  payload   Json
+
+  @@index([sessionId])
+  @@index([timestamp])
+}
+
+model MetricSnapshot {
+  id             String   @id @default(uuid())
+  patientId      String
+  date           DateTime
+  grip           String?
+  avgForcePct    Int?
+  successRatePct Int?
+  sessionsCount  Int?     @default(0)
+
+  @@index([patientId, date])
+}
+
+model File {
+  id          String   @id @default(uuid())
+  ownerUserId String?
+  patientId   String?
+  sessionId   String?
+  path        String
+  mimeType    String
+  createdAt   DateTime @default(now())
+
+  @@index([patientId])
+  @@index([sessionId])
 }

@@ -6,7 +6,7 @@ import Paper from "@mui/material/Paper";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Checkbox from "@mui/material/Checkbox";
-import { CheckCircle, Clock, Target, TrendingUp, Save } from "lucide-react";
+import { CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
 
 // Ícone de voltar
 const ArrowBackIcon = () => (

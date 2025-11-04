@@ -15,21 +15,18 @@ import { SessionStatus } from '@prisma/client';
 export class SessionsService {
   constructor(private readonly prisma: PostgresPrismaService) {}
 
-  /** Validates user exists */
   private async assertUser(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
     return user;
   }
 
-  /** Validates patient exists */
   private async assertPatient(patientId: string) {
     const patient = await this.prisma.patient.findUnique({ where: { id: patientId } });
     if (!patient) throw new NotFoundException('Patient not found');
     return patient;
   }
 
-  /** Validates session exists and belongs to therapist */
   private async assertSession(sessionId: string, therapistId: string) {
     const session = await this.prisma.session.findFirst({
       where: { id: sessionId, therapistId },
@@ -38,7 +35,6 @@ export class SessionsService {
     return session;
   }
 
-  /** POST /sessions */
   async create(userId: string, dto: CreateSessionDto) {
     const therapist = await this.assertUser(userId);
     await this.assertPatient(dto.patientId);
@@ -80,7 +76,6 @@ export class SessionsService {
     });
   }
 
-  /** GET /sessions */
   async findAll(userId: string, query: QuerySessionsDto) {
     const therapist = await this.assertUser(userId);
 
@@ -114,7 +109,6 @@ export class SessionsService {
     };
   }
 
-  /** GET /sessions/:id */
   async findOne(userId: string, id: string) {
     const therapist = await this.assertUser(userId);
 
@@ -137,7 +131,6 @@ export class SessionsService {
     return session;
   }
 
-  /** PATCH /sessions/:id */
   async update(userId: string, id: string, dto: UpdateSessionDto) {
     const therapist = await this.assertUser(userId);
 
@@ -161,7 +154,6 @@ export class SessionsService {
     });
   }
 
-  /** DELETE /sessions/:id */
   async remove(userId: string, id: string) {
     const therapist = await this.assertUser(userId);
     const session = await this.assertSession(id, therapist.id);
@@ -173,10 +165,6 @@ export class SessionsService {
     await this.prisma.session.delete({ where: { id } });
     return { ok: true };
   }
-
-  // ==============================================
-  // 🎯 Runtime Operations
-  // ==============================================
 
   async start(userId: string, sessionId: string) {
     const therapist = await this.assertUser(userId);

@@ -20,10 +20,6 @@ import type { CurrentUserPayload } from 'src/auth/decorators/current-user.decora
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
-  /**
-   * POST /sessions
-   * Creates a session
-   */
   @Post()
   @ApiOperation({ summary: 'Create a new session with status CREATED' })
   @ApiResponse({ status: 201, description: 'Session successfully created' })
@@ -33,9 +29,6 @@ export class SessionsController {
     return this.sessionsService.create(user.id, dto);
   }
 
-  /**
-   * GET /sessions
-   */
   @Get()
   @ApiOperation({ summary: 'List all sessions with pagination' })
   @ApiResponse({ status: 200, description: 'Returns paginated sessions' })
@@ -43,9 +36,6 @@ export class SessionsController {
     return this.sessionsService.findAll(user.id, query);
   }
 
-  /**
-   * GET /sessions/:id
-   */
   @Get(':id')
   @ApiOperation({ summary: 'Get session details by ID' })
   @ApiResponse({ status: 200, description: 'Returns session details with exercises and observations' })
@@ -54,9 +44,6 @@ export class SessionsController {
     return this.sessionsService.findOne(user.id, id);
   }
 
-  /**
-   * PATCH /sessions/:id
-   */
   @Patch(':id')
   @ApiOperation({ summary: 'Update session details' })
   @ApiResponse({ status: 200, description: 'Session successfully updated' })
@@ -69,9 +56,6 @@ export class SessionsController {
     return this.sessionsService.update(user.id, id, dto);
   }
 
-  /**
-   * DELETE /sessions/:id
-   */
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a session (only if status is CREATED)' })
   @ApiResponse({ status: 200, description: 'Session successfully deleted' })
@@ -81,9 +65,6 @@ export class SessionsController {
     return this.sessionsService.remove(user.id, id);
   }
 
-  /**
-   * POST /sessions/:id/start
-   */
   @Post(':id/start')
   @ApiOperation({ summary: 'Start a rehabilitation session' })
   @ApiResponse({ status: 200, description: 'Session started successfully' })
@@ -93,18 +74,12 @@ export class SessionsController {
     return this.sessionsService.start(user.id, id);
   }
 
-  /**
-   * POST /sessions/:id/next-exercise
-   */
   @Post(':id/next-exercise')
   @ApiOperation({ summary: 'Get next exercise to perform' })
   nextExercise(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.sessionsService.nextExercise(user.id, id);
   }
 
-  /**
-   * POST /sessions/:id/exercises
-   */
   @Post(':id/exercises')
   @ApiOperation({ summary: 'Add an exercise to the session' })
   createExercise(
@@ -115,9 +90,6 @@ export class SessionsController {
     return this.sessionsService.createExercise(user.id, sessionId, dto);
   }
 
-  /**
-   * PATCH /sessions/:id/exercises/:exerciseId
-   */
   @Patch(':id/exercises/:exerciseId')
   @ApiOperation({ summary: 'Update exercise execution metrics' })
   updateExercise(
@@ -129,9 +101,6 @@ export class SessionsController {
     return this.sessionsService.updateExercise(user.id, sessionId, exerciseId, dto);
   }
 
-  /**
-   * POST /sessions/:id/telemetry
-   */
   @Post(':id/telemetry')
   @ApiOperation({ summary: 'Store telemetry data batch' })
   createTelemetry(
@@ -142,27 +111,18 @@ export class SessionsController {
     return this.sessionsService.createTelemetry(user.id, sessionId, dto);
   }
 
-  /**
-   * POST /sessions/:id/complete
-   */
   @Post(':id/complete')
   @ApiOperation({ summary: 'Complete a session' })
   complete(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.sessionsService.complete(user.id, id);
   }
 
-  /**
-   * POST /sessions/:id/cancel
-   */
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancel a session' })
   cancel(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.sessionsService.cancel(user.id, id);
   }
 
-  /**
-   * POST /sessions/:id/observations
-   */
   @Post(':id/observations')
   @ApiOperation({ summary: 'Add an observation to the session' })
   createObservation(
@@ -173,9 +133,6 @@ export class SessionsController {
     return this.sessionsService.createObservation(user.id, sessionId, dto);
   }
 
-  /**
-   * GET /sessions/:id/summary
-   */
   @Get(':id/summary')
   @ApiOperation({ summary: 'Get session summary' })
   getSummary(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {

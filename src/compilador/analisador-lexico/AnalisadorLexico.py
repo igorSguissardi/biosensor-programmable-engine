@@ -93,8 +93,9 @@ class AnalisadorLexico:
 	}
 
 	
-	def __init__(self, codigoFonte):
+	def __init__(self, codigoFonte, nomeArquivo=None):
 		self.codigo = codigoFonte
+		self.nomeArquivo = nomeArquivo if nomeArquivo else "<código>"
 		self.removeComentarios()
 	
 	
@@ -129,9 +130,11 @@ class AnalisadorLexico:
 		tokens = []
 		i = 0
 		linha = 1
+		inicio_linha = 0  # Para calcular a coluna
 		
 		while i < len(self.codigo):
 			char = self.codigo[i]
+			coluna = i - inicio_linha + 1  # Calcula a coluna atual
 			
 			if char in ' \t\r':
 				i += 1
@@ -139,6 +142,7 @@ class AnalisadorLexico:
 			
 			if char == '\n':
 				linha += 1
+				inicio_linha = i + 1  # Atualiza o início da nova linha
 				i += 1
 				continue
 			
@@ -146,56 +150,106 @@ class AnalisadorLexico:
 			if char in '"\'':
 				string_delim = char
 				string_value = char
+				string_linha_inicio = linha
+				string_coluna_inicio = coluna
 				i += 1
+				string_fechada = False
 				
 				while i < len(self.codigo):
 					if self.codigo[i] == string_delim:
 						string_value += self.codigo[i]
 						i += 1
+						string_fechada = True
 						break
 					elif self.codigo[i] == '\n':
+						# Permite strings multi-linha
 						linha += 1
+						inicio_linha = i + 1
 					string_value += self.codigo[i]
 					i += 1
 				
-				tokens.append(Token('T_STRING_LITERAL', string_value, linha))
+				# Verifica se a string foi fechada
+				if not string_fechada:
+					raise LexicalException(
+						f"String não fechada (esperado {string_delim})",
+						linha=string_linha_inicio,
+						coluna=string_coluna_inicio,
+						arquivo=self.nomeArquivo,
+						caractere=string_delim
+					)
+				
+				tokens.append(Token('T_STRING_LITERAL', string_value, string_linha_inicio))
 				continue
 			
 			# Strings com concatenação
 			if char == 'f' and i + 1 < len(self.codigo) and self.codigo[i + 1] in '"\'':
 				string_delim = self.codigo[i + 1]
 				string_value = 'f' + string_delim
+				string_linha_inicio = linha
+				string_coluna_inicio = coluna
 				i += 2
+				string_fechada = False
 				
 				while i < len(self.codigo):
 					if self.codigo[i] == string_delim:
 						string_value += self.codigo[i]
 						i += 1
+						string_fechada = True
 						break
 					elif self.codigo[i] == '\n':
 						linha += 1
+						inicio_linha = i + 1
 					string_value += self.codigo[i]
 					i += 1
 				
-				tokens.append(Token('T_STRING_LITERAL', string_value, linha))
+				# Verifica se a f-string foi fechada
+				if not string_fechada:
+					raise LexicalException(
+						f"F-string não fechada (esperado {string_delim})",
+						linha=string_linha_inicio,
+						coluna=string_coluna_inicio,
+						arquivo=self.nomeArquivo,
+						caractere=string_delim
+					)
+				
+				tokens.append(Token('T_STRING_LITERAL', string_value, string_linha_inicio))
 				continue
 			
 			# Int e Float
 			if char.isdigit():
 				numero = char
+				numero_coluna = coluna
 				i += 1
 				tem_ponto = False
+				pontos_consecutivos = 0
 				
 				while i < len(self.codigo) and (self.codigo[i].isdigit() or self.codigo[i] == '.'):
 					if self.codigo[i] == '.':
 						# Verifica operador de range (..)
 						if i + 1 < len(self.codigo) and self.codigo[i + 1] == '.':
 							break
+						# Verifica se já tem ponto
 						if tem_ponto:
-							break
+							raise LexicalException(
+								f"Número com múltiplos pontos decimais: '{numero + self.codigo[i]}'",
+								linha=linha,
+								coluna=numero_coluna,
+								arquivo=self.nomeArquivo,
+								caractere=numero + self.codigo[i]
+							)
 						tem_ponto = True
 					numero += self.codigo[i]
 					i += 1
+				
+				# Verifica se o número termina com ponto (erro comum)
+				if numero.endswith('.'):
+					raise LexicalException(
+						f"Número mal formatado (termina com ponto): '{numero}'",
+						linha=linha,
+						coluna=numero_coluna,
+						arquivo=self.nomeArquivo,
+						caractere=numero
+					)
 				
 				if tem_ponto:
 					tokens.append(Token('T_FLOAT_LITERAL', numero, linha))
@@ -247,9 +301,29 @@ class AnalisadorLexico:
 				i += 1
 				continue
 			
-			# Símbolo inválido
-			raise LexicalException(f"Símbolo inválido na linha {linha}: {char}")
+			# Símbolo inválido - lançar exceção com informações detalhadas
+			# Tenta identificar o tipo de erro para dar uma mensagem mais específica
+			erro_msg = self._get_erro_msg_detalhada(char, i)
+			raise LexicalException(
+				erro_msg,
+				linha=linha,
+				coluna=coluna,
+				arquivo=self.nomeArquivo,
+				caractere=char
+			)
 		
 		# EOF para finalizar arquivo
 		tokens.append(Token('T_EOF', 'EOF', linha))
 		return tokens
+	
+	
+	def _get_erro_msg_detalhada(self, char, posicao):
+		if char in '@#$`~\\':
+			return f"Caractere '{char}' não é válido na linguagem"
+		
+		# Caracteres de controle ou não imprimíveis
+		if ord(char) < 32 or ord(char) > 126:
+			return f"Caractere não imprimível ou de controle (código ASCII {ord(char)}) não é permitido"
+		
+		# Mensagem genérica para outros casos
+		return f"Símbolo '{char}' inválido"

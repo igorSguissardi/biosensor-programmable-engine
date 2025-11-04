@@ -25,21 +25,24 @@ def testar_todos_arquivos():
             with open(arquivo, 'r', encoding='utf-8') as f:
                 codigo = f.read()
             
-            analisador = AnalisadorLexico(codigo)
+            analisador = AnalisadorLexico(codigo, nomeArquivo=nome_arquivo)
             tokens = analisador.getTokens()
             
-            print(f"{nome_arquivo}:")
+            print(f"\n{nome_arquivo}:")
+            print("-" * 80)
             for token in tokens:
                 print(token)
             print("=" * 80)
             
         except LexicalException as e:
-            print(f"{nome_arquivo}:")
-            print(f"ERRO LÉXICO: {e}")
+            print(f"\n{nome_arquivo}:")
+            print("-" * 80)
+            print(f"❌ ERRO LÉXICO: {e}")
             print("=" * 80)
         except Exception as e:
-            print(f"{nome_arquivo}:")
-            print(f"ERRO: {e}")
+            print(f"\n{nome_arquivo}:")
+            print("-" * 80)
+            print(f"❌ ERRO: {e}")
             print("=" * 80)
 
 

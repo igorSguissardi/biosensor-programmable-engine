@@ -336,11 +336,10 @@ export default function Sidebar({
     <Box
       sx={{
         width: "100%",
-        height: "100%",
+        height: "100vh",
         display: "flex",
         flexDirection: "column",
         backgroundColor: "#FFF",
-        position: "relative",
       }}
     >
       {/* Logo Header */}
@@ -352,6 +351,7 @@ export default function Sidebar({
           // borderBottom: "1px solid #A0A0A0",
           padding: "10px",
           minHeight: "120px",
+          flexShrink: 0,
         }}
       >
         {!collapsed && (
@@ -364,7 +364,7 @@ export default function Sidebar({
       </Box>
 
       {/* Navigation Items */}
-      <Box sx={{ flex: 1, padding: "10px", overflowY: "auto", position: "relative" }}>
+      <Box sx={{ flex: 1, padding: "10px", overflowY: "auto", minHeight: 0 }}>
         <List disablePadding>
           {navigationItems.map((item) => (
             <ListItem key={item.path} disablePadding>
@@ -405,8 +405,14 @@ export default function Sidebar({
         </List>
       </Box>
 
-      {/* Logout Button */}
-      <Box sx={{ padding: "0 10px 40px 10px" }}>
+      {/* Logout Button - Fixed at bottom */}
+      <Box
+        sx={{
+          padding: "10px",
+          flexShrink: 0,
+          borderTop: "1px solid #A0A0A0",
+        }}
+      >
         <ListItemButton
           onClick={handleLogout}
           sx={{

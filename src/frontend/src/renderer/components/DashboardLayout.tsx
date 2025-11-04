@@ -73,10 +73,12 @@ export default function DashboardLayout() {
       {isMobile ? (
         <Sidebar variant="temporary" open={mobileOpen} onClose={handleDrawerToggle} />
       ) : (
-        <Sidebar
-          variant="permanent"
-          collapsed={collapsed}
-        />
+        <Box sx={{ position: "fixed", left: 0, top: 0, height: "100vh", zIndex: 1200 }}>
+          <Sidebar
+            variant="permanent"
+            collapsed={collapsed}
+          />
+        </Box>
       )}
 
       {/* Desktop Toggle Button - positioned outside Drawer */}
@@ -88,19 +90,19 @@ export default function DashboardLayout() {
             left: sidebarWidth - 16,
             top: "50%",
             transform: "translateY(-50%)",
-            width: 36, // Aumentar ligeiramente o tamanho
+            width: 36,
             height: 36,
             backgroundColor: "#1A535C",
             color: "#FFF",
             borderRadius: "50%",
-            zIndex: 9999,
-            border: "3px solid #FFF", // Aumentar a borda para mais destaque
-            boxShadow: "0 2px 12px rgba(0, 0, 0, 0.2)", // Aumentar a sombra
+            zIndex: 1201,
+            border: "3px solid #FFF",
+            boxShadow: "0 2px 12px rgba(0, 0, 0, 0.2)",
             transition: "left 0.3s ease, transform 0.2s ease",
             "&:hover": {
               backgroundColor: "#215761",
               boxShadow: "0 4px 16px rgba(0, 0, 0, 0.3)",
-              transform: "translateY(-50%) scale(1.05)", // Efeito de hover mais visível
+              transform: "translateY(-50%) scale(1.05)",
             },
           }}
         >
@@ -116,7 +118,7 @@ export default function DashboardLayout() {
         </IconButton>
       )}
 
-      {/* Main Content */}
+      {/* Main Content - com margin-left para não sobrepor a sidebar fixa */}
       <Box
         component="main"
         sx={{
@@ -125,8 +127,9 @@ export default function DashboardLayout() {
           minHeight: "100vh",
           overflow: "auto",
           width: "100%",
-          // Garantir que o conteúdo não seja sobreposto pelo botão mobile
+          marginLeft: { xs: 0, md: `${sidebarWidth}px` },
           paddingTop: { xs: isMobile ? "60px" : "0", md: "0" },
+          transition: "margin-left 0.3s ease",
         }}
       >
         <Outlet />

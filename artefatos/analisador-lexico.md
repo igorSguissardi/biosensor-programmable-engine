@@ -4,7 +4,7 @@
 
 **Nome:** TOYA
 **Extensão:** `.to`
-**Descrição:** A linguagem TOYA foi criada com o intuito de simplificar a programação de dispositivos IoT para terapia ocupacional. O nome faz referência à "Terapeutic Ocupational hYper Automate".
+**Descrição:** A linguagem TOYA foi criada com o intuito de simplificar a programação de dispositivos IoT para terapia ocupacional. O nome faz referência à "Therapeutic Ocupational hYper Automate".
 
 ## 1. Características Principais (Definições da Linguagem)
 
@@ -12,8 +12,8 @@ Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
 
 * **Tipagem (e):** A TOYA utiliza **Tipagem Estática**. Os tipos das variáveis são verificados em tempo de compilação.
 * **Declaração de Variáveis (e):** A declaração de variáveis é **obrigatória**.
-    * Use o sinalizador `mut` para declarar variáveis mutáveis (que podem mudar de valor).
-    * Variáveis declaradas sem `mut` são imutáveis (constantes) por padrão.
+    * Use o sinalizador `const` para declarar variáveis imutáveis (que não podem mudar de valor).
+    * Variáveis declaradas sem `const` são mutáveis (variáveis) por padrão.
 * **Abertura e Fechamento de Blocos (e):** Abertura e fechamento de blocos de escopo (como em funções, `if`, `for`, etc.) são realizados exclusivamente com **chaves** (`{}`).
 * **Abertura e Fechamento de Strings (e):**
     * Strings podem ser declaradas com aspas simples (`'...'`) ou duplas (`"..."`).
@@ -52,6 +52,7 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `else` | `T_ELSE` |
 | | `else if` | `T_ELSE_IF` |
 | | `for` | `T_FOR` |
+| | `int` | `T_IN` |
 | | `try` | `T_TRY` |
 | | `catch` | `T_CATCH` |
 | | `import` | `T_IMPORT` |
@@ -62,7 +63,7 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `function` | `T_FUNCTION` |
 | | `class` | `T_CLASS` |
 | **Palavras-chave (Modificadores)** | --- | --- |
-| | `mut` | `T_MUT` |
+| | `const` | `T_CONSTANTE` |
 | | `public` | `T_PUBLIC` |
 | | `private` | `T_PRIVATE` |
 | **Palavras-chave (Tipos)** | --- | --- |
@@ -73,6 +74,7 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `tupla` | `T_TIPO_TUPLA` |
 | | `bool` | `T_TIPO_BOOL` |
 | | `dict` | `T_TIPO_DICT` |
+| | `void` | `T_VAZIO` |
 | **Funções Nativas** | --- | --- |
 | | `print` | `T_FUNC_PRINT` |
 | | `println` | `T_FUNC_PRINTLN` |
@@ -90,7 +92,6 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `-=` | `T_MENOS_IGUAL` |
 | | `*=` | `T_VEZES_IGUAL` |
 | | `/=` | `T_DIVIDE_IGUAL` |
-| | `++` | `T_INCREMENTO` |
 | **Operadores (Aritméticos)** | --- | --- |
 | | `+` | `T_MAIS` |
 | | `-` | `T_MENOS` |
@@ -109,6 +110,8 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | **Operadores (Lógicos/Ternário)** | --- | --- |
 | | `!` | `T_NEGACAO` |
 | | `?` | `T_INTERROGACAO` |
+| | `&&` | `T_AND` |
+| | `\|\|` | `T_OR` |
 | **Delimitadores/Pontuação** | --- | --- |
 | | `{` | `T_ABRE_CHAVES` |
 | | `}` | `T_FECHA_CHAVES` |
@@ -186,7 +189,7 @@ for i in 1..5 {
 Definindo e chamando funções em TOYA:
 
 ```to
-function saudacao(nome) {
+function saudacao(string nome) string {
     return "Olá, " + nome + "!"
 }
 

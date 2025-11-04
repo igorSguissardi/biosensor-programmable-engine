@@ -37,13 +37,14 @@
 **Linguagens de Programação**
 - C/C++ (firmware do ESP32-C3): para aquisição via ADC, filtragem básica, calibração, BLE GATT e gerenciamento de energia no microcontrolador.
 - TypeScript: backend (NestJS) e aplicação desktop (Electron + React).
-- SQL e consultas MongoDB: persistência relacional (PostgreSQL) e documental (MongoDB) para leituras de sensores e dados clínicos.
+- SQL: persistência relacional dos dados (PostgreSQL) utilizando Prisma ORM.
+- Python: linguagem escolhida para o desenvolvimento do transpilador que converte as instruções da linguagem do time para o firmware.
 
 **Bibliotecas e Frameworks**
 - Firmware: ESP-IDF/Arduino Core no ESP32-C3 e stack BLE (GATT/ATT) para telemetria de 12 canais FSR.
 - Desktop (IDE RehabSense): Electron + Vite + React, UI com Material UI (MUI), TailwindCSS e styled-components; React Router para navegação.
-- Backend: NestJS 11 (Node.js/Express), RxJS (fluxos reativos), Prisma ORM (geradores para PostgreSQL e MongoDB) e JWT para autenticação.
-- Bancos de dados: PostgreSQL (dados relacionais — usuários, pacientes, planos, sessões) e MongoDB (telemetria/brutos e snapshots de métricas).
+- Backend: NestJS (Node.js/Express) Prisma ORM (geradores para PostgreSQL) e JWT para autenticação.
+- Bancos de dados: PostgreSQL (dados relacionais — usuários, pacientes, planos, sessões).
 
 **Ambientes e Ferramentas de Desenvolvimento**
 - VS Code como IDE principal do time.

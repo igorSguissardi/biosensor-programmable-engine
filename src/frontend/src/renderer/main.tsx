@@ -13,7 +13,7 @@ import App from './App';
 import './index.css';
 
 // Log de inicialização
-console.log('� RehabSense - Inicializando aplicação...');
+console.log('🚀 RehabSense - Inicializando aplicação...');
 
 /**
  * Função principal para inicializar a aplicação

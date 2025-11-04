@@ -224,6 +224,13 @@ export class SessionsService {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
+    const exerciseDef = await this.prisma.exerciseDef.findUnique({
+      where: { id: dto.exerciseDefId },
+    });
+    if (!exerciseDef) {
+      throw new NotFoundException(`Exercise definition not found: ${dto.exerciseDefId}`);
+    }
+
     return this.prisma.sessionExercise.create({
       data: {
         sessionId,
@@ -243,6 +250,13 @@ export class SessionsService {
   ) {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
+
+    const exercise = await this.prisma.sessionExercise.findFirst({
+      where: { id: exerciseId, sessionId },
+    });
+    if (!exercise) {
+      throw new NotFoundException(`Exercise not found in this session: ${exerciseId}`);
+    }
 
     return this.prisma.sessionExercise.update({
       where: { id: exerciseId },

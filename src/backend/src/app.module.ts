@@ -5,7 +5,7 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
 import { AppointmentsModule } from './appointments/appointments.module';
-import { ExercisesModule } from './exercises/exercises.module';
+import { ExercisesShap } from './exercises-shap/exercises-shap.module';
 import { PlansModule } from './plans/plans.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { DevicesModule } from './devices/devices.module';
@@ -15,7 +15,7 @@ import { FilesModule } from './files/files.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [UsersModule, AuthModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule],
+  imports: [UsersModule, PatientsModule, AppointmentsModule, ExercisesShap, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule],
   controllers: [AppController],
   providers: [AppService],
 })

@@ -89,7 +89,7 @@ export class SessionsService {
       this.prisma.session.findMany({
         where,
         skip,
-        take: pageSize,
+        take: Number(pageSize),
         orderBy: { createdAt: 'desc' },
         include: {
           patient: { select: { id: true, fullName: true } },

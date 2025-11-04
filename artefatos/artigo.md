@@ -64,16 +64,16 @@
 - Sessões com taxa de amostragem configurável por canal e carimbo de tempo no dispositivo; uso de buffer circular para tolerar quedas de conexão e reconectar sem perda de dados.
 - Pré-processamento: recebimento dos dados brutos e transformação em dados mais facilmente interpretáveis pelo usuário.
 - Extração de características: pico de força, força média, área sob a curva força×tempo, tempo até o pico, taxa de subida/descida, regularidade entre repetições e, quando aplicável, índices comparativos entre dedos.
-- Persistência: leituras brutas e eventos em MongoDB (alto volume); metadados clínico‑administrativos (usuários, pacientes, planos, sessões) em PostgreSQL.
+- Persistência: leituras brutas e metadados clínico‑administrativos (usuários, pacientes, planos, sessões) armazenados em PostgreSQL.
 
 ### 2.2.2 Desenvolvimento do Protótipo
 - Firmware (ESP32‑C3-SUPER-MINI-PLUS): módulos de aquisição (ADC driver), calibração FSR, serviço BLE (características GATT para stream e controle), gerenciamento de energia; desenvolvimento em C/C++ com ESP‑IDF/Arduino Core e build via PlatformIO/Arduino IDE.
 - IDE Desktop (Electron + React): cliente BLE (varredura/pareamento, reconexão), visualização em tempo real dos 12 canais, configuração de exercícios (tipo de preensão SHAP, força‑alvo, repetições/tempo), persistência local e exportação; UI com Tailwind e navegação com React Router.
-- Backend (NestJS): APIs para gestão de usuários/pacientes/planos/sessões, ingestão de telemetria, consolidação de métricas e autenticação.
+- Backend (NestJS): APIs para gestão de usuários/pacientes/planos/sessões, ingestão de telemetria, consolidação de métricas e autenticação, utilizando PostgreSQL para armazenamento de dados.
 
 ### 2.2.3 Testes e Validação
 - Firmware: testes em bancada com cargas conhecidas para checar calibração, estabilidade da taxa de amostragem, latência BLE e consumo energético do sistema de alimentação.
-- Backend: testes unitários e de integração cobrindo entidades (PostgreSQL e MongoDB), contratos de API e consistência de snapshots de métricas.
+- Backend: testes unitários e de integração cobrindo entidades em PostgreSQL, contratos de API e consistência de snapshots de métricas.
 - IDE Desktop: testes funcionais (stream em tempo real, reconexão BLE, persistência), além de avaliações de usabilidade com terapeutas (tarefas guiadas) e coleta de feedback qualitativo.
 - Validação funcional com protocolos: roteiros baseados nos padrões de preensão do SHAP para verificar reconhecimento/execução de exercícios e registro de métricas.
 - Confiabilidade e robustez: testes de queda e retomada de conexão BLE, tolerância a perda de pacotes (buffer/reenvio) e verificação de integridade ponta‑a‑ponta.

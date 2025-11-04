@@ -39,6 +39,7 @@
 - TypeScript: backend (NestJS) e aplicação desktop (Electron + React).
 - SQL: persistência relacional dos dados (PostgreSQL) utilizando Prisma ORM.
 - Python: linguagem escolhida para o desenvolvimento do transpilador que converte as instruções da linguagem do time para o firmware.
+- Linguagem Programável Customizada: linguagem desenvolvida pela equipe para ser utilizada na IDE, permitindo a criação de exercícios personalizados de reabilitação.
 
 **Bibliotecas e Frameworks**
 - Firmware: ESP-IDF/Arduino Core no ESP32-C3 e stack BLE (GATT/ATT) para telemetria de 12 canais FSR.

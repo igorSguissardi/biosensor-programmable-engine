@@ -127,22 +127,26 @@ class AnalisadorLexico:
 	
 
 	def getTokens(self):
-		tokens = []
+		resultado = []
 		i = 0
 		linha = 1
-		inicio_linha = 0  # Para calcular a coluna
+		inicio_linha = 0
 		
 		while i < len(self.codigo):
 			char = self.codigo[i]
-			coluna = i - inicio_linha + 1  # Calcula a coluna atual
+			coluna = i - inicio_linha + 1
 			
+			# Preserva espaços em branco
 			if char in ' \t\r':
+				resultado.append(char)
 				i += 1
 				continue
 			
+			# Preserva quebras de linha
 			if char == '\n':
+				resultado.append(char)
 				linha += 1
-				inicio_linha = i + 1  # Atualiza o início da nova linha
+				inicio_linha = i + 1
 				i += 1
 				continue
 			
@@ -162,13 +166,11 @@ class AnalisadorLexico:
 						string_fechada = True
 						break
 					elif self.codigo[i] == '\n':
-						# Permite strings multi-linha
 						linha += 1
 						inicio_linha = i + 1
 					string_value += self.codigo[i]
 					i += 1
 				
-				# Verifica se a string foi fechada
 				if not string_fechada:
 					raise LexicalException(
 						f"String não fechada (esperado {string_delim})",
@@ -178,10 +180,10 @@ class AnalisadorLexico:
 						caractere=string_delim
 					)
 				
-				tokens.append(Token('T_STRING_LITERAL', string_value, string_linha_inicio))
+				resultado.append(f"(T_STRING_LITERAL {string_value})")
 				continue
 			
-			# Strings com concatenação
+			# F-strings
 			if char == 'f' and i + 1 < len(self.codigo) and self.codigo[i + 1] in '"\'':
 				string_delim = self.codigo[i + 1]
 				string_value = 'f' + string_delim
@@ -202,7 +204,6 @@ class AnalisadorLexico:
 					string_value += self.codigo[i]
 					i += 1
 				
-				# Verifica se a f-string foi fechada
 				if not string_fechada:
 					raise LexicalException(
 						f"F-string não fechada (esperado {string_delim})",
@@ -212,7 +213,7 @@ class AnalisadorLexico:
 						caractere=string_delim
 					)
 				
-				tokens.append(Token('T_STRING_LITERAL', string_value, string_linha_inicio))
+				resultado.append(f"(T_STRING_LITERAL {string_value})")
 				continue
 			
 			# Int e Float
@@ -221,14 +222,11 @@ class AnalisadorLexico:
 				numero_coluna = coluna
 				i += 1
 				tem_ponto = False
-				pontos_consecutivos = 0
 				
 				while i < len(self.codigo) and (self.codigo[i].isdigit() or self.codigo[i] == '.'):
 					if self.codigo[i] == '.':
-						# Verifica operador de range (..)
 						if i + 1 < len(self.codigo) and self.codigo[i + 1] == '.':
 							break
-						# Verifica se já tem ponto
 						if tem_ponto:
 							raise LexicalException(
 								f"Número com múltiplos pontos decimais: '{numero + self.codigo[i]}'",
@@ -241,7 +239,6 @@ class AnalisadorLexico:
 					numero += self.codigo[i]
 					i += 1
 				
-				# Verifica se o número termina com ponto (erro comum)
 				if numero.endswith('.'):
 					raise LexicalException(
 						f"Número mal formatado (termina com ponto): '{numero}'",
@@ -252,12 +249,12 @@ class AnalisadorLexico:
 					)
 				
 				if tem_ponto:
-					tokens.append(Token('T_FLOAT_LITERAL', numero, linha))
+					resultado.append(f"(T_FLOAT_LITERAL {numero})")
 				else:
-					tokens.append(Token('T_INT_LITERAL', numero, linha))
+					resultado.append(f"(T_INT_LITERAL {numero})")
 				continue
 			
-			# Key words
+			# Keywords e identificadores
 			if char.isalpha() or char == '_':
 				identificador = char
 				i += 1
@@ -268,41 +265,39 @@ class AnalisadorLexico:
 				
 				# Else if
 				if identificador == 'else':
-					
 					j = i
 					while j < len(self.codigo) and self.codigo[j] in ' \t':
 						j += 1
-					# if
 					if j + 2 <= len(self.codigo) and self.codigo[j:j+2] == 'if':
-						
 						if j + 2 >= len(self.codigo) or not (self.codigo[j+2].isalnum() or self.codigo[j+2] == '_'):
-							tokens.append(Token('T_ELSE_IF', 'else if', linha))
+							# Captura o espaço entre else e if
+							espacos = self.codigo[i:j]
+							resultado.append(f"(T_ELSE_IF else{espacos}if)")
 							i = j + 2
 							continue
 				
-				# Key word e identificador
+				# Keyword ou identificador
 				if identificador in self.simbolos:
-					tokens.append(Token(self.simbolos[identificador], identificador, linha))
+					resultado.append(f"({self.simbolos[identificador]} {identificador})")
 				else:
-					tokens.append(Token('T_IDENTIFICADOR', identificador, linha))
+					resultado.append(f"(T_IDENTIFICADOR {identificador})")
 				continue
 			
-      # Operadores de 2 caracteres
+			# Operadores de 2 caracteres
 			if i + 1 < len(self.codigo):
 				dois_chars = self.codigo[i:i+2]
 				if dois_chars in self.simbolos:
-					tokens.append(Token(self.simbolos[dois_chars], dois_chars, linha))
+					resultado.append(f"({self.simbolos[dois_chars]} {dois_chars})")
 					i += 2
 					continue
 			
 			# Operadores de 1 caractere
 			if char in self.simbolos:
-				tokens.append(Token(self.simbolos[char], char, linha))
+				resultado.append(f"({self.simbolos[char]} {char})")
 				i += 1
 				continue
 			
-			# Símbolo inválido - lançar exceção com informações detalhadas
-			# Tenta identificar o tipo de erro para dar uma mensagem mais específica
+			# Símbolo inválido
 			erro_msg = self._get_erro_msg_detalhada(char, i)
 			raise LexicalException(
 				erro_msg,
@@ -312,9 +307,7 @@ class AnalisadorLexico:
 				caractere=char
 			)
 		
-		# EOF para finalizar arquivo
-		tokens.append(Token('T_EOF', 'EOF', linha))
-		return tokens
+		return ''.join(resultado)
 	
 	
 	def _get_erro_msg_detalhada(self, char, posicao):

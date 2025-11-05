@@ -198,7 +198,7 @@ class PatientsService {
       throw new Error(error.message || 'Erro ao deletar paciente');
     }
 
-    return response.json();
+    return;
   }
 }
 

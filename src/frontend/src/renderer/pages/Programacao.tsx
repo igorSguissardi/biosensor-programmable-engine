@@ -11,11 +11,17 @@ import CardHeader from "@mui/material/CardHeader";
 import Chip from "@mui/material/Chip";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AddIcon from "@mui/icons-material/Add";
 import SaveIcon from "@mui/icons-material/Save";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PanToolIcon from "@mui/icons-material/PanTool";
+import BuildIcon from "@mui/icons-material/Build";
+import CodeIcon from "@mui/icons-material/Code";
+import { API_CONFIG } from "../config/api";
+import { authService } from "../services/authService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -79,6 +85,11 @@ export default function ExerciseProgramming() {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "warning">("success");
+  const [customCode, setCustomCode] = useState("");
+  const [compileResult, setCompileResult] = useState<string | null>(null);
+  const [compileError, setCompileError] = useState<any | null>(null);
+  const [isCompiling, setIsCompiling] = useState(false);
+  const [mode, setMode] = useState<"blocks" | "code">("blocks");
 
   /**
    * FUNÇÃO: Adicionar Exercício à Sequência
@@ -188,6 +199,84 @@ export default function ExerciseProgramming() {
     setSnackbarOpen(false);
   };
 
+  /**
+   * FUNÇÃO: Compilar Código Customizado
+   *
+   * Envia o código escrito na linguagem customizada para o backend compilar.
+   *
+   * VALIDAÇÕES:
+   * - Código não pode estar vazio
+   *
+   * RETORNO:
+   * - Sucesso: retorna texto compilado
+   * - Erro: retorna objeto com detalhes do erro (tipo, mensagem, linha, coluna, etc)
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao compilar
+   * - Mensagem de erro detalhada se falhar
+   */
+  const compileCode = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva o código antes de compilar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsCompiling(true);
+    setCompileResult(null);
+    setCompileError(null);
+
+    try {
+      const token = authService.getAccessToken();
+      if (!token) {
+        throw new Error('Token de acesso não encontrado');
+      }
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/compile`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code: customCode }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          await authService.refreshAccessToken();
+          return compileCode();
+        }
+
+        // Tenta parsear o erro do backend
+        try {
+          const errorData = await response.json();
+          setCompileError(errorData.detail || errorData);
+          setSnackbarMessage("Erro na compilação. Verifique o código.");
+          setSnackbarSeverity("error");
+          setSnackbarOpen(true);
+        } catch {
+          throw new Error('Erro ao compilar código');
+        }
+        setIsCompiling(false);
+        return;
+      }
+
+      const result = await response.text();
+      setCompileResult(result);
+      setSnackbarMessage("Código compilado com sucesso!");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      setCompileError({ error: 'Erro de Conexão', message: (error as Error).message });
+      setSnackbarMessage("Erro ao compilar código. Tente novamente.");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsCompiling(false);
+    }
+  };
+
   return (
     <Box sx={{ minHeight: "100vh", backgroundColor: "#FAFAFA", pt: 2, pb: 4 }}>
       {/* ==================== SEÇÃO: CABEÇALHO ====================
@@ -220,11 +309,74 @@ export default function ExerciseProgramming() {
                 fontFamily: "Montserrat, sans-serif",
                 fontWeight: 700,
                 color: "#1A1A1A",
-                mb: 0.5,
+                mb: 2,
               }}
             >
               Programação de Exercícios
             </Typography>
+
+            {/* ==================== TOGGLE: MODO DE PROGRAMAÇÃO ====================
+                Switch para alternar entre dois modos de programação:
+                - BLOCOS: Interface visual com padrões de preensão
+                - CÓDIGO: Editor de código customizado
+                ================================================================== */}
+            <ToggleButtonGroup
+              value={mode}
+              exclusive
+              onChange={(_, newMode) => {
+                if (newMode !== null) {
+                  setMode(newMode);
+                }
+              }}
+              aria-label="Modo de programação"
+              sx={{ mb: 2 }}
+            >
+              <ToggleButton
+                value="blocks"
+                aria-label="Modo de blocos"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  px: 3,
+                  py: 1,
+                  "&.Mui-selected": {
+                    backgroundColor: "#1A535C",
+                    color: "#FFF",
+                    "&:hover": {
+                      backgroundColor: "#215761",
+                    },
+                  },
+                }}
+              >
+                <PanToolIcon sx={{ mr: 1, fontSize: "18px" }} />
+                Blocos
+              </ToggleButton>
+              <ToggleButton
+                value="code"
+                aria-label="Modo de código"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  px: 3,
+                  py: 1,
+                  "&.Mui-selected": {
+                    backgroundColor: "#1A535C",
+                    color: "#FFF",
+                    "&:hover": {
+                      backgroundColor: "#215761",
+                    },
+                  },
+                }}
+              >
+                <CodeIcon sx={{ mr: 1, fontSize: "18px" }} />
+                Código
+              </ToggleButton>
+            </ToggleButtonGroup>
+
             <Typography
               variant="body1"
               sx={{
@@ -232,7 +384,9 @@ export default function ExerciseProgramming() {
                 fontFamily: "Roboto, sans-serif",
               }}
             >
-              Crie uma sequência personalizada de exercícios
+              {mode === "blocks"
+                ? "Crie uma sequência personalizada de exercícios"
+                : "Escreva exercícios na nossa linguagem customizada"}
             </Typography>
           </Box>
 
@@ -280,11 +434,14 @@ export default function ExerciseProgramming() {
         }}
       >
         {/* ==================== COLUNA ESQUERDA ====================
-            Card 1: Padrões de Preensão SHAP
-            Card 2: Parâmetros do Exercício (força, duração, repetições)
+            Renderização condicional baseada no modo:
+            - BLOCOS: Card 1 (Padrões) + Card 2 (Parâmetros)
+            - CÓDIGO: Card de Editor de Código
             ======================================================== */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          {/* ===== CARD: PADRÕES DE PREENSÃO SHAP =====
+          {mode === "blocks" ? (
+            <>
+              {/* ===== CARD: PADRÕES DE PREENSÃO SHAP =====
               - Grid 2x3 de padrões clicáveis
               - Navegação por teclado (Tab + Enter/Space)
               - Estado visual de seleção
@@ -603,6 +760,206 @@ export default function ExerciseProgramming() {
               </Button>
             </CardContent>
           </Card>
+            </>
+          ) : (
+            /* ===== CARD: EDITOR DE CÓDIGO CUSTOMIZADO =====
+                Editor para escrever exercícios em linguagem customizada:
+                1. EDITOR: Campo de texto multilinha para código
+                2. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
+                3. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
+                ============================================ */
+            <Card
+            sx={{
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+              border: "1px solid #E8E8E8",
+              borderRadius: "12px",
+            }}
+          >
+            <CardHeader
+              avatar={
+                <Box sx={{ color: "#4ECDC4", fontSize: "24px" }}>
+                  <CodeIcon />
+                </Box>
+              }
+              title={
+                <Typography
+                  sx={{
+                    fontFamily: "Inter, sans-serif",
+                    fontSize: "18px",
+                    fontWeight: 600,
+                    color: "#1A1A1A",
+                  }}
+                >
+                  Editor de Código Customizado
+                </Typography>
+              }
+              subheader={
+                <Typography
+                  sx={{
+                    color: "#666",
+                    fontFamily: "Roboto, sans-serif",
+                    fontSize: "14px",
+                  }}
+                >
+                  Escreva exercícios na nossa linguagem
+                </Typography>
+              }
+            />
+            <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {/* Code Editor */}
+              <TextField
+                label="Código"
+                multiline
+                rows={10}
+                value={customCode}
+                onChange={(e) => setCustomCode(e.target.value)}
+                placeholder="Digite seu código aqui..."
+                variant="outlined"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    fontFamily: "monospace",
+                    fontSize: "13px",
+                    "& fieldset": {
+                      borderColor: "#E8E8E8",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#1A535C",
+                    },
+                  },
+                }}
+              />
+
+              {/* Build Button */}
+              <Button
+                variant="contained"
+                startIcon={<BuildIcon />}
+                onClick={compileCode}
+                disabled={isCompiling || !customCode.trim()}
+                fullWidth
+                sx={{
+                  backgroundColor: "#4ECDC4",
+                  color: "#FFF",
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "15px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 4px rgba(78, 205, 196, 0.2)",
+                  "&:hover": {
+                    backgroundColor: "#45B8B0",
+                    boxShadow: "0 4px 8px rgba(78, 205, 196, 0.3)",
+                  },
+                  "&:disabled": {
+                    backgroundColor: "#CCC",
+                    color: "#999",
+                  },
+                }}
+              >
+                {isCompiling ? "Compilando..." : "Buildar"}
+              </Button>
+
+              {/* Compile Result or Error Display */}
+              {compileResult && (
+                <Box
+                  sx={{
+                    p: 2,
+                    backgroundColor: "#E8F4F5",
+                    borderRadius: "8px",
+                    border: "1px solid #4ECDC4",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#1A535C",
+                      mb: 1,
+                    }}
+                  >
+                    ✅ Compilado com Sucesso
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily: "monospace",
+                      fontSize: "12px",
+                      color: "#1A1A1A",
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {compileResult}
+                  </Typography>
+                </Box>
+              )}
+
+              {compileError && (
+                <Box
+                  sx={{
+                    p: 2,
+                    backgroundColor: "#FFE8E8",
+                    borderRadius: "8px",
+                    border: "1px solid #C23400",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#C23400",
+                      mb: 1,
+                    }}
+                  >
+                    ❌ {compileError.error || "Erro"}
+                  </Typography>
+                  {compileError.full_message ? (
+                    <Typography
+                      sx={{
+                        fontFamily: "monospace",
+                        fontSize: "12px",
+                        color: "#1A1A1A",
+                        whiteSpace: "pre-wrap",
+                      }}
+                    >
+                      {compileError.full_message}
+                    </Typography>
+                  ) : (
+                    <>
+                      <Typography
+                        sx={{
+                          fontFamily: "Roboto, sans-serif",
+                          fontSize: "12px",
+                          color: "#1A1A1A",
+                          mb: 0.5,
+                        }}
+                      >
+                        {compileError.message}
+                      </Typography>
+                      {compileError.linha && (
+                        <Box sx={{ mt: 1 }}>
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "11px",
+                              color: "#666",
+                            }}
+                          >
+                            Linha: {compileError.linha}
+                            {compileError.coluna && ` | Coluna: ${compileError.coluna}`}
+                            {compileError.caractere && ` | Caractere: '${compileError.caractere}'`}
+                            {compileError.arquivo && ` | Arquivo: ${compileError.arquivo}`}
+                          </Typography>
+                        </Box>
+                      )}
+                    </>
+                  )}
+                </Box>
+              )}
+            </CardContent>
+          </Card>
+          )}
         </Box>
 
         {/* ==================== COLUNA DIREITA ====================

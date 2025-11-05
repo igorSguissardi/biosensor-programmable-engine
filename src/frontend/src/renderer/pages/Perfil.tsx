@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
@@ -6,6 +6,9 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Avatar from "@mui/material/Avatar";
 import IconButton from "@mui/material/IconButton";
+import { Alert, CircularProgress, Snackbar } from "@mui/material";
+import { useAuth } from "../hooks/useAuth";
+import { usersService } from "../services/usersService";
 
 // Ícone de câmera/foto
 const CameraIcon = () => (
@@ -28,14 +31,13 @@ const CameraIcon = () => (
 );
 
 export default function Perfil() {
+  const { user, refreshUser } = useAuth();
+
   // Estados do formulário
   const [profileData, setProfileData] = useState({
-    nome: "Terapeuta",
-    sobrenome: "Cadastrado",
-    email: "email@gmail.com",
-    telefone: "(00) 00000-0000",
-    especializacao: "Terapeuta Ocupacional",
-    registroOcupacional: "Número do Registro",
+    telefone: "",
+    especializacao: "",
+    registroOcupacional: "",
   });
 
   const [securityData, setSecurityData] = useState({
@@ -44,11 +46,21 @@ export default function Perfil() {
     confirmarNovaSenha: "",
   });
 
-  const [showPasswords, setShowPasswords] = useState({
-    senhaAtual: false,
-    novaSenha: false,
-    confirmarNovaSenha: false,
-  });
+  const [loading, setLoading] = useState(false);
+  const [loadingPassword, setLoadingPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // Carregar dados do usuário ao montar o componente
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        telefone: user.phone || "",
+        especializacao: user.specialty || "",
+        registroOcupacional: user.registryNumber || "",
+      });
+    }
+  }, [user]);
 
   const handleProfileChange = (field: string) => (
     event: React.ChangeEvent<HTMLInputElement>
@@ -68,14 +80,67 @@ export default function Perfil() {
     });
   };
 
-  const handleSaveProfile = () => {
-    console.log("Salvando perfil:", profileData);
-    // Aqui você faria a chamada para a API
+  const handleSaveProfile = async () => {
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      await usersService.updateProfile({
+        phone: profileData.telefone || undefined,
+        specialty: profileData.especializacao || undefined,
+        registryNumber: profileData.registroOcupacional || undefined,
+      });
+
+      // Atualizar dados do usuário no contexto
+      await refreshUser();
+
+      setSuccess("Perfil atualizado com sucesso!");
+    } catch (err: any) {
+      setError(err.message || "Erro ao atualizar perfil");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleChangePassword = () => {
-    console.log("Alterando senha:", securityData);
-    // Aqui você faria a chamada para a API
+  const handleChangePassword = async () => {
+    setError("");
+    setSuccess("");
+
+    // Validações
+    if (!securityData.senhaAtual || !securityData.novaSenha || !securityData.confirmarNovaSenha) {
+      setError("Por favor, preencha todos os campos de senha");
+      return;
+    }
+
+    if (securityData.novaSenha !== securityData.confirmarNovaSenha) {
+      setError("As senhas não coincidem");
+      return;
+    }
+
+    if (securityData.novaSenha.length < 6) {
+      setError("A nova senha deve ter pelo menos 6 caracteres");
+      return;
+    }
+
+    setLoadingPassword(true);
+
+    try {
+      await usersService.changePassword(securityData.senhaAtual, securityData.novaSenha);
+
+      setSuccess("Senha alterada com sucesso!");
+
+      // Limpar campos de senha
+      setSecurityData({
+        senhaAtual: "",
+        novaSenha: "",
+        confirmarNovaSenha: "",
+      });
+    } catch (err: any) {
+      setError(err.message || "Erro ao alterar senha");
+    } finally {
+      setLoadingPassword(false);
+    }
   };
 
   const handlePhotoChange = () => {
@@ -85,13 +150,48 @@ export default function Perfil() {
 
   // Pega as iniciais do nome
   const getInitials = () => {
-    const firstName = profileData.nome.charAt(0).toUpperCase();
-    const lastName = profileData.sobrenome.charAt(0).toUpperCase();
-    return `${firstName}${lastName}`;
+    if (!user?.name) return "??";
+    const names = user.name.split(" ");
+    if (names.length === 1) {
+      return names[0].charAt(0).toUpperCase();
+    }
+    return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
   };
+
+  if (!user) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+      {/* Snackbar para mensagens de sucesso */}
+      <Snackbar
+        open={!!success}
+        autoHideDuration={6000}
+        onClose={() => setSuccess("")}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert onClose={() => setSuccess("")} severity="success" sx={{ width: "100%" }}>
+          {success}
+        </Alert>
+      </Snackbar>
+
+      {/* Snackbar para mensagens de erro */}
+      <Snackbar
+        open={!!error}
+        autoHideDuration={6000}
+        onClose={() => setError("")}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert onClose={() => setError("")} severity="error" sx={{ width: "100%" }}>
+          {error}
+        </Alert>
+      </Snackbar>
+
       {/* Header */}
       <Box sx={{ marginBottom: "32px" }}>
         <Typography
@@ -206,88 +306,38 @@ export default function Perfil() {
           </Typography>
 
           <Box sx={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            {/* Linha 1: Nome e Sobrenome */}
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-                gap: "20px",
-              }}
-            >
-              <Box>
-                <Typography
-                  variant="body2"
-                  sx={{
+            {/* Linha 1: Nome (somente leitura) */}
+            <Box>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  color: "#2C3E50",
+                  fontWeight: 500,
+                  fontSize: "14px",
+                  marginBottom: "8px",
+                }}
+              >
+                Nome Completo
+              </Typography>
+              <TextField
+                fullWidth
+                value={user.name}
+                disabled
+                sx={{
+                  "& .MuiOutlinedInput-root": {
                     fontFamily: "Roboto, sans-serif",
-                    color: "#2C3E50",
-                    fontWeight: 500,
                     fontSize: "14px",
-                    marginBottom: "8px",
-                  }}
-                >
-                  Nome
-                </Typography>
-                <TextField
-                  fullWidth
-                  placeholder="Terapeuta"
-                  value={profileData.nome}
-                  onChange={handleProfileChange("nome")}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      fontFamily: "Roboto, sans-serif",
-                      fontSize: "14px",
-                      "& fieldset": {
-                        borderColor: "#E8E8E8",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1A535C",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1A535C",
-                      },
+                    backgroundColor: "#F5F5F5",
+                    "& fieldset": {
+                      borderColor: "#E8E8E8",
                     },
-                  }}
-                />
-              </Box>
-
-              <Box>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontFamily: "Roboto, sans-serif",
-                    color: "#2C3E50",
-                    fontWeight: 500,
-                    fontSize: "14px",
-                    marginBottom: "8px",
-                  }}
-                >
-                  Sobrenome
-                </Typography>
-                <TextField
-                  fullWidth
-                  placeholder="Cadastrado"
-                  value={profileData.sobrenome}
-                  onChange={handleProfileChange("sobrenome")}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      fontFamily: "Roboto, sans-serif",
-                      fontSize: "14px",
-                      "& fieldset": {
-                        borderColor: "#E8E8E8",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1A535C",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1A535C",
-                      },
-                    },
-                  }}
-                />
-              </Box>
+                  },
+                }}
+              />
             </Box>
 
-            {/* Linha 2: Email */}
+            {/* Linha 2: Email (somente leitura) */}
             <Box>
               <Typography
                 variant="body2"
@@ -304,21 +354,15 @@ export default function Perfil() {
               <TextField
                 fullWidth
                 type="email"
-                placeholder="email@gmail.com"
-                value={profileData.email}
-                onChange={handleProfileChange("email")}
+                value={user.email}
+                disabled
                 sx={{
                   "& .MuiOutlinedInput-root": {
                     fontFamily: "Roboto, sans-serif",
                     fontSize: "14px",
+                    backgroundColor: "#F5F5F5",
                     "& fieldset": {
                       borderColor: "#E8E8E8",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "#1A535C",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "#1A535C",
                     },
                   },
                 }}
@@ -441,6 +485,7 @@ export default function Perfil() {
               <Button
                 variant="contained"
                 onClick={handleSaveProfile}
+                disabled={loading}
                 sx={{
                   backgroundColor: "#7F8C8D",
                   color: "#FFFFFF",
@@ -455,9 +500,12 @@ export default function Perfil() {
                     backgroundColor: "#6C7A7B",
                     boxShadow: "0 4px 8px rgba(127, 140, 141, 0.3)",
                   },
+                  "&:disabled": {
+                    backgroundColor: "#ccc",
+                  },
                 }}
               >
-                Salvar Alterações
+                {loading ? <CircularProgress size={24} sx={{ color: "white" }} /> : "Salvar Alterações"}
               </Button>
             </Box>
           </Box>
@@ -607,6 +655,7 @@ export default function Perfil() {
               <Button
                 variant="contained"
                 onClick={handleChangePassword}
+                disabled={loadingPassword}
                 sx={{
                   backgroundColor: "#7F8C8D",
                   color: "#FFFFFF",
@@ -621,9 +670,12 @@ export default function Perfil() {
                     backgroundColor: "#6C7A7B",
                     boxShadow: "0 4px 8px rgba(127, 140, 141, 0.3)",
                   },
+                  "&:disabled": {
+                    backgroundColor: "#ccc",
+                  },
                 }}
               >
-                Alterar Senha
+                {loadingPassword ? <CircularProgress size={24} sx={{ color: "white" }} /> : "Alterar Senha"}
               </Button>
             </Box>
           </Box>

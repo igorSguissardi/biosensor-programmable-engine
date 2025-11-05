@@ -10,6 +10,12 @@ export const API_ENDPOINTS = {
     REFRESH: '/auth/refresh',
     ME: '/auth/me',
   },
+  USERS: {
+    UPDATE_PROFILE: '/users/me',
+    CHANGE_PASSWORD: '/users/me/password',
+    LIST: '/users',
+    ADMIN_UPDATE: (id: string) => `/users/${id}`,
+  },
   // Adicione outros endpoints aqui conforme necessário
   // PATIENTS: {
   //   LIST: '/patients',

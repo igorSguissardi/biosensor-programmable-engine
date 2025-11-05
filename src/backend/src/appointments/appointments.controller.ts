@@ -1,5 +1,20 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AppointmentsService } from './appointments.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
@@ -21,14 +36,22 @@ export class AppointmentsController {
   @ApiOperation({ summary: 'Create a new appointment' })
   @ApiResponse({ status: 201, description: 'Appointment successfully created' })
   @ApiResponse({ status: 400, description: 'Bad request - Invalid input data' })
-  create(@CurrentUser() user: CurrentUserPayload, @Body() dto: CreateAppointmentDto) {
+  create(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: CreateAppointmentDto,
+  ) {
     return this.appointmentsService.create(user.id, dto);
   }
 
   @Get('weekly')
-  @ApiOperation({ summary: 'List appointments for a week starting from given date' })
+  @ApiOperation({
+    summary: 'List appointments for a week starting from given date',
+  })
   @ApiResponse({ status: 200, description: 'Returns weekly appointments' })
-  findWeekly(@CurrentUser() user: CurrentUserPayload, @Query() query: WeeklyQueryDto) {
+  findWeekly(
+    @CurrentUser() user: CurrentUserPayload,
+    @Query() query: WeeklyQueryDto,
+  ) {
     return this.appointmentsService.findWeekly(user.id, query);
   }
 
@@ -54,7 +77,10 @@ export class AppointmentsController {
 
   @Patch(':id/status')
   @ApiOperation({ summary: 'Update appointment status' })
-  @ApiResponse({ status: 200, description: 'Appointment status successfully updated' })
+  @ApiResponse({
+    status: 200,
+    description: 'Appointment status successfully updated',
+  })
   @ApiResponse({ status: 400, description: 'Invalid status' })
   @ApiResponse({ status: 404, description: 'Appointment not found' })
   updateStatus(

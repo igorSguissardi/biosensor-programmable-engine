@@ -3,6 +3,7 @@ import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 // Ícones SVG inline
 const PeopleIcon = () => (
@@ -46,6 +47,7 @@ const SessionsIcon = () => (
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   // Dados mockados para os cards de estatísticas
   const stats = {
@@ -85,7 +87,7 @@ export default function Dashboard() {
               fontSize: "14px",
             }}
           >
-            Bem-vindo de volta, Dr. Silva
+            Bem-vindo de volta, {user?.name || "Usuário"}
           </Typography>
         </Box>
 

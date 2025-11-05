@@ -1,9 +1,12 @@
+import { useState, useEffect } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
+import { CircularProgress, Alert } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
+import { patientsService, Patient } from "../services/patientsService";
 
 // Ícones SVG inline
 const ArrowLeftIcon = () => (
@@ -317,7 +320,66 @@ const SimpleLineChart = ({ data, height = 300 }: LineChartProps) => {
 
 export default function PatientDetail() {
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
+  const [patient, setPatient] = useState<Patient | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Carregar dados do paciente
+  useEffect(() => {
+    if (id) {
+      loadPatient(id);
+    }
+  }, [id]);
+
+  async function loadPatient(patientId: string) {
+    try {
+      setLoading(true);
+      setError("");
+      const data = await patientsService.getPatientById(patientId);
+      setPatient(data);
+    } catch (err: any) {
+      setError(err.message || "Erro ao carregar dados do paciente");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Calcular idade se tiver data de nascimento
+  const calculateAge = (birthDate?: string) => {
+    if (!birthDate) return null;
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
+  if (loading) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error || !patient) {
+    return (
+      <Box sx={{ padding: "32px" }}>
+        <Alert severity="error" sx={{ marginBottom: "24px" }}>
+          {error || "Paciente não encontrado"}
+        </Alert>
+        <Button onClick={() => navigate("/pacientes")}>
+          Voltar para lista de pacientes
+        </Button>
+      </Box>
+    );
+  }
+
+  const age = calculateAge(patient.birthDate);
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
@@ -363,7 +425,7 @@ export default function PatientDetail() {
               marginBottom: "4px",
             }}
           >
-            João Silva
+            {patient.fullName}
           </Typography>
           <Typography
             variant="body2"
@@ -373,7 +435,8 @@ export default function PatientDetail() {
               fontSize: "14px",
             }}
           >
-            45 anos • AVC Isquêmico
+            {age ? `${age} anos` : "Idade não informada"}
+            {patient.medicalConditions && ` • ${patient.medicalConditions}`}
           </Typography>
         </Box>
 
@@ -805,6 +868,122 @@ export default function PatientDetail() {
           </Box>
         </Paper>
       </Box>
+
+      {/* Informações do Paciente */}
+      <Paper
+        elevation={0}
+        sx={{
+          padding: "24px",
+          backgroundColor: "#FFFFFF",
+          borderRadius: "12px",
+          border: "1px solid #E8E8E8",
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+          marginBottom: "24px",
+        }}
+      >
+        <Typography
+          variant="h6"
+          sx={{
+            fontFamily: "Montserrat, sans-serif",
+            color: "#2C3E50",
+            fontWeight: 600,
+            fontSize: "18px",
+            marginBottom: "20px",
+          }}
+        >
+          Informações do Paciente
+        </Typography>
+
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: "16px" }}>
+          {patient.email && (
+            <Box>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Email
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.email}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.phone && (
+            <Box>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Telefone
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.phone}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.cpf && (
+            <Box>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                CPF
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.cpf}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.address && (
+            <Box>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Endereço
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.address}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.occupation && (
+            <Box>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Profissão
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.occupation}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.workActivities && (
+            <Box sx={{ gridColumn: { xs: "1", md: "1 / -1" } }}>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Atividades de Trabalho
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.workActivities}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.dailyActivities && (
+            <Box sx={{ gridColumn: { xs: "1", md: "1 / -1" } }}>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Atividades Diárias
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.dailyActivities}
+              </Typography>
+            </Box>
+          )}
+
+          {patient.notes && (
+            <Box sx={{ gridColumn: { xs: "1", md: "1 / -1" } }}>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto", color: "#7F8C8D", fontSize: "12px", marginBottom: "4px" }}>
+                Observações
+              </Typography>
+              <Typography variant="body1" sx={{ fontFamily: "Roboto", color: "#2C3E50", fontSize: "14px" }}>
+                {patient.notes}
+              </Typography>
+            </Box>
+          )}
+        </Box>
+      </Paper>
 
       {/* Plano Terapêutico */}
       <Paper

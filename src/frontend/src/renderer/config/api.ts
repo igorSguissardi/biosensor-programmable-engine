@@ -16,12 +16,11 @@ export const API_ENDPOINTS = {
     LIST: '/users',
     ADMIN_UPDATE: (id: string) => `/users/${id}`,
   },
-  // Adicione outros endpoints aqui conforme necessário
-  // PATIENTS: {
-  //   LIST: '/patients',
-  //   CREATE: '/patients',
-  //   GET: (id: string) => `/patients/${id}`,
-  //   UPDATE: (id: string) => `/patients/${id}`,
-  //   DELETE: (id: string) => `/patients/${id}`,
-  // },
+  PATIENTS: {
+    LIST: '/patients',
+    CREATE: '/patients',
+    GET: (id: string) => `/patients/${id}`,
+    UPDATE: (id: string) => `/patients/${id}`,
+    DELETE: (id: string) => `/patients/${id}`,
+  },
 };

@@ -89,7 +89,7 @@ class UsersService {
       throw new Error(error.message || 'Erro ao alterar senha');
     }
 
-    return response.json();
+    // No return value needed; resolve with void
   }
 
   /**

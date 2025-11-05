@@ -254,10 +254,12 @@ export default function NovoPaciente() {
                   </Typography>
                   <TextField
                     fullWidth
-                    placeholder="XX/XX/XXXX"
+                    type="date"
                     value={formData.dataNascimento}
                     onChange={handleChange("dataNascimento")}
-                    required
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
                     sx={{
                       "& .MuiOutlinedInput-root": {
                         fontFamily: "Roboto, sans-serif",

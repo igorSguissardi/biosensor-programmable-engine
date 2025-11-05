@@ -1,0 +1,43 @@
+import { Routes, Route } from 'react-router-dom';
+import Login from './pages/Login';
+import Register from './pages/Register'
+import NotFound from './pages/NotFound';
+import DashboardLayout from './components/DashboardLayout';
+import Dashboard from './pages/Dashboard';
+import Pacientes from './pages/Pacientes';
+import NovoPaciente from './pages/NovoPaciente';
+import PatientDetail from './pages/PatientDetail';
+import Agenda from './pages/Agenda';
+import Sessoes from './pages/Sessoes';
+import ResumoSessao from './pages/ResumoSessao';
+import ConfiguracoesLuva from './pages/ConfiguracoesLuva';
+import Perfil from './pages/Perfil';
+import ExerciseProgramming from './pages/Programacao';
+import RehabilitationSession from './pages/RehabilitationSession';
+
+function App() {
+  return (
+   <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      <Route element={<DashboardLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/pacientes" element={<Pacientes />} />
+            <Route path="/pacientes/novo" element={<NovoPaciente />} />
+            <Route path="/pacientes/:id" element={<PatientDetail />} />
+            <Route path="/pacientes/:id/programacao" element={<ExerciseProgramming/>}/>
+            <Route path="/pacientes/:id/sessao" element={<RehabilitationSession/>}/>
+            <Route path="/agenda" element={<Agenda />} />
+            <Route path="/sessoes" element={<Sessoes />} />
+            <Route path="/sessoes/:id" element={<ResumoSessao />} />
+            <Route path="/configuracoes-luva" element={<ConfiguracoesLuva />} />
+            <Route path="/perfil" element={<Perfil />} />
+          </Route>
+
+      <Route path='*' element={<NotFound/>}/>
+   </Routes>
+  );
+}
+
+export default App;

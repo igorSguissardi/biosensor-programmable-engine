@@ -22,7 +22,6 @@ class AnalisadorLexico:
 		
 		# Palavras-chave (Modificadores)
 		'const': 'T_CONSTANTE',
-		'mut': 'T_MUTAVEL',
 		'public': 'T_PUBLIC',
 		'private': 'T_PRIVATE',
 		
@@ -30,7 +29,6 @@ class AnalisadorLexico:
 		'int': 'T_TIPO_INT',
 		'float': 'T_TIPO_FLOAT',
 		'str': 'T_TIPO_STR',
-		'string': 'T_TIPO_STR',
 		'lista': 'T_TIPO_LISTA',
 		'tupla': 'T_TIPO_TUPLA',
 		'bool': 'T_TIPO_BOOL',

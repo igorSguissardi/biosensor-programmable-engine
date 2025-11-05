@@ -22,13 +22,13 @@
 
 &emsp;A reabilitação da capacidade manual é uma área crítica da medicina física e reabilitação, com impacto direto na qualidade de vida e independência funcional de pacientes com déficits motores decorrentes de condições neurológicas, ortopédicas ou traumáticas. A integração de tecnologias digitais que possibilitem tanto a quantificação objetiva quanto a interpretação clínica contextualizada permanece como um desafio significativo na prática clínica contemporânea.
 
-&emsp;O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect), o MusicGlove (Flint Rehab) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares a mais de dez mil dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas (Portal Omni Hospitalar, 2025).  
+&emsp;O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect), o MusicGlove (Flint Rehab) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares de dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas (Portal Omni Hospitalar, 2025).
 
 &emsp;Este trabalho tem como objetivo desenvolver o RehabSense, uma plataforma que integra dispositivos sensoriais vestíveis (luvas inteligentes equipadas com sensores de pressão FSR 402) a uma Interface de Desenvolvimento Integrado (IDE) programável, especificamente projetada para capacitar profissionais de saúde a criar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Os objetivos específicos compreendem: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 12 sensores FSR para captura de dados de força e pressão em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE) garantindo confiabilidade e baixo consumo energético; (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados possibilitando registro da evolução clínica, visualização de métricas de desempenho e geração de relatórios de progresso.
 
 &emsp;Este artigo está estruturado da seguinte forma: a Seção 2 apresenta os materiais e métodos empregados no desenvolvimento da plataforma RehabSense, detalhando as tecnologias, hardware, software e procedimentos metodológicos; a Seção 3 discute trabalhos relacionados e soluções comerciais existentes, identificando suas limitações e posicionando as contribuições diferenciais deste projeto; a Seção 4 apresentará os resultados obtidos e sua discussão (a ser desenvolvida nas próximas sprints); e a Seção 5 sintetizará as conclusões e perspectivas de trabalhos futuros.
 
-## 2. Materiais e Métodos (ou Proposta Metodológica)
+## 2. Materiais e Métodos
 
 &emsp;Esta seção apresenta a metodologia do RehabSense, que integra um protótipo de hardware e uma IDE programável para terapeutas. São descritos os materiais, o fluxo de aquisição e transmissão dos dados de pressão, a arquitetura da aplicação e os procedimentos de validação.
 
@@ -62,43 +62,19 @@
 
 ### 2.2 Procedimentos de Desenvolvimento e Análise
 
-### 2.2.1 Coleta e Pré-processamento de Dados
-- Pipeline de coleta: 12 FSR 402 → divisores de tensão → ADC do ESP32-C3 → calibração por sensor → transmissão BLE (GATT/ATT) → cliente BLE da IDE → backend.
-- Sessões com taxa de amostragem configurável por canal e carimbo de tempo no dispositivo; uso de buffer circular para tolerar quedas de conexão e reconectar sem perda de dados.
-- Pré-processamento: recebimento dos dados brutos e transformação em dados mais facilmente interpretáveis pelo usuário.
-- Extração de características: pico de força, força média, área sob a curva força×tempo, tempo até o pico, taxa de subida/descida, regularidade entre repetições e, quando aplicável, índices comparativos entre dedos.
-- Persistência: leituras brutas e metadados clínico‑administrativos (usuários, pacientes, planos, sessões) armazenados em PostgreSQL.
+&emsp;O protótipo compreende três frentes integradas. No firmware do ESP32‑C3‑SUPER‑MINI‑PLUS, implementaram módulos de aquisição (driver do ADC), calibração dos FSR, serviço BLE com características GATT para fluxo e controle, além de gerenciamento de energia, desenvolvidos em C/C++ com ESP‑IDF e build via Arduino IDE. Na aplicação desktop (Electron + React), o cliente BLE realiza varredura/pareamento e reconexão, apresenta visualização em tempo real dos 12 canais e fornece configuração de exercícios, com persistência local e exportação. Por fim, no backend (NestJS), disponibilizaram APIs para gestão de usuários, pacientes, planos e sessões, ingestão de telemetria, consolidação de métricas e autenticação, utilizando PostgreSQL para armazenamento.
 
-### 2.2.2 Desenvolvimento do Protótipo
-- Firmware (ESP32‑C3-SUPER-MINI-PLUS): módulos de aquisição (ADC driver), calibração FSR, serviço BLE (características GATT para stream e controle), gerenciamento de energia; desenvolvimento em C/C++ com ESP‑IDF/Arduino Core e build via PlatformIO/Arduino IDE.
-- IDE Desktop (Electron + React): cliente BLE (varredura/pareamento, reconexão), visualização em tempo real dos 12 canais, configuração de exercícios (tipo de preensão SHAP, força‑alvo, repetições/tempo), persistência local e exportação; UI com Tailwind e navegação com React Router.
-- Backend (NestJS): APIs para gestão de usuários/pacientes/planos/sessões, ingestão de telemetria, consolidação de métricas e autenticação, utilizando PostgreSQL para armazenamento de dados.
+&emsp;A coleta inicia-se nos 12 FSR 402, cujos sinais são recebidos pelo ADC do ESP32‑C3 por canal e carimbo de tempo no dispositivo. Cada canal passa por calibração específica e, para tolerar quedas de conexão, as leituras são mantidas em um buffer até a transmissão via BLE (GATT/ATT) ao cliente da IDE e posterior encaminhamento ao backend. No backend, os dados brutos são pré‑processados para torná‑los inteligíveis ao terapeuta, com extração de características como pico e média de força, tempo até o pico, taxas de subida/descida e regularidade entre repetições, por exemplo, a fim de nutrir o terapeuta encarregado com dados relevantes para o monitoramento/acompanhamento do usuário do dispositivo; por fim, leituras e metadados clínico‑administrativos são alocados em banco de dados PostgreSQL.
 
-### 2.2.3 Testes e Validação
-- Firmware: testes em bancada com cargas conhecidas para checar calibração, estabilidade da taxa de amostragem, latência BLE e consumo energético do sistema de alimentação.
-- Backend: testes unitários e de integração cobrindo entidades em PostgreSQL, contratos de API e consistência de snapshots de métricas.
-- IDE Desktop: testes funcionais (stream em tempo real, reconexão BLE, persistência), além de avaliações de usabilidade com terapeutas (tarefas guiadas) e coleta de feedback qualitativo.
-- Validação funcional com protocolos: roteiros baseados nos padrões de preensão do SHAP para verificar reconhecimento/execução de exercícios e registro de métricas.
-- Confiabilidade e robustez: testes de queda e retomada de conexão BLE, tolerância a perda de pacotes (buffer/reenvio) e verificação de integridade ponta‑a‑ponta.
+&emsp;A validação cobre hardware, software e a experiência do usuário. No firmware, realizaram testes de bancada com cargas conhecidas para verificar calibração, estabilidade da taxa de amostragem, latência BLE e consumo energético. No backend, testes unitários e de integração asseguram a consistência de entidades, contratos de API e conexão com o PostgreSQL. Na IDE, conduziram testes funcionais (stream em tempo real, reconexão BLE, persistência) e avaliações de usabilidade com terapeutas por meio de tarefas guiadas e feedback qualitativo, adicionalmente, protocolos baseados nos padrões de preensão do SHAP verificam o reconhecimento/execução de exercícios, enquanto ensaios de confiabilidade, como queda/retomada de conexão ou tolerância a perda de pacotes.
 
 ### 2.3 Coleta e Avaliação de Resultados
 
-* **Coleta de Dados no Firmware ESP32:**
-  - O **ADC Driver** realiza a conversão dos sinais analógicos dos sensores FSR em valores digitais com uma taxa de amostragem configurável, garantindo precisão na captura de dados.
-  - O processamento dos valores brutos em unidades de pressão calibradas, permitindo uma interpretação consistente e padronizada.
-  - O **stack BLE** transmite os dados em tempo real para o cliente BLE da aplicação RehabSense, enquanto o **buffer circular** assegura que nenhuma leitura seja perdida durante interrupções de conexão.
-  - O **gerenciador de energia** otimiza o consumo da bateria, alternando entre modos ativo e sleep conforme necessário.
+&emsp;No firmware do ESP32, a coleta ocorre com o **ADC driver** convertendo, em taxa configurável, os sinais analógicos dos FSR para valores digitais; esses valores são imediatamente transformados em unidades de pressão calibradas para interpretação. A telemetria é enviada em tempo real pelo **stack BLE** ao cliente da aplicação, enquanto um **buffer circular** protege contra perdas durante interrupções de conexão. Em paralelo, o **gerenciador de energia** alterna entre modos ativo e sleep para otimizar o consumo da bateria sem comprometer as leituras.
 
-* **Processamento e Utilização no Software RehabSense:**
-  - O **cliente BLE** estabelece a conexão com o dispositivo ESP32, gerencia reconexões automáticas e recebe os dados transmitidos.
-  - O **motor de processamento** analisa os padrões temporais e espaciais dos dados recebidos, identificando gestos e extraindo métricas como força média, regularidade e tempo até o pico.
-  - A **interface de usuário** apresenta feedback visual e tátil em tempo real, permitindo que o terapeuta acompanhe o desempenho do paciente durante as sessões.
-  - O **sistema de armazenamento** persiste os dados coletados, sincronizando-os com o backend para análises posteriores e geração de relatórios clínicos.
+&emsp;No software RehabSense, o **cliente BLE** estabelece e mantém a conexão com o dispositivo, realizando reconexões automáticas quando necessário e recebendo o fluxo de dados. Em seguida, o **motor de processamento** analisa padrões temporais e espaciais para identificar gestos e extrair métricas, enquanto a **interface de usuário** fornece feedback visual e/ou tátil em tempo real para acompanhamento durante a sessão. Por fim, o **sistema de armazenamento** persiste as informações e as sincroniza com o backend para análises retrospectivas e geração de relatórios clínicos.
 
-* **Contribuições para a Terapia Ocupacional:**
-  - A integração entre hardware e software permite que os terapeutas ocupacionais obtenham métricas objetivas e detalhadas sobre os padrões de preensão manual dos pacientes.
-  - O feedback em tempo real auxilia na correção imediata de movimentos, enquanto os dados armazenados possibilitam o acompanhamento longitudinal do progresso clínico.
-  - A confiabilidade do sistema, garantida pelo buffer circular e pela calibração precisa, assegura que os dados coletados sejam representativos e úteis para a tomada de decisões terapêuticas.
+&emsp;Para a terapia ocupacional, essa integração provê métricas objetivas e detalhadas sobre os padrões de preensão manual, oferecendo ao terapeuta subsídios para decisões clínicas baseadas em evidências. O feedback em tempo real favorece correções imediatas de movimento e ajustes de tarefa, enquanto o histórico persistido viabiliza o acompanhamento longitudinal do progresso. A confiabilidade geral decorre do uso combinado de calibração precisa e buffer circular, garantindo dados representativos e clinicamente úteis.
 
 ## 3. Trabalhos Relacionados
 

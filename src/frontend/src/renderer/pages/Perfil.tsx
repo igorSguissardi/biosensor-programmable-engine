@@ -487,7 +487,7 @@ export default function Perfil() {
                 onClick={handleSaveProfile}
                 disabled={loading}
                 sx={{
-                  backgroundColor: "#7F8C8D",
+                  backgroundColor: "#4ECDC4",
                   color: "#FFFFFF",
                   fontFamily: "Roboto, sans-serif",
                   fontWeight: 500,
@@ -495,10 +495,10 @@ export default function Perfil() {
                   padding: "10px 32px",
                   fontSize: "14px",
                   borderRadius: "8px",
-                  boxShadow: "0 2px 4px rgba(127, 140, 141, 0.2)",
+                  boxShadow: "0 2px 4px rgba(78, 205, 196, 0.2)",
                   "&:hover": {
-                    backgroundColor: "#6C7A7B",
-                    boxShadow: "0 4px 8px rgba(127, 140, 141, 0.3)",
+                    backgroundColor: "#3DBDB5",
+                    boxShadow: "0 4px 8px rgba(78, 205, 196, 0.3)",
                   },
                   "&:disabled": {
                     backgroundColor: "#ccc",
@@ -657,7 +657,7 @@ export default function Perfil() {
                 onClick={handleChangePassword}
                 disabled={loadingPassword}
                 sx={{
-                  backgroundColor: "#7F8C8D",
+                  backgroundColor: "#4ECDC4",
                   color: "#FFFFFF",
                   fontFamily: "Roboto, sans-serif",
                   fontWeight: 500,
@@ -665,10 +665,10 @@ export default function Perfil() {
                   padding: "10px 32px",
                   fontSize: "14px",
                   borderRadius: "8px",
-                  boxShadow: "0 2px 4px rgba(127, 140, 141, 0.2)",
+                  boxShadow: "0 2px 4px rgba(78, 205, 196, 0.2)",
                   "&:hover": {
-                    backgroundColor: "#6C7A7B",
-                    boxShadow: "0 4px 8px rgba(127, 140, 141, 0.3)",
+                    backgroundColor: "#3DBDB5",
+                    boxShadow: "0 4px 8px rgba(78, 205, 196, 0.3)",
                   },
                   "&:disabled": {
                     backgroundColor: "#ccc",

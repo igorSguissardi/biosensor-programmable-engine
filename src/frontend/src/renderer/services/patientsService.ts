@@ -3,6 +3,19 @@ import { authService } from './authService';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
+/**
+ * Helper para extrair mensagem de erro de forma segura
+ */
+async function getErrorMessage(response: Response, defaultMessage: string): Promise<string> {
+  try {
+    const error = await response.json();
+    return error.message || defaultMessage;
+  } catch {
+    // Se não for JSON, retorna mensagem padrão com status
+    return `${defaultMessage} (${response.status})`;
+  }
+}
+
 export interface CreatePatientData {
   fullName: string;
   birthDate?: Date | string;
@@ -73,8 +86,8 @@ class PatientsService {
         await authService.refreshAccessToken();
         return this.createPatient(data);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao criar paciente');
+      const errorMessage = await getErrorMessage(response, 'Erro ao criar paciente');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -106,8 +119,8 @@ class PatientsService {
         await authService.refreshAccessToken();
         return this.listPatients(search);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao listar pacientes');
+      const errorMessage = await getErrorMessage(response, 'Erro ao listar pacientes');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -135,8 +148,8 @@ class PatientsService {
         await authService.refreshAccessToken();
         return this.getPatientById(id);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao buscar paciente');
+      const errorMessage = await getErrorMessage(response, 'Erro ao buscar paciente');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -165,8 +178,8 @@ class PatientsService {
         await authService.refreshAccessToken();
         return this.updatePatient(id, data);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao atualizar paciente');
+      const errorMessage = await getErrorMessage(response, 'Erro ao atualizar paciente');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -194,8 +207,8 @@ class PatientsService {
         await authService.refreshAccessToken();
         return this.deletePatient(id);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao deletar paciente');
+      const errorMessage = await getErrorMessage(response, 'Erro ao deletar paciente');
+      throw new Error(errorMessage);
     }
 
     return;

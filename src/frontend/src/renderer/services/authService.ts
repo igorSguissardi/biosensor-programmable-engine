@@ -2,6 +2,19 @@ import { API_CONFIG, API_ENDPOINTS } from '../config/api';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
+/**
+ * Helper para extrair mensagem de erro de forma segura
+ */
+async function getErrorMessage(response: Response, defaultMessage: string): Promise<string> {
+  try {
+    const error = await response.json();
+    return error.message || defaultMessage;
+  } catch {
+    // Se não for JSON, retorna mensagem padrão com status
+    return `${defaultMessage} (${response.status})`;
+  }
+}
+
 export interface RegisterData {
   name: string;
   email: string;
@@ -60,8 +73,8 @@ class AuthService {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao registrar usuário');
+      const errorMessage = await getErrorMessage(response, 'Erro ao registrar usuário');
+      throw new Error(errorMessage);
     }
 
     const authData: AuthResponse = await response.json();
@@ -82,8 +95,8 @@ class AuthService {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao fazer login');
+      const errorMessage = await getErrorMessage(response, 'Erro ao fazer login');
+      throw new Error(errorMessage);
     }
 
     const authData: AuthResponse = await response.json();

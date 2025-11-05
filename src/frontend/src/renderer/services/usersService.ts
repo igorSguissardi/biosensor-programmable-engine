@@ -3,6 +3,19 @@ import { authService } from './authService';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
+/**
+ * Helper para extrair mensagem de erro de forma segura
+ */
+async function getErrorMessage(response: Response, defaultMessage: string): Promise<string> {
+  try {
+    const error = await response.json();
+    return error.message || defaultMessage;
+  } catch {
+    // Se não for JSON, retorna mensagem padrão com status
+    return `${defaultMessage} (${response.status})`;
+  }
+}
+
 export interface UpdateProfileData {
   phone?: string;
   specialty?: string;
@@ -54,8 +67,8 @@ class UsersService {
         await authService.refreshAccessToken();
         return this.updateProfile(data); // Tentar novamente com novo token
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao atualizar perfil');
+      const errorMessage = await getErrorMessage(response, 'Erro ao atualizar perfil');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -85,8 +98,8 @@ class UsersService {
         await authService.refreshAccessToken();
         return this.changePassword(currentPassword, newPassword); // Tentar novamente
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao alterar senha');
+      const errorMessage = await getErrorMessage(response, 'Erro ao alterar senha');
+      throw new Error(errorMessage);
     }
 
     // No return value needed; resolve with void
@@ -118,8 +131,8 @@ class UsersService {
         await authService.refreshAccessToken();
         return this.findByRole(role);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao listar usuários');
+      const errorMessage = await getErrorMessage(response, 'Erro ao listar usuários');
+      throw new Error(errorMessage);
     }
 
     return response.json();
@@ -148,8 +161,8 @@ class UsersService {
         await authService.refreshAccessToken();
         return this.adminUpdate(userId, data);
       }
-      const error = await response.json();
-      throw new Error(error.message || 'Erro ao atualizar usuário');
+      const errorMessage = await getErrorMessage(response, 'Erro ao atualizar usuário');
+      throw new Error(errorMessage);
     }
 
     return response.json();

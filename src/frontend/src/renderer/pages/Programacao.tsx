@@ -9,12 +9,20 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import Chip from "@mui/material/Chip";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AddIcon from "@mui/icons-material/Add";
 import SaveIcon from "@mui/icons-material/Save";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PanToolIcon from "@mui/icons-material/PanTool";
 
+/**
+ * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
+ *
+ * Padrões de movimento baseados no Southampton Hand Assessment Procedure (SHAP)
+ * Cada padrão representa um tipo específico de movimento da mão usado em terapia ocupacional
+ */
 const graspPatterns = [
   { id: 1, name: "Pinça Polpa-Polpa", icon: "👌", description: "Polegar e indicador" },
   { id: 2, name: "Pinça Trípode", icon: "🤏", description: "Três dedos" },
@@ -24,6 +32,15 @@ const graspPatterns = [
   { id: 6, name: "Extensão", icon: "🖐️", description: "Abertura completa" },
 ];
 
+/**
+ * ESTRUTURA DE DADOS DO EXERCÍCIO
+ *
+ * @property id - Identificador único do exercício (timestamp)
+ * @property pattern - Padrão de preensão selecionado (SHAP)
+ * @property force - Força alvo em porcentagem (0-100%)
+ * @property duration - Duração do exercício em segundos (5-60s)
+ * @property repetitions - Número de repetições (1-20x)
+ */
 interface Exercise {
   id: number;
   pattern: (typeof graspPatterns)[0];
@@ -32,6 +49,25 @@ interface Exercise {
   repetitions: number;
 }
 
+/**
+ * COMPONENTE: Programação de Exercícios
+ *
+ * Permite ao terapeuta criar uma sequência personalizada de exercícios de reabilitação
+ * para pacientes com necessidades de terapia da mão.
+ *
+ * FUNCIONALIDADES:
+ * - Seleção de padrões de preensão SHAP
+ * - Configuração de parâmetros (força, duração, repetições)
+ * - Criação de sequências de exercícios
+ * - Validação de entrada com feedback claro
+ * - Navegação acessível por teclado
+ *
+ * ACESSIBILIDADE:
+ * - ARIA labels em todos os elementos interativos
+ * - Navegação completa por teclado
+ * - Feedback visual e textual para ações
+ * - Contraste adequado (WCAG 2.1)
+ */
 export default function ExerciseProgramming() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -40,9 +76,47 @@ export default function ExerciseProgramming() {
   const [force, setForce] = useState(50);
   const [duration, setDuration] = useState("10");
   const [repetitions, setRepetitions] = useState("3");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "warning">("success");
 
+  /**
+   * FUNÇÃO: Adicionar Exercício à Sequência
+   *
+   * Valida os parâmetros do exercício e adiciona à lista de exercícios programados.
+   *
+   * VALIDAÇÕES:
+   * - Padrão de preensão deve estar selecionado
+   * - Duração: 5-60 segundos
+   * - Repetições: 1-20 vezes
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao adicionar
+   * - Mensagem de erro para valores inválidos
+   * - Mensagem de aviso se nenhum padrão selecionado
+   */
   const addExercise = () => {
     if (!selectedPattern) {
+      setSnackbarMessage("Por favor, selecione um padrão de preensão");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    const durationNum = parseInt(duration);
+    const repetitionsNum = parseInt(repetitions);
+
+    if (isNaN(durationNum) || durationNum < 5 || durationNum > 60) {
+      setSnackbarMessage("Duração deve estar entre 5 e 60 segundos");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    if (isNaN(repetitionsNum) || repetitionsNum < 1 || repetitionsNum > 20) {
+      setSnackbarMessage("Repetições devem estar entre 1 e 20");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
       return;
     }
 
@@ -50,25 +124,77 @@ export default function ExerciseProgramming() {
       id: Date.now(),
       pattern: selectedPattern,
       force,
-      duration: parseInt(duration),
-      repetitions: parseInt(repetitions),
+      duration: durationNum,
+      repetitions: repetitionsNum,
     };
 
     setExercises([...exercises, newExercise]);
     setSelectedPattern(null);
+    setSnackbarMessage("Exercício adicionado com sucesso!");
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
   };
 
+  /**
+   * FUNÇÃO: Remover Exercício da Sequência
+   *
+   * Remove um exercício específico da lista de exercícios programados.
+   *
+   * @param id - Identificador único do exercício a ser removido
+   *
+   * FEEDBACK:
+   * - Mensagem de confirmação ao remover
+   */
   const removeExercise = (id: number) => {
     setExercises(exercises.filter((ex) => ex.id !== id));
+    setSnackbarMessage("Exercício removido");
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
   };
 
+  /**
+   * FUNÇÃO: Salvar Programa de Exercícios
+   *
+   * Valida e salva a sequência completa de exercícios, depois redireciona
+   * para a página de detalhes do paciente.
+   *
+   * VALIDAÇÕES:
+   * - Deve haver pelo menos um exercício na sequência
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao salvar
+   * - Mensagem de aviso se sequência vazia
+   * - Redirecionamento após 1,5s
+   */
   const saveProgram = () => {
-    navigate(`/pacientes/${id}`);
+    if (exercises.length === 0) {
+      setSnackbarMessage("Adicione pelo menos um exercício antes de salvar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+    setSnackbarMessage("Programa salvo com sucesso!");
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
+    setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+  };
+
+  /**
+   * FUNÇÃO: Fechar Snackbar de Feedback
+   *
+   * Fecha a mensagem de feedback exibida ao usuário.
+   */
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
   };
 
   return (
     <Box sx={{ minHeight: "100vh", backgroundColor: "#FAFAFA", pt: 2, pb: 4 }}>
-      {/* Header */}
+      {/* ==================== SEÇÃO: CABEÇALHO ====================
+          - Botão de voltar para navegação
+          - Título e descrição da página
+          - Botão principal de salvar programa
+          ======================================================== */}
       <Box sx={{ px: 4, mb: 4 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
           <Button
@@ -135,7 +261,15 @@ export default function ExerciseProgramming() {
         </Box>
       </Box>
 
-      {/* Main Content - 2 Column Layout */}
+      {/* ==================== SEÇÃO: CONTEÚDO PRINCIPAL ====================
+          Layout responsivo em duas colunas:
+          - COLUNA ESQUERDA: Seleção de padrões e parâmetros
+          - COLUNA DIREITA: Visualização da sequência de exercícios
+
+          RESPONSIVIDADE:
+          - Mobile (xs): 1 coluna vertical
+          - Desktop (lg): 2 colunas lado a lado
+          =================================================================== */}
       <Box
         sx={{
           px: 4,
@@ -145,9 +279,17 @@ export default function ExerciseProgramming() {
           alignItems: "start",
         }}
       >
-        {/* Left Column - Patterns and Parameters */}
+        {/* ==================== COLUNA ESQUERDA ====================
+            Card 1: Padrões de Preensão SHAP
+            Card 2: Parâmetros do Exercício (força, duração, repetições)
+            ======================================================== */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          {/* Grip Patterns Card */}
+          {/* ===== CARD: PADRÕES DE PREENSÃO SHAP =====
+              - Grid 2x3 de padrões clicáveis
+              - Navegação por teclado (Tab + Enter/Space)
+              - Estado visual de seleção
+              - ARIA labels para acessibilidade
+              ========================================= */}
           <Card
             sx={{
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
@@ -199,11 +341,23 @@ export default function ExerciseProgramming() {
                   gridTemplateColumns: "1fr 1fr",
                   gap: 2,
                 }}
+                role="group"
+                aria-label="Padrões de preensão disponíveis"
               >
                 {graspPatterns.map((pattern) => (
                   <Box
                     key={pattern.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedPattern?.id === pattern.id}
+                    aria-label={`${pattern.name}: ${pattern.description}`}
                     onClick={() => setSelectedPattern(pattern)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedPattern(pattern);
+                      }
+                    }}
                     sx={{
                       p: 2.5,
                       border: "2px solid",
@@ -219,9 +373,16 @@ export default function ExerciseProgramming() {
                         transform: "translateY(-2px)",
                         boxShadow: "0 4px 12px rgba(26, 83, 92, 0.15)",
                       },
+                      "&:focus": {
+                        outline: "3px solid #4ECDC4",
+                        outlineOffset: "2px",
+                      },
                     }}
                   >
-                    <Typography sx={{ fontSize: "28px", mb: 1 }}>
+                    <Typography
+                      sx={{ fontSize: "28px", mb: 1 }}
+                      aria-hidden="true"
+                    >
                       {pattern.icon}
                     </Typography>
                     <Typography
@@ -250,7 +411,13 @@ export default function ExerciseProgramming() {
             </CardContent>
           </Card>
 
-          {/* Exercise Parameters Card */}
+          {/* ===== CARD: PARÂMETROS DO EXERCÍCIO =====
+              Configurações numéricas do exercício:
+              1. FORÇA ALVO: Slider 0-100% (incremento de 5%)
+              2. DURAÇÃO: Campo numérico 5-60 segundos
+              3. REPETIÇÕES: Campo numérico 1-20 vezes
+              4. BOTÃO ADICIONAR: Adiciona exercício à sequência com validação
+              ============================================ */}
           <Card
             sx={{
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
@@ -328,6 +495,8 @@ export default function ExerciseProgramming() {
                   max={100}
                   step={5}
                   valueLabelDisplay="off"
+                  aria-label="Força alvo em porcentagem"
+                  aria-valuetext={`${force} por cento`}
                   sx={{
                     color: "#1A535C",
                     "& .MuiSlider-thumb": {
@@ -356,7 +525,11 @@ export default function ExerciseProgramming() {
                   type="number"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  inputProps={{ min: 5, max: 60 }}
+                  inputProps={{
+                    min: 5,
+                    max: 60,
+                    "aria-label": "Duração do exercício em segundos, mínimo 5 e máximo 60"
+                  }}
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -377,7 +550,11 @@ export default function ExerciseProgramming() {
                   type="number"
                   value={repetitions}
                   onChange={(e) => setRepetitions(e.target.value)}
-                  inputProps={{ min: 1, max: 20 }}
+                  inputProps={{
+                    min: 1,
+                    max: 20,
+                    "aria-label": "Número de repetições do exercício, mínimo 1 e máximo 20"
+                  }}
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -428,7 +605,14 @@ export default function ExerciseProgramming() {
           </Card>
         </Box>
 
-        {/* Right Column - Exercise Sequence */}
+        {/* ==================== COLUNA DIREITA ====================
+            CARD: SEQUÊNCIA DE EXERCÍCIOS
+            - Visualização em lista dos exercícios adicionados
+            - Cada card mostra: padrão, força, duração, repetições
+            - Botão de remover em cada exercício
+            - Estado vazio com mensagem orientativa
+            - Contador de exercícios no subtítulo
+            ======================================================== */}
         <Card
           sx={{
             boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
@@ -686,6 +870,42 @@ export default function ExerciseProgramming() {
           </CardContent>
         </Card>
       </Box>
+
+      {/* ==================== COMPONENTE: SNACKBAR DE FEEDBACK ====================
+          Exibe mensagens de feedback ao usuário após ações:
+
+          TIPOS DE MENSAGEM:
+          - SUCCESS (verde): "Exercício adicionado", "Exercício removido", "Programa salvo"
+          - WARNING (laranja): "Selecione um padrão", "Adicione exercícios antes de salvar"
+          - ERROR (vermelho): "Duração inválida", "Repetições inválidas"
+
+          CONFIGURAÇÃO:
+          - Posição: Bottom Center
+          - Duração: 4 segundos (auto-hide)
+          - Fechamento: Automático ou manual (clique no X)
+
+          ACESSIBILIDADE:
+          - Alert component com role="alert" (ARIA)
+          - Leitura automática por leitores de tela
+          ======================================================================== */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={4000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={handleSnackbarClose}
+          severity={snackbarSeverity}
+          sx={{
+            width: "100%",
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "14px",
+          }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

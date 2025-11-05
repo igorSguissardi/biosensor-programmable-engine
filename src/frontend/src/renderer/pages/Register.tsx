@@ -177,34 +177,7 @@ export default function Register() {
                 }}
               />
 
-              {/* Número de Registro */}
-              <TextField
-                label="Número de Registro"
-                placeholder="12345678"
-                value={formData.registro}
-                onChange={handleChange("registro")}
-                fullWidth
-                InputLabelProps={{
-                  style: {
-                    fontSize: "12px",
-                    color: "rgba(0, 0, 0, 0.60)",
-                  },
-                }}
-                InputProps={{
-                  style: {
-                    fontSize: "16px",
-                  },
-                }}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    height: "56px",
-                    borderRadius: "4px",
-                    "& fieldset": {
-                      borderColor: "rgba(0, 0, 0, 0.23)",
-                    },
-                  },
-                }}
-              />
+             
 
               {/* Senha */}
               <TextField

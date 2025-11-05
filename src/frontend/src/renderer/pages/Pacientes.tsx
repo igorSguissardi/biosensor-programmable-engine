@@ -91,20 +91,11 @@ export default function Pacientes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Carregar pacientes ao montar o componente
-  useEffect(() => {
-    loadPatients();
-  }, []);
-
-  // Buscar pacientes quando o searchQuery mudar (debounced)
+  // Carregar pacientes ao montar e buscar quando o searchQuery mudar (debounced)
   useEffect(() => {
     const timeoutId = setTimeout(() => {
-      if (searchQuery) {
-        loadPatients(searchQuery);
-      } else {
-        loadPatients();
-      }
-    }, 500); // Delay de 500ms para debounce
+      loadPatients(searchQuery || undefined);
+    }, searchQuery ? 500 : 0); // Sem delay na montagem inicial
 
     return () => clearTimeout(timeoutId);
   }, [searchQuery]);
@@ -263,7 +254,7 @@ export default function Pacientes() {
             gap: "24px",
           }}
         >
-          {filteredPatients.map((patient) => (
+          {filteredPatients.map((patient, index) => (
           <Paper
             key={patient.id}
             elevation={0}
@@ -274,11 +265,24 @@ export default function Pacientes() {
               border: "1px solid #E8E8E8",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
               cursor: "pointer",
-              transition: "all 0.3s ease",
+              opacity: 0,
+              animation: "fadeIn 0.3s ease forwards",
+              animationDelay: `${index * 0.05}s`,
+              "@keyframes fadeIn": {
+                "0%": {
+                  opacity: 0,
+                  transform: "translateY(10px)",
+                },
+                "100%": {
+                  opacity: 1,
+                  transform: "translateY(0)",
+                },
+              },
               "&:hover": {
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
                 transform: "translateY(-2px)",
                 borderColor: "#1A535C",
+                transition: "transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
               },
             }}
             onClick={() => navigate(`/pacientes/${patient.id}`)}

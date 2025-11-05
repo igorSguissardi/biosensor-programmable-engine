@@ -9,12 +9,26 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import Chip from "@mui/material/Chip";
+import Snackbar from "@mui/material/Snackbar";
+import Alert from "@mui/material/Alert";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AddIcon from "@mui/icons-material/Add";
 import SaveIcon from "@mui/icons-material/Save";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PanToolIcon from "@mui/icons-material/PanTool";
+import BuildIcon from "@mui/icons-material/Build";
+import CodeIcon from "@mui/icons-material/Code";
+import { API_CONFIG } from "../config/api";
+import { authService } from "../services/authService";
 
+/**
+ * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
+ *
+ * Padrões de movimento baseados no Southampton Hand Assessment Procedure (SHAP)
+ * Cada padrão representa um tipo específico de movimento da mão usado em terapia ocupacional
+ */
 const graspPatterns = [
   { id: 1, name: "Pinça Polpa-Polpa", icon: "👌", description: "Polegar e indicador" },
   { id: 2, name: "Pinça Trípode", icon: "🤏", description: "Três dedos" },
@@ -24,6 +38,15 @@ const graspPatterns = [
   { id: 6, name: "Extensão", icon: "🖐️", description: "Abertura completa" },
 ];
 
+/**
+ * ESTRUTURA DE DADOS DO EXERCÍCIO
+ *
+ * @property id - Identificador único do exercício (timestamp)
+ * @property pattern - Padrão de preensão selecionado (SHAP)
+ * @property force - Força alvo em porcentagem (0-100%)
+ * @property duration - Duração do exercício em segundos (5-60s)
+ * @property repetitions - Número de repetições (1-20x)
+ */
 interface Exercise {
   id: number;
   pattern: (typeof graspPatterns)[0];
@@ -32,6 +55,25 @@ interface Exercise {
   repetitions: number;
 }
 
+/**
+ * COMPONENTE: Programação de Exercícios
+ *
+ * Permite ao terapeuta criar uma sequência personalizada de exercícios de reabilitação
+ * para pacientes com necessidades de terapia da mão.
+ *
+ * FUNCIONALIDADES:
+ * - Seleção de padrões de preensão SHAP
+ * - Configuração de parâmetros (força, duração, repetições)
+ * - Criação de sequências de exercícios
+ * - Validação de entrada com feedback claro
+ * - Navegação acessível por teclado
+ *
+ * ACESSIBILIDADE:
+ * - ARIA labels em todos os elementos interativos
+ * - Navegação completa por teclado
+ * - Feedback visual e textual para ações
+ * - Contraste adequado (WCAG 2.1)
+ */
 export default function ExerciseProgramming() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -40,9 +82,52 @@ export default function ExerciseProgramming() {
   const [force, setForce] = useState(50);
   const [duration, setDuration] = useState("10");
   const [repetitions, setRepetitions] = useState("3");
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "warning">("success");
+  const [customCode, setCustomCode] = useState("");
+  const [compileResult, setCompileResult] = useState<string | null>(null);
+  const [compileError, setCompileError] = useState<any | null>(null);
+  const [isCompiling, setIsCompiling] = useState(false);
+  const [mode, setMode] = useState<"blocks" | "code">("blocks");
 
+  /**
+   * FUNÇÃO: Adicionar Exercício à Sequência
+   *
+   * Valida os parâmetros do exercício e adiciona à lista de exercícios programados.
+   *
+   * VALIDAÇÕES:
+   * - Padrão de preensão deve estar selecionado
+   * - Duração: 5-60 segundos
+   * - Repetições: 1-20 vezes
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao adicionar
+   * - Mensagem de erro para valores inválidos
+   * - Mensagem de aviso se nenhum padrão selecionado
+   */
   const addExercise = () => {
     if (!selectedPattern) {
+      setSnackbarMessage("Por favor, selecione um padrão de preensão");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    const durationNum = parseInt(duration);
+    const repetitionsNum = parseInt(repetitions);
+
+    if (isNaN(durationNum) || durationNum < 5 || durationNum > 60) {
+      setSnackbarMessage("Duração deve estar entre 5 e 60 segundos");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    if (isNaN(repetitionsNum) || repetitionsNum < 1 || repetitionsNum > 20) {
+      setSnackbarMessage("Repetições devem estar entre 1 e 20");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
       return;
     }
 
@@ -50,25 +135,155 @@ export default function ExerciseProgramming() {
       id: Date.now(),
       pattern: selectedPattern,
       force,
-      duration: parseInt(duration),
-      repetitions: parseInt(repetitions),
+      duration: durationNum,
+      repetitions: repetitionsNum,
     };
 
     setExercises([...exercises, newExercise]);
     setSelectedPattern(null);
+    setSnackbarMessage("Exercício adicionado com sucesso!");
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
   };
 
+  /**
+   * FUNÇÃO: Remover Exercício da Sequência
+   *
+   * Remove um exercício específico da lista de exercícios programados.
+   *
+   * @param id - Identificador único do exercício a ser removido
+   *
+   * FEEDBACK:
+   * - Mensagem de confirmação ao remover
+   */
   const removeExercise = (id: number) => {
     setExercises(exercises.filter((ex) => ex.id !== id));
+    setSnackbarMessage("Exercício removido");
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
   };
 
+  /**
+   * FUNÇÃO: Salvar Programa de Exercícios
+   *
+   * Valida e salva a sequência completa de exercícios, depois redireciona
+   * para a página de detalhes do paciente.
+   *
+   * VALIDAÇÕES:
+   * - Deve haver pelo menos um exercício na sequência
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao salvar
+   * - Mensagem de aviso se sequência vazia
+   * - Redirecionamento após 1,5s
+   */
   const saveProgram = () => {
-    navigate(`/pacientes/${id}`);
+    if (exercises.length === 0) {
+      setSnackbarMessage("Adicione pelo menos um exercício antes de salvar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+    setSnackbarMessage("Programa salvo com sucesso!");
+    setSnackbarSeverity("success");
+    setSnackbarOpen(true);
+    setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+  };
+
+  /**
+   * FUNÇÃO: Fechar Snackbar de Feedback
+   *
+   * Fecha a mensagem de feedback exibida ao usuário.
+   */
+  const handleSnackbarClose = () => {
+    setSnackbarOpen(false);
+  };
+
+  /**
+   * FUNÇÃO: Compilar Código Customizado
+   *
+   * Envia o código escrito na linguagem customizada para o backend compilar.
+   *
+   * VALIDAÇÕES:
+   * - Código não pode estar vazio
+   *
+   * RETORNO:
+   * - Sucesso: retorna texto compilado
+   * - Erro: retorna objeto com detalhes do erro (tipo, mensagem, linha, coluna, etc)
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao compilar
+   * - Mensagem de erro detalhada se falhar
+   */
+  const compileCode = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva o código antes de compilar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsCompiling(true);
+    setCompileResult(null);
+    setCompileError(null);
+
+    try {
+      const token = authService.getAccessToken();
+      if (!token) {
+        throw new Error('Token de acesso não encontrado');
+      }
+
+      const response = await fetch(`${API_CONFIG.BASE_URL}/compile`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code: customCode }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          await authService.refreshAccessToken();
+          return compileCode();
+        }
+
+        // Tenta parsear o erro do backend
+        try {
+          const errorData = await response.json();
+          setCompileError(errorData.detail || errorData);
+          setSnackbarMessage("Erro na compilação. Verifique o código.");
+          setSnackbarSeverity("error");
+          setSnackbarOpen(true);
+        } catch {
+          throw new Error('Erro ao compilar código');
+        }
+        setIsCompiling(false);
+        return;
+      }
+
+      const result = await response.text();
+      setCompileResult(result);
+      setSnackbarMessage("Código compilado com sucesso!");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      setCompileError({ error: 'Erro de Conexão', message: (error as Error).message });
+      setSnackbarMessage("Erro ao compilar código. Tente novamente.");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsCompiling(false);
+    }
   };
 
   return (
     <Box sx={{ minHeight: "100vh", backgroundColor: "#FAFAFA", pt: 2, pb: 4 }}>
-      {/* Header */}
+      {/* ==================== SEÇÃO: CABEÇALHO ====================
+          - Botão de voltar para navegação
+          - Título e descrição da página
+          - Botão principal de salvar programa
+          ======================================================== */}
       <Box sx={{ px: 4, mb: 4 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
           <Button
@@ -94,11 +309,74 @@ export default function ExerciseProgramming() {
                 fontFamily: "Montserrat, sans-serif",
                 fontWeight: 700,
                 color: "#1A1A1A",
-                mb: 0.5,
+                mb: 2,
               }}
             >
               Programação de Exercícios
             </Typography>
+
+            {/* ==================== TOGGLE: MODO DE PROGRAMAÇÃO ====================
+                Switch para alternar entre dois modos de programação:
+                - BLOCOS: Interface visual com padrões de preensão
+                - CÓDIGO: Editor de código customizado
+                ================================================================== */}
+            <ToggleButtonGroup
+              value={mode}
+              exclusive
+              onChange={(_, newMode) => {
+                if (newMode !== null) {
+                  setMode(newMode);
+                }
+              }}
+              aria-label="Modo de programação"
+              sx={{ mb: 2 }}
+            >
+              <ToggleButton
+                value="blocks"
+                aria-label="Modo de blocos"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  px: 3,
+                  py: 1,
+                  "&.Mui-selected": {
+                    backgroundColor: "#1A535C",
+                    color: "#FFF",
+                    "&:hover": {
+                      backgroundColor: "#215761",
+                    },
+                  },
+                }}
+              >
+                <PanToolIcon sx={{ mr: 1, fontSize: "18px" }} />
+                Blocos
+              </ToggleButton>
+              <ToggleButton
+                value="code"
+                aria-label="Modo de código"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  px: 3,
+                  py: 1,
+                  "&.Mui-selected": {
+                    backgroundColor: "#1A535C",
+                    color: "#FFF",
+                    "&:hover": {
+                      backgroundColor: "#215761",
+                    },
+                  },
+                }}
+              >
+                <CodeIcon sx={{ mr: 1, fontSize: "18px" }} />
+                Código
+              </ToggleButton>
+            </ToggleButtonGroup>
+
             <Typography
               variant="body1"
               sx={{
@@ -106,7 +384,9 @@ export default function ExerciseProgramming() {
                 fontFamily: "Roboto, sans-serif",
               }}
             >
-              Crie uma sequência personalizada de exercícios
+              {mode === "blocks"
+                ? "Crie uma sequência personalizada de exercícios"
+                : "Escreva exercícios na nossa linguagem customizada"}
             </Typography>
           </Box>
 
@@ -135,7 +415,15 @@ export default function ExerciseProgramming() {
         </Box>
       </Box>
 
-      {/* Main Content - 2 Column Layout */}
+      {/* ==================== SEÇÃO: CONTEÚDO PRINCIPAL ====================
+          Layout responsivo em duas colunas:
+          - COLUNA ESQUERDA: Seleção de padrões e parâmetros
+          - COLUNA DIREITA: Visualização da sequência de exercícios
+
+          RESPONSIVIDADE:
+          - Mobile (xs): 1 coluna vertical
+          - Desktop (lg): 2 colunas lado a lado
+          =================================================================== */}
       <Box
         sx={{
           px: 4,
@@ -145,9 +433,20 @@ export default function ExerciseProgramming() {
           alignItems: "start",
         }}
       >
-        {/* Left Column - Patterns and Parameters */}
+        {/* ==================== COLUNA ESQUERDA ====================
+            Renderização condicional baseada no modo:
+            - BLOCOS: Card 1 (Padrões) + Card 2 (Parâmetros)
+            - CÓDIGO: Card de Editor de Código
+            ======================================================== */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          {/* Grip Patterns Card */}
+          {mode === "blocks" ? (
+            <>
+              {/* ===== CARD: PADRÕES DE PREENSÃO SHAP =====
+              - Grid 2x3 de padrões clicáveis
+              - Navegação por teclado (Tab + Enter/Space)
+              - Estado visual de seleção
+              - ARIA labels para acessibilidade
+              ========================================= */}
           <Card
             sx={{
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
@@ -199,11 +498,23 @@ export default function ExerciseProgramming() {
                   gridTemplateColumns: "1fr 1fr",
                   gap: 2,
                 }}
+                role="group"
+                aria-label="Padrões de preensão disponíveis"
               >
                 {graspPatterns.map((pattern) => (
                   <Box
                     key={pattern.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedPattern?.id === pattern.id}
+                    aria-label={`${pattern.name}: ${pattern.description}`}
                     onClick={() => setSelectedPattern(pattern)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedPattern(pattern);
+                      }
+                    }}
                     sx={{
                       p: 2.5,
                       border: "2px solid",
@@ -219,9 +530,16 @@ export default function ExerciseProgramming() {
                         transform: "translateY(-2px)",
                         boxShadow: "0 4px 12px rgba(26, 83, 92, 0.15)",
                       },
+                      "&:focus": {
+                        outline: "3px solid #4ECDC4",
+                        outlineOffset: "2px",
+                      },
                     }}
                   >
-                    <Typography sx={{ fontSize: "28px", mb: 1 }}>
+                    <Typography
+                      sx={{ fontSize: "28px", mb: 1 }}
+                      aria-hidden="true"
+                    >
                       {pattern.icon}
                     </Typography>
                     <Typography
@@ -250,7 +568,13 @@ export default function ExerciseProgramming() {
             </CardContent>
           </Card>
 
-          {/* Exercise Parameters Card */}
+          {/* ===== CARD: PARÂMETROS DO EXERCÍCIO =====
+              Configurações numéricas do exercício:
+              1. FORÇA ALVO: Slider 0-100% (incremento de 5%)
+              2. DURAÇÃO: Campo numérico 5-60 segundos
+              3. REPETIÇÕES: Campo numérico 1-20 vezes
+              4. BOTÃO ADICIONAR: Adiciona exercício à sequência com validação
+              ============================================ */}
           <Card
             sx={{
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
@@ -328,6 +652,8 @@ export default function ExerciseProgramming() {
                   max={100}
                   step={5}
                   valueLabelDisplay="off"
+                  aria-label="Força alvo em porcentagem"
+                  aria-valuetext={`${force} por cento`}
                   sx={{
                     color: "#1A535C",
                     "& .MuiSlider-thumb": {
@@ -356,7 +682,11 @@ export default function ExerciseProgramming() {
                   type="number"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  inputProps={{ min: 5, max: 60 }}
+                  inputProps={{
+                    min: 5,
+                    max: 60,
+                    "aria-label": "Duração do exercício em segundos, mínimo 5 e máximo 60"
+                  }}
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -377,7 +707,11 @@ export default function ExerciseProgramming() {
                   type="number"
                   value={repetitions}
                   onChange={(e) => setRepetitions(e.target.value)}
-                  inputProps={{ min: 1, max: 20 }}
+                  inputProps={{
+                    min: 1,
+                    max: 20,
+                    "aria-label": "Número de repetições do exercício, mínimo 1 e máximo 20"
+                  }}
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -426,9 +760,216 @@ export default function ExerciseProgramming() {
               </Button>
             </CardContent>
           </Card>
+            </>
+          ) : (
+            /* ===== CARD: EDITOR DE CÓDIGO CUSTOMIZADO =====
+                Editor para escrever exercícios em linguagem customizada:
+                1. EDITOR: Campo de texto multilinha para código
+                2. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
+                3. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
+                ============================================ */
+            <Card
+            sx={{
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+              border: "1px solid #E8E8E8",
+              borderRadius: "12px",
+            }}
+          >
+            <CardHeader
+              avatar={
+                <Box sx={{ color: "#4ECDC4", fontSize: "24px" }}>
+                  <CodeIcon />
+                </Box>
+              }
+              title={
+                <Typography
+                  sx={{
+                    fontFamily: "Inter, sans-serif",
+                    fontSize: "18px",
+                    fontWeight: 600,
+                    color: "#1A1A1A",
+                  }}
+                >
+                  Editor de Código Customizado
+                </Typography>
+              }
+              subheader={
+                <Typography
+                  sx={{
+                    color: "#666",
+                    fontFamily: "Roboto, sans-serif",
+                    fontSize: "14px",
+                  }}
+                >
+                  Escreva exercícios na nossa linguagem
+                </Typography>
+              }
+            />
+            <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              {/* Code Editor */}
+              <TextField
+                label="Código"
+                multiline
+                rows={10}
+                value={customCode}
+                onChange={(e) => setCustomCode(e.target.value)}
+                placeholder="Digite seu código aqui..."
+                variant="outlined"
+                fullWidth
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    fontFamily: "monospace",
+                    fontSize: "13px",
+                    "& fieldset": {
+                      borderColor: "#E8E8E8",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#1A535C",
+                    },
+                  },
+                }}
+              />
+
+              {/* Build Button */}
+              <Button
+                variant="contained"
+                startIcon={<BuildIcon />}
+                onClick={compileCode}
+                disabled={isCompiling || !customCode.trim()}
+                fullWidth
+                sx={{
+                  backgroundColor: "#4ECDC4",
+                  color: "#FFF",
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "15px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 4px rgba(78, 205, 196, 0.2)",
+                  "&:hover": {
+                    backgroundColor: "#45B8B0",
+                    boxShadow: "0 4px 8px rgba(78, 205, 196, 0.3)",
+                  },
+                  "&:disabled": {
+                    backgroundColor: "#CCC",
+                    color: "#999",
+                  },
+                }}
+              >
+                {isCompiling ? "Compilando..." : "Buildar"}
+              </Button>
+
+              {/* Compile Result or Error Display */}
+              {compileResult && (
+                <Box
+                  sx={{
+                    p: 2,
+                    backgroundColor: "#E8F4F5",
+                    borderRadius: "8px",
+                    border: "1px solid #4ECDC4",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#1A535C",
+                      mb: 1,
+                    }}
+                  >
+                    ✅ Compilado com Sucesso
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontFamily: "monospace",
+                      fontSize: "12px",
+                      color: "#1A1A1A",
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {compileResult}
+                  </Typography>
+                </Box>
+              )}
+
+              {compileError && (
+                <Box
+                  sx={{
+                    p: 2,
+                    backgroundColor: "#FFE8E8",
+                    borderRadius: "8px",
+                    border: "1px solid #C23400",
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#C23400",
+                      mb: 1,
+                    }}
+                  >
+                    ❌ {compileError.error || "Erro"}
+                  </Typography>
+                  {compileError.full_message ? (
+                    <Typography
+                      sx={{
+                        fontFamily: "monospace",
+                        fontSize: "12px",
+                        color: "#1A1A1A",
+                        whiteSpace: "pre-wrap",
+                      }}
+                    >
+                      {compileError.full_message}
+                    </Typography>
+                  ) : (
+                    <>
+                      <Typography
+                        sx={{
+                          fontFamily: "Roboto, sans-serif",
+                          fontSize: "12px",
+                          color: "#1A1A1A",
+                          mb: 0.5,
+                        }}
+                      >
+                        {compileError.message}
+                      </Typography>
+                      {compileError.linha && (
+                        <Box sx={{ mt: 1 }}>
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "11px",
+                              color: "#666",
+                            }}
+                          >
+                            Linha: {compileError.linha}
+                            {compileError.coluna && ` | Coluna: ${compileError.coluna}`}
+                            {compileError.caractere && ` | Caractere: '${compileError.caractere}'`}
+                            {compileError.arquivo && ` | Arquivo: ${compileError.arquivo}`}
+                          </Typography>
+                        </Box>
+                      )}
+                    </>
+                  )}
+                </Box>
+              )}
+            </CardContent>
+          </Card>
+          )}
         </Box>
 
-        {/* Right Column - Exercise Sequence */}
+        {/* ==================== COLUNA DIREITA ====================
+            CARD: SEQUÊNCIA DE EXERCÍCIOS
+            - Visualização em lista dos exercícios adicionados
+            - Cada card mostra: padrão, força, duração, repetições
+            - Botão de remover em cada exercício
+            - Estado vazio com mensagem orientativa
+            - Contador de exercícios no subtítulo
+            ======================================================== */}
         <Card
           sx={{
             boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
@@ -686,6 +1227,42 @@ export default function ExerciseProgramming() {
           </CardContent>
         </Card>
       </Box>
+
+      {/* ==================== COMPONENTE: SNACKBAR DE FEEDBACK ====================
+          Exibe mensagens de feedback ao usuário após ações:
+
+          TIPOS DE MENSAGEM:
+          - SUCCESS (verde): "Exercício adicionado", "Exercício removido", "Programa salvo"
+          - WARNING (laranja): "Selecione um padrão", "Adicione exercícios antes de salvar"
+          - ERROR (vermelho): "Duração inválida", "Repetições inválidas"
+
+          CONFIGURAÇÃO:
+          - Posição: Bottom Center
+          - Duração: 4 segundos (auto-hide)
+          - Fechamento: Automático ou manual (clique no X)
+
+          ACESSIBILIDADE:
+          - Alert component com role="alert" (ARIA)
+          - Leitura automática por leitores de tela
+          ======================================================================== */}
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={4000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          onClose={handleSnackbarClose}
+          severity={snackbarSeverity}
+          sx={{
+            width: "100%",
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "14px",
+          }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

@@ -4,7 +4,9 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
+import { Alert, CircularProgress, Snackbar } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { patientsService } from "../services/patientsService";
 
 // Ícone de voltar
 const ArrowBackIcon = () => (
@@ -43,18 +45,57 @@ export default function NovoPaciente() {
     observacoes: "",
   });
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
   const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [field]: event.target.value,
     });
+    setError(""); // Limpar erro ao digitar
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    console.log("Dados do paciente:", formData);
-    // Aqui você faria a chamada para a API
-    navigate("/pacientes");
+    setError("");
+    setSuccess("");
+
+    // Validação
+    if (!formData.nomeCompleto) {
+      setError("Nome completo é obrigatório");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await patientsService.createPatient({
+        fullName: formData.nomeCompleto,
+        birthDate: formData.dataNascimento || undefined,
+        cpf: formData.cpf || undefined,
+        email: formData.email || undefined,
+        phone: formData.telefone || undefined,
+        address: formData.endereco || undefined,
+        occupation: formData.profissao || undefined,
+        workActivities: formData.atividadesTrabalho || undefined,
+        dailyActivities: formData.atividadesDiarias || undefined,
+        medicalConditions: formData.condicoesMedicas || undefined,
+        notes: formData.observacoes || undefined,
+      });
+
+      setSuccess("Paciente cadastrado com sucesso!");
+
+      // Redirecionar após 2 segundos
+      setTimeout(() => {
+        navigate("/pacientes");
+      }, 2000);
+    } catch (err: any) {
+      setError(err.message || "Erro ao cadastrar paciente");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCancel = () => {
@@ -63,6 +104,25 @@ export default function NovoPaciente() {
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+      {/* Snackbar para mensagens de sucesso */}
+      <Snackbar
+        open={!!success}
+        autoHideDuration={6000}
+        onClose={() => setSuccess("")}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert onClose={() => setSuccess("")} severity="success" sx={{ width: "100%" }}>
+          {success}
+        </Alert>
+      </Snackbar>
+
+      {/* Mensagem de erro */}
+      {error && (
+        <Alert severity="error" sx={{ marginBottom: "24px" }}>
+          {error}
+        </Alert>
+      )}
+
       {/* Botão Voltar */}
       <Button
         startIcon={<ArrowBackIcon />}
@@ -194,10 +254,12 @@ export default function NovoPaciente() {
                   </Typography>
                   <TextField
                     fullWidth
-                    placeholder="XX/XX/XXXX"
+                    type="date"
                     value={formData.dataNascimento}
                     onChange={handleChange("dataNascimento")}
-                    required
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
                     sx={{
                       "& .MuiOutlinedInput-root": {
                         fontFamily: "Roboto, sans-serif",
@@ -700,6 +762,7 @@ export default function NovoPaciente() {
             <Button
               type="submit"
               variant="contained"
+              disabled={loading}
               sx={{
                 backgroundColor: "#1A535C",
                 color: "#FFFFFF",
@@ -714,9 +777,12 @@ export default function NovoPaciente() {
                   backgroundColor: "#215761",
                   boxShadow: "0 4px 8px rgba(26, 83, 92, 0.3)",
                 },
+                "&:disabled": {
+                  backgroundColor: "#ccc",
+                },
               }}
             >
-              Salvar Paciente
+              {loading ? <CircularProgress size={24} sx={{ color: "white" }} /> : "Salvar Paciente"}
             </Button>
           </Box>
         </Box>

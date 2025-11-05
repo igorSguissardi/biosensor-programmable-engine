@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -7,7 +7,9 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import LinearProgress from "@mui/material/LinearProgress";
+import { CircularProgress, Alert } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { patientsService, Patient } from "../services/patientsService";
 
 // Ícone de busca
 const SearchIcon = () => (
@@ -82,58 +84,36 @@ const ChevronRightIcon = () => (
   </svg>
 );
 
-interface Patient {
-  id: number;
-  name: string;
-  condition: string;
-  status: "Ativo" | "Pendente" | "Concluído";
-  lastSession: string;
-  progress: number;
-}
-
 export default function Pacientes() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Dados mockados de pacientes
-  const patients: Patient[] = [
-    {
-      id: 1,
-      name: "João Silva",
-      condition: "AVC Isquêmico",
-      status: "Ativo",
-      lastSession: "11/10/2024",
-      progress: 87,
-    },
-    {
-      id: 2,
-      name: "Maria Santos",
-      condition: "Artrite Reumatoide",
-      status: "Ativo",
-      lastSession: "10/10/2024",
-      progress: 65,
-    },
-    {
-      id: 3,
-      name: "Pedro Costa",
-      condition: "Lesão de Tendão",
-      status: "Ativo",
-      lastSession: "09/10/2024",
-      progress: 92,
-    },
-    {
-      id: 4,
-      name: "Ana Oliveira",
-      condition: "Paralisia Cerebral",
-      status: "Pendente",
-      lastSession: "07/10/2024",
-      progress: 73,
-    },
-  ];
+  // Carregar pacientes ao montar e buscar quando o searchQuery mudar (debounced)
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      loadPatients(searchQuery || undefined);
+    }, searchQuery ? 500 : 0); // Sem delay na montagem inicial
 
-  const filteredPatients = patients.filter((patient) =>
-    patient.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery]);
+
+  async function loadPatients(search?: string) {
+    try {
+      setLoading(true);
+      setError("");
+      const data = await patientsService.listPatients(search);
+      setPatients(data);
+    } catch (err: any) {
+      setError(err.message || "Erro ao carregar pacientes");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const filteredPatients = patients;
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -150,6 +130,13 @@ export default function Pacientes() {
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+      {/* Mensagem de erro */}
+      {error && (
+        <Alert severity="error" sx={{ marginBottom: "24px" }}>
+          {error}
+        </Alert>
+      )}
+
       {/* Header */}
       <Box
         sx={{
@@ -251,15 +238,23 @@ export default function Pacientes() {
         />
       </Box>
 
+      {/* Loading state */}
+      {loading && (
+        <Box sx={{ display: "flex", justifyContent: "center", padding: "64px" }}>
+          <CircularProgress />
+        </Box>
+      )}
+
       {/* Grid de cards de pacientes */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(480px, 1fr))",
-          gap: "24px",
-        }}
-      >
-        {filteredPatients.map((patient) => (
+      {!loading && (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(480px, 1fr))",
+            gap: "24px",
+          }}
+        >
+          {filteredPatients.map((patient, index) => (
           <Paper
             key={patient.id}
             elevation={0}
@@ -270,11 +265,24 @@ export default function Pacientes() {
               border: "1px solid #E8E8E8",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
               cursor: "pointer",
-              transition: "all 0.3s ease",
+              opacity: 0,
+              animation: "fadeIn 0.3s ease forwards",
+              animationDelay: `${index * 0.05}s`,
+              "@keyframes fadeIn": {
+                "0%": {
+                  opacity: 0,
+                  transform: "translateY(10px)",
+                },
+                "100%": {
+                  opacity: 1,
+                  transform: "translateY(0)",
+                },
+              },
               "&:hover": {
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
                 transform: "translateY(-2px)",
                 borderColor: "#1A535C",
+                transition: "transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
               },
             }}
             onClick={() => navigate(`/pacientes/${patient.id}`)}
@@ -299,7 +307,7 @@ export default function Pacientes() {
                     marginBottom: "4px",
                   }}
                 >
-                  {patient.name}
+                  {patient.fullName}
                 </Typography>
                 <Typography
                   variant="body2"
@@ -309,14 +317,14 @@ export default function Pacientes() {
                     fontSize: "14px",
                   }}
                 >
-                  {patient.condition}
+                  {patient.medicalConditions || "Sem condições médicas registradas"}
                 </Typography>
               </Box>
 
               <Chip
-                label={patient.status}
+                label="Ativo"
                 sx={{
-                  backgroundColor: getStatusColor(patient.status),
+                  backgroundColor: "#4ECDC4",
                   color: "#FFFFFF",
                   fontFamily: "Roboto, sans-serif",
                   fontWeight: 500,
@@ -326,7 +334,7 @@ export default function Pacientes() {
               />
             </Box>
 
-            {/* Última sessão */}
+            {/* Informações adicionais */}
             <Box
               sx={{
                 display: "flex",
@@ -345,69 +353,19 @@ export default function Pacientes() {
                   fontSize: "14px",
                 }}
               >
-                Última sessão: {patient.lastSession}
+                {patient.phone || "Sem telefone"}
               </Typography>
               <Box sx={{ marginLeft: "auto" }}>
                 <ChevronRightIcon />
               </Box>
             </Box>
-
-            {/* Barra de progresso */}
-            <Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: "8px",
-                }}
-              >
-                <Box sx={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <TrendingIcon />
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontFamily: "Roboto, sans-serif",
-                      color: "#2C3E50",
-                      fontSize: "14px",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Progresso
-                  </Typography>
-                </Box>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontFamily: "Roboto, sans-serif",
-                    color: "#4ECDC4",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                  }}
-                >
-                  {patient.progress}%
-                </Typography>
-              </Box>
-              <LinearProgress
-                variant="determinate"
-                value={patient.progress}
-                sx={{
-                  height: "8px",
-                  borderRadius: "4px",
-                  backgroundColor: "#E8F5F4",
-                  "& .MuiLinearProgress-bar": {
-                    backgroundColor: "#4ECDC4",
-                    borderRadius: "4px",
-                  },
-                }}
-              />
-            </Box>
           </Paper>
-        ))}
-      </Box>
+          ))}
+        </Box>
+      )}
 
       {/* Mensagem quando não há resultados */}
-      {filteredPatients.length === 0 && (
+      {!loading && filteredPatients.length === 0 && (
         <Box
           sx={{
             textAlign: "center",
@@ -422,7 +380,7 @@ export default function Pacientes() {
               fontSize: "16px",
             }}
           >
-            Nenhum paciente encontrado
+            {searchQuery ? "Nenhum paciente encontrado com esse nome" : "Nenhum paciente cadastrado. Clique em 'Novo Paciente' para começar."}
           </Typography>
         </Box>
       )}

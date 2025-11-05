@@ -13,8 +13,16 @@ export class PatientsService {
         if (!user) throw new NotFoundException('User not found');
 
         console.log(dto)
+        
+        // Converter birthDate de string para Date se necessário
+        const patientData = {
+            ...dto,
+            birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined,
+            createdByUserId: userId
+        };
+        
         const patient = await this.prisma.patient.create({
-            data: dto
+            data: patientData
         });
         return patient;
     }
@@ -51,9 +59,15 @@ export class PatientsService {
         const user = await this.prisma.user.findUnique({ where: { id: userId } });
         if (!user) throw new NotFoundException('User not found');
 
+        // Converter birthDate de string para Date se necessário
+        const patientData = {
+            ...dto,
+            birthDate: dto.birthDate ? new Date(dto.birthDate) : undefined,
+        };
+
         const patient = await this.prisma.patient.update({
             where: { id },
-            data: dto,
+            data: patientData,
         });
         return patient;
     }

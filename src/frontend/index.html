@@ -1,12 +1,31 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hello World!</title>
+    <meta http-equiv="Content-Security-Policy" content="
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://vlibras.gov.br https://www.vlibras.gov.br https://cdn.jsdelivr.net;
+      style-src 'self' 'unsafe-inline' https://vlibras.gov.br https://www.vlibras.gov.br https://cdn.jsdelivr.net;
+      img-src 'self' data: https:;
+      font-src 'self' data: https://vlibras.gov.br https://www.vlibras.gov.br https://cdn.jsdelivr.net;
+      connect-src 'self' http://localhost:3000 ws: wss: https://vlibras.gov.br https://www.vlibras.gov.br https://dicionario2.vlibras.gov.br https://cdn.jsdelivr.net;
+      worker-src 'self' blob:;
+    ">
+    <title>RehabSense - Sistema de Reabilitação</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/renderer/main.tsx"></script>
+    <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+      new window.VLibras.Widget('https://vlibras.gov.br/app');
+    </script>
   </body>
 </html>

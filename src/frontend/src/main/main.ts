@@ -1,11 +1,18 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+
+let bluetoothPinCallback: any
+let selectBluetoothCallback: any
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
 }
+
+// Habilitar Web Bluetooth API
+app.commandLine.appendSwitch('enable-experimental-web-platform-features');
+app.commandLine.appendSwitch('enable-web-bluetooth', 'true');
 
 const createWindow = () => {
   // Create the browser window.
@@ -14,6 +21,8 @@ const createWindow = () => {
     height: 600,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true,
     },
   });
 
@@ -26,8 +35,35 @@ const createWindow = () => {
     );
   }
 
+  mainWindow.webContents.on('select-bluetooth-device', (event, deviceList, callback) => {
+    event.preventDefault()
+    selectBluetoothCallback = callback
+
+    if (deviceList && deviceList.length > 0) {
+      // Select the first device automatically or implement custom selection logic
+      callback(deviceList[0].deviceId)
+    } else {
+      // No devices found, keep waiting for devices
+      console.log('Aguardando dispositivos Bluetooth...')
+    }
+  })
+
+  ipcMain.on('cancel-bluetooth-request', () => {
+    selectBluetoothCallback('')
+  })
+
+  ipcMain.on('bluetooth-pairing-response', (_event, response) => {
+    bluetoothPinCallback(response)
+  })
+
+  mainWindow.webContents.session.setBluetoothPairingHandler((details, callback) => {
+    bluetoothPinCallback = callback
+    // Send a message to the renderer to prompt the user to confirm the pairing.
+    mainWindow.webContents.send('bluetooth-pairing-request', details)
+  })
+
   // Open the DevTools.
-  //mainWindow.webContents.openDevTools();
+  mainWindow.webContents.openDevTools();
 };
 
 // This method will be called when Electron has finished

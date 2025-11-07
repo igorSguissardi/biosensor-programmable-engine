@@ -1,0 +1,3 @@
+int const temperatura° = 25
+str const unidade = "°C"
+println(f"A temperatura atual é {temperatura°}{unidade}")

@@ -1,0 +1,5 @@
+lista sensores = ["temperatura", "umidade", "pressao"]
+
+for str s in sensores {
+    println(f"Lendo sensor: {s}")
+}

@@ -1,0 +1,9 @@
+int nivel = 70
+
+if nivel >= 80 {
+    println("Nível alto")
+} else if nivel >= 50 {
+    println("Nível médio")
+} else {
+    println("Nível baixo")
+}

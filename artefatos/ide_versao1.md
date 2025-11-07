@@ -86,4 +86,153 @@ O terapeuta pode adicionar observações em tempo real sobre o desempenho ou que
 
 ## Frontend
 
-*Documentação do frontend será adicionada em breve.*
+O frontend da IDE RehabSense foi construído como uma aplicação Electron, React e Vite, permitindo que o terapeuta execute o ambiente diretamente no desktop e acesse todos os fluxos mesmo sem abrir o navegador. A camada de apresentação reside em `src/frontend/src/renderer`, utiliza Material UI 7, Styled Components e Tailwind para estilização, enquanto os processos `main` e `preload` do Electron (pasta `src/frontend/src/main`) expõem integrações com o sistema operacional, como comunicação Bluetooth com a luva sensorizada.
+
+### Arquitetura da interface
+
+- **Roteamento protegido**: `App.tsx` declara rotas públicas (Login/Registro) e privadas envolvidas por `PrivateRoute`, que só renderiza o `DashboardLayout` quando o `AuthContext` confirma tokens válidos (`authService.ts`).
+- **Layout responsivo**: `DashboardLayout.tsx` une `Sidebar`, cabeçalhos e conteúdo principal, aplicando media queries do MUI para colapsar a navegação e liberar espaço em telas menores.
+- **Serviços REST**: Em `src/frontend/src/renderer/services` estão os clientes de pacientes, exercícios, planos, sessões, agenda e compilação. Cada serviço injeta o token de acesso via `getApiInstance()` (axios com interceptor de refresh automático) e trata erros de forma resiliente.
+- **Ativos de referência**: as telas mapeadas nesta sprint estão registradas em `artefatos/assets/ide_versao1/`. Cada seção abaixo aponta para os arquivos correspondentes para facilitar a inspeção visual.
+
+### Parte A – Gestão de Exercícios pelo Terapeuta
+
+<div align="center">
+<sub>Figura 1 - Pacientes</sub>
+
+![Pacientes](/artefatos/assets/ide_versao1/11.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+<div align="center">
+<sub>Figura 2 - Cadastrar Pacientes</sub>
+
+![Pacientes](/artefatos/assets/ide_versao1/12.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+<div align="center">
+<sub>Figura 3 - Dashboard</sub>
+
+![Dashboard](/artefatos/assets/ide_versao1/13.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+**RF01 – Cadastro de Prontuário.** As telas `Pacientes.tsx` e `NovoPaciente.tsx` (assets `11.png`, `12.png` e `13.png`) permitem listar, filtrar e cadastrar prontuários completos. O formulário cobre dados pessoais, condições clínicas, ocupação e observações. A validação mínima de campos obrigatórios impede envios vazios, e o botão “Salvar” só é liberado após os requisitos básicos (nome) estarem preenchidos. O serviço `patientsService.createPatient` envia o payload ao backend autenticado.
+
+<div align="center">
+<sub>Figura 4 - Programação de Exercícios </sub>
+
+![Programação de Exercícios ](/artefatos/assets/ide_versao1/8.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+<div align="center">
+<sub>Figura 5 - Execução da Sessão </sub>
+
+![Execução da Sessão](/artefatos/assets/ide_versao1/9.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+**RF02 – Criação de Atividade.** Em `Programacao.tsx` (assets `8.png` e `9.png`) o terapeuta monta sequências arrastando/selecionando padrões SHAP, parametrizando força, duração e repetições via componentes MUI (`Slider`, `TextField`). Cada exercício é persistido localmente até o envio para a API (`exercisesService.createExercise`), garantindo edição incremental.
+
+**RF03 – Geração de Código-Fonte.** O mesmo componente possui um modo “Código”, que renderiza um editor textual (`TextField multiline`) onde o terapeuta pode gerar ou revisar a versão textual do protocolo. Ao acionar “Buildar”, o código é enviado ao endpoint `/compile` do compilador léxico e o retorno (tokens válidos ou erros) aparece na lateral, permitindo validar o que será submetido.
+
+<div align="center">
+<sub>Figura 6 - Resumo da Sessão</sub>
+
+![Resumo da Sessão](/artefatos/assets/ide_versao1/4.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+<div align="center">
+<sub>Figura 7 - Histórico da Sessão </sub>
+
+![Historico](/artefatos/assets/ide_versao1/5.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+<div align="center">
+<sub>Figura 8 - Agenda</sub>
+
+![Agenda](/artefatos/assets/ide_versao1/6.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+<div align="center">
+<sub>Figura 9 - Métricas do Paciente </sub>
+
+![Agenda](/artefatos/assets/ide_versao1/10.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+**RF04 – Feedback Visual.** Toda ação crítica gera feedback imediato: `Snackbar` informa sucessos/erros (“Exercício adicionado”, “Duração inválida”), cards exibem progresso de sessão (`RehabilitationSession.tsx`, asset `10.png`), heatmaps de sensores em `ConfiguracoesLuva.tsx` (asset `3.png`) apresentam barras de integridade e estados (“Ótimo”, “Desconectado”). Os dashboards de pacientes e sessões (assets `4.png`, `5.png`, `6.png` e `10.png`) trazem KPIs e estados de cada passo, reforçando visualmente o status da atividade.
+
+**RNF01 – Usabilidade.** A paleta reduzida (#1A535C, #4ECDC4, cinzas neutros) mantém consistência visual. Componentes responsivos e cards autoexplicativos (ícones + legendas) guiam o terapeuta em fluxos lineares, evitando sobrecarga cognitiva.
+
+**RNF02 – Acessibilidade.** Inputs e botões possuem `aria-labels` (ex.: sliders e campos numéricos da Programação), foco visível e navegação completa por teclado. Alerts usam `role="alert"` e os contrastes (texto escuro sobre fundo claro, botões com contraste > 4.5:1) seguem WCAG 2.1 AA. O atalho flutuante (ícone em azul visível nas telas) centraliza recursos adicionais de acessibilidade do sistema operacional.
+
+**RNF03 – Clareza de Mensagens.** Textos voltados ao terapeuta (“Selecione um padrão e configure os parâmetros”, “Erro ao salvar programa”) evitam termos de compiladores. Mesmo os erros do analisador léxico são traduzidos para sentenças simples antes de aparecerem no painel.
+
+**RNF04 – Documentação de Interface.** Esta seção, junto às capturas contidas em `artefatos/assets/ide_versao1`, descreve os componentes críticos (botões, tabelas, editor, gráficos) e seus comportamentos esperados, permitindo que avaliadores e desenvolvedores entendam o que foi implementado sem ler o código.
+
+#### Interação e acessibilidade (Peso 3,0)
+
+- **Mecanismo ativo:** a IDE oferece alternância de modos (Blocos/Código) controlável por teclado e leitor de tela, e o widget lateral permite acionar macros de acessibilidade do sistema. As principais interações foram instrumentadas com labels, estados `:focus` contrastantes e botões de grande área clicável.
+- **Feedback visual e textual:** cada ação retorna snackbar, mudança de cor ou chips de status. Na execução da sessão, barras de progresso, chips de conclusão e mensagens “✓ OK” versus “↑ Aumentar” orientam o terapeuta sem contato direto com o código.
+- **Resultados compreensíveis:** o painel léxico converte tokens e erros em blocos textuais (“Linha 3 | Coluna 12”) e ícones (✅/❌), mantendo o profissional longe de logs difíceis de serem identificados. Na agenda e resumo de sessões os resultados aparecem como “8 exercícios • 45 min • 87 % sucesso”, traduzindo métricas técnicas em indicadores clínicos.
+
+### Parte B – Uso da IDE pelo Desenvolvedor
+
+**Vídeo do Compilador Integrado** [Link do Vídeo](https://drive.google.com/file/d/1yUouPJNDfGVMsk-e5rNTFyb-GVDcJkdP/view?usp=sharing)
+
+**RF05 – Visualização de Código.** O editor embutido exibe o código gerado automaticamente e permite copiar/ajustar instruções antes de enviar ao compilador. Mesmo quando o terapeuta trabalha em “Blocos”, o sistema mantém o espelho textual na aba “Código”, atendendo ao requisito de visualizar o fonte.
+
+**RF06 – Integração com o analisador léxico.** A função `compileCode` em `Programacao.tsx` usa `fetch` para enviar o corpo `{ code }` ao endpoint `${API_CONFIG.BASE_URL}/compile` autenticado. Tokens e mensagens retornam como texto simples ou JSON tratável; autenticação expirada aciona `authService.refreshAccessToken()` automaticamente.
+
+**RF07 – Feedback de erros léxicos.** O painel de resultado mostra o tipo do erro (`compileError.error`), mensagem legível e metadados (linha, coluna, caractere, arquivo) quando presentes. Isso garante rastreabilidade mínima mesmo antes de existirem ferramentas de debugging completas.
+
+**RF08 – Prevenção de falhas.** Toda interação valida entradas antes da requisição (limites de força/duração/repetições, obrigatoriedade de padrão selecionado, código não-vazio). Em caso de falha na API, o sistema cancela estados “loading”, mostra mensagens amigáveis e mantém os dados no cliente, evitando travamentos da IDE.
+
+#### Implementação do fluxo funcional (Peso 2,0)
+
+(a) O fluxo mínimo parte do cadastro de exercícios visuais, gera o código equivalente e envia para análise léxica.  
+(b) Os resultados retornam ordenados e com cores consistentes (verde para sucesso, vermelho para erro), usando tipografia monoespaçada para tokens e tipografia regular para descrições clínicas.  
+(c) Logs básicos foram mantidos: `src/frontend/src/renderer/main.tsx` registra o bootstrap da aplicação e `services/bluetooth.ts` loga conexões, leituras e erros com o ESP32, permitindo rastrear entradas e saídas durante testes.
+
+#### Documentação técnica (Peso 0,5)
+
+- **Código-fonte documentado:** `Programacao.tsx` traz blocos de comentários detalhando o objetivo de cada função (ex.: “FUNÇÃO: Compilar Código Customizado”), parâmetros e feedback esperado. Serviços (`authService`, `patientsService`, `sessionsService`, `bluetooth.ts`) possuem comentários descritivos nos helpers e interfaces.
+- **README e guias de execução:** o repositório contém `README.md` geral e o `AUTH_INTEGRATION_README.md` específico do frontend. Para executar a IDE, basta acessar `src/frontend`, instalar dependências (`npm install`) e iniciar com `npm run start`, desde que a variável `VITE_API_URL` aponte para o backend descrito na seção anterior.
+
+### Telas mapeadas
+
+| Fluxo | Asset | Descrição |
+| --- | --- | --- |
+| Login e onboarding | `assets/ide_versao1/1.png` | Tela dividida entre imagem institucional e formulário com link de cadastro e acessibilidade. |
+| Dashboard + KPIs | `assets/ide_versao1/13.png` | Visão geral com cards de pacientes ativos, sessões da semana e taxa de progresso. |
+| Gestão de pacientes | `assets/ide_versao1/11.png`, `assets/ide_versao1/12.png` | Lista filtrável, detalhamento clínico e formulário completo de prontuário. |
+| Configuração da luva | `assets/ide_versao1/3.png` | Cartões para pareamento Bluetooth, teste de servidor e diagnóstico de sensores. |
+| Agenda e sessões | `assets/ide_versao1/6.png`, `assets/ide_versao1/5.png`, `assets/ide_versao1/4.png` | Calendário semanal, histórico e resumo de sessões com KPIs. |
+| Programação visual/código | `assets/ide_versao1/7.png`, `assets/ide_versao1/8.png`, `assets/ide_versao1/9.png` | Alternância Blocos/Código, parametrização SHAP, feedbacks de compilação. |
+| Execução em tempo real | `assets/ide_versao1/10.png` | Monitoramento da sessão com progresso, força alvo x atual e leituras do dispositivo. |
+
+Essas evidências demonstram que o frontend atende aos requisitos funcionais e não funcionais da Sprint 2, oferecendo um fluxo consistente entre terapeuta e desenvolvedor e mantendo a integração com o analisador léxico em andamento.

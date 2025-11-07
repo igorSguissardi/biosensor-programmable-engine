@@ -1,9 +1,2 @@
-int nivel = 70
-
-if nivel >= 80 {
-    println("Nível alto")
-} els if nivel >= 50 {
-    println("Nível médio")
-} else {
-    println("Nível baixo")
-}
+int @contador = 5
+println("Contador:", @contador)

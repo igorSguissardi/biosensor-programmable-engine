@@ -7,7 +7,7 @@ import os
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'analisador-lexico'))
 
 from AnalisadorLexico import AnalisadorLexico
-from ClassesAuxiliares import LexicalException
+from ClassesAuxiliares import LexicalException, tokens_para_texto
 
 app = FastAPI(
     title="API Analisador Léxico",
@@ -54,11 +54,12 @@ async def analyze_file(file: UploadFile = File(...)):
         analisador = AnalisadorLexico(codigo_fonte, file.filename)
         
         resultado = analisador.getTokens()
+        conteudo_tokens = tokens_para_texto(resultado)
         
         nome_saida = file.filename.replace('.to', '_tokens.txt')
         
         return Response(
-            content=resultado,
+            content=conteudo_tokens,
             media_type="text/plain",
             headers={
                 "Content-Disposition": f"attachment; filename={nome_saida}"
@@ -98,17 +99,6 @@ async def analyze_file(file: UploadFile = File(...)):
                 "arquivo": file.filename
             }
         )
-
-
-def format_tokens_to_text(tokens):
-    linhas = []
-    
-    for token in tokens:
-        # Formato: (TIPO VALOR LINHA)
-        linha_formatada = f"({token.tipo} {token.valor} {token.linha})"
-        linhas.append(linha_formatada)
-    
-    return '\n'.join(linhas)
 
 
 @app.get("/health")

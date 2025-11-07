@@ -130,19 +130,20 @@ class AnalisadorLexico:
 		linha = 1
 		inicio_linha = 0
 		
+		def adicionar_token(tipo, lexema, linha_token):
+			resultado.append(Token(tipo, lexema, linha_token))
+		
 		while i < len(self.codigo):
 			char = self.codigo[i]
 			coluna = i - inicio_linha + 1
 			
 			# Preserva espaços em branco
 			if char in ' \t\r':
-				resultado.append(char)
 				i += 1
 				continue
 			
 			# Preserva quebras de linha
 			if char == '\n':
-				resultado.append(char)
 				linha += 1
 				inicio_linha = i + 1
 				i += 1
@@ -178,7 +179,7 @@ class AnalisadorLexico:
 						caractere=string_delim
 					)
 				
-				resultado.append(f"(T_STRING_LITERAL {string_value})")
+				adicionar_token('T_STRING_LITERAL', string_value, string_linha_inicio)
 				continue
 			
 			# F-strings
@@ -211,7 +212,7 @@ class AnalisadorLexico:
 						caractere=string_delim
 					)
 				
-				resultado.append(f"(T_STRING_LITERAL {string_value})")
+				adicionar_token('T_STRING_LITERAL', string_value, string_linha_inicio)
 				continue
 			
 			# Int e Float
@@ -247,9 +248,9 @@ class AnalisadorLexico:
 					)
 				
 				if tem_ponto:
-					resultado.append(f"(T_FLOAT_LITERAL {numero})")
+					adicionar_token('T_FLOAT_LITERAL', numero, linha)
 				else:
-					resultado.append(f"(T_INT_LITERAL {numero})")
+					adicionar_token('T_INT_LITERAL', numero, linha)
 				continue
 			
 			# Keywords e identificadores
@@ -270,28 +271,28 @@ class AnalisadorLexico:
 						if j + 2 >= len(self.codigo) or not (self.codigo[j+2].isalnum() or self.codigo[j+2] == '_'):
 							# Captura o espaço entre else e if
 							espacos = self.codigo[i:j]
-							resultado.append(f"(T_ELSE_IF else{espacos}if)")
+							adicionar_token('T_ELSE_IF', f"else{espacos}if", linha)
 							i = j + 2
 							continue
 				
 				# Keyword ou identificador
 				if identificador in self.simbolos:
-					resultado.append(f"({self.simbolos[identificador]} {identificador})")
+					adicionar_token(self.simbolos[identificador], identificador, linha)
 				else:
-					resultado.append(f"(T_IDENTIFICADOR {identificador})")
+					adicionar_token('T_IDENTIFICADOR', identificador, linha)
 				continue
 			
 			# Operadores de 2 caracteres
 			if i + 1 < len(self.codigo):
 				dois_chars = self.codigo[i:i+2]
 				if dois_chars in self.simbolos:
-					resultado.append(f"({self.simbolos[dois_chars]} {dois_chars})")
+					adicionar_token(self.simbolos[dois_chars], dois_chars, linha)
 					i += 2
 					continue
 			
 			# Operadores de 1 caractere
 			if char in self.simbolos:
-				resultado.append(f"({self.simbolos[char]} {char})")
+				adicionar_token(self.simbolos[char], char, linha)
 				i += 1
 				continue
 			
@@ -305,7 +306,8 @@ class AnalisadorLexico:
 				caractere=char
 			)
 		
-		return ''.join(resultado)
+		adicionar_token('T_EOF', 'EOF', linha)
+		return resultado
 	
 	
 	def _get_erro_msg_detalhada(self, char, posicao):

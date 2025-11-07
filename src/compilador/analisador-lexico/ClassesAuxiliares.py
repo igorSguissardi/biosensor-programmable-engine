@@ -40,3 +40,7 @@ class Token:
 	
 	def __repr__(self):
 		return f"({self.tipo} {self.valor} {self.linha})"
+
+
+def tokens_para_texto(tokens):
+	return '\n'.join(repr(token) for token in tokens)

@@ -33,3 +33,4 @@ Thumbs.db
 temp/
 
 __pycache__
+/src/compilador/.venv

@@ -1,48 +1,71 @@
 """
-Script para testar todos os arquivos .to na pasta test-case
+Script para testar todos os arquivos .to na pasta /testes
 """
 
 import os
-import glob
+from pathlib import Path
 from AnalisadorLexico import AnalisadorLexico
-from ClassesAuxiliares import LexicalException
+from ClassesAuxiliares import LexicalException, tokens_para_texto
 
 
 def testar_todos_arquivos():
-    caminho_test_case = os.path.join(os.path.dirname(__file__), '../test-case')
+    raiz_repo = Path(__file__).resolve().parents[3]
+    pasta_testes = raiz_repo / "testes"
+    pasta_logs = pasta_testes / "logs"
+    pasta_logs.mkdir(parents=True, exist_ok=True)
     
-    padrao = os.path.join(caminho_test_case, '*.to')
-    arquivos = sorted(glob.glob(padrao))
+    arquivos = sorted(pasta_testes.glob("*.to"))
     
     if not arquivos:
-        print("Nenhum arquivo .to encontrado na pasta test-case")
+        print("Nenhum arquivo .to encontrado na pasta /testes")
         return
     
     for arquivo in arquivos:
-        nome_arquivo = os.path.basename(arquivo)
+        nome_arquivo = arquivo.name
+        log_path = pasta_logs / f"{arquivo.stem}.log"
         
         try:
-            with open(arquivo, 'r', encoding='utf-8') as f:
-                codigo = f.read()
-            
+            codigo = arquivo.read_text(encoding="utf-8")
             analisador = AnalisadorLexico(codigo, nomeArquivo=nome_arquivo)
             tokens = analisador.getTokens()
+            tokens_texto = tokens_para_texto(tokens)
+            
+            conteudo_log = [
+                f"{nome_arquivo}",
+                "-" * 80,
+                tokens_texto,
+                "=" * 80,
+                ""
+            ]
+            log_path.write_text("\n".join(conteudo_log), encoding="utf-8")
             
             print(f"\n{nome_arquivo}:")
             print("-" * 80)
-            for token in tokens:
-                print(token)
+            print(tokens_texto)
             print("=" * 80)
-            
+        
         except LexicalException as e:
+            mensagem = f"❌ ERRO LÉXICO: {e}"
+            log_path.write_text(
+                "\n".join([nome_arquivo, "-" * 80, mensagem, "=" * 80, ""]),
+                encoding="utf-8"
+            )
+            
             print(f"\n{nome_arquivo}:")
             print("-" * 80)
-            print(f"❌ ERRO LÉXICO: {e}")
+            print(mensagem)
             print("=" * 80)
+        
         except Exception as e:
+            mensagem = f"❌ ERRO INESPERADO: {e}"
+            log_path.write_text(
+                "\n".join([nome_arquivo, "-" * 80, mensagem, "=" * 80, ""]),
+                encoding="utf-8"
+            )
+            
             print(f"\n{nome_arquivo}:")
             print("-" * 80)
-            print(f"❌ ERRO: {e}")
+            print(mensagem)
             print("=" * 80)
 
 

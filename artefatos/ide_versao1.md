@@ -40,15 +40,11 @@ Os agendamentos servem como ponte entre o planejamento e a execução: quando um
 
 ### Sessões de Reabilitação (Sessions)
 
-O módulo Sessions é o núcleo operacional do sistema, orquestrando todo o processo de uma sessão de reabilitação desde sua criação até sua conclusão. Uma sessão representa um encontro entre terapeuta e paciente onde exercícios específicos são executados e monitorados. O ciclo de vida de uma sessão passa por diferentes estados: CREATED quando está criada e aguardando início, RUNNING quando está em execução, COMPLETED quando finalizada com sucesso, e CANCELLED quando cancelada.
-
-A rota `POST /sessions` cria uma nova sessão vinculada a um paciente e opcionalmente a um plano terapêutico e agendamento. A rota `GET /sessions` lista todas as sessões com suporte a paginação e filtros, enquanto `GET /sessions/:id` retorna detalhes completos da sessão incluindo exercícios e observações. Para atualizar informações da sessão utiliza-se `PATCH /sessions/:id`, e para remover uma sessão que ainda não foi iniciada, a rota `DELETE /sessions/:id` está disponível.
-
-Durante a execução de uma sessão, várias rotas específicas coordenam o fluxo de trabalho. A rota `POST /sessions/:id/start` inicia a execução, mudando o status para RUNNING. A rota `POST /sessions/:id/next-exercise` retorna o próximo exercício a ser executado na sequência, permitindo que a aplicação frontend guie o paciente pelos exercícios. A rota `POST /sessions/:id/exercises` permite adicionar um novo exercício à sessão caso seja necessário ajustar o plano durante a execução.
-
-A rota `POST /sessions/:id/telemetry` recebe e armazena dados de telemetria dos sensores em tempo real, sendo chamada continuamente enquanto o paciente executa os exercícios. A rota `POST /sessions/:id/complete` finaliza a sessão, calculando métricas e mudando o status para COMPLETED. Se necessário cancelar prematuramente, a rota `POST /sessions/:id/cancel` está disponível. A rota `POST /sessions/:id/observations` permite ao terapeuta adicionar observações textuais durante ou após a sessão, e finalmente `GET /sessions/:id/summary` retorna um resumo consolidado da sessão com todas as métricas calculadas.
-
-O módulo Sessions se comunica constantemente com o módulo Telemetry para armazenar leituras dos sensores. Cada exercício executado gera múltiplos pontos de dados que são salvos com timestamps precisos, permitindo análise detalhada posterior. O módulo também calcula automaticamente métricas como taxa de sucesso e força média aplicada. As observações adicionadas pelo terapeuta são armazenadas separadamente e vinculadas à sessão, permitindo anotações contextuais sobre o desempenho do paciente ou eventos relevantes durante a execução.
+- O módulo Sessions orquestra o ciclo de vida de uma sessão: CREATED → RUNNING → COMPLETED/CANCELLED.
+- Endpoints principais: `POST /sessions`, `GET /sessions`, `GET /sessions/:id`, `PATCH /sessions/:id`, `DELETE /sessions/:id`.
+- Operações de execução: `POST /sessions/:id/start`, `POST /sessions/:id/next-exercise`, `POST /sessions/:id/exercises`, `POST /sessions/:id/telemetry`, `POST /sessions/:id/complete`, `POST /sessions/:id/cancel`.
+- Observações e resumo: `POST /sessions/:id/observations` e `GET /sessions/:id/summary` (métricas consolidadas).
+- Integração com Telemetry para armazenar leituras por timestamp; cálculo automático de métricas (ex.: taxa de sucesso, força média) para análises e relatórios.
 
 ### Dispositivos e Sensores (Devices)
 
@@ -81,6 +77,115 @@ O funcionamento típico do sistema segue um fluxo integrado entre os módulos. I
 No dia da consulta, o terapeuta cria uma nova sessão através do módulo Sessions, opcionalmente vinculando-a ao agendamento e ao plano terapêutico previamente criado. Antes de iniciar, o sistema verifica o status dos dispositivos através do módulo Devices, garantindo que os sensores estão conectados e funcionando adequadamente. O terapeuta então inicia a sessão, e durante a execução, o módulo Sessions coordena a apresentação sequencial dos exercícios, enquanto o módulo Telemetry recebe e armazena continuamente os dados capturados pelos sensores.
 
 O terapeuta pode adicionar observações em tempo real sobre o desempenho ou queixas do paciente. Ao final, a sessão é finalizada e o sistema calcula automaticamente métricas de desempenho. Posteriormente, o terapeuta pode acessar o módulo Reports para visualizar análises agregadas e acompanhar a evolução do paciente ao longo de múltiplas sessões, utilizando essas informações para ajustar os planos terapêuticos conforme necessário. Documentos relevantes podem ser anexados através do módulo Files em qualquer momento do tratamento.
+
+---
+
+## Compilador e Analisador Léxico
+
+O sistema RehabSense inclui um compilador customizado para uma linguagem de programação própria, projetada especificamente para facilitar a criação de programas de exercícios de reabilitação por profissionais de saúde. Esta linguagem permite que terapeutas escrevam scripts de forma mais intuitiva, sem necessidade de conhecimento profundo em programação, enquanto mantém a flexibilidade necessária para criar rotinas de exercícios complexas e personalizadas.
+
+O compilador é composto por dois componentes principais: o **Analisador Léxico**, responsável pela primeira fase da compilação (análise léxica), e a **API do Compilador**, que expõe os serviços de compilação através de endpoints REST. O analisador léxico transforma o código fonte escrito na linguagem RehabSense em uma sequência de tokens que podem ser posteriormente processados por fases subsequentes do compilador (análise sintática e semântica).
+
+### Linguagem RehabSense
+
+A linguagem RehabSense foi projetada com sintaxe inspirada em linguagens modernas como Python e JavaScript, equilibrando simplicidade e expressividade. A linguagem suporta estruturas de controle fundamentais, tipos de dados comuns, funções nativas para entrada e saída, e construções específicas para definição de exercícios de reabilitação.
+
+#### Palavras-chave e Estruturas de Controle
+
+A linguagem oferece palavras-chave para controle de fluxo como `if`, `else`, `for` e `in` para iterações, além de suporte a tratamento de exceções através de `try` e `catch`. Para organização de código, a linguagem suporta definição de funções através de `function` e classes através de `class`. Comandos de controle de fluxo como `continue`, `break` e `return` permitem controle fino sobre a execução do programa. A palavra-chave `import` e `from` possibilitam modularização do código através de importação de componentes externos.
+
+#### Sistema de Tipos
+
+O sistema de tipos inclui tipos primitivos como `int` para números inteiros, `float` para números com ponto flutuante, `str` para strings de texto, e `bool` para valores booleanos. Para estruturas de dados, a linguagem oferece `lista` para arrays dinâmicos, `tupla` para coleções imutáveis, e `dict` para dicionários/mapas. O tipo `void` é usado para funções que não retornam valor, e o literal `null` representa ausência de valor.
+
+#### Modificadores e Visibilidade
+
+Variáveis podem ser declaradas como `const` para indicar imutabilidade. A linguagem suporta modificadores de visibilidade `public` e `private` para controlar o acesso a membros de classes e funções. O operador de atribuição com tipo `:=` permite declaração e inicialização simultânea com inferência de tipo.
+
+#### Operadores
+
+O conjunto completo de operadores aritméticos está disponível: `+`, `-`, `*`, `/` para operações básicas, `//` para divisão inteira, `%` para módulo, e `**` para exponenciação. Operadores de atribuição compostos como `+=`, `-=`, `*=` e `/=` simplificam operações incrementais.
+
+Os operadores relacionais incluem `==` para igualdade, `!=` para diferença, `>`, `<`, `>=` e `<=` para comparações. Operadores lógicos `&&` para AND, `||` para OR, e `!` para negação permitem construção de expressões booleanas complexas. O operador ternário é suportado através de `?`.
+
+#### Literais e Delimitadores
+
+A linguagem suporta literais de string com aspas simples ou duplas, incluindo f-strings para interpolação de variáveis. Literais numéricos suportam inteiros e floats com notação decimal. Literais booleanos são representados por `true` e `false`.
+
+Delimitadores incluem chaves `{}` para blocos de código, parênteses `()` para expressões e chamadas de função, colchetes `[]` para acesso a arrays e listas. Pontuação como `:` para definições, `;` para separação de comandos, `,` para listas de parâmetros, `.` para acesso a membros, e `..` para ranges completam a sintaxe.
+
+#### Funções Nativas
+
+Para interação básica, a linguagem oferece `print` para saída sem quebra de linha, `println` para saída com quebra de linha, e `input` para entrada de dados do usuário. Essas funções facilitam a criação de interfaces simples para configuração de exercícios.
+
+### Analisador Léxico
+
+O analisador léxico é a primeira fase do processo de compilação e tem como responsabilidade transformar o código fonte bruto em uma sequência estruturada de tokens. Um token representa a menor unidade significativa do código, como uma palavra-chave, um identificador, um operador ou um literal. O analisador é implementado em Python e opera através de uma varredura linear do código fonte, identificando padrões e classificando cada elemento encontrado.
+
+
+### API do Compilador
+
+A API do Compilador é construída utilizando FastAPI, um framework Python moderno e de alta performance para construção de APIs RESTful. Ela expõe os serviços do analisador léxico através de endpoints HTTP, permitindo que o frontend Electron envie código fonte para análise e receba os tokens resultantes ou mensagens de erro detalhadas.
+
+#### Arquitetura da API
+
+A API é implementada como um serviço independente que roda em um container Docker separado, seguindo o princípio de microsserviços. Isso permite que o serviço de compilação seja escalado, atualizado e mantido independentemente do backend principal da aplicação. A comunicação entre o frontend e a API ocorre através de requisições HTTP padrão, com o frontend enviando código fonte e recebendo resultados de análise.
+
+O servidor utiliza Uvicorn como servidor ASGI (Asynchronous Server Gateway Interface), proporcionando suporte nativo a operações assíncronas e alta concorrência. A API é configurada com CORS (Cross-Origin Resource Sharing) permissivo durante o desenvolvimento, permitindo que o aplicativo Electron faça requisições cross-origin. Em produção, as políticas de CORS devem ser restritas para incluir apenas as origens autorizadas.
+
+#### Endpoint de Análise Léxica
+
+O endpoint principal da API é `POST /analyze`, que recebe um arquivo com extensão `.to` (convenção para arquivos escritos na linguagem RehabSense) e retorna o resultado da análise léxica. O endpoint espera que o arquivo seja enviado através de multipart/form-data, o padrão para upload de arquivos via HTTP.
+
+Quando uma requisição chega, a API primeiro valida que o arquivo possui a extensão correta. Se o arquivo não termina com `.to`, um erro 415 (Unsupported Media Type) é retornado com detalhes sobre o tipo de arquivo esperado. Esta validação precoce evita processamento desnecessário de arquivos inválidos.
+
+Para arquivos válidos, o conteúdo é lido e decodificado como UTF-8. Uma instância do AnalisadorLexico é criada com este conteúdo e o nome do arquivo, e o método `getTokens()` é invocado para realizar a análise. Se a análise for bem-sucedida, os tokens são convertidos para formato texto através da função `tokens_para_texto()`, que gera uma representação legível onde cada linha contém um token no formato `(TIPO VALOR LINHA)`. Este resultado é retornado como um arquivo de texto simples com headers HTTP que sugerem o download do arquivo, seguindo a convenção de nomenclatura `nome_original_tokens.txt`.
+
+#### Tratamento de Erros Léxicos
+
+Se durante a análise o analisador léxico detectar um erro (como um caractere inválido, string não fechada, ou número mal formatado), ele lança uma LexicalException contendo informações detalhadas sobre o problema. A API captura esta exceção e a transforma em uma resposta HTTP 400 (Bad Request) com um corpo JSON estruturado contendo todos os detalhes do erro: o tipo de erro ("Erro Léxico"), a mensagem descritiva, a linha e coluna onde o erro ocorreu, o caractere problemático, o arquivo sendo analisado, e a mensagem formatada completa.
+
+Este formato estruturado permite que o frontend exiba o erro de forma clara ao usuário, destacando exatamente onde e o que causou o problema. O terapeuta pode assim corrigir o código e tentar novamente, criando um ciclo de feedback rápido que facilita o aprendizado da linguagem.
+
+#### Outros Erros
+
+Além de erros léxicos, a API também trata erros de codificação. Se o arquivo não estiver em UTF-8 ou contiver caracteres inválidos, um erro 400 é retornado com mensagem específica sobre o problema de codificação. Para erros inesperados que não se encaixam nas categorias anteriores, a API retorna um erro 500 (Internal Server Error) com uma mensagem genérica, garantindo que a aplicação não trave mesmo em situações excepcionais.
+
+#### Endpoints Auxiliares
+
+A API expõe dois endpoints auxiliares para monitoramento e documentação. O endpoint `GET /` retorna informações básicas sobre a API, incluindo versão e lista de endpoints disponíveis, servindo como ponto de entrada para exploração da API. O endpoint `GET /health` retorna o status de saúde do serviço, sendo usado pelo Docker Compose para verificar se o container está operacional e pronto para receber requisições. Este health check permite que o orquestrador de containers tome decisões sobre reinicialização ou balanceamento de carga.
+
+A documentação interativa da API é automaticamente gerada pelo FastAPI e disponibilizada em `GET /docs`, utilizando a interface Swagger UI. Esta documentação permite testar os endpoints diretamente pelo navegador, visualizar schemas de dados, e entender os formatos de requisição e resposta esperados, sendo uma ferramenta valiosa durante o desenvolvimento e depuração.
+
+### Integração com o Frontend
+
+A integração entre o frontend Electron e a API do compilador ocorre através da página de Programação de Exercícios, onde terapeutas podem escolher entre dois modos de criação: modo de blocos visuais ou modo de código.
+
+#### Modo de Código
+
+No modo de código, o terapeuta escreve scripts na linguagem RehabSense diretamente em um editor de texto. Quando o botão "Buildar" é clicado, o frontend cria um objeto Blob contendo o código digitado, converte este blob em um objeto File com o nome `codigo.to`, e o adiciona a um FormData. Este FormData é então enviado via requisição POST para o endpoint `/analyze` da API do compilador.
+
+O frontend utiliza a API Fetch nativa do JavaScript para realizar a requisição, incluindo o token de autenticação JWT no header Authorization. Se a requisição falhar com status 401 (não autorizado), o frontend automaticamente tenta renovar o token de acesso e repete a requisição. Esta lógica de renovação automática garante que a sessão do usuário não seja interrompida por expirações de token.
+
+#### Exibição de Resultados
+
+Se a análise for bem-sucedida, o frontend recebe o texto contendo todos os tokens identificados. Este texto é exibido em uma área de resultado com formatação monoespaçada, permitindo que o terapeuta visualize a representação tokenizada de seu código. Cada linha mostra um token no formato `(TIPO VALOR LINHA)`, proporcionando feedback sobre como o compilador está interpretando o código escrito.
+
+Se ocorrer um erro léxico, o frontend processa o objeto JSON de erro retornado pela API e exibe uma mensagem formatada ao usuário. A interface mostra o tipo de erro, a mensagem descritiva, e a localização precisa (linha, coluna, caractere). Esta informação é apresentada em um formato visualmente destacado, usando cores de alerta e ícones que chamam a atenção para o problema. A combinação de feedback visual claro e informações detalhadas permite que mesmo usuários com pouca experiência em programação identifiquem e corrijam erros rapidamente.
+
+#### Configuração de Segurança
+
+Para que a comunicação entre o Electron e a API funcione corretamente, o Content Security Policy (CSP) do arquivo `index.html` do frontend deve permitir conexões à URL da API do compilador. A diretiva `connect-src` inclui explicitamente `http://localhost:8000` (e `https://localhost:8000` para ambientes de desenvolvimento com SSL), garantindo que o navegador embutido no Electron permita as requisições cross-origin necessárias.
+
+As variáveis de ambiente do frontend são configuradas para apontar para a URL correta da API do compilador. No desenvolvimento local, `VITE_COMPILER_API_URL` é configurada como `http://localhost:8000`. Em produção, esta variável deve ser ajustada para apontar para o endereço do serviço de compilação em produção, permitindo que a mesma base de código funcione em diferentes ambientes sem modificações.
+
+#### Fluxo Completo
+
+O fluxo completo de uso da funcionalidade de compilação começa quando o terapeuta navega para a página de Programação de Exercícios e seleciona o modo de código. Ele digita ou cola um script na linguagem RehabSense no editor de texto. Ao clicar em "Buildar", o frontend valida que há código para compilar, cria o arquivo temporário, e envia a requisição para a API.
+
+A API recebe o arquivo, extrai seu conteúdo, e invoca o analisador léxico. O analisador processa o código caractere por caractere, identificando tokens e verificando a sintaxe léxica. Se tudo estiver correto, a lista de tokens é gerada e convertida para formato texto, que é retornado ao frontend. O frontend exibe estes tokens ao usuário com uma mensagem de sucesso.
+
+Se houver algum erro léxico, o analisador lança uma exceção que é capturada pela API, transformada em um objeto JSON estruturado, e retornada com status 400. O frontend detecta o erro, extrai as informações relevantes, e as exibe de forma amigável ao usuário. O terapeuta pode então corrigir o problema apontado e tentar novamente, iterando até que o código esteja léxicamente correto.
 
 ---
 

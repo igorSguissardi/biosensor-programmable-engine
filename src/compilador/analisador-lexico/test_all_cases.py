@@ -9,7 +9,7 @@ from ClassesAuxiliares import LexicalException
 
 
 def testar_todos_arquivos():
-    caminho_test_case = os.path.join(os.path.dirname(__file__), '../test-case')
+    caminho_test_case = os.path.join(os.path.dirname(__file__), '../test-case/testes')
     
     padrao = os.path.join(caminho_test_case, '*.to')
     arquivos = sorted(glob.glob(padrao))

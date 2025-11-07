@@ -20,7 +20,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PanToolIcon from "@mui/icons-material/PanTool";
 import BuildIcon from "@mui/icons-material/Build";
 import CodeIcon from "@mui/icons-material/Code";
-import { API_CONFIG } from "../config/api";
+import { API_CONFIG, API_ENDPOINTS } from "../config/api";
 import { authService } from "../services/authService";
 import { exercisesService } from "../services/exercisesService";
 
@@ -234,17 +234,17 @@ export default function ExerciseProgramming() {
   /**
    * FUNÇÃO: Compilar Código Customizado
    *
-   * Envia o código escrito na linguagem customizada para o backend compilar.
+   * Envia o código escrito na linguagem customizada para o analisador léxico processar.
    *
    * VALIDAÇÕES:
    * - Código não pode estar vazio
    *
    * RETORNO:
-   * - Sucesso: retorna texto compilado
-   * - Erro: retorna objeto com detalhes do erro (tipo, mensagem, linha, coluna, etc)
+   * - Sucesso: retorna texto com tokens identificados
+   * - Erro: retorna objeto com detalhes do erro léxico (tipo, mensagem, linha, coluna, etc)
    *
    * FEEDBACK:
-   * - Mensagem de sucesso ao compilar
+   * - Mensagem de sucesso ao analisar
    * - Mensagem de erro detalhada se falhar
    */
   const compileCode = async () => {
@@ -265,13 +265,21 @@ export default function ExerciseProgramming() {
         throw new Error('Token de acesso não encontrado');
       }
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}/compile`, {
+      // Criar um arquivo .to com o código do usuário
+      const blob = new Blob([customCode], { type: 'text/plain' });
+      const file = new File([blob], 'codigo.to', { type: 'text/plain' });
+
+      // Criar FormData para enviar o arquivo
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Enviar para o endpoint /analyze da API do analisador léxico
+      const response = await fetch(`${API_CONFIG.COMPILER_URL}${API_ENDPOINTS.COMPILER.ANALYZE}`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ code: customCode }),
+        body: formData,
       });
 
       if (!response.ok) {
@@ -284,11 +292,11 @@ export default function ExerciseProgramming() {
         try {
           const errorData = await response.json();
           setCompileError(errorData.detail || errorData);
-          setSnackbarMessage("Erro na compilação. Verifique o código.");
+          setSnackbarMessage("Erro na análise léxica. Verifique o código.");
           setSnackbarSeverity("error");
           setSnackbarOpen(true);
         } catch {
-          throw new Error('Erro ao compilar código');
+          throw new Error('Erro ao analisar código');
         }
         setIsCompiling(false);
         return;
@@ -296,12 +304,12 @@ export default function ExerciseProgramming() {
 
       const result = await response.text();
       setCompileResult(result);
-      setSnackbarMessage("Código compilado com sucesso!");
+      setSnackbarMessage("Código analisado com sucesso!");
       setSnackbarSeverity("success");
       setSnackbarOpen(true);
     } catch (error) {
       setCompileError({ error: 'Erro de Conexão', message: (error as Error).message });
-      setSnackbarMessage("Erro ao compilar código. Tente novamente.");
+      setSnackbarMessage("Erro ao analisar código. Tente novamente.");
       setSnackbarSeverity("error");
       setSnackbarOpen(true);
     } finally {

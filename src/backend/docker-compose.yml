@@ -41,6 +41,25 @@ services:
       - rehabsense-network
     command: sh -c "npx prisma db push --schema=prisma/schema.prisma --accept-data-loss && npm run start:prod"
 
+  compiler:
+    build:
+      context: ../compilador
+      dockerfile: api/Dockerfile
+    container_name: rehabsense-compiler
+    restart: unless-stopped
+    ports:
+      - "${COMPILER_PORT:-8000}:8000"
+    environment:
+      PYTHONDONTWRITEBYTECODE: 1
+      PYTHONUNBUFFERED: 1
+    networks:
+      - rehabsense-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 networks:
   rehabsense-network:
     driver: bridge

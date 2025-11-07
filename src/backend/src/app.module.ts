@@ -5,7 +5,7 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PatientsModule } from './patients/patients.module';
 import { AppointmentsModule } from './appointments/appointments.module';
-import { ExercisesShap } from './exercises-shap/exercises-shap.module';
+import { ExercisesModule } from './exercises-shap/exercises-shap.module';
 import { PlansModule } from './plans/plans.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { DevicesModule } from './devices/devices.module';

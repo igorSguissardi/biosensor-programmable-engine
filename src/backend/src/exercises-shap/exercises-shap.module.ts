@@ -10,4 +10,4 @@ import { AuthModule } from 'src/auth/auth.module';
   providers: [ExercisesService],
   exports: [ExercisesService],
 })
-export class ExercisesShap {}
+export class ExercisesModule {}

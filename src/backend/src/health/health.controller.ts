@@ -7,7 +7,6 @@ import {
 } from '@nestjs/terminus';
 
 import { PostgresPrismaService } from '../prisma/postgres-prisma.service';
-import { MongoPrismaService } from '../prisma/mongo-prisma.service';
 
 @Controller('health')
 export class HealthController {
@@ -18,7 +17,6 @@ export class HealthController {
     private prismaIndicator: PrismaHealthIndicator,
     private memory: MemoryHealthIndicator,
     private postgresService: PostgresPrismaService,
-    private mongoService: MongoPrismaService,
   ) {}
 
   @Get('live') // Nova rota: /health/live
@@ -55,13 +53,6 @@ export class HealthController {
           this.prismaIndicator.pingCheck(
             'postgres-database',
             this.postgresService as any,
-          ),
-
-        // 2. Verificação do MongoDB
-        () =>
-          this.prismaIndicator.pingCheck(
-            'mongo-database',
-            this.mongoService as any,
           ),
 
         // 3. Verificação de Memória (Heap)

@@ -11,10 +11,11 @@ from ClassesAuxiliares import LexicalException, tokens_para_texto
 def testar_todos_arquivos():
     raiz_repo = Path(__file__).resolve().parents[3]
     pasta_testes = raiz_repo / "testes"
-    pasta_logs = pasta_testes / "logs"
+    pasta_pseudocodigos = pasta_testes / "pseudocodigos"
+    pasta_logs = pasta_testes / "logs_execucao"
     pasta_logs.mkdir(parents=True, exist_ok=True)
-    
-    arquivos = sorted(pasta_testes.glob("*.to"))
+
+    arquivos = sorted(pasta_pseudocodigos.glob("*.to"))
     
     if not arquivos:
         print("Nenhum arquivo .to encontrado na pasta /testes")

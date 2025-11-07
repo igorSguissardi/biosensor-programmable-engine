@@ -293,7 +293,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 
 **RNF01 – Usabilidade.** A paleta reduzida (#1A535C, #4ECDC4, cinzas neutros) mantém consistência visual. Componentes responsivos e cards autoexplicativos (ícones + legendas) guiam o terapeuta em fluxos lineares, evitando sobrecarga cognitiva.
 
-**RNF02 – Acessibilidade.** Inputs e botões possuem `aria-labels` (ex.: sliders e campos numéricos da Programação), foco visível e navegação completa por teclado. Alerts usam `role="alert"` e os contrastes (texto escuro sobre fundo claro, botões com contraste > 4.5:1) seguem WCAG 2.1 AA. O atalho flutuante (ícone em azul visível nas telas) centraliza recursos adicionais de acessibilidade do sistema operacional.
+**RNF02 – Acessibilidade.** Inputs e botões possuem `aria-labels` (ex.: sliders e campos numéricos da Programação), foco visível e navegação completa por teclado. Alerts usam `role="alert"` e os contrastes (texto escuro sobre fundo claro, botões com contraste > 4.5:1) seguem WCAG 2.1 AA. O atalho flutuante (ícone em azul visível nas telas) centraliza recursos adicionais de acessibilidade do sistema operacional. A aplicação integra o **VLIBRAS** (Visualizador de Libras), um plugin de acessibilidade que converte conteúdo audiovisual para Língua Brasileira de Sinais (Libras), permitindo que usuários surdos acessem plenamente as funcionalidades da IDE através de um avatar 3D que interpreta as instruções e feedback do sistema.
 
 **RNF03 – Clareza de Mensagens.** Textos voltados ao terapeuta (“Selecione um padrão e configure os parâmetros”, “Erro ao salvar programa”) evitam termos de compiladores. Mesmo os erros do analisador léxico são traduzidos para sentenças simples antes de aparecerem no painel.
 

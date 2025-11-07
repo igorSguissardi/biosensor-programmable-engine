@@ -1,0 +1,56 @@
+=== case1.to ===
+--------------------------------------------------------------------------------
+(T_TIPO_INT int 1)
+(T_CONSTANTE const 1)
+(T_IDENTIFICADOR nivel 1)
+(T_ATRIBUICAO = 1)
+(T_INT_LITERAL 10 1)
+(T_FUNC_PRINTLN println 2)
+(T_ABRE_PARENTESES ( 2)
+(T_STRING_LITERAL f"Nível atual: {nivel}" 2)
+(T_FECHA_PARENTESES ) 2)
+(T_EOF EOF 3)
+================================================================================
+
+=== case2.to ===
+--------------------------------------------------------------------------------
+(T_TIPO_LISTA lista 1)
+(T_IDENTIFICADOR sensores 1)
+(T_ATRIBUICAO = 1)
+(T_ABRE_COLCHETES [ 1)
+(T_STRING_LITERAL "temp" 1)
+(T_VIRGULA , 1)
+(T_STRING_LITERAL "umid" 1)
+(T_FECHA_COLCHETES ] 1)
+(T_TIPO_BOOL bool 2)
+(T_IDENTIFICADOR ativo 2)
+(T_ATRIBUICAO = 2)
+(T_BOOL_LITERAL true 2)
+(T_IF if 3)
+(T_IDENTIFICADOR ativo 3)
+(T_IGUAL_IGUAL == 3)
+(T_BOOL_LITERAL true 3)
+(T_ABRE_CHAVES { 3)
+(T_FUNC_PRINT print 4)
+(T_ABRE_PARENTESES ( 4)
+(T_IDENTIFICADOR sensores 4)
+(T_FECHA_PARENTESES ) 4)
+(T_FECHA_CHAVES } 5)
+(T_EOF EOF 6)
+================================================================================
+
+=== case3.to ===
+--------------------------------------------------------------------------------
+(T_TIPO_FLOAT float 1)
+(T_IDENTIFICADOR valor 1)
+(T_ATRIBUICAO = 1)
+(T_FLOAT_LITERAL 3.5 1)
+(T_IDENTIFICADOR valor 2)
+(T_MAIS_IGUAL += 2)
+(T_FLOAT_LITERAL 1.5 2)
+(T_FUNC_PRINTLN println 3)
+(T_ABRE_PARENTESES ( 3)
+(T_STRING_LITERAL f"Valor final: {valor}" 3)
+(T_FECHA_PARENTESES ) 3)
+(T_EOF EOF 4)
+================================================================================

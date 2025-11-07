@@ -9,12 +9,16 @@ import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import CircularProgress from '@mui/material/CircularProgress';
-import { bluetoothService } from '../services/bluetooth';
+import { bluetoothService, SensorData } from '../services/bluetooth';
 
 interface BluetoothDeviceInfo {
   id: string;
   name?: string;
   device: BluetoothDevice;
+}
+
+interface BluetoothConnectionProps {
+  onSensorUpdate?: (data: SensorData) => void;
 }
 
 // Ícone de Bluetooth
@@ -35,7 +39,7 @@ const ScanIcon = () => (
   </svg>
 );
 
-const BluetoothConnection: React.FC = () => {
+const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({ onSensorUpdate }) => {
   const [deviceName, setDeviceName] = useState<string>('Nenhum dispositivo selecionado');
   const [battery, setBattery] = useState<number>(0);
   const [signalQuality, setSignalQuality] = useState<string>('Excelente');
@@ -45,6 +49,7 @@ const BluetoothConnection: React.FC = () => {
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [availableDevices, setAvailableDevices] = useState<BluetoothDeviceInfo[]>([]);
   const [showDeviceList, setShowDeviceList] = useState<boolean>(false);
+  const [lastSensorUpdate, setLastSensorUpdate] = useState<string>('--/--/---- - --:--');
 
   useEffect(() => {
     const checkBluetooth = async () => {
@@ -54,6 +59,26 @@ const BluetoothConnection: React.FC = () => {
 
     checkBluetooth();
   }, []);
+
+  useEffect(() => {
+    // Registra callback para receber atualizações dos sensores
+    const handleSensorUpdate = (data: SensorData) => {
+      console.log('Dados dos sensores atualizados:', data);
+      setLastSensorUpdate(data.timestamp);
+
+      // Passa os dados para o componente pai se o callback foi fornecido
+      if (onSensorUpdate) {
+        onSensorUpdate(data);
+      }
+    };
+
+    bluetoothService.onSensorUpdate(handleSensorUpdate);
+
+    // Cleanup: remove o callback quando o componente desmontar
+    return () => {
+      bluetoothService.offSensorUpdate(handleSensorUpdate);
+    };
+  }, [onSensorUpdate]);
 
   const handleScanDevices = async () => {
     setIsScanning(true);
@@ -348,7 +373,7 @@ const BluetoothConnection: React.FC = () => {
             />
           </Box>
 
-          <Box>
+          <Box sx={{ marginBottom: '16px' }}>
             <Typography
               variant="body2"
               sx={{
@@ -370,6 +395,31 @@ const BluetoothConnection: React.FC = () => {
               }}
             >
               {signalQuality}
+            </Typography>
+          </Box>
+
+          <Box>
+            <Typography
+              variant="body2"
+              sx={{
+                fontFamily: 'Roboto, sans-serif',
+                color: '#7F8C8D',
+                fontSize: '12px',
+                marginBottom: '6px',
+              }}
+            >
+              Última Leitura dos Sensores
+            </Typography>
+            <Typography
+              variant="body1"
+              sx={{
+                fontFamily: 'Roboto, sans-serif',
+                color: '#2C3E50',
+                fontSize: '16px',
+                fontWeight: 500,
+              }}
+            >
+              {lastSensorUpdate}
             </Typography>
           </Box>
         </Box>

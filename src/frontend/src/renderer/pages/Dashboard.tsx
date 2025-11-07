@@ -2,7 +2,11 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
+import CircularProgress from "@mui/material/CircularProgress";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { useEffect, useState } from "react";
+import { sessionsService } from "../services/sessionsService";
 
 // Ícones SVG inline
 const PeopleIcon = () => (
@@ -46,13 +50,51 @@ const SessionsIcon = () => (
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [sessoesEstaSemana, setSessoesEstaSemana] = useState(0);
 
-  // Dados mockados para os cards de estatísticas
+  // Dados mockados para os cards de estatísticas (exceto sessões)
   const stats = {
     pacientesAtivos: 24,
-    sessoesEstaSemana: 18,
     taxaProgresso: "87%",
   };
+
+  useEffect(() => {
+    loadSessionsData();
+  }, []);
+
+  async function loadSessionsData() {
+    try {
+      setLoading(true);
+      
+      // Buscar todas as sessões
+      const response = await sessionsService.listSessions(1, 100);
+      
+      // Calcular início da semana (segunda-feira)
+      const today = new Date();
+      const dayOfWeek = today.getDay(); // 0 = domingo, 1 = segunda, etc
+      const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Se domingo, volta 6 dias
+      const startOfWeek = new Date(today);
+      startOfWeek.setDate(today.getDate() - daysToMonday);
+      startOfWeek.setHours(0, 0, 0, 0);
+      
+      // Filtrar sessões desta semana
+      const sessionsThisWeek = response.items.filter((session) => {
+        if (!session.startedAt) return false;
+        const sessionDate = new Date(session.startedAt);
+        return sessionDate >= startOfWeek && sessionDate <= today;
+      });
+      
+      setSessoesEstaSemana(sessionsThisWeek.length);
+    } catch (error: any) {
+      console.error("Erro ao carregar sessões:", error);
+      // Em caso de erro, mantém o valor 0
+      setSessoesEstaSemana(0);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
@@ -85,7 +127,7 @@ export default function Dashboard() {
               fontSize: "14px",
             }}
           >
-            Bem-vindo de volta, Dr. Silva
+            Bem-vindo de volta, {user?.name || "Usuário"}
           </Typography>
         </Box>
 
@@ -211,7 +253,7 @@ export default function Dashboard() {
                 fontSize: "36px",
               }}
             >
-              {stats.sessoesEstaSemana}
+              {loading ? <CircularProgress size={36} /> : sessoesEstaSemana}
             </Typography>
           </Paper>
         </Box>

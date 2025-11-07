@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -6,7 +6,9 @@ import Paper from "@mui/material/Paper";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Checkbox from "@mui/material/Checkbox";
+import CircularProgress from "@mui/material/CircularProgress";
 import { CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
+import { sessionsService, SessionSummary } from "../services/sessionsService";
 
 // Ícone de voltar
 const ArrowBackIcon = () => (
@@ -21,77 +23,98 @@ const ArrowBackIcon = () => (
   </svg>
 );
 
-interface Exercise {
-  id: number;
-  name: string;
-  force: string;
-  repetitions: string;
-  completed: boolean;
-}
-
 export default function ResumoSessao() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // Dados mockados da sessão
-  const sessionData = {
-    id: Number(id),
-    patientName: "João Silva",
-    date: "15/03/2024",
-    status: "Sessão Finalizada com Sucesso",
-    duration: "45 min",
-    exercisesCompleted: "5/8",
-    successRate: "87%",
+  const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [observations, setObservations] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    loadSessionSummary();
+  }, [id]);
+
+  const loadSessionSummary = async () => {
+    if (!id) return;
+
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await sessionsService.getSessionSummary(id);
+      setSummary(data);
+      
+      // Carregar observações existentes
+      if (data.observations && data.observations.length > 0) {
+        setObservations(data.observations.map(obs => obs.text).join('\n\n'));
+      }
+    } catch (err) {
+      console.error("Erro ao carregar resumo da sessão:", err);
+      setError(err instanceof Error ? err.message : "Erro ao carregar resumo da sessão");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const [exercises, setExercises] = useState<Exercise[]>([
-    {
-      id: 1,
-      name: "Flexão de Dedos",
-      force: "xx%",
-      repetitions: "xx/xx",
-      completed: true,
-    },
-    {
-      id: 2,
-      name: "Extensão de Pulso",
-      force: "xx%",
-      repetitions: "xx/xx",
-      completed: true,
-    },
-    {
-      id: 3,
-      name: "Pinça Digital",
-      force: "xx%",
-      repetitions: "xx/xx",
-      completed: false,
-    },
-    {
-      id: 4,
-      name: "Rotação de Antebraço",
-      force: "xx%",
-      repetitions: "xx/xx",
-      completed: true,
-    },
-    {
-      id: 5,
-      name: "Aperto de Mão",
-      force: "xx%",
-      repetitions: "xx/xx",
-      completed: true,
-    },
-  ]);
+  const formatDuration = (seconds?: number) => {
+    if (!seconds) return "0 min";
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes} min`;
+  };
 
-  const [observations, setObservations] = useState("");
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "-";
+    const date = new Date(dateString);
+    return date.toLocaleString("pt-BR");
+  };
 
-  const handleSave = () => {
-    console.log("Salvando resumo:", { exercises, observations });
-    navigate("/sessoes");
+  const handleSave = async () => {
+    if (!id || !observations.trim()) {
+      alert("Por favor, adicione uma observação antes de salvar.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await sessionsService.addObservation(id, { text: observations });
+      alert("Resumo salvo com sucesso!");
+      navigate("/sessoes");
+    } catch (err) {
+      console.error("Erro ao salvar observação:", err);
+      alert(err instanceof Error ? err.message : "Erro ao salvar observação");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCancel = () => {
     navigate("/sessoes");
   };
+
+  if (loading) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+        <CircularProgress sx={{ color: "#1A535C" }} />
+      </Box>
+    );
+  }
+
+  if (error || !summary) {
+    return (
+      <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+        <Typography variant="h6" sx={{ color: "#EE3F00", textAlign: "center" }}>
+          {error || "Sessão não encontrada"}
+        </Typography>
+        <Box sx={{ textAlign: "center", mt: 2 }}>
+          <Button onClick={() => navigate("/sessoes")} variant="outlined">
+            Voltar
+          </Button>
+        </Box>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
@@ -134,7 +157,7 @@ export default function ResumoSessao() {
             fontSize: "14px",
           }}
         >
-          {sessionData.status}
+          {summary.status === "COMPLETED" ? "Sessão Finalizada com Sucesso" : "Sessão em andamento"}
         </Typography>
       </Box>
 
@@ -181,7 +204,7 @@ export default function ResumoSessao() {
                     fontSize: "24px",
                   }}
                 >
-                  {sessionData.duration}
+                  {formatDuration(summary.totalDurationSec)}
                 </Typography>
               </Box>
             </Box>
@@ -221,7 +244,7 @@ export default function ResumoSessao() {
                     fontSize: "24px",
                   }}
                 >
-                  {sessionData.exercisesCompleted}
+                  {summary.exercises?.filter(ex => ex.repetitionsDone >= ex.repetitionsPlanned).length || 0}/{summary.exercises?.length || 0}
                 </Typography>
               </Box>
             </Box>
@@ -261,7 +284,7 @@ export default function ResumoSessao() {
                     fontSize: "24px",
                   }}
                 >
-                  {sessionData.successRate}
+                  {summary.successRatePct || 0}%
                 </Typography>
               </Box>
             </Box>
@@ -293,59 +316,65 @@ export default function ResumoSessao() {
           </Typography>
 
           <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {exercises.map((exercise) => (
-              <Paper
-                key={exercise.id}
-                elevation={0}
-                sx={{
-                  padding: "20px",
-                  backgroundColor: "#F7F7F7",
-                  borderRadius: "8px",
-                  border: "1px solid #E8E8E8",
-                }}
-              >
-                <Box sx={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                  <Checkbox
-                    checked={exercise.completed}
-                    disabled
-                    sx={{
-                      color: "#E8E8E8",
-                      "&.Mui-checked": {
-                        color: "#4ECDC4",
-                      },
-                      "&.Mui-disabled": {
-                        color: exercise.completed ? "#4ECDC4" : "#E8E8E8",
-                      },
-                    }}
-                  />
-                  <CheckCircle size={32} color="#4ECDC4" />
-                  <Box sx={{ flex: 1 }}>
-                    <Typography
-                      variant="body1"
+            {summary.exercises && summary.exercises.length > 0 ? (
+              summary.exercises.map((exercise) => (
+                <Paper
+                  key={exercise.id}
+                  elevation={0}
+                  sx={{
+                    padding: "20px",
+                    backgroundColor: "#F7F7F7",
+                    borderRadius: "8px",
+                    border: "1px solid #E8E8E8",
+                  }}
+                >
+                  <Box sx={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                    <Checkbox
+                      checked={exercise.repetitionsDone >= exercise.repetitionsPlanned}
+                      disabled
                       sx={{
-                        fontFamily: "Roboto, sans-serif",
-                        color: "#2C3E50",
-                        fontWeight: 500,
-                        fontSize: "16px",
-                        marginBottom: "4px",
+                        color: "#E8E8E8",
+                        "&.Mui-checked": {
+                          color: "#4ECDC4",
+                        },
+                        "&.Mui-disabled": {
+                          color: exercise.repetitionsDone >= exercise.repetitionsPlanned ? "#4ECDC4" : "#E8E8E8",
+                        },
                       }}
-                    >
-                      {exercise.name}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontFamily: "Roboto, sans-serif",
-                        color: "#7F8C8D",
-                        fontSize: "14px",
-                      }}
-                    >
-                      Força: {exercise.force} Repetições: {exercise.repetitions}
-                    </Typography>
+                    />
+                    <CheckCircle size={32} color="#4ECDC4" />
+                    <Box sx={{ flex: 1 }}>
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontFamily: "Roboto, sans-serif",
+                          color: "#2C3E50",
+                          fontWeight: 500,
+                          fontSize: "16px",
+                          marginBottom: "4px",
+                        }}
+                      >
+                        {exercise.exerciseDef?.name || `Exercício ${exercise.order + 1}`}
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontFamily: "Roboto, sans-serif",
+                          color: "#7F8C8D",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Força: {exercise.targetForcePct}% • Repetições: {exercise.repetitionsDone}/{exercise.repetitionsPlanned}
+                      </Typography>
+                    </Box>
                   </Box>
-                </Box>
-              </Paper>
-            ))}
+                </Paper>
+              ))
+            ) : (
+              <Typography sx={{ textAlign: "center", color: "#7F8C8D", py: 2 }}>
+                Nenhum exercício registrado
+              </Typography>
+            )}
           </Box>
         </Paper>
 
@@ -442,6 +471,7 @@ export default function ResumoSessao() {
           <Button
             variant="contained"
             onClick={handleSave}
+            disabled={saving}
             sx={{
               backgroundColor: "#7F8C8D",
               color: "#FFFFFF",
@@ -458,7 +488,7 @@ export default function ResumoSessao() {
               },
             }}
           >
-            Salvar Resumo
+            {saving ? "Salvando..." : "Salvar Resumo"}
           </Button>
         </Box>
       </Box>

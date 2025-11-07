@@ -3,7 +3,9 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { Alert, CircularProgress } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 const theme = createTheme({
   palette: {
@@ -24,15 +26,36 @@ const theme = createTheme({
   },
 });
 
-export default function Login() { 
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-   const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Login attempt:", { email, password });
-    navigate("/dashboard");
+    setError("");
+
+    // Validações
+    if (!email || !password) {
+      setError("Por favor, preencha todos os campos");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await login({ email, password });
+
+      // Redirecionar para o dashboard após login bem-sucedido
+      navigate("/dashboard");
+    } catch (err: any) {
+      setError(err.message || "Erro ao fazer login. Verifique suas credenciais.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -61,6 +84,13 @@ export default function Login() {
             <h1 className="font-montserrat text-base font-normal leading-5 tracking-[0.14px] text-center text-black">
               Sistema de Reabilitação para Terapeutas
             </h1>
+
+            {/* Error Alert */}
+            {error && (
+              <Alert severity="error" sx={{ width: "100%" }}>
+                {error}
+              </Alert>
+            )}
 
             {/* Login Form */}
             <form onSubmit={handleSubmit} className="w-full flex flex-col gap-7">
@@ -149,6 +179,7 @@ export default function Login() {
                 variant="contained"
                 fullWidth
                 size="large"
+                disabled={loading}
                 sx={{
                   height: "42px",
                   backgroundColor: "#1A535C",
@@ -167,9 +198,16 @@ export default function Login() {
                   "&:active": {
                     backgroundColor: "#163e45",
                   },
+                  "&:disabled": {
+                    backgroundColor: "#ccc",
+                  },
                 }}
               >
-                ENTRAR
+                {loading ? (
+                  <CircularProgress size={24} sx={{ color: "white" }} />
+                ) : (
+                  "ENTRAR"
+                )}
               </Button>
             </form>
           </div>

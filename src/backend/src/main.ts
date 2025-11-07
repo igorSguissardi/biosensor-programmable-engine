@@ -7,13 +7,18 @@ async function bootstrap() {
 
   const config = new DocumentBuilder()
     .setTitle('Documentação da API')
-    .setDescription('Documentação da API - Sistema de Gestão de Pacientes e Terapeutas')
+    .setDescription(
+      'Documentação da API - Sistema de Gestão de Pacientes e Terapeutas',
+    )
     .setVersion('1.0')
     .addBearerAuth()
     .build();
 
-  const documentFactory = () => SwaggerModule
-    .createDocument(app, config);
+  const documentFactory = () => SwaggerModule.createDocument(app, config);
+
+  app.enableCors({
+    origin: '*',
+  });
 
   SwaggerModule.setup('docs', app, documentFactory);
 

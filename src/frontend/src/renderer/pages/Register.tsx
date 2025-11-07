@@ -3,6 +3,9 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { Alert, CircularProgress } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 const theme = createTheme({
   palette: {
@@ -31,14 +34,52 @@ export default function Register() {
     senha: "",
     confirmaSenha: "",
   });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const { register } = useAuth();
 
   const handleChange = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    setError(""); // Limpar erro ao digitar
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Cadastro:", formData);
+    setError("");
+
+    // Validações
+    if (!formData.nome || !formData.email || !formData.senha || !formData.confirmaSenha) {
+      setError("Por favor, preencha todos os campos obrigatórios");
+      return;
+    }
+
+    if (formData.senha !== formData.confirmaSenha) {
+      setError("As senhas não coincidem");
+      return;
+    }
+
+    if (formData.senha.length < 6) {
+      setError("A senha deve ter pelo menos 6 caracteres");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await register({
+        name: formData.nome,
+        email: formData.email,
+        password: formData.senha,
+      });
+
+      // Redirecionar para o dashboard após registro bem-sucedido
+      navigate("/dashboard");
+    } catch (err: any) {
+      setError(err.message || "Erro ao criar conta. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -67,6 +108,13 @@ export default function Register() {
             <h1 className="font-montserrat text-base font-normal leading-5 tracking-[0.14px] text-center text-black">
               Sistema de Reabilitação para Terapeutas
             </h1>
+
+            {/* Error Alert */}
+            {error && (
+              <Alert severity="error" sx={{ width: "100%" }}>
+                {error}
+              </Alert>
+            )}
 
             {/* Registration Form */}
             <form onSubmit={handleSubmit} className="w-full flex flex-col gap-7">
@@ -129,34 +177,7 @@ export default function Register() {
                 }}
               />
 
-              {/* Número de Registro */}
-              <TextField
-                label="Número de Registro"
-                placeholder="12345678"
-                value={formData.registro}
-                onChange={handleChange("registro")}
-                fullWidth
-                InputLabelProps={{
-                  style: {
-                    fontSize: "12px",
-                    color: "rgba(0, 0, 0, 0.60)",
-                  },
-                }}
-                InputProps={{
-                  style: {
-                    fontSize: "16px",
-                  },
-                }}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    height: "56px",
-                    borderRadius: "4px",
-                    "& fieldset": {
-                      borderColor: "rgba(0, 0, 0, 0.23)",
-                    },
-                  },
-                }}
-              />
+             
 
               {/* Senha */}
               <TextField
@@ -243,6 +264,7 @@ export default function Register() {
                 variant="contained"
                 fullWidth
                 size="large"
+                disabled={loading}
                 sx={{
                   height: "42px",
                   backgroundColor: "#1A535C",
@@ -261,9 +283,16 @@ export default function Register() {
                   "&:active": {
                     backgroundColor: "#163e45",
                   },
+                  "&:disabled": {
+                    backgroundColor: "#ccc",
+                  },
                 }}
               >
-                Criar Conta
+                {loading ? (
+                  <CircularProgress size={24} sx={{ color: "white" }} />
+                ) : (
+                  "Criar Conta"
+                )}
               </Button>
             </form>
           </div>

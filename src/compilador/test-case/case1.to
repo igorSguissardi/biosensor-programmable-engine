@@ -1,0 +1,8 @@
+str const name = "VinTesta"
+if(name != "") {
+  print(f"Hello {name}")
+} else if (false) {
+  print("This will never print")
+} else {
+  print("Hello World")
+}

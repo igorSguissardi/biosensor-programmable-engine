@@ -36,6 +36,14 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => `/appointments/${id}`,
     UPDATE_STATUS: (id: string) => `/appointments/${id}/status`,
   },
+  EXERCISES: {
+    LIST: "/exercises",
+    CREATE: "/exercises",
+    GET: (id: string) => `/exercises/${id}`,
+    UPDATE: (id: string) => `/exercises/${id}`,
+    DELETE: (id: string) => `/exercises/${id}`,
+    RESTORE: (id: string) => `/exercises/${id}/restore`,
+  },
 };
 
 let isRefreshing = false;

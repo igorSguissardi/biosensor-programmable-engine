@@ -22,6 +22,7 @@ import BuildIcon from "@mui/icons-material/Build";
 import CodeIcon from "@mui/icons-material/Code";
 import { API_CONFIG } from "../config/api";
 import { authService } from "../services/authService";
+import { exercisesService } from "../services/exercisesService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -87,9 +88,10 @@ export default function ExerciseProgramming() {
   const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "warning">("success");
   const [customCode, setCustomCode] = useState("");
   const [compileResult, setCompileResult] = useState<string | null>(null);
-  const [compileError, setCompileError] = useState<any | null>(null);
+  const [compileError, setCompileError] = useState<Record<string, unknown> | null>(null);
   const [isCompiling, setIsCompiling] = useState(false);
   const [mode, setMode] = useState<"blocks" | "code">("blocks");
+  const [isSaving, setIsSaving] = useState(false);
 
   /**
    * FUNÇÃO: Adicionar Exercício à Sequência
@@ -166,28 +168,58 @@ export default function ExerciseProgramming() {
   /**
    * FUNÇÃO: Salvar Programa de Exercícios
    *
-   * Valida e salva a sequência completa de exercícios, depois redireciona
+   * Valida e salva a sequência completa de exercícios via API, depois redireciona
    * para a página de detalhes do paciente.
    *
    * VALIDAÇÕES:
    * - Deve haver pelo menos um exercício na sequência
+   * - Converte dados locais (patterns SHAP) para formato da API
    *
    * FEEDBACK:
    * - Mensagem de sucesso ao salvar
    * - Mensagem de aviso se sequência vazia
+   * - Mensagem de erro se falhar na API
    * - Redirecionamento após 1,5s
    */
-  const saveProgram = () => {
+  const saveProgram = async () => {
     if (exercises.length === 0) {
       setSnackbarMessage("Adicione pelo menos um exercício antes de salvar");
       setSnackbarSeverity("warning");
       setSnackbarOpen(true);
       return;
     }
-    setSnackbarMessage("Programa salvo com sucesso!");
-    setSnackbarSeverity("success");
-    setSnackbarOpen(true);
-    setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+
+    setIsSaving(true);
+
+    try {
+      // Mapear exercícios locais para formato esperado pela API
+      const exercisesToCreate = exercises.map((exercise) => ({
+        name: exercise.pattern.name,
+        grip: exercise.pattern.name, // Usar o nome do padrão como tipo de preensão
+        description: `${exercise.pattern.description} - ${exercise.repetitions}x de ${exercise.duration}s com ${exercise.force}% de força`,
+        defaultForcePct: exercise.force,
+        defaultDurationSec: exercise.duration,
+        defaultRepetitions: exercise.repetitions,
+        isActive: true,
+      }));
+
+      // Salvar cada exercício via API
+      for (const exerciseData of exercisesToCreate) {
+        await exercisesService.createExercise(exerciseData);
+      }
+
+      setSnackbarMessage("Programa salvo com sucesso!");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+      setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Erro ao salvar programa";
+      setSnackbarMessage(errorMessage);
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   /**
@@ -394,6 +426,7 @@ export default function ExerciseProgramming() {
             variant="contained"
             startIcon={<SaveIcon />}
             onClick={saveProgram}
+            disabled={isSaving}
             sx={{
               backgroundColor: "#1A535C",
               color: "#FFF",
@@ -408,9 +441,13 @@ export default function ExerciseProgramming() {
                 backgroundColor: "#215761",
                 boxShadow: "0 4px 8px rgba(26, 83, 92, 0.3)",
               },
+              "&:disabled": {
+                backgroundColor: "#CCC",
+                color: "#999",
+              },
             }}
           >
-            Salvar Programa
+            {isSaving ? "Salvando..." : "Salvar Programa"}
           </Button>
         </Box>
       </Box>
@@ -912,7 +949,7 @@ export default function ExerciseProgramming() {
                       mb: 1,
                     }}
                   >
-                    ❌ {compileError.error || "Erro"}
+                    ❌ {String(compileError.error) || "Erro"}
                   </Typography>
                   {compileError.full_message ? (
                     <Typography
@@ -923,7 +960,7 @@ export default function ExerciseProgramming() {
                         whiteSpace: "pre-wrap",
                       }}
                     >
-                      {compileError.full_message}
+                      {String(compileError.full_message)}
                     </Typography>
                   ) : (
                     <>
@@ -935,7 +972,7 @@ export default function ExerciseProgramming() {
                           mb: 0.5,
                         }}
                       >
-                        {compileError.message}
+                        {String(compileError.message)}
                       </Typography>
                       {compileError.linha && (
                         <Box sx={{ mt: 1 }}>
@@ -946,10 +983,10 @@ export default function ExerciseProgramming() {
                               color: "#666",
                             }}
                           >
-                            Linha: {compileError.linha}
-                            {compileError.coluna && ` | Coluna: ${compileError.coluna}`}
-                            {compileError.caractere && ` | Caractere: '${compileError.caractere}'`}
-                            {compileError.arquivo && ` | Arquivo: ${compileError.arquivo}`}
+                            Linha: {String(compileError.linha)}
+                            {compileError.coluna && ` | Coluna: ${String(compileError.coluna)}`}
+                            {compileError.caractere && ` | Caractere: '${String(compileError.caractere)}'`}
+                            {compileError.arquivo && ` | Arquivo: ${String(compileError.arquivo)}`}
                           </Typography>
                         </Box>
                       )}

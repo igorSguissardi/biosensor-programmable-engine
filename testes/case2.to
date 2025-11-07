@@ -1,0 +1,5 @@
+lista sensores = ["temp", "umid"]
+bool ativo = true
+if ativo == true {
+    print(sensores)
+}

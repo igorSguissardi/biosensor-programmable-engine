@@ -69,10 +69,42 @@ declare global {
   }
 }
 
+// Configuração do ESP32
+const ESP32_CONFIG = {
+  deviceName: 'E32ZE',
+  bleService: '19b10000-e8f0-537e-4f6c-d104768a1214',
+  ledCharacteristic: '19b10002-e8f0-537e-4f6c-d104768a1214',
+  sensorCharacteristic: '19b10001-e8f0-537e-4f6c-d104768a1214'
+};
+
+// Interface para dados dos sensores
+export interface SensorData {
+  polegar: number;
+  indicador: number;
+  medio: number;
+  anular: number;
+  mindinho: number;
+  timestamp: string;
+  // Valores brutos do ADC (0-4095)
+  rawValues: {
+    polegar: number;
+    indicador: number;
+    medio: number;
+    anular: number;
+    mindinho: number;
+  };
+}
+
+// Tipo para callback de atualização de sensores
+export type SensorUpdateCallback = (data: SensorData) => void;
+
 class BluetoothService {
   private isInitialized = false;
   private connectedDevice: BluetoothDevice | null = null;
   private gattServer: BluetoothRemoteGATTServer | null = null;
+  private sensorCharacteristic: BluetoothRemoteGATTCharacteristic | null = null;
+  private ledCharacteristic: BluetoothRemoteGATTCharacteristic | null = null;
+  private sensorUpdateCallbacks: SensorUpdateCallback[] = [];
 
   constructor() {
     this.initializeBluetoothHandlers();
@@ -103,10 +135,10 @@ class BluetoothService {
 
       console.log('Solicitando dispositivo Bluetooth...');
 
-      // Tenta com filtros básicos primeiro
+      // Busca pelo dispositivo ESP32 com filtros específicos
       const device = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: ['battery_service', 'device_information']
+        filters: [{ name: ESP32_CONFIG.deviceName }],
+        optionalServices: [ESP32_CONFIG.bleService]
       });
 
       console.log('Dispositivo selecionado:', device);
@@ -143,6 +175,32 @@ class BluetoothService {
       this.gattServer = await this.connectedDevice.gatt.connect();
       console.log('Conectado ao GATT:', this.gattServer.connected);
 
+      // Obtém o serviço BLE do ESP32
+      console.log('Obtendo serviço BLE...');
+      const service = await this.gattServer.getPrimaryService(ESP32_CONFIG.bleService);
+      console.log('Serviço descoberto:', service.uuid);
+
+      // Obtém a característica dos sensores
+      console.log('Obtendo característica dos sensores...');
+      this.sensorCharacteristic = await service.getCharacteristic(ESP32_CONFIG.sensorCharacteristic);
+      console.log('Característica dos sensores descoberta:', this.sensorCharacteristic.uuid);
+
+      // Obtém a característica do LED
+      console.log('Obtendo característica do LED...');
+      this.ledCharacteristic = await service.getCharacteristic(ESP32_CONFIG.ledCharacteristic);
+      console.log('Característica do LED descoberta:', this.ledCharacteristic.uuid);
+
+      // Adiciona listener para mudanças nos valores dos sensores
+      this.sensorCharacteristic.addEventListener('characteristicvaluechanged', this.handleSensorValueChanged.bind(this));
+
+      // Inicia notificações
+      await this.sensorCharacteristic.startNotifications();
+      console.log('Notificações de sensores iniciadas');
+
+      // Lê o valor inicial
+      const initialValue = await this.sensorCharacteristic.readValue();
+      this.processSensorValue(initialValue);
+
       return this.gattServer.connected;
     } catch (error) {
       console.error('Erro ao conectar ao dispositivo:', error);
@@ -154,10 +212,19 @@ class BluetoothService {
    * Desconecta do dispositivo
    */
   disconnect(): void {
+    if (this.sensorCharacteristic) {
+      this.sensorCharacteristic.stopNotifications()
+        .then(() => console.log('Notificações dos sensores paradas'))
+        .catch(err => console.error('Erro ao parar notificações:', err));
+    }
+
     if (this.gattServer && this.gattServer.connected) {
       this.gattServer.disconnect();
       console.log('Desconectado do dispositivo');
     }
+
+    this.sensorCharacteristic = null;
+    this.ledCharacteristic = null;
   }
 
   /**
@@ -250,6 +317,105 @@ class BluetoothService {
    */
   isBluetoothAvailable(): boolean {
     return !!(navigator.bluetooth && this.isInitialized);
+  }
+
+  /**
+   * Handler para mudanças nos valores dos sensores
+   */
+  private handleSensorValueChanged(event: Event): void {
+    const target = event.target as BluetoothRemoteGATTCharacteristic;
+    if (target.value) {
+      this.processSensorValue(target.value);
+    }
+  }
+
+  /**
+   * Processa o valor recebido dos sensores
+   */
+  private processSensorValue(value: DataView): void {
+    const decoder = new TextDecoder();
+    const decodedValue = decoder.decode(value);
+    console.log('Valor dos sensores recebido:', decodedValue);
+
+    // Os valores vêm separados por espaço: "polegar indicador medio anular mindinho"
+    const values = decodedValue.split(' ').map(v => parseInt(v.trim()));
+
+    if (values.length >= 5) {
+      // Normaliza valores de 0-4095 para 0-100 (ADC de 12 bits do ESP32)
+      const sensorData: SensorData = {
+        polegar: Math.round((values[0] / 4095) * 100),
+        indicador: Math.round((values[1] / 4095) * 100),
+        medio: Math.round((values[2] / 4095) * 100),
+        anular: Math.round((values[3] / 4095) * 100),
+        mindinho: Math.round((values[4] / 4095) * 100),
+        timestamp: this.getDateTime(),
+        rawValues: {
+          polegar: values[0],
+          indicador: values[1],
+          medio: values[2],
+          anular: values[3],
+          mindinho: values[4]
+        }
+      };
+
+      console.log('Dados normalizados:', sensorData);
+      console.log('Número de callbacks registrados:', this.sensorUpdateCallbacks.length);
+
+      // Notifica todos os callbacks registrados
+      this.sensorUpdateCallbacks.forEach(callback => {
+        console.log('Chamando callback...');
+        callback(sensorData);
+      });
+    }
+  }
+
+  /**
+   * Registra callback para atualizações dos sensores
+   */
+  onSensorUpdate(callback: SensorUpdateCallback): void {
+    this.sensorUpdateCallbacks.push(callback);
+  }
+
+  /**
+   * Remove callback de atualizações dos sensores
+   */
+  offSensorUpdate(callback: SensorUpdateCallback): void {
+    this.sensorUpdateCallbacks = this.sensorUpdateCallbacks.filter(cb => cb !== callback);
+  }
+
+  /**
+   * Escreve um valor na característica do LED
+   */
+  async writeToLED(value: number): Promise<boolean> {
+    try {
+      if (!this.ledCharacteristic || !this.isConnected()) {
+        console.error('Dispositivo não conectado ou característica LED não disponível');
+        return false;
+      }
+
+      const data = new Uint8Array([value]);
+      await this.ledCharacteristic.writeValue(data);
+      console.log('Valor escrito no LED:', value);
+      return true;
+    } catch (error) {
+      console.error('Erro ao escrever no LED:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Obtém data e hora atual formatada
+   */
+  private getDateTime(): string {
+    const currentdate = new Date();
+    const day = String(currentdate.getDate()).padStart(2, '0');
+    const month = String(currentdate.getMonth() + 1).padStart(2, '0');
+    const year = currentdate.getFullYear();
+    const hours = String(currentdate.getHours()).padStart(2, '0');
+    const minutes = String(currentdate.getMinutes()).padStart(2, '0');
+    const seconds = String(currentdate.getSeconds()).padStart(2, '0');
+
+    return `${day}/${month}/${year} - ${hours}:${minutes}:${seconds}`;
   }
 }
 

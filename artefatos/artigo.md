@@ -6,95 +6,103 @@
 
 </div>
 
+<div align="justify">
+
 ## Abstract
 
-&emsp;Hand function rehabilitation faces a lack of accessible, customizable tools for objective patient monitoring. Existing solutions are often expensive, rigid, and limit therapists to predefined activities, failing to provide detailed performance metrics such as grip strength. This paper introduces RehabSense, a platform developed to address this gap by integrating sensory devices, like smart gloves, with a programmable Integrated Development Environment (IDE). The system empowers occupational therapists and physiotherapists to design, execute, and track customized rehabilitation exercises for hand grasp patterns. By capturing real-time data on force and pressure, RehabSense provides quantitative, evidence-based feedback, enabling personalized therapy and objective progress assessment. The proposed solution aims to offer a low-cost, flexible, and user-centered alternative, transforming the rehabilitation process.
+Hand function rehabilitation faces a lack of accessible, customizable tools for objective patient monitoring. Existing solutions are often expensive, rigid, and limit therapists to predefined activities, failing to provide detailed performance metrics such as grip strength. This paper introduces RehabSense, a platform developed to address this gap by integrating sensory devices, like smart gloves, with a programmable Integrated Development Environment (IDE). The system empowers occupational therapists and physiotherapists to design, execute, and track customized rehabilitation exercises for hand grasp patterns. By capturing real-time data on force and pressure, RehabSense provides quantitative, evidence-based feedback, enabling personalized therapy and objective progress assessment. The proposed solution aims to offer a low-cost, flexible, and user-centered alternative, transforming the rehabilitation process.
 
 **Keywords:** Hand Rehabilitation, Programmable IDE, Sensory Devices, Manual Grasp Patterns, Occupational Therapy.
 
 ## Resumo
 
-&emsp;A reabilitação de exercícios manuais enfrenta a falta de ferramentas acessíveis e personalizáveis para o monitoramento objetivo de pacientes. As soluções existentes são frequentemente caras, rígidas e limitam os terapeutas a atividades predefinidas, falhando em fornecer métricas de desempenho detalhadas, como a força de preensão. Este artigo apresenta o RehabSense, uma plataforma desenvolvida para abordar essa lacuna ao integrar dispositivos sensoriais, como luvas inteligentes, com um Ambiente de Desenvolvimento Integrado (IDE) programável. O sistema capacita terapeutas ocupacionais e fisioterapeutas a projetar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Ao capturar dados em tempo real de força e pressão, o RehabSense fornece feedback quantitativo e baseado em evidências, possibilitando terapia personalizada e avaliação objetiva do progresso. A solução proposta visa oferecer uma alternativa de baixo custo, flexível e centrada no usuário, transformando o processo de reabilitação.
+A reabilitação de exercícios manuais enfrenta a falta de ferramentas acessíveis e personalizáveis para o monitoramento objetivo de pacientes. As soluções existentes são frequentemente caras, rígidas e limitam os terapeutas a atividades predefinidas, falhando em fornecer métricas de desempenho detalhadas, como a força de preensão. Este artigo apresenta o RehabSense, uma plataforma desenvolvida para abordar essa lacuna ao integrar dispositivos sensoriais, como luvas inteligentes, com um Ambiente de Desenvolvimento Integrado (IDE) programável. O sistema capacita terapeutas ocupacionais e fisioterapeutas a projetar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Ao capturar dados em tempo real de força e pressão, o RehabSense fornece feedback quantitativo e baseado em evidências, possibilitando terapia personalizada e avaliação objetiva do progresso. A solução proposta visa oferecer uma alternativa de baixo custo, flexível e centrada no usuário, transformando o processo de reabilitação.
 
 **Palavras-chave:** Reabilitação Manual, IDE Programável, Dispositivos Sensoriais, Padrões de Preensão Manual, Terapia Ocupacional.
 
 ## 1. Introdução
 
-&emsp;A reabilitação da capacidade manual é uma área crítica da medicina física e reabilitação, com impacto direto na qualidade de vida e independência funcional de pacientes com déficits motores decorrentes de condições neurológicas, ortopédicas ou traumáticas. A integração de tecnologias digitais que possibilitem tanto a quantificação objetiva quanto a interpretação clínica contextualizada permanece como um desafio significativo na prática clínica contemporânea.
+A reabilitação da capacidade manual é uma área crítica da medicina física e reabilitação, com impacto direto na qualidade de vida e independência funcional de pacientes com déficits motores decorrentes de condições neurológicas, ortopédicas ou traumáticas. A integração de tecnologias digitais que possibilitem tanto a quantificação objetiva quanto a interpretação clínica contextualizada permanece como um desafio significativo na prática clínica contemporânea.
 
-&emsp;O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect), o MusicGlove (Flint Rehab) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares a mais de dez mil dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas (Portal Omni Hospitalar, 2025).  
+O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect) [8], o MusicGlove (Flint Rehab) [7] e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares a mais de dez mil dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas [9].  
 
-&emsp;Este trabalho tem como objetivo desenvolver o RehabSense, uma plataforma que integra dispositivos sensoriais vestíveis (luvas inteligentes equipadas com sensores de pressão FSR 402) a uma Interface de Desenvolvimento Integrado (IDE) programável, especificamente projetada para capacitar profissionais de saúde a criar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Os objetivos específicos compreendem: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 12 sensores FSR para captura de dados de força e pressão em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE) garantindo confiabilidade e baixo consumo energético; (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados possibilitando registro da evolução clínica, visualização de métricas de desempenho e geração de relatórios de progresso.
+Este trabalho tem como objetivo desenvolver o RehabSense, uma plataforma que integra dispositivos sensoriais vestíveis (luvas inteligentes equipadas com sensores de pressão FSR 402) a uma Interface de Desenvolvimento Integrado (IDE) programável, especificamente projetada para capacitar profissionais de saúde a criar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Os objetivos específicos compreendem: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 12 sensores FSR para captura de dados de força e pressão em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE) garantindo confiabilidade e baixo consumo energético; (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados possibilitando registro da evolução clínica, visualização de métricas de desempenho e geração de relatórios de progresso.
 
-&emsp;Este artigo está estruturado da seguinte forma: a Seção 2 apresenta os materiais e métodos empregados no desenvolvimento da plataforma RehabSense, detalhando as tecnologias, hardware, software e procedimentos metodológicos; a Seção 3 discute trabalhos relacionados e soluções comerciais existentes, identificando suas limitações e posicionando as contribuições diferenciais deste projeto; a Seção 4 apresentará os resultados obtidos e sua discussão (a ser desenvolvida nas próximas sprints); e a Seção 5 sintetizará as conclusões e perspectivas de trabalhos futuros.
+Este artigo está estruturado da seguinte forma: a Seção 2 apresenta os materiais e métodos empregados no desenvolvimento da plataforma RehabSense, detalhando as tecnologias, hardware, software e procedimentos metodológicos; a Seção 3 discute trabalhos relacionados e soluções comerciais existentes, identificando suas limitações e posicionando as contribuições diferenciais deste projeto; a Seção 4 apresentará os resultados obtidos e sua discussão (a ser desenvolvida nas próximas sprints); e a Seção 5 sintetizará as conclusões e perspectivas de trabalhos futuros.
 
-## 2. Materiais e Métodos (ou Proposta Metodológica)
+## 2. Materiais e Métodos
 
-\[Esta é a outra seção de peso 4.0. Comece descrevendo a abordagem geral do seu projeto (ex: "Será desenvolvida uma aplicação web...", "Será realizado um estudo comparativo...", "Será aplicado um modelo de Machine Learning..."). (Critério 2b)\]
+Esta seção apresenta a metodologia do RehabSense, que integra um protótipo de hardware e uma IDE programável para terapeutas. São descritos os materiais, o fluxo de aquisição e transmissão dos dados de pressão, a arquitetura da aplicação e os procedimentos de validação.
 
 ### 2.1 Materiais e Ferramentas
 
-\[Liste e justifique as tecnologias que você **irá** utilizar. (Critério 2a)\]
+**Linguagens de Programação**
+- C/C++ (firmware do ESP32-C3): para aquisição via ADC, filtragem básica, calibração, BLE GATT e gerenciamento de energia no microcontrolador.
+- TypeScript: backend (NestJS) e aplicação desktop (Electron + React).
+- SQL: persistência relacional dos dados (PostgreSQL) utilizando Prisma ORM.
+- Python: linguagem escolhida para o desenvolvimento do transpilador que converte as instruções da linguagem do time para o firmware.
+- Linguagem Programável Customizada: linguagem desenvolvida pela equipe para ser utilizada na IDE, permitindo a criação de exercícios personalizados de reabilitação.
 
-* **Linguagens de Programação:** \[Ex: Python (devido às bibliotecas X e Y), JavaScript (para o frontend)...\]
+**Bibliotecas e Frameworks**
+- Firmware: ESP-IDF/Arduino Core no ESP32-C3 e stack BLE (GATT/ATT) para telemetria de 12 canais FSR.
+- Desktop (IDE RehabSense): Electron + Vite + React, UI com Material UI (MUI), TailwindCSS e styled-components; React Router para navegação.
+- Backend: NestJS (Node.js/Express) Prisma ORM (geradores para PostgreSQL) e JWT para autenticação.
+- Bancos de dados: PostgreSQL (dados relacionais — usuários, pacientes, planos, sessões).
 
-* **Bibliotecas e Frameworks:** \[Ex: React.js (para a interface), Pandas (para manipulação de dados), Scikit-learn (para o modelo)...\]
+**Ambientes e Ferramentas de Desenvolvimento**
+- VS Code como IDE principal do time.
+- Electron Forge para empacotamento e distribuição da aplicação desktop.
+- Node.js LTS e npm para gerenciamento de dependências e builds (frontend e backend).
+- VS Code e Arduino IDE para desenvolvimento e gravação do firmware no ESP32-C3.
+- Docker: utilizado para criar ambientes isolados e consistentes para desenvolvimento, testes e implantação.
 
-* **Ambiente de Desenvolvimento (IDEs):** \[Ex: VS Code, Google Colab, Android Studio...\]
-
-* **Fontes de Dados:** \[Ex: "Será utilizado o dataset público X", "Os dados serão coletados através de um formulário Y"...\]
-
-* **Hardware (se aplicável):** \[Ex: Sensores, microcontroladores (Arduino, Raspberry Pi)...\]
+**Hardware**
+- ESP32-C3-SUPER-MINI (módulo tipo relógio) com ADCs para 12 canais analógicos, BLE 5.0 e modos de baixo consumo.
+- 12× sensores FSR 402 distribuídos nas luvas têxteis com fios condutivos e conexão ao módulo.
+- Interface de comunicação: entradas analógicas (divisor de tensão) e enlace sem fio BLE (GATT/ATT) entre luvas e IDE desktop.
+- Alimentação: bateria CR2032 (3V, ~220 mAh), com estimativa de autonomia otimizada por modos sleep.
 
 ### 2.2 Procedimentos de Desenvolvimento e Análise
 
-\[Descreva os **métodos** que você usará. Como o projeto será construído? (Critério 2b)\]
+O protótipo compreende três frentes integradas. No firmware do ESP32‑C3‑SUPER‑MINI‑PLUS, implementaram módulos de aquisição (driver do ADC), calibração dos FSR, serviço BLE com características GATT para fluxo e controle, além de gerenciamento de energia, desenvolvidos em C/C++ com ESP‑IDF e build via Arduino IDE. Na aplicação desktop (Electron + React), o cliente BLE realiza varredura/pareamento e reconexão, apresenta visualização em tempo real dos 12 canais e fornece configuração de exercícios, com persistência local e exportação. Por fim, no backend (NestJS), disponibilizaram APIs para gestão de usuários, pacientes, planos e sessões, ingestão de telemetria, consolidação de métricas e autenticação, utilizando PostgreSQL para armazenamento.
 
-\[Divida em etapas claras, por exemplo:\]
+A coleta inicia-se nos 12 FSR 402, cujos sinais são recebidos pelo ADC do ESP32‑C3 por canal e carimbo de tempo no dispositivo. Cada canal passa por calibração específica e, para tolerar quedas de conexão, as leituras são mantidas em um buffer até a transmissão via BLE (GATT/ATT) ao cliente da IDE e posterior encaminhamento ao backend. No backend, os dados brutos são pré‑processados para torná‑los inteligíveis ao terapeuta, com extração de características como pico e média de força, tempo até o pico, taxas de subida/descida e regularidade entre repetições, por exemplo, a fim de nutrir o terapeuta encarregado com dados relevantes para o monitoramento/acompanhamento do usuário do dispositivo; por fim, leituras e metadados clínico‑administrativos são alocados em banco de dados PostgreSQL.
 
-1. **Revisão de Literatura:** \[Já iniciada nesta Sprint.\]
-
-2. **Coleta e Pré-processamento de Dados:** \[Como os dados serão limpos e preparados?\]
-
-3. **Desenvolvimento do Protótipo/Modelo:** \[Qual arquitetura será usada (ex: MVC)? Como o modelo será treinado?\]
-
-4. **Testes e Validação:** \[Como você saberá que funciona? (Será detalhado na próxima subseção)\]
+A validação cobre hardware, software e a experiência do usuário. No firmware, realizaram testes de bancada com cargas conhecidas para verificar calibração, estabilidade da taxa de amostragem, latência BLE e consumo energético. No backend, testes unitários e de integração asseguram a consistência de entidades, contratos de API e conexão com o PostgreSQL. Na IDE, conduziram testes funcionais (stream em tempo real, reconexão BLE, persistência) e avaliações de usabilidade com terapeutas por meio de tarefas guiadas e feedback qualitativo, adicionalmente, protocolos baseados nos padrões de preensão do SHAP verificam o reconhecimento/execução de exercícios, enquanto ensaios de confiabilidade, como queda/retomada de conexão ou tolerância a perda de pacotes.
 
 ### 2.3 Coleta e Avaliação de Resultados
 
-\[Indique como você planeja medir o sucesso do seu projeto nas próximas Sprints. (Critério 2c)\]
+No firmware do ESP32, a coleta ocorre com o **ADC driver** convertendo, em taxa configurável, os sinais analógicos dos FSR para valores digitais; esses valores são imediatamente transformados em unidades de pressão calibradas para interpretação. A telemetria é enviada em tempo real pelo **stack BLE** ao cliente da aplicação, enquanto um **buffer circular** protege contra perdas durante interrupções de conexão. Em paralelo, o **gerenciador de energia** alterna entre modos ativo e sleep para otimizar o consumo da bateria sem comprometer as leituras.
 
-* **Coleta de Dados (Resultados):** \[Ex: "Os resultados do modelo (ex: acurácia) serão registrados em tabelas...", "Serão coletados feedbacks de usuários através de questionários (ex: Escala Likert)..."\]
+No software RehabSense, o **cliente BLE** estabelece e mantém a conexão com o dispositivo, realizando reconexões automáticas quando necessário e recebendo o fluxo de dados. Em seguida, o **motor de processamento** analisa padrões temporais e espaciais para identificar gestos e extrair métricas, enquanto a **interface de usuário** fornece feedback visual e/ou tátil em tempo real para acompanhamento durante a sessão. Por fim, o **sistema de armazenamento** persiste as informações e as sincroniza com o backend para análises retrospectivas e geração de relatórios clínicos.
 
-* **Métricas de Avaliação:** \[Quais métricas você usará? (Ex: Acurácia, Precisão, Recall, F1-Score para ML; Tempo de resposta, Taxa de sucesso da tarefa para sistemas; Notas de usabilidade para interfaces...)\]
+Para a terapia ocupacional, essa integração provê métricas objetivas e detalhadas sobre os padrões de preensão manual, oferecendo ao terapeuta subsídios para decisões clínicas baseadas em evidências. O feedback em tempo real favorece correções imediatas de movimento e ajustes de tarefa, enquanto o histórico persistido viabiliza o acompanhamento longitudinal do progresso. A confiabilidade geral decorre do uso combinado de calibração precisa e buffer circular, garantindo dados representativos e clinicamente úteis.
 
 ## 3. Trabalhos Relacionados
 
-\[Esta seção é crucial e tem peso 4.0. Inicie com um parágrafo explicando os critérios usados para buscar outros estudos (ex: "Foi realizada uma busca por artigos dos últimos 5 anos..."). (Critério 3c)\]
+Foi realizada uma busca sistemática em bases de dados acadêmicas (PubMed, IEEE Xplore, Scopus, SciELO) por artigos científicos peer-reviewed publicados entre 2010 e 2025, com foco em sistemas sensoriais para reabilitação de mão, dispositivos vestíveis de mensuração de força e plataformas de terapia com feedback objetiva. Os critérios de inclusão foram: (1) estudos com validação clínica ou técnica de sistemas de reabilitação de mão, (2) incorporação de sensores objetivos (força, pressão, IMU), (3) potencial de personalização ou customização de protocolos terapêuticos, e (4) relevância para prática clínica em ocupação/fisioterapia. Esta análise permitiu identificar três trabalhos centrais que representam as abordagens principais no campo.
 
-\[Você deve citar e discutir **pelo menos três** estudos ou soluções similares. (Critério 3a)\]
+### 3.1 Sistema de Acompanhamento de Força de Preensão para Reabilitação (Kurillo et al., 2005)
 
-### 3.1 \[Nome da Solução ou Estudo 1 (ex: "Abordagem de Silva et al. (2022)")\]
+Kurillo et al. (2005) [1,2] desenvolveram e validaram um sistema de rastreamento de força de preensão equipado com objeto instrumentado de medição de força, acoplado a tarefa de rastreamento visual em computador. O sistema permite que pacientes apliquem força sobre um dispositivo sensorizado enquanto realizam tarefas de rastreamento de trajetória visual (onda senoidal, rampa, sinal retangular), recebendo feedback em tempo real sobre a precisão da modulação de força. O protocolo foi testado em pacientes com distrofia muscular, avaliando força máxima e acurácia de controle em cinco padrões diferentes de preensão (cilíndrica, lateral, palmar, pinça e esférica). Os resultados demonstraram que o rastreamento de sinal retangular é eficaz para avaliar mudanças na fadiga muscular, enquanto rastreamento senoidal quantifica controle fino de força e destreza manual, oferecendo métricas objetivas comparáveis entre mão dominante e não-dominante.
 
-\[Descreva o que este trabalho fez. Qual foi o objetivo, a metodologia e os principais resultados? Faça a citação no texto, por exemplo (AUTOR, 2022).\]
+**Discussão Crítica:** Este trabalho estabelece fundamentos importantes para mensuração objetiva de força de preensão com feedback visual integrado, demonstrando viabilidade de protocolos customizáveis de treinamento de força. A principal limitação reside em ser um sistema de laboratório não-vestível, restringindo mobilidade do paciente e demandando equipamento especializado. Além disso, captura dados de apenas um ponto de aplicação de força (força global), não oferecendo granularidade multidedo necessária para análise pormenorizada de padrões de preensão. O RehabSense avança ao distribuir 12 sensores FSR multidedo em luva vestível, permitindo captura simultânea de força dedo-a-dedo com mobilidade, conforto e portabilidade aumentados, mantendo flexibilidade de customização de protocolos.
 
-\[**Discussão Crítica:** Analise este trabalho. Quais são suas contribuições? Quais são suas limitações? Como o seu projeto se diferencia ou se inspira nele? (Critério 3b)\]
+### 3.2 Luvas Robóticas Assistivas para Reabilitação Domiciliar (Radder et al., 2019; Kottink et al., 2022)
 
-### 3.2 \[Nome da Solução ou Estudo 2 (ex: "Ferramenta Y")\]
+Radder et al. (2019) [3] conduziram um estudo piloto randomizado controlado com 91 adultos idosos investigando o efeito da luva assistiva soft-robótica ironHand utilizada em domicílio durante atividades cotidianas. Os participantes foram alocados em três grupos: uso assistivo (suporte passivo de força durante tarefas), uso terapêutico (treinamento estruturado) e controle (sem intervenção). Avaliações incluíram teste de preensão máxima (maximal pinch grip test), Box and Blocks Test (BBT) e Jebsen-Taylor Hand Function Test (JTHFT) em baseline e após 4 semanas. O grupo com uso terapêutico demonstrou melhoras significativas em força de preensão não-assistida (Δ = 3 kgf, p ≤ 0.039) e força de pinça (Δ = 0.5 kgf, p ≤ 0.039), com elevada usabilidade (System Usability Scale = 73/100). Em continuação, Kottink et al. (2022) [4] descreveram protocolo de ensaio clínico multicêntrico com a mesma plataforma (Carbonhand), estruturado com preassessments, intervenção de 6 semanas (≥180 minutos/semana de uso) e follow-up, focando em desfechos como força de preensão, capacidade funcional de braço/mão e qualidade de vida em populações com múltiplos diagnósticos (AVC, artrite, doenças neuromusculares).
 
-\[Descreva o segundo trabalho similar, seguindo o mesmo formato de descrição e citação (AUTOR, 2021).\]
+**Discussão Crítica:** Os estudos de Radder e Kottink validam o conceito de reabilitação assistiva portátil integrando feedback sensorial contínuo, demonstrando viabilidade de uso domiciliar prolongado e aceitabilidade por pacientes. Limitações críticas incluem: (1) custo do sistema de soft-robótica (pneumática, válvulas) permanece elevado, restringindo acesso em contextos de saúde pública ou países de renda média-baixa; (2) interface de software não discutida em profundidade, sugerindo possível rigidez em customização de protocolos por terapeuta; (3) efeitos terapêuticos modestos em alguns desfechos (BBT e JTHFT não mostraram diferença significativa entre grupos), questionando superioridade clínica; (4) medição de força global, sem discriminação dedo-a-dedo. O RehabSense complementa estas abordagens ao oferecer hardware de ultra-baixo custo (ESP32 + FSR), preservando portabilidade e multidedo-sensorização, e adicionando IDE programável que empodora terapeuta a desenhar protocolos sem intermediação técnica, potencialmente ampliando efetividade através de personalização profunda.
 
-\[**Discussão Crítica:** Compare este trabalho com o seu. Ele resolve o problema de forma diferente? É mais complexo ou mais simples? O que você pode aprender com ele? (Critério 3b)\]
+### 3.3 Revisão Sistemática de Tecnologias Vestíveis para Captura de Atividade de Membro Superior (Kim et al., 2021; Demers et al., 2024)
 
-### 3.3 \[Nome da Solução ou Estudo 3 (ex: "Framework Z")\]
+Kim et al. (2021) [5] conduziram revisão sistemática de estudos investigando uso de sensores vestíveis (acelerômetros, IMU, giroscópios) para avaliação e tratamento de membro superior após AVC. A análise incluiu 47 artigos, identificando três aplicações principais: (1) identificação de movimento funcional de membro superior em vida diária, (2) categorização de limitações motoras e restrições de atividade, e (3) quantificação de uso de braço parético em contexto ecológico (home e comunidade). Resultados evidenciaram que sensores vestíveis permitem captura contínua de padrões de movimento fora de ambiente de laboratório, oferecendo insights sobre fatores associados a uso real, como autoeficácia e capacidade motora (coeficientes de correlação de Spearman = 0.44-0.71). Mais recentemente, Demers et al. (2024) [6] verificaram viabilidade e usabilidade de sensores vestíveis de grau comercial (wristband-worn acelerômetros) em 30 pessoas com AVC crônico durante monitoramento de 7 dias (12 horas/dia). Os resultados demonstraram elevada aderência (87.6% de dias com dados válidos), conforto aceitável (3 de 30 com incômodo) e elevada satisfação do usuário (SUS = 85.4/100), além de correlações significativas entre capacidade motora (Fugl-Meyer Assessment, teste de velocidade de preensão) e autorrelato de uso de braço parético em vida real.
 
-\[Descreva o terceiro trabalho similar (AUTOR, 2023).\]
-
-\[**Discussão Crítica:** Quais lacunas este trabalho deixou? Como sua proposta pretende preencher uma dessas lacunas? (Critério 3b)\]
+**Discussão Crítica:** Estes trabalhos estabelecem viabilidade e importância clínica de sensorização vestível contínua para compreensão de padrões de uso real do membro superior. Contudo, ambos focam primariamente em movimento global (aceleração, orientação) sem mensuração específica de força por dedo nem integração com protocolos padronizados de reabilitação de preensão (ex: SHAP). Além disso, os estudos não incorporam feedback em tempo real durante exercícios nem estrutura de IDE para terapeuta programar intervenções customizadas — limitação crítica para prática clínica proativa. O RehabSense avança ao combinar: (1) sensorização contínua multidedo de força/pressão (não apenas movimento), (2) feedback em tempo real durante exercícios, (3) IDE programável permitindo terapeuta desenhar protocolos personalizados sem conhecimento técnico, e (4) integração com protocolo SHAP internacionalmente reconhecido, viabilizando transição de abordagem meramente observacional para intervenção clínica estruturada e quantitativa.
 
 ### 3.4 Síntese dos Trabalhos Relacionados
 
-\[Feche esta seção com um parágrafo resumindo o que você aprendeu com a análise. Reforce a originalidade ou a necessidade do seu projeto com base nas limitações que você identificou nos trabalhos existentes.\]
+A análise dos três trabalhos relacionados revela que enquanto existem avanços significativos em sensorização objetiva, portabilidade e validação clínica de sistemas de reabilitação de mão, permanecem lacunas críticas: (1) sistemas com mensuração de força multidedo ainda são raros e tipicamente caros ou não-portáveis; (2) plataformas de software que empoderem terapeuta a customizar protocolos sem intermediação técnica são praticamente inexistentes na literatura; (3) integração entre hardware sensorial, feedback em tempo real e análise longitudinal de dados clínicos carece de exemplos publicados de baixo custo e acessíveis em contextos de saúde pública. O RehabSense emerge como solução integrada que sintetiza as contribuições destes trabalhos — mensuração objetiva de força [1,2], portabilidade domiciliar [3,4] e captura contínua de dados [5,6] — enquanto preenche lacunas críticas através de IDE programável, sensores multidedo de baixo custo, e integração estruturada com protocolo clínico padronizado (SHAP). Esta combinação tem potencial de transformar reabilitação de preensão manual em contextos de saúde pública brasileira, onde acesso a tecnologias especializadas é severamente limitado.
 
 ## 4. Resultados e Discussão (Seção Futura)
 
@@ -106,8 +114,22 @@
 
 ## Referências
 
-FLINT REHAB. MusicGlove – Hand Therapy Device for Stroke Recovery. Irvine, CA, 2023. Disponível em: https://www.flintrehab.com/product/musicglove-clinic. Acesso em: 30 out. 2025.
+[1] KURILLO, G.; BAJD, T.; KAMNIK, R.; ŽIGMAN, M. A kinematic model for determination of contact forces in the human hand during precision grasping. *Mechanism and Machine Theory*, v. 40, n. 3, p. 298-318, 2005.
 
-NEOFECT. RAPAEL Smart Glove – Product Brochure. Seul: Neofect Inc., 2023. Disponível em: https://content.neofect.com/en/wp-content/uploads/2016/03/RAPAEL-GLOVE-Brochure_Eng.pdf. Acesso em: 30 out. 2025.
+[2] KURILLO, G.; ZUPAN, A.; BAJD, T. Force tracking system for the assessment of grip force control in patients with neuromuscular diseases. *Clinical Biomechanics*, v. 19, n. 10, p. 1014-1021, 2004.
 
-BRASIL precisa fortalecer indústria nacional de dispositivos médicos. Portal Omni Hospitalar, 31 out. 2025. Disponível em: https://omnihospitalar.com.br/2025/10/31/industria-dispositivos-medicos/. Acesso em: 3 nov. 2025.
+[3] RADDER, B.; PRANGE-LASONDER, G. B.; KOTTINK, A. I. R.; HOLMBERG, J.; SLETTA, K.; et al. Home rehabilitation supported by a wearable soft-robotic device for improving hand function in older adults: A pilot randomized controlled trial. *PLOS ONE*, v. 14, n. 8, e0220544, 2019. DOI: 10.1371/journal.pone.0220544. Disponível em: https://doi.org/10.1371/journal.pone.0220544. Acesso em: 5 nov. 2025.
+
+[4] KOTTINK, A. I. R.; PRANGE-LASONDER, G. B.; SCHURER, J. M.; BOS, F.; RIETMAN, J. S. Therapeutic Effect of a Soft Robotic Glove for Activities of Daily Living in People with Impaired Hand Strength: Protocol for a Multicenter Clinical Trial (IHand). *JMIR Research Protocols*, v. 11, n. 4, p. e34200, 5 abr. 2022. DOI: 10.2196/34200. Disponível em: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9019626/. Acesso em: 5 nov. 2025.
+
+[5] KIM, G. J.; PARNANDI, A.; EVA, S.; SCHAMBRA, H. The use of wearable sensors to assess and treat the upper extremity after stroke: a scoping review. *Disability and Rehabilitation*, v. 44, n. 20, p. 6119-6138, out. 2022. DOI: 10.1080/09638288.2021.1957027. Disponível em: https://pubmed.ncbi.nlm.nih.gov/34328803/. Acesso em: 5 nov. 2025.
+
+[6] DEMERS, M.; FUNG, K.; SUBRAMANIAN, S. K.; LEMAY, M.; ROBERT, M. T. Wearable Technology to Capture Arm Use of People with Stroke in Home and Community Settings: Feasibility and Early Insights on Motor Performance. *Physical Therapy*, v. 104, n. 2, 2 jan. 2024. DOI: 10.1093/ptj/pzad172. Disponível em: https://doi.org/10.1093/ptj/pzad172. Acesso em: 5 nov. 2025.
+
+[7] FLINT REHAB. MusicGlove – Hand Therapy Device for Stroke Recovery. Irvine, CA, 2023. Disponível em: https://www.flintrehab.com/product/musicglove-clinic. Acesso em: 30 out. 2025.
+
+[8] NEOFECT. RAPAEL Smart Glove – Product Brochure. Seul: Neofect Inc., 2023. Disponível em: https://content.neofect.com/en/wp-content/uploads/2016/03/RAPAEL-GLOVE-Brochure_Eng.pdf. Acesso em: 30 out. 2025.
+
+[9] BRASIL precisa fortalecer indústria nacional de dispositivos médicos. *Portal Omni Hospitalar*, 31 out. 2025. Disponível em: https://omnihospitalar.com.br/2025/10/31/industria-dispositivos-medicos/. Acesso em: 3 nov. 2025.
+
+</div>

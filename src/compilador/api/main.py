@@ -53,9 +53,7 @@ async def analyze_file(file: UploadFile = File(...)):
         
         analisador = AnalisadorLexico(codigo_fonte, file.filename)
         
-        tokens = analisador.getTokens()
-        
-        resultado = format_tokens_to_text(tokens)
+        resultado = analisador.getTokens()
         
         nome_saida = file.filename.replace('.to', '_tokens.txt')
         

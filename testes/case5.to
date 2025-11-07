@@ -1,0 +1,2 @@
+float leitura = 12.34.56
+println(leitura)

@@ -1,7 +1,15 @@
-const cont := 0
+function escrever(str msg) void {
+  print(msg) 
+}
 
-for(i := 1; i <= 10; i = i + 1){
+int cont = 0
+
+for(int i = 1; i <= 10; i = i + 1){
   cont = cont + i
 }
 
-print(cont)
+for(int i in 1..5) {
+  cont = cont + i
+}
+
+escrever(cont)

@@ -31,3 +31,7 @@ Thumbs.db
 # Other temporary files
 *.tmp
 temp/
+
+__pycache__
+
+/src/compilador/.venv

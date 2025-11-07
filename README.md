@@ -70,12 +70,183 @@ O sistema prevê a integração entre:
 ---
 
 ## ⚙️ Instalação, Configuração e Execução
-> Preencha esta seção com as instruções para execução do projeto (dependências, comandos de build e execução, etc.).
+
+### Pré-requisitos
+
+Antes de iniciar, certifique-se de ter instalado:
+
+- **Docker** e **Docker Compose** (para Backend e Compilador)
+- **Node.js** v18+ e **npm** (para Frontend)
+- **Git** (para clonar o repositório)
+
+### Backend e Compilador (Docker)
+
+O backend (NestJS + PostgreSQL) e o compilador (FastAPI + Analisador Léxico) rodam em containers Docker.
+
+#### 1. Clone o repositório
+
+```bash
+git clone https://github.com/Inteli-College/2025-2B-T11-CC08-G03.git
+cd 2025-2B-T11-CC08-G03
+```
+
+#### 2. Configure as variáveis de ambiente
+
+Navegue até a pasta do backend e verifique o arquivo `.env`:
+
+```bash
+cd src/backend
+```
+
+O arquivo `.env` deve conter:
+
+```env
+# Postgres
+POSTGRES_URL="postgresql://postgres:postgres@localhost:5432/rehabsense?schema=public"
+POSTGRES_SHADOW_URL="postgresql://postgres:postgres@localhost:5432/rehabsense_shadow?schema=public"
+
+# Mongo
+MONGO_URL="mongodb://mongo:mongo@localhost:27017/rehabsense?authSource=admin"
+
+# App
+JWT_SECRET="dev-super-secret"
+PORT=3000
+
+# Compiler
+COMPILER_PORT=8000
+```
+
+#### 3. Suba os containers
+
+```bash
+# Construir as imagens e subir os containers
+docker-compose up -d
+
+# Ver os logs em tempo real
+docker-compose logs -f
+
+# Ver logs de um serviço específico
+docker-compose logs -f backend
+docker-compose logs -f compiler
+```
+
+#### 4. Verifique se os serviços estão rodando
+
+- **Backend**: [http://localhost:3000](http://localhost:3000)
+- **PostgreSQL**: `localhost:5432`
+- **Compilador**: [http://localhost:8000](http://localhost:8000)
+- **Documentação da API do Compilador**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
 
 ---
 
+### Frontend (Electron)
+
+O frontend é uma aplicação desktop construída com Electron, React e Material-UI.
+
+#### 1. Navegue até a pasta do frontend
+
+```bash
+cd src/frontend
+```
+
+#### 2. Configure as variáveis de ambiente
+
+Crie ou verifique o arquivo `.env`:
+
+```env
+# API Configuration
+VITE_API_URL=http://localhost:3000
+
+# Compiler API Configuration
+VITE_COMPILER_API_URL=http://localhost:8000
+```
+
+#### 3. Instale as dependências
+
+```bash
+npm install
+```
+
+#### 4. Execute a aplicação em modo de desenvolvimento
+
+```bash
+npm start
+```
+
+Isso abrirá a aplicação Electron com hot-reload ativado.
+
+
+---
+
+### Fluxo Completo de Execução
+
+1. **Inicie o Backend e o Compilador**:
+   ```bash
+   cd src/backend
+   docker-compose up -d
+   ```
+
+2. **Verifique se os serviços estão rodando**:
+   ```bash
+   docker-compose ps
+   ```
+
+3. **Inicie o Frontend**:
+   ```bash
+   cd ../frontend
+   npm install
+   npm start
+   ```
+
+4. **Acesse a aplicação**:
+   - A janela do Electron abrirá automaticamente
+   - Faça login com as credenciais cadastradas
+---
+
 ## 💻 Tecnologias Utilizadas
-> Liste aqui as linguagens, frameworks, bibliotecas e ferramentas adotadas no projeto.
+
+### Frontend
+
+<div>
+  <img src="https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron"/>
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React"/>
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/Material--UI-0081CB?style=for-the-badge&logo=mui&logoColor=white" alt="Material-UI"/>
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/>
+  <img src="https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white" alt="Axios"/>
+  <img src="https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white" alt="React Router"/>
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS"/>
+</div>
+
+### Backend
+
+<div>
+  <img src="https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white" alt="NestJS"/>
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
+  <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma"/>
+  <img src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white" alt="JWT"/>
+  <img src="https://img.shields.io/badge/Jest-C21325?style=for-the-badge&logo=jest&logoColor=white" alt="Jest"/>
+</div>
+
+### Compilador (Analisador Léxico)
+
+<div>
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/Uvicorn-499848?style=for-the-badge&logo=gunicorn&logoColor=white" alt="Uvicorn"/>
+</div>
+
+### DevOps e Infraestrutura
+
+<div>
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/>
+  <img src="https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose"/>
+  <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git"/>
+  <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
+</div>
+
 
 ---
 

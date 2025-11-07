@@ -1,0 +1,5 @@
+str const teste = "123
+
+if (teste == 123) {
+  print("Teste bem sucedido")
+}

@@ -6,6 +6,7 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import LinearProgress from "@mui/material/LinearProgress";
 import BluetoothConnection from "../components/BluetoothComponent";
+import { SensorData } from "../services/bluetooth";
 
 // Ícone de Servidor
 const ServerIcon = () => (
@@ -32,6 +33,7 @@ interface Sensor {
   name: string;
   status: "Ótimo" | "Bom" | "Aviso" | "Erro";
   value: number;
+  rawValue?: number;
 }
 
 export default function ConfiguracoesLuva() {
@@ -40,11 +42,11 @@ export default function ConfiguracoesLuva() {
   const [lastSync, setLastSync] = useState<string>("--/--/---- - --:--");
 
   const [sensors, setSensors] = useState<Sensor[]>([
-    { id: 1, name: "Sensor 1", status: "Ótimo", value: 95 },
-    { id: 2, name: "Sensor 2", status: "Ótimo", value: 88 },
-    { id: 3, name: "Sensor 3", status: "Bom", value: 72 },
-    { id: 4, name: "Sensor 4", status: "Aviso", value: 45 },
-    { id: 5, name: "Sensor 5", status: "Ótimo", value: 91 },
+    { id: 1, name: "Polegar", status: "Ótimo", value: 0 },
+    { id: 2, name: "Indicador", status: "Ótimo", value: 0 },
+    { id: 3, name: "Médio", status: "Ótimo", value: 0 },
+    { id: 4, name: "Anular", status: "Ótimo", value: 0 },
+    { id: 5, name: "Mindinho", status: "Ótimo", value: 0 },
   ]);
 
   const handleTestServer = () => {
@@ -86,6 +88,28 @@ export default function ConfiguracoesLuva() {
     return "#EE3F00";
   };
 
+  const getSensorStatus = (value: number): "Ótimo" | "Bom" | "Aviso" | "Erro" => {
+    if (value >= 80) return "Ótimo";
+    if (value >= 60) return "Bom";
+    if (value >= 40) return "Aviso";
+    return "Erro";
+  };
+
+  const handleSensorUpdate = (data: SensorData) => {
+    console.log("Atualizando sensores com dados reais:", data);
+
+    // Atualiza os sensores com os valores reais do ESP32
+    const updatedSensors: Sensor[] = [
+      { id: 1, name: "Polegar", value: data.polegar, rawValue: data.rawValues.polegar, status: getSensorStatus(data.polegar) },
+      { id: 2, name: "Indicador", value: data.indicador, rawValue: data.rawValues.indicador, status: getSensorStatus(data.indicador) },
+      { id: 3, name: "Médio", value: data.medio, rawValue: data.rawValues.medio, status: getSensorStatus(data.medio) },
+      { id: 4, name: "Anular", value: data.anular, rawValue: data.rawValues.anular, status: getSensorStatus(data.anular) },
+      { id: 5, name: "Mindinho", value: data.mindinho, rawValue: data.rawValues.mindinho, status: getSensorStatus(data.mindinho) },
+    ];
+
+    setSensors(updatedSensors);
+  };
+
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
       {/* Header */}
@@ -123,7 +147,7 @@ export default function ConfiguracoesLuva() {
           }}
         >
           {/* Conexão Bluetooth */}
-          <BluetoothConnection />
+          <BluetoothConnection onSensorUpdate={handleSensorUpdate} />
 
           {/* Seção 2: Servidor */}
           <Paper
@@ -388,17 +412,32 @@ export default function ConfiguracoesLuva() {
               >
                 {/* Header do Sensor */}
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      fontFamily: "Montserrat, sans-serif",
-                      color: "#2C3E50",
-                      fontWeight: 600,
-                      fontSize: "16px",
-                    }}
-                  >
-                    {sensor.name}
-                  </Typography>
+                  <Box>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontFamily: "Montserrat, sans-serif",
+                        color: "#2C3E50",
+                        fontWeight: 600,
+                        fontSize: "16px",
+                      }}
+                    >
+                      {sensor.name}
+                    </Typography>
+                    {sensor.rawValue !== undefined && (
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontFamily: "Roboto, sans-serif",
+                          color: "#7F8C8D",
+                          fontSize: "12px",
+                          marginTop: "2px",
+                        }}
+                      >
+                        Valor ADC: {sensor.rawValue}
+                      </Typography>
+                    )}
+                  </Box>
                   <Chip
                     label={sensor.status}
                     sx={{

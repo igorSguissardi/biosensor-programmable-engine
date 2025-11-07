@@ -52,7 +52,7 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `else` | `T_ELSE` |
 | | `else if` | `T_ELSE_IF` |
 | | `for` | `T_FOR` |
-| | `int` | `T_IN` |
+| | `in` | `T_IN` |
 | | `try` | `T_TRY` |
 | | `catch` | `T_CATCH` |
 | | `import` | `T_IMPORT` |
@@ -106,7 +106,7 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `>` | `T_MAIOR` |
 | | `<` | `T_MENOR` |
 | | `>=` | `T_MAIOR_IGUAL` |
-| | `<=` | `T_MENOS_IGUAL` |
+| | `<=` | `T_MENOR_IGUAL` |
 | **Operadores (Lógicos/Ternário)** | --- | --- |
 | | `!` | `T_NEGACAO` |
 | | `?` | `T_INTERROGACAO` |
@@ -121,6 +121,9 @@ Conforme o requisito (c), esta tabela define a correspondência entre lexemas e 
 | | `]` | `T_FECHA_COLCHETES` |
 | | `:` | `T_DOIS_PONTOS` |
 | | `;` | `T_PONTO_VIRGULA` |
+| | `,` | `T_VIRGULA` |
+| | `..` | `T_RANGE` |
+| | `.` | `T_PONTO` |
 | **Identificador** | --- | --- |
 | | `(ex: nome_var)` | `T_IDENTIFICADOR` |
 | **Fim de Arquivo** | --- | --- |
@@ -145,7 +148,7 @@ Esta seção apresenta exemplos de código TOYA, cobrindo desde o básico até r
 O clássico exemplo "Olá Mundo" em TOYA:
 
 ```to
-println("Olá, Mundo!")
+print("Olá, Mundo!")
 ```
 
 ### 5.2. Variáveis e Tipos
@@ -153,15 +156,15 @@ println("Olá, Mundo!")
 Exemplo demonstrando declaração de variáveis de diferentes tipos:
 
 ```to
-mut nome := "João" // string
-idade := 28 // int
-peso := 75.5 // float
-ativo := true // bool
+str const nome = "João" // string
+int const idade = 28 // int
+float const peso = 75.5 // float
+bool const ativo = true // bool
 
-println("Nome: ", nome)
-println("Idade: ", idade)
-println("Peso: ", peso)
-println("Ativo: ", ativo)
+print(f"Nome: {nome}")
+print(f"Idade: {idade}")
+print(f"Peso: {peso}")
+print(f"Ativo: {ativo}")
 ```
 
 ### 5.3. Estruturas de Controle
@@ -169,18 +172,18 @@ println("Ativo: ", ativo)
 Usando `if`, `else` e `for` em TOYA:
 
 ```to
-numero := 10
+const numero := 10
 
 if numero > 0 {
-    println("Número positivo")
+    print("Número positivo")
 } else if numero < 0 {
-    println("Número negativo")
+    print("Número negativo")
 } else {
-    println("Zero")
+    print("Zero")
 }
 
-for i in 1..5 {
-    println("Contagem: ", i)
+for int i in 1..5 {
+    print(f"Contagem: {i}")
 }
 ```
 
@@ -189,12 +192,12 @@ for i in 1..5 {
 Definindo e chamando funções em TOYA:
 
 ```to
-function saudacao(string nome) string {
-    return "Olá, " + nome + "!"
+function saudacao(str nome) str {
+    return f"Olá, {nome}!"
 }
 
-mensagem := saudacao("Maria")
-println(mensagem)
+str mensagem = saudacao("Maria")
+print(mensagem)
 ```
 
 ### 5.5. Manipulação de Erros
@@ -204,26 +207,11 @@ Exemplo usando `try` e `catch` para tratamento de exceções:
 ```to
 try {
     // Código que pode gerar erro
-    resultado := 10 / 0
-    println("Resultado: ", resultado)
-} catch (erro) {
-    println("Ocorreu um erro: ", erro)
+    int resultado = 10 / 0
+    print("Resultado: {resultado}")
+} catch (str erro) {
+    print("Ocorreu um erro: {erro}")
 }
-```
-
-### 5.6. Trabalhando com Listas e Dicionários
-
-Operações básicas com coleções em TOYA:
-
-```to
-minha_lista := [1, 2, 3, 4, 5]
-meu_dict := {"um": 1, "dois": 2}
-
-minha_lista.adicionar(6)
-println("Lista: ", minha_lista)
-
-valor := meu_dict.obter("dois")
-println("Valor associado à chave 'dois': ", valor)
 ```
 
 ## 6. Conclusão

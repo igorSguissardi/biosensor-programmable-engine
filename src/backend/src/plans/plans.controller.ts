@@ -1,5 +1,20 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { PlansService } from './plans.service';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { QueryPlanDto } from './dto/query-plan.dto';
@@ -29,7 +44,10 @@ export class PlansController {
   @Get()
   @ApiOperation({ summary: 'List all plans with pagination and filters' })
   @ApiResponse({ status: 200, description: 'Returns paginated list of plans' })
-  findAll(@CurrentUser() user: CurrentUserPayload, @Query() query: QueryPlanDto) {
+  findAll(
+    @CurrentUser() user: CurrentUserPayload,
+    @Query() query: QueryPlanDto,
+  ) {
     return this.plansService.findAll(user.id, query);
   }
 

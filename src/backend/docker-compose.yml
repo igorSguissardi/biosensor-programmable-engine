@@ -34,6 +34,9 @@ services:
       POSTGRES_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-rehabsense}?schema=public"
       POSTGRES_SHADOW_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-rehabsense}_shadow?schema=public"
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY before starting the stack}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_URL: ${OPENAI_URL:-https://api.openai.com/v1/chat/completions}
     depends_on:
       postgres:
         condition: service_healthy

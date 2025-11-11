@@ -22,10 +22,12 @@ import {
   Appointment as ApiAppointment,
 } from "../services/appointmentsService";
 import { patientsService } from "../services/patientsService";
+import { plansService } from "../services/plansService";
 import { AuthContext } from "../contexts/AuthContext";
 
 interface Appointment {
   id: string;
+  patientId: string;
   patientName: string;
   startTime: string;
   endTime: string;
@@ -106,6 +108,7 @@ const convertApiAppointmentToUI = (apt: ApiAppointment): Appointment => {
 
   return {
     id: apt.id,
+    patientId: apt.patientId,
     patientName: apt.patient.fullName,
     startTime: startTimeStr,
     endTime: endTimeStr,
@@ -349,10 +352,24 @@ export default function Agenda() {
     }
   };
 
-  const handleStartSession = () => {
-    if (selectedAppointment) {
-      navigate(`/pacientes/${selectedAppointment.id}/sessao`);
+  const handleStartSession = async () => {
+    if (!selectedAppointment) return;
+
+    try {
+      // Verificar se o paciente tem um plano ativo
+      const plansData = await plansService.listPlans(1, 10, selectedAppointment.patientId, true);
+
+      if (plansData.items.length === 0) {
+        setError("O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão.");
+        return;
+      }
+
+      // Navegar para a página de sessão com o ID do paciente
+      navigate(`/pacientes/${selectedAppointment.patientId}/sessao`);
       handleCloseModal();
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Erro ao verificar plano do paciente";
+      setError(errorMsg);
     }
   };
 

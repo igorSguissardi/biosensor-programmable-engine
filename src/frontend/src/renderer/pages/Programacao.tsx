@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -23,6 +23,7 @@ import CodeIcon from "@mui/icons-material/Code";
 import { API_CONFIG, API_ENDPOINTS } from "../config/api";
 import { authService } from "../services/authService";
 import { exercisesService } from "../services/exercisesService";
+import { plansService } from "../services/plansService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -92,6 +93,58 @@ export default function ExerciseProgramming() {
   const [isCompiling, setIsCompiling] = useState(false);
   const [mode, setMode] = useState<"blocks" | "code">("blocks");
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingPlan, setIsLoadingPlan] = useState(false);
+
+  /**
+   * HOOK: Carregar Plano Existente
+   *
+   * Ao abrir a página, verifica se o paciente já tem um plano ativo.
+   * Se tiver, carrega os exercícios do plano e popula a interface.
+   */
+  useEffect(() => {
+    const loadExistingPlan = async () => {
+      if (!id) return;
+
+      setIsLoadingPlan(true);
+      try {
+        // Buscar plano ativo do paciente
+        const plansData = await plansService.listPlans(1, 10, id, true);
+
+        if (plansData.items.length > 0 && plansData.items[0].items) {
+          const plan = plansData.items[0];
+
+          // Converter PlanItems para formato de exercícios da página
+          const loadedExercises = plan.items.map((item, index) => {
+            // Encontrar o padrão SHAP correspondente
+            const pattern = graspPatterns.find(
+              (p) => p.name === item.exerciseDef?.name
+            ) || graspPatterns[0]; // Fallback para o primeiro padrão
+
+            return {
+              id: Date.now() + index, // ID temporário para a interface
+              pattern: pattern,
+              force: item.targetForcePct,
+              duration: item.durationSec,
+              repetitions: item.repetitions,
+            };
+          });
+
+          setExercises(loadedExercises);
+
+          setSnackbarMessage(`Plano "${plan.title}" carregado com ${loadedExercises.length} exercício(s)`);
+          setSnackbarSeverity("success");
+          setSnackbarOpen(true);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar plano:", error);
+        // Não exibir erro se o plano não existir (é normal para novos pacientes)
+      } finally {
+        setIsLoadingPlan(false);
+      }
+    };
+
+    loadExistingPlan();
+  }, [id]);
 
   /**
    * FUNÇÃO: Adicionar Exercício à Sequência
@@ -168,12 +221,20 @@ export default function ExerciseProgramming() {
   /**
    * FUNÇÃO: Salvar Programa de Exercícios
    *
-   * Valida e salva a sequência completa de exercícios via API, depois redireciona
-   * para a página de detalhes do paciente.
+   * Valida e salva a sequência completa de exercícios via API como um TherapyPlan,
+   * depois redireciona para a página de detalhes do paciente.
+   *
+   * FLUXO:
+   * 1. Verifica se paciente já tem plano ativo
+   * 2. Cria novo plano ou usa existente
+   * 3. Para cada exercício:
+   *    - Busca exercício na biblioteca (ExerciseDef)
+   *    - Se não existir, cria novo
+   *    - Adiciona ao plano como TherapyPlanItem
    *
    * VALIDAÇÕES:
    * - Deve haver pelo menos um exercício na sequência
-   * - Converte dados locais (patterns SHAP) para formato da API
+   * - Paciente deve ter ID válido
    *
    * FEEDBACK:
    * - Mensagem de sucesso ao salvar
@@ -189,31 +250,102 @@ export default function ExerciseProgramming() {
       return;
     }
 
+    if (!id) {
+      setSnackbarMessage("ID do paciente não encontrado");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
     setIsSaving(true);
 
     try {
-      // Mapear exercícios locais para formato esperado pela API
-      const exercisesToCreate = exercises.map((exercise) => ({
-        name: exercise.pattern.name,
-        grip: exercise.pattern.name, // Usar o nome do padrão como tipo de preensão
-        description: `${exercise.pattern.description} - ${exercise.repetitions}x de ${exercise.duration}s com ${exercise.force}% de força`,
-        defaultForcePct: exercise.force,
-        defaultDurationSec: exercise.duration,
-        defaultRepetitions: exercise.repetitions,
-        isActive: true,
-      }));
+      // 1. Verificar se já existe plano ativo para o paciente
+      const existingPlans = await plansService.listPlans(1, 10, id, true);
 
-      // Salvar cada exercício via API
-      for (const exerciseData of exercisesToCreate) {
-        await exercisesService.createExercise(exerciseData);
+      let planId: string;
+
+      if (existingPlans.items.length > 0) {
+        // Usar plano existente
+        planId = existingPlans.items[0].id;
+
+        // Opcional: Perguntar se deseja adicionar ao plano existente
+        const confirmUpdate = window.confirm(
+          "Já existe um plano ativo para este paciente. Deseja adicionar esses exercícios ao plano existente?\n\n" +
+          "OK = Adicionar ao plano existente\n" +
+          "Cancelar = Criar novo plano (desativará o anterior)"
+        );
+
+        if (!confirmUpdate) {
+          // Desativar plano antigo e criar novo
+          await plansService.updatePlan(planId, { isActive: false });
+
+          const newPlan = await plansService.createPlan({
+            patientId: id,
+            title: "Plano de Reabilitação Manual"
+          });
+          planId = newPlan.id;
+        }
+      } else {
+        // Criar novo plano
+        const newPlan = await plansService.createPlan({
+          patientId: id,
+          title: "Plano de Reabilitação Manual"
+        });
+        planId = newPlan.id;
       }
 
-      setSnackbarMessage("Programa salvo com sucesso!");
+      // 2. Buscar ordem inicial (quantos itens já existem no plano)
+      const planDetails = await plansService.getPlanById(planId);
+      const orderOffset = planDetails.items?.length || 0;
+
+      // 3. Adicionar cada exercício ao plano
+      for (let i = 0; i < exercises.length; i++) {
+        const exercise = exercises[i];
+
+        // 3a. Buscar exercício na biblioteca por nome
+        const exerciseList = await exercisesService.listExercises({
+          search: exercise.pattern.name,
+          active: "true"
+        });
+
+        let exerciseDefId: string;
+
+        if (exerciseList.items.length > 0) {
+          // Usar exercício existente da biblioteca
+          exerciseDefId = exerciseList.items[0].id;
+        } else {
+          // Criar novo exercício na biblioteca
+          const newExercise = await exercisesService.createExercise({
+            name: exercise.pattern.name,
+            grip: exercise.pattern.name,
+            description: exercise.pattern.description,
+            defaultForcePct: exercise.force,
+            defaultDurationSec: exercise.duration,
+            defaultRepetitions: exercise.repetitions,
+            isActive: true
+          });
+          exerciseDefId = newExercise.id;
+        }
+
+        // 3b. Adicionar exercício ao plano como TherapyPlanItem
+        await plansService.addPlanItem(planId, {
+          order: orderOffset + i + 1,
+          exerciseDefId: exerciseDefId,
+          targetForcePercent: exercise.force,
+          durationSec: exercise.duration,
+          repetitions: exercise.repetitions,
+          notes: `${exercise.pattern.description} - ${exercise.repetitions}x de ${exercise.duration}s`
+        });
+      }
+
+      setSnackbarMessage("Plano de reabilitação salvo com sucesso!");
       setSnackbarSeverity("success");
       setSnackbarOpen(true);
       setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro ao salvar programa";
+      const errorMessage = error instanceof Error ? error.message : "Erro ao salvar plano";
       setSnackbarMessage(errorMessage);
       setSnackbarSeverity("error");
       setSnackbarOpen(true);

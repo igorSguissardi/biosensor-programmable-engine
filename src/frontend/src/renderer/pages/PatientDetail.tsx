@@ -17,6 +17,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { patientsService, Patient } from "../services/patientsService";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService, Plan } from "../services/plansService";
+import { appointmentsService } from "../services/appointmentsService";
 
 // Ícones SVG inline
 const ArrowLeftIcon = () => (
@@ -416,6 +417,48 @@ export default function PatientDetail() {
     }
   }
 
+  // Handler para iniciar sessão
+  const handleStartSession = async () => {
+    if (!id) return;
+
+    try {
+      // 1. Verificar se o paciente tem um plano ativo
+      if (!currentPlan) {
+        alert("O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão.");
+        return;
+      }
+
+      // 2. Verificar se existe um agendamento para hoje
+      const today = new Date();
+      const todayStr = today.toISOString().split("T")[0];
+
+      try {
+        const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
+
+        // Verificar se há um agendamento para hoje
+        const todayAppointment = appointments.find(apt => {
+          const aptDate = new Date(apt.date).toISOString().split("T")[0];
+          return aptDate === todayStr && apt.patientId === id;
+        });
+
+        if (!todayAppointment) {
+          alert("Não há agendamento para este paciente hoje. Agende uma consulta na agenda antes de iniciar a sessão.");
+          return;
+        }
+      } catch (err) {
+        console.error("Erro ao verificar agendamentos:", err);
+        alert("Erro ao verificar agendamentos. Verifique se há uma consulta agendada para hoje.");
+        return;
+      }
+
+      // Se passou nas validações, navegar para a página de sessão
+      navigate(`/pacientes/${id}/sessao`);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Erro ao iniciar sessão";
+      alert(errorMessage);
+    }
+  };
+
   // Calcular idade se tiver data de nascimento
   const calculateAge = (birthDate?: string) => {
     if (!birthDate) return null;
@@ -553,7 +596,7 @@ export default function PatientDetail() {
           <Box sx={{ display: "flex", gap: "12px" }}>
             <Button
               variant="contained"
-              onClick={() => navigate(`/pacientes/${id}/sessao`)}
+              onClick={handleStartSession}
               startIcon={<PlayIcon />}
               sx={{
                 backgroundColor: "#1A535C",
@@ -1357,21 +1400,22 @@ export default function PatientDetail() {
                   >
                     {currentPlan.title}
                   </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontFamily: "Roboto, sans-serif",
-                      color: "#7F8C8D",
-                      fontSize: "12px",
-                    }}
-                  >
-                    Criado em: {formatDate(currentPlan.createdAt)}
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        color: "#7F8C8D",
+                        fontSize: "12px",
+                      }}
+                    >
+                      Criado em: {formatDate(currentPlan.createdAt)}
+                    </Typography>
                     {currentPlan.isActive && (
                       <Chip
                         label="Ativo"
                         size="small"
                         sx={{
-                          ml: 1,
                           backgroundColor: "#4ECDC4",
                           color: "#FFF",
                           height: "20px",
@@ -1379,9 +1423,85 @@ export default function PatientDetail() {
                         }}
                       />
                     )}
-                  </Typography>
+                  </Box>
                 </Box>
               </Box>
+
+              {/* Lista de Exercícios do Plano */}
+              {currentPlan.items && currentPlan.items.length > 0 && (
+                <Box sx={{ marginTop: "16px" }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontFamily: "Roboto, sans-serif",
+                      color: "#1A535C",
+                      fontSize: "14px",
+                      fontWeight: 600,
+                      marginBottom: "12px",
+                    }}
+                  >
+                    Exercícios do Plano ({currentPlan.items.length})
+                  </Typography>
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    {currentPlan.items.map((item, index) => (
+                      <Box
+                        key={item.id}
+                        sx={{
+                          padding: "12px",
+                          backgroundColor: "#FFF",
+                          borderRadius: "8px",
+                          border: "1px solid #E0E0E0",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: "32px",
+                            height: "32px",
+                            borderRadius: "50%",
+                            backgroundColor: "#4ECDC4",
+                            color: "#FFF",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: "14px",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {index + 1}
+                        </Box>
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              color: "#1A535C",
+                              fontSize: "14px",
+                              fontWeight: 600,
+                              marginBottom: "4px",
+                            }}
+                          >
+                            {item.exerciseDef?.name || "Exercício"}
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              color: "#7F8C8D",
+                              fontSize: "12px",
+                            }}
+                          >
+                            {item.repetitions}x • {item.durationSec}s • {item.targetForcePct}% força
+                            {item.notes && ` • ${item.notes}`}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              )}
             </Box>
           ) : (
             <Box

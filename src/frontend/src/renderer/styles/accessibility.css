@@ -1,0 +1,351 @@
+/**
+ * ESTILOS DE ACESSIBILIDADE (WCAG 2.1)
+ *
+ * Estilos globais aplicados quando o modo de alto contraste está ativo.
+ * Usa seletor body.high-contrast para sobrescrever estilos padrão.
+ *
+ * PALETA DE ALTO CONTRASTE:
+ * - Fundo: Preto puro (#000000)
+ * - Texto principal: Branco puro (#FFFFFF)
+ * - Texto secundário/Links: Amarelo brilhante (#FFFF00)
+ * - Bordas: Amarelo brilhante (#FFFF00)
+ * - Foco: Ciano (#00FFFF)
+ *
+ * CONTRASTE MÍNIMO: 21:1 (WCAG AAA)
+ */
+
+/* ==================== CORPO E LAYOUT ==================== */
+
+body.high-contrast {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+}
+
+body.high-contrast * {
+  /* Remove sombras em alto contraste */
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* ==================== TEXTO ==================== */
+
+body.high-contrast h1,
+body.high-contrast h2,
+body.high-contrast h3,
+body.high-contrast h4,
+body.high-contrast h5,
+body.high-contrast h6 {
+  color: #FFFFFF !important;
+}
+
+body.high-contrast p,
+body.high-contrast span,
+body.high-contrast div {
+  color: #FFFFFF !important;
+}
+
+body.high-contrast a {
+  color: #FFFF00 !important;
+  text-decoration: underline !important;
+}
+
+body.high-contrast a:hover,
+body.high-contrast a:focus {
+  color: #00FFFF !important;
+  text-decoration: underline !important;
+  outline: 2px solid #00FFFF !important;
+  outline-offset: 2px !important;
+}
+
+/* ==================== BOTÕES ==================== */
+
+body.high-contrast button,
+body.high-contrast .MuiButton-root {
+  background-color: #000000 !important;
+  color: #FFFF00 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast button:hover,
+body.high-contrast .MuiButton-root:hover {
+  background-color: #333333 !important;
+  color: #00FFFF !important;
+  border-color: #00FFFF !important;
+}
+
+body.high-contrast button:focus,
+body.high-contrast .MuiButton-root:focus {
+  outline: 3px solid #00FFFF !important;
+  outline-offset: 3px !important;
+}
+
+body.high-contrast button:disabled,
+body.high-contrast .MuiButton-root:disabled {
+  background-color: #333333 !important;
+  color: #666666 !important;
+  border-color: #666666 !important;
+}
+
+/* ==================== CARDS E CONTAINERS ==================== */
+
+body.high-contrast .MuiCard-root,
+body.high-contrast .MuiPaper-root {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiCardHeader-root,
+body.high-contrast .MuiCardContent-root {
+  background-color: transparent !important;
+}
+
+/* ==================== INPUTS E FORMULÁRIOS ==================== */
+
+body.high-contrast input,
+body.high-contrast textarea,
+body.high-contrast select,
+body.high-contrast .MuiTextField-root input,
+body.high-contrast .MuiOutlinedInput-root {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast input:focus,
+body.high-contrast textarea:focus,
+body.high-contrast select:focus,
+body.high-contrast .MuiOutlinedInput-root.Mui-focused {
+  border-color: #00FFFF !important;
+  outline: 2px solid #00FFFF !important;
+  outline-offset: 2px !important;
+}
+
+body.high-contrast .MuiOutlinedInput-notchedOutline {
+  border-color: #FFFF00 !important;
+  border-width: 2px !important;
+}
+
+body.high-contrast .MuiInputLabel-root {
+  color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiInputLabel-root.Mui-focused {
+  color: #00FFFF !important;
+}
+
+/* ==================== TABELAS ==================== */
+
+body.high-contrast table,
+body.high-contrast .MuiTable-root {
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast th,
+body.high-contrast td,
+body.high-contrast .MuiTableCell-root {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #FFFF00 !important;
+}
+
+body.high-contrast th,
+body.high-contrast .MuiTableCell-head {
+  background-color: #000000 !important;
+  color: #FFFF00 !important;
+  font-weight: 700 !important;
+}
+
+/* ==================== NAVEGAÇÃO E SIDEBAR ==================== */
+
+body.high-contrast .MuiDrawer-paper {
+  background-color: #000000 !important;
+  border-right: 3px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiListItemButton-root {
+  color: #FFFFFF !important;
+}
+
+body.high-contrast .MuiListItemButton-root:hover {
+  background-color: #333333 !important;
+}
+
+body.high-contrast .MuiListItemButton-root.Mui-selected {
+  background-color: #1A1A1A !important;
+  border-left: 4px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiListItemIcon-root {
+  color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiListItemText-primary {
+  color: #FFFFFF !important;
+}
+
+/* ==================== DIVISORES ==================== */
+
+body.high-contrast .MuiDivider-root,
+body.high-contrast hr {
+  background-color: #FFFF00 !important;
+  border-color: #FFFF00 !important;
+  height: 2px !important;
+}
+
+/* ==================== CHIPS E BADGES ==================== */
+
+body.high-contrast .MuiChip-root {
+  background-color: #000000 !important;
+  color: #FFFF00 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiBadge-badge {
+  background-color: #FFFF00 !important;
+  color: #000000 !important;
+}
+
+/* ==================== PROGRESS BARS ==================== */
+
+body.high-contrast .MuiLinearProgress-root {
+  background-color: #333333 !important;
+}
+
+body.high-contrast .MuiLinearProgress-bar {
+  background-color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiCircularProgress-root {
+  color: #FFFF00 !important;
+}
+
+/* ==================== MENUS E DROPDOWNS ==================== */
+
+body.high-contrast .MuiMenu-paper,
+body.high-contrast .MuiPopover-paper {
+  background-color: #000000 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiMenuItem-root {
+  color: #FFFFFF !important;
+}
+
+body.high-contrast .MuiMenuItem-root:hover {
+  background-color: #333333 !important;
+  color: #FFFF00 !important;
+}
+
+/* ==================== SWITCHES E CHECKBOXES ==================== */
+
+body.high-contrast .MuiSwitch-track {
+  background-color: #333333 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiSwitch-thumb {
+  background-color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiCheckbox-root {
+  color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiCheckbox-root.Mui-checked {
+  color: #00FFFF !important;
+}
+
+body.high-contrast .MuiRadio-root {
+  color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiRadio-root.Mui-checked {
+  color: #00FFFF !important;
+}
+
+/* ==================== ALERTAS E NOTIFICAÇÕES ==================== */
+
+body.high-contrast .MuiAlert-root {
+  background-color: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiAlert-standardSuccess {
+  border-color: #00FF00 !important;
+}
+
+body.high-contrast .MuiAlert-standardError {
+  border-color: #FF0000 !important;
+}
+
+body.high-contrast .MuiAlert-standardWarning {
+  border-color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiAlert-standardInfo {
+  border-color: #00FFFF !important;
+}
+
+/* ==================== ÍCONES ==================== */
+
+body.high-contrast svg,
+body.high-contrast .MuiSvgIcon-root {
+  color: #FFFF00 !important;
+  fill: #FFFF00 !important;
+}
+
+body.high-contrast svg path {
+  stroke: #FFFF00 !important;
+  fill: none !important;
+}
+
+/* ==================== FOCUS INDICATORS ==================== */
+
+body.high-contrast *:focus {
+  outline: 3px solid #00FFFF !important;
+  outline-offset: 3px !important;
+}
+
+/* ==================== IMAGENS ==================== */
+
+body.high-contrast img {
+  border: 2px solid #FFFF00 !important;
+  /* Opcional: aplicar filtro de alto contraste */
+  filter: contrast(1.5) brightness(1.1);
+}
+
+/* ==================== SCROLLBARS ==================== */
+
+body.high-contrast ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+body.high-contrast ::-webkit-scrollbar-track {
+  background-color: #000000 !important;
+  border: 1px solid #FFFF00 !important;
+}
+
+body.high-contrast ::-webkit-scrollbar-thumb {
+  background-color: #FFFF00 !important;
+  border: 2px solid #000000 !important;
+}
+
+body.high-contrast ::-webkit-scrollbar-thumb:hover {
+  background-color: #00FFFF !important;
+}
+
+/* ==================== TOOLTIPS ==================== */
+
+body.high-contrast .MuiTooltip-tooltip {
+  background-color: #000000 !important;
+  color: #FFFF00 !important;
+  border: 2px solid #FFFF00 !important;
+  font-size: 14px !important;
+}
+
+body.high-contrast .MuiTooltip-arrow {
+  color: #FFFF00 !important;
+}

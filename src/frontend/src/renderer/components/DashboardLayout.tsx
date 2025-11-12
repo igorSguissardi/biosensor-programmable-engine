@@ -121,6 +121,8 @@ export default function DashboardLayout() {
       {/* Main Content - com margin-left para não sobrepor a sidebar fixa */}
       <Box
         component="main"
+        id="main-content" // ID para SkipLink (WCAG 2.1)
+        tabIndex={-1} // Permite focar programaticamente
         sx={{
           flexGrow: 1,
           backgroundColor: "#F5F5F5",
@@ -130,6 +132,7 @@ export default function DashboardLayout() {
           marginLeft: { xs: 0, md: `${sidebarWidth}px` },
           paddingTop: { xs: isMobile ? "60px" : "0", md: "0" },
           transition: "margin-left 0.3s ease",
+          outline: "none", // Remove outline visual ao focar via SkipLink
         }}
       >
         <Outlet />

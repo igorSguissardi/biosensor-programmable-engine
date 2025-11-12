@@ -1,6 +1,8 @@
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { AccessibilityProvider } from './contexts/AccessibilityContext';
 import { PrivateRoute } from './components/PrivateRoute';
+import SkipLink from './components/SkipLink';
 import Login from './pages/Login';
 import Register from './pages/Register'
 import NotFound from './pages/NotFound';
@@ -19,28 +21,33 @@ import RehabilitationSession from './pages/RehabilitationSession';
 
 function App() {
   return (
-    <AuthProvider>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+    <AccessibilityProvider>
+      <AuthProvider>
+        {/* Skip Link para acessibilidade (WCAG 2.1 - 2.4.1) */}
+        <SkipLink />
 
-        <Route element={<PrivateRoute><DashboardLayout /></PrivateRoute>}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/pacientes" element={<Pacientes />} />
-          <Route path="/pacientes/novo" element={<NovoPaciente />} />
-          <Route path="/pacientes/:id" element={<PatientDetail />} />
-          <Route path="/pacientes/:id/programacao" element={<ExerciseProgramming/>}/>
-          <Route path="/pacientes/:id/sessao" element={<RehabilitationSession/>}/>
-          <Route path="/agenda" element={<Agenda />} />
-          <Route path="/sessoes" element={<Sessoes />} />
-          <Route path="/sessoes/:id" element={<ResumoSessao />} />
-          <Route path="/configuracoes-luva" element={<ConfiguracoesLuva />} />
-          <Route path="/perfil" element={<Perfil />} />
-        </Route>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-        <Route path='*' element={<NotFound/>}/>
-      </Routes>
-    </AuthProvider>
+          <Route element={<PrivateRoute><DashboardLayout /></PrivateRoute>}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/pacientes" element={<Pacientes />} />
+            <Route path="/pacientes/novo" element={<NovoPaciente />} />
+            <Route path="/pacientes/:id" element={<PatientDetail />} />
+            <Route path="/pacientes/:id/programacao" element={<ExerciseProgramming/>}/>
+            <Route path="/pacientes/:id/sessao" element={<RehabilitationSession/>}/>
+            <Route path="/agenda" element={<Agenda />} />
+            <Route path="/sessoes" element={<Sessoes />} />
+            <Route path="/sessoes/:id" element={<ResumoSessao />} />
+            <Route path="/configuracoes-luva" element={<ConfiguracoesLuva />} />
+            <Route path="/perfil" element={<Perfil />} />
+          </Route>
+
+          <Route path='*' element={<NotFound/>}/>
+        </Routes>
+      </AuthProvider>
+    </AccessibilityProvider>
   );
 }
 

@@ -11,6 +11,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
+import './styles/accessibility.css'; // Estilos de alto contraste (WCAG 2.1)
 
 // Log de inicialização
 console.log('🚀 RehabSense - Inicializando aplicação...');

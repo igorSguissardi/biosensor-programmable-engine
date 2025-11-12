@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PostgresPrismaService } from 'src/prisma/postgres-prisma.service';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { QueryPlanDto } from './dto/query-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
@@ -44,16 +44,28 @@ export class PlansService {
     const therapist = await this.assertUser(userId);
     await this.assertPatient(dto.patientId);
 
-    await this.pg.therapyPlan.update({
-      where: {
-        one_active_plan_per_patient_per_therapist: {
-          therapistId: therapist.id,
-          patientId: dto.patientId,
-          isActive: true,
+    try {
+      await this.pg.therapyPlan.update({
+        where: {
+          one_active_plan_per_patient_per_therapist: {
+            therapistId: therapist.id,
+            patientId: dto.patientId,
+            isActive: true,
+          },
         },
-      },
-      data: { isActive: false },
-    });
+        data: { isActive: false },
+      });
+    } catch (error: any) {
+      // verifica se é erro de "not found" (nenhum plano ativo para desativar)
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        // nenhum plano ativo encontrado, ignora
+      } else {
+        throw error;
+      }
+    }
 
     return this.pg.therapyPlan.create({
       data: {
@@ -72,16 +84,28 @@ export class PlansService {
     const therapist = await this.assertUser(userId);
     await this.assertPatient(dto.patientId);
 
-    await this.pg.therapyPlan.update({
-      where: {
-        one_active_plan_per_patient_per_therapist: {
-          therapistId: therapist.id,
-          patientId: dto.patientId,
-          isActive: true,
+    try {
+      await this.pg.therapyPlan.update({
+        where: {
+          one_active_plan_per_patient_per_therapist: {
+            therapistId: therapist.id,
+            patientId: dto.patientId,
+            isActive: true,
+          },
         },
-      },
-      data: { isActive: false },
-    });
+        data: { isActive: false },
+      });
+    } catch (error: any) {
+      // verifica se é erro de "not found" (nenhum plano ativo para desativar)
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        // nenhum plano ativo encontrado, ignora
+      } else {
+        throw error;
+      }
+    }
 
     return this.pg.$transaction(async (tx) => {
       const plan = await tx.therapyPlan.create({

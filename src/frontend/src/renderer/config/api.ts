@@ -49,6 +49,9 @@ export const API_ENDPOINTS = {
   COMPILER: {
     ANALYZE: "/analyze",
   },
+  AGENT: {
+    GENERATE_CODE: "/agent/generate-code",
+  },
 };
 
 let isRefreshing = false;

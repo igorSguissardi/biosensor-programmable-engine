@@ -20,10 +20,12 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PanToolIcon from "@mui/icons-material/PanTool";
 import BuildIcon from "@mui/icons-material/Build";
 import CodeIcon from "@mui/icons-material/Code";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { API_CONFIG, API_ENDPOINTS } from "../config/api";
 import { authService } from "../services/authService";
 import { exercisesService } from "../services/exercisesService";
 import { plansService } from "../services/plansService";
+import { agentService } from "../services/agentService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -91,6 +93,7 @@ export default function ExerciseProgramming() {
   const [compileResult, setCompileResult] = useState<string | null>(null);
   const [compileError, setCompileError] = useState<Record<string, unknown> | null>(null);
   const [isCompiling, setIsCompiling] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [mode, setMode] = useState<"blocks" | "code">("blocks");
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingPlan, setIsLoadingPlan] = useState(false);
@@ -364,6 +367,57 @@ export default function ExerciseProgramming() {
   };
 
   /**
+   * FUNÇÃO: Gerar Código com IA
+   *
+   * Envia a descrição do exercício para o agente de IA gerar código na linguagem customizada.
+   *
+   * VALIDAÇÕES:
+   * - Descrição não pode estar vazia
+   *
+   * RETORNO:
+   * - Sucesso: código gerado é colocado no editor customCode
+   * - Erro: exibe mensagem de erro
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao gerar
+   * - Mensagem de erro se falhar
+   */
+  const generateCodeWithAI = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva a descrição do exercício antes de gerar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsGenerating(true);
+    setCompileResult(null);
+    setCompileError(null);
+
+    try {
+      const response = await agentService.generateCode({
+        prompt: customCode,
+        language: "custom",
+        context: "Gere código na linguagem customizada para exercícios de reabilitação manual. O código deve seguir a sintaxe da linguagem de terapia ocupacional.",
+        temperature: 0.3,
+      });
+
+      // Atualizar o campo de código com o código gerado
+      setCustomCode(response.code);
+      setSnackbarMessage("Código gerado com sucesso! Você pode editá-lo antes de buildar.");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Erro ao gerar código com IA";
+      setSnackbarMessage(errorMessage);
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  /**
    * FUNÇÃO: Compilar Código Customizado
    *
    * Envia o código escrito na linguagem customizada para o analisador léxico processar.
@@ -558,7 +612,7 @@ export default function ExerciseProgramming() {
             >
               {mode === "blocks"
                 ? "Crie uma sequência personalizada de exercícios"
-                : "Escreva exercícios na nossa linguagem customizada"}
+                : "Escreva exercícios para o agente processar"}
             </Typography>
           </Box>
 
@@ -941,9 +995,16 @@ export default function ExerciseProgramming() {
           ) : (
             /* ===== CARD: EDITOR DE CÓDIGO CUSTOMIZADO =====
                 Editor para escrever exercícios em linguagem customizada:
-                1. EDITOR: Campo de texto multilinha para código
-                2. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
-                3. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
+                1. EDITOR: Campo de texto multilinha para descrição/código
+                2. BOTÃO GERAR COM IA: Envia descrição para IA gerar código
+                3. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
+                4. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
+
+                FLUXO:
+                - Usuário escreve descrição do exercício em linguagem natural
+                - Clica "Gerar com IA" → código gerado aparece no editor
+                - Pode editar o código manualmente
+                - Clica "Buildar" → compila o código
                 ============================================ */
             <Card
             sx={{
@@ -967,7 +1028,7 @@ export default function ExerciseProgramming() {
                     color: "#1A1A1A",
                   }}
                 >
-                  Editor de Código Customizado
+                  Escreva o exercício que o paciente deve realizar!
                 </Typography>
               }
               subheader={
@@ -978,19 +1039,19 @@ export default function ExerciseProgramming() {
                     fontSize: "14px",
                   }}
                 >
-                  Escreva exercícios na nossa linguagem
+                  Escreva exercício e o nosso agente transformará na nossa linguagem
                 </Typography>
               }
             />
             <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               {/* Code Editor */}
               <TextField
-                label="Código"
+                label="Descreva o exercício ou escreva código diretamente"
                 multiline
                 rows={10}
                 value={customCode}
                 onChange={(e) => setCustomCode(e.target.value)}
-                placeholder="Digite seu código aqui..."
+                placeholder="Ex: Criar um exercício de preensão palmar com força de 70% durante 15 segundos, repetir 5 vezes..."
                 variant="outlined"
                 fullWidth
                 sx={{
@@ -1006,6 +1067,36 @@ export default function ExerciseProgramming() {
                   },
                 }}
               />
+
+              {/* Generate with AI Button */}
+              <Button
+                variant="contained"
+                startIcon={<AutoAwesomeIcon />}
+                onClick={generateCodeWithAI}
+                disabled={isGenerating || !customCode.trim()}
+                fullWidth
+                sx={{
+                  backgroundColor: "#FF6B6B",
+                  color: "#FFF",
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "15px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 4px rgba(255, 107, 107, 0.2)",
+                  "&:hover": {
+                    backgroundColor: "#FF5252",
+                    boxShadow: "0 4px 8px rgba(255, 107, 107, 0.3)",
+                  },
+                  "&:disabled": {
+                    backgroundColor: "#CCC",
+                    color: "#999",
+                  },
+                }}
+              >
+                {isGenerating ? "Gerando..." : "Gerar com IA"}
+              </Button>
 
               {/* Build Button */}
               <Button

@@ -6,88 +6,49 @@ class AnalisadorLexico:
 	# Tabela de símbolos
 	simbolos = {
 		# Palavras-chave (Estrutura)
-		'if': 'T_IF',
-		'else': 'T_ELSE',
-		'for': 'T_FOR',
-		'in': 'T_IN',
-		'try': 'T_TRY',
-		'catch': 'T_CATCH',
-		'import': 'T_IMPORT',
-		'from': 'T_FROM',
-		'continue': 'T_CONTINUE',
-		'break': 'T_BREAK',
-		'return': 'T_RETURN',
-		'function': 'T_FUNCTION',
-		'class': 'T_CLASS',
-		
-		# Palavras-chave (Modificadores)
-		'const': 'T_CONSTANTE',
-		'public': 'T_PUBLIC',
-		'private': 'T_PRIVATE',
+		'se': 'SE',
+		'senao': 'SENAO',
+		'repita': 'REPITA',
+		'retorna': 'RETORNA',
 		
 		# Palavras-chave (Tipos)
-		'int': 'T_TIPO_INT',
-		'float': 'T_TIPO_FLOAT',
-		'str': 'T_TIPO_STR',
-		'lista': 'T_TIPO_LISTA',
-		'tupla': 'T_TIPO_TUPLA',
-		'bool': 'T_TIPO_BOOL',
-		'dict': 'T_TIPO_DICT',
-		'void': 'T_VAZIO',
+		'numero': 'TIPO_NUMERO',
+		'texto': 'TIPO_TEXTO',
+		'logico': 'TIPO_LOGICO',
 		
 		# Funções Nativas
-		'print': 'T_FUNC_PRINT',
-		'println': 'T_FUNC_PRINTLN',
-		'input': 'T_FUNC_INPUT',
+		'imprime': 'FUNC_IMPRIME',
 		
 		# Literais
-		'true': 'T_BOOL_LITERAL',
-		'false': 'T_BOOL_LITERAL',
-		'null': 'T_NULL_LITERAL',
+		'verdadeiro': 'LOGICO_LITERAL',
+		'falso': 'LOGICO_LITERAL',
 		
 		# Operadores (Atribuição)
-		'=': 'T_ATRIBUICAO',
-		'+=': 'T_MAIS_IGUAL',
-		'-=': 'T_MENOS_IGUAL',
-		'*=': 'T_VEZES_IGUAL',
-		'/=': 'T_DIVIDE_IGUAL',
-		':=': 'T_ATRIBUICAO_TIPO',
+		'=': 'RECEBA',
 		
 		# Operadores (Aritméticos)
-		'+': 'T_MAIS',
-		'-': 'T_MENOS',
-		'*': 'T_VEZES',
-		'/': 'T_DIVIDE',
-		'//': 'T_DIVISAO_INTEIRA',
-		'%': 'T_MODULO',
-		'**': 'T_EXPONENCIACAO',
+		'+': 'MAIS',
+		'-': 'MENOS',
+		'*': 'VEZES',
+		'/': 'DIVIDE',
+		'//': 'DIVISAO_INTEIRA',
+		'%': 'MODULO',
 		
 		# Operadores (Relacionais)
-		'==': 'T_IGUAL_IGUAL',
-		'!=': 'T_DIFERENTE',
-		'>': 'T_MAIOR',
-		'<': 'T_MENOR',
-		'>=': 'T_MAIOR_IGUAL',
-		'<=': 'T_MENOR_IGUAL',
+		'==': 'IGUAL',
+		'!=': 'DIFERENTE',
+		'>': 'MAIOR',
+		'<': 'MENOR',
 		
-		# Operadores (Lógicos/Ternário)
-		'!': 'T_NEGACAO',
-		'?': 'T_INTERROGACAO',
-		'&&': 'T_AND',
-		'||': 'T_OR',
+		# Operadores (Lógicos)
+		'&&': 'E',
+		'||': 'OU',
 		
 		# Delimitadores/Pontuação
-		'{': 'T_ABRE_CHAVES',
-		'}': 'T_FECHA_CHAVES',
-		'(': 'T_ABRE_PARENTESES',
-		')': 'T_FECHA_PARENTESES',
-		'[': 'T_ABRE_COLCHETES',
-		']': 'T_FECHA_COLCHETES',
-		':': 'T_DOIS_PONTOS',
-		';': 'T_PONTO_VIRGULA',
-		',': 'T_VIRGULA',
-		'.': 'T_PONTO',
-		'..': 'T_RANGE',
+		'{': 'ABRE_CHAVES',
+		'}': 'FECHA_CHAVES',
+		'(': 'ABRE_PARENTESES',
+		')': 'FECHA_PARENTESES',
 	}
 
 	

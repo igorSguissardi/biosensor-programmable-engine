@@ -41,6 +41,20 @@ export class PlansController {
     return this.plansService.create(user.id, dto);
   }
 
+  @Post('with-items')
+  @ApiOperation({ summary: 'Create a new plan with items' })
+  @ApiResponse({
+    status: 201,
+    description: 'Plan with items successfully created',
+  })
+  @ApiResponse({ status: 400, description: 'Bad request - Invalid input data' })
+  createWithItems(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: CreatePlanDto & { items: CreatePlanItemDto[] },
+  ) {
+    return this.plansService.createWithItems(user.id, dto);
+  }
+
   @Get()
   @ApiOperation({ summary: 'List all plans with pagination and filters' })
   @ApiResponse({ status: 200, description: 'Returns paginated list of plans' })
@@ -59,6 +73,20 @@ export class PlansController {
     return this.plansService.findOne(user.id, id);
   }
 
+  @Get('current/active')
+  @ApiOperation({ summary: 'Get the current active plan for a patient' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns the current active plan for the patient',
+  })
+  @ApiResponse({ status: 404, description: 'Active plan not found' })
+  findCurrentActive(
+    @CurrentUser() user: CurrentUserPayload,
+    @Query('patientId') patientId: string,
+  ) {
+    return this.plansService.findCurrentActive(user.id, patientId);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update plan details (title or active status)' })
   @ApiResponse({ status: 200, description: 'Plan successfully updated' })
@@ -71,7 +99,7 @@ export class PlansController {
     return this.plansService.update(user.id, id, dto);
   }
 
-  @Post(':id/items')
+  @Post(':id/item')
   @ApiOperation({ summary: 'Add a new item to the plan' })
   @ApiResponse({ status: 201, description: 'Plan item successfully created' })
   @ApiResponse({ status: 404, description: 'Plan not found' })
@@ -81,6 +109,18 @@ export class PlansController {
     @Body() dto: CreatePlanItemDto,
   ) {
     return this.plansService.createItem(user.id, planId, dto);
+  }
+
+  @Post(':id/items')
+  @ApiOperation({ summary: 'Add multiple items to the plan' })
+  @ApiResponse({ status: 201, description: 'Plan items successfully created' })
+  @ApiResponse({ status: 404, description: 'Plan not found' })
+  createItems(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') planId: string,
+    @Body() dtos: CreatePlanItemDto[],
+  ) {
+    return this.plansService.createItems(user.id, planId, dtos);
   }
 
   @Patch(':id/items/:itemId')

@@ -126,20 +126,24 @@ model TherapyPlan {
 }
 
 model TherapyPlanItem {
-  id               String            @id @default(uuid())
-  planId           String
-  exerciseDefId    String?
-  order            Int
-  weight           Float             @default(1.0)
-  description      String?
-  targetForcePct   Int
-  durationSec      Int
-  repetitions      Int
-  notes            String?
-  data             Json?
+  id             String  @id @default(uuid())
+  planId         String
+  exerciseDefId  String?
+  order          Int
+  weight         Float   @default(1.0)
+  description    String?
+  targetForcePct Int
+  durationSec    Int
+  repetitions    Int
+  notes          String?
+  data           Json?
+
   plan             TherapyPlan       @relation(fields: [planId], references: [id], onDelete: Cascade)
   exerciseDef      ExerciseDef?      @relation(fields: [exerciseDefId], references: [id], onDelete: SetNull)
   sessionExercises SessionExercise[]
+
+  // CANNOT have two items with the same order in the same plan
+  @@unique([planId, order])
 }
 
 model Session {

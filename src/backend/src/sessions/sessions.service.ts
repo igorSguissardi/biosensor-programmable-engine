@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PostgresPrismaService } from 'src/prisma/postgres-prisma.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
@@ -22,7 +26,9 @@ export class SessionsService {
   }
 
   private async assertPatient(patientId: string) {
-    const patient = await this.prisma.patient.findUnique({ where: { id: patientId } });
+    const patient = await this.prisma.patient.findUnique({
+      where: { id: patientId },
+    });
     if (!patient) throw new NotFoundException('Patient not found');
     return patient;
   }
@@ -120,7 +126,7 @@ export class SessionsService {
         appointment: { select: { id: true, date: true, type: true } },
         exercises: {
           include: {
-            exerciseDef: { select: { id: true, name: true } },
+            therapyPlanItem: true,
           },
         },
         observations: true,
@@ -144,12 +150,20 @@ export class SessionsService {
       data: {
         ...(dto.patientId !== undefined && { patientId: dto.patientId }),
         ...(dto.planId !== undefined && { planId: dto.planId }),
-        ...(dto.appointmentId !== undefined && { appointmentId: dto.appointmentId }),
+        ...(dto.appointmentId !== undefined && {
+          appointmentId: dto.appointmentId,
+        }),
         ...(dto.status !== undefined && { status: dto.status }),
-        ...(dto.startedAt !== undefined && { startedAt: new Date(dto.startedAt) }),
+        ...(dto.startedAt !== undefined && {
+          startedAt: new Date(dto.startedAt),
+        }),
         ...(dto.endedAt !== undefined && { endedAt: new Date(dto.endedAt) }),
-        ...(dto.successRatePct !== undefined && { successRatePct: dto.successRatePct }),
-        ...(dto.totalDurationSec !== undefined && { totalDurationSec: dto.totalDurationSec }),
+        ...(dto.successRatePct !== undefined && {
+          successRatePct: dto.successRatePct,
+        }),
+        ...(dto.totalDurationSec !== undefined && {
+          totalDurationSec: dto.totalDurationSec,
+        }),
       },
     });
   }
@@ -159,7 +173,9 @@ export class SessionsService {
     const session = await this.assertSession(id, therapist.id);
 
     if (session.status !== SessionStatus.CREATED) {
-      throw new BadRequestException('Cannot delete session that has already started');
+      throw new BadRequestException(
+        'Cannot delete session that has already started',
+      );
     }
 
     await this.prisma.session.delete({ where: { id } });
@@ -173,7 +189,7 @@ export class SessionsService {
     if (session.status !== SessionStatus.CREATED) {
       throw new BadRequestException('Session cannot be started');
     }
-    
+
     const now = new Date();
     console.log('Starting session at:', now);
     return this.prisma.session.update({
@@ -197,7 +213,7 @@ export class SessionsService {
       where: { sessionId },
       orderBy: { order: 'asc' },
       include: {
-        exerciseDef: true,
+        therapyPlanItem: true,
       },
     });
 
@@ -220,16 +236,13 @@ export class SessionsService {
     };
   }
 
-  async createExercise(userId: string, sessionId: string, dto: CreateSessionExerciseDto) {
+  async createExercise(
+    userId: string,
+    sessionId: string,
+    dto: CreateSessionExerciseDto,
+  ) {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
-
-    const exerciseDef = await this.prisma.exerciseDef.findUnique({
-      where: { id: dto.exerciseDefId },
-    });
-    if (!exerciseDef) {
-      throw new NotFoundException(`Exercise definition not found: ${dto.exerciseDefId}`);
-    }
 
     return this.prisma.sessionExercise.create({
       data: {
@@ -237,7 +250,7 @@ export class SessionsService {
         ...dto,
       },
       include: {
-        exerciseDef: true,
+        therapyPlanItem: true,
       },
     });
   }
@@ -255,7 +268,9 @@ export class SessionsService {
       where: { id: exerciseId, sessionId },
     });
     if (!exercise) {
-      throw new NotFoundException(`Exercise not found in this session: ${exerciseId}`);
+      throw new NotFoundException(
+        `Exercise not found in this session: ${exerciseId}`,
+      );
     }
 
     return this.prisma.sessionExercise.update({
@@ -264,7 +279,11 @@ export class SessionsService {
     });
   }
 
-  async createTelemetry(userId: string, sessionId: string, dto: CreateTelemetryDto) {
+  async createTelemetry(
+    userId: string,
+    sessionId: string,
+    dto: CreateTelemetryDto,
+  ) {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
@@ -329,7 +348,11 @@ export class SessionsService {
     });
   }
 
-  async createObservation(userId: string, sessionId: string, dto: CreateObservationDto) {
+  async createObservation(
+    userId: string,
+    sessionId: string,
+    dto: CreateObservationDto,
+  ) {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
@@ -353,7 +376,7 @@ export class SessionsService {
         therapist: true,
         exercises: {
           orderBy: { order: 'asc' },
-          include: { exerciseDef: true },
+          include: { therapyPlanItem: true },
         },
         observations: true,
       },

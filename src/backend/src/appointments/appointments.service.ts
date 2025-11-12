@@ -109,6 +109,7 @@ export class AppointmentsService {
       orderBy: [{ date: 'asc' }],
       include: {
         patient: { select: { id: true, fullName: true } },
+        session: { select: { id: true, status: true } },
       },
     });
 

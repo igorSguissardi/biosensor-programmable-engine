@@ -53,6 +53,10 @@ export interface Appointment {
   status: "SCHEDULED" | "PRESENT" | "ABSENT" | "PENDING";
   notes?: string;
   patient: Patient;
+  session?: {
+    id: string;
+    status: string;
+  };
   createdAt: string;
   updatedAt: string;
 }

@@ -98,6 +98,13 @@ export interface CreateSessionExerciseData {
   repetitionsPlanned: number;
 }
 
+export interface UpdateSessionExerciseData {
+  repetitionsDone?: number;
+  avgForcePct?: number;
+  successRatePct?: number;
+  notes?: string;
+}
+
 export interface SessionSummary {
   id: string;
   patientId: string;
@@ -151,7 +158,9 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.createSession(data);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao criar sessão');
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData.message || `Erro ao criar sessão (${response.status})`;
+      console.error('Erro ao criar sessão:', errorMessage, errorData);
       throw new Error(errorMessage);
     }
 
@@ -300,6 +309,36 @@ class SessionsService {
         return this.createExercise(sessionId, data);
       }
       const errorMessage = await getErrorMessage(response, 'Erro ao adicionar exercício');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Atualizar exercício da sessão
+   */
+  async updateExercise(sessionId: string, exerciseId: string, data: UpdateSessionExerciseData): Promise<SessionExercise> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error('Token de acesso não encontrado');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/sessions/${sessionId}/exercises/${exerciseId}`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.updateExercise(sessionId, exerciseId, data);
+      }
+      const errorMessage = await getErrorMessage(response, 'Erro ao atualizar exercício');
       throw new Error(errorMessage);
     }
 

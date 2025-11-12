@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -17,10 +17,12 @@ import GestureIcon from "@mui/icons-material/Gesture";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService } from "../services/plansService";
 import { patientsService } from "../services/patientsService";
+import { appointmentsService } from "../services/appointmentsService";
 import { bluetoothService, SensorData } from "../services/bluetooth";
 
 interface Exercise {
   id: string;
+  sessionExerciseId?: string; // ID do SessionExercise no backend
   name: string;
   icon: string;
   force: number;
@@ -67,9 +69,35 @@ export default function RehabilitationSession() {
   const [isBluetoothConnected, setIsBluetoothConnected] = useState(false);
   const [latestSensorData, setLatestSensorData] = useState<SensorData | null>(null);
 
+  // Estados para rastrear dados de cada exercício
+  const [exerciseForceData, setExerciseForceData] = useState<number[]>([]); // Forças coletadas no exercício atual
+  const [exerciseStartTime, setExerciseStartTime] = useState<Date | null>(null);
+
   const currentExercise = exercises[currentExerciseIndex];
   const totalExercises = exercises.length;
   const totalRepetitions = currentExercise?.repetitions || 1;
+
+  // Refs para acessar valores atualizados dentro do callback do Bluetooth
+  const isRunningRef = useRef(isRunning);
+  const sessionRef = useRef<Session | null>(null);
+  const currentExerciseRef = useRef<Exercise | undefined>(undefined);
+  const currentRepetitionRef = useRef(currentRepetition);
+
+  useEffect(() => {
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
+  useEffect(() => {
+    currentExerciseRef.current = currentExercise;
+  }, [currentExercise]);
+
+  useEffect(() => {
+    currentRepetitionRef.current = currentRepetition;
+  }, [currentRepetition]);
 
   const overallProgress = currentExercise
     ? Math.round(
@@ -112,38 +140,119 @@ export default function RehabilitationSession() {
 
         const plan = plansData.items[0];
 
-        // 3. Criar sessão no backend
-        const newSession = await sessionsService.createSession({
-          patientId: id,
-          planId: plan.id,
-        });
+        // 3. Buscar appointment de hoje para este paciente
+        let appointmentId: string | undefined;
+        let existingSession: any = null;
+
+        try {
+          const today = new Date();
+          // Normalizar para início do dia
+          today.setHours(0, 0, 0, 0);
+          const todayStr = today.toISOString().split("T")[0];
+
+          const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
+
+          // Buscar APENAS appointment de HOJE
+          const todayAppointment = appointments.find(apt => {
+            const aptDate = new Date(apt.date);
+            aptDate.setHours(0, 0, 0, 0); // Normalizar para comparação
+            const aptDateStr = aptDate.toISOString().split("T")[0];
+
+            console.log(`Comparando: appointment ${aptDateStr} com hoje ${todayStr}, paciente: ${apt.patientId} === ${id}`);
+            return aptDateStr === todayStr && apt.patientId === id;
+          });
+
+          if (todayAppointment) {
+            appointmentId = todayAppointment.id;
+            console.log("Agendamento de HOJE encontrado:", appointmentId);
+            console.log("Appointment completo:", JSON.stringify(todayAppointment, null, 2));
+            console.log("todayAppointment.session =", todayAppointment.session);
+
+            // Verificar se já existe uma sessão para este appointment
+            if (todayAppointment.session) {
+              console.log("✓ Sessão existente encontrada para este agendamento:", todayAppointment.session.id);
+              existingSession = todayAppointment.session;
+            } else {
+              console.log("⚠ Nenhuma sessão existente para este agendamento");
+            }
+          } else {
+            console.log("Nenhum agendamento encontrado para HOJE");
+          }
+        } catch (err) {
+          console.error("Erro ao buscar appointment:", err);
+          // Continua sem appointmentId se não encontrar
+        }
+
+        // 4. Usar sessão existente ou criar nova
+        let newSession;
+        if (existingSession) {
+          // Buscar sessão completa do backend
+          newSession = await sessionsService.getSessionById(existingSession.id);
+          console.log("Reutilizando sessão existente:", newSession.id);
+        } else {
+          // Criar nova sessão
+          newSession = await sessionsService.createSession({
+            patientId: id,
+            planId: plan.id,
+            appointmentId,
+          });
+          console.log("Nova sessão criada:", newSession.id);
+        }
 
         setSession(newSession);
 
-        // 4. Carregar exercícios do plano para a interface
-        const loadedExercises: Exercise[] = plan.items.map((item) => ({
-          id: item.id,
-          name: item.exerciseDef?.name || "Exercício",
-          icon: getExerciseIcon(item.exerciseDef?.name || ""),
-          force: item.targetForcePct,
-          duration: item.durationSec,
-          repetitions: item.repetitions,
-          exerciseDefId: item.exerciseDefId,
-        }));
+        // 5. Carregar exercícios (existentes ou criar novos)
+        const loadedExercises: Exercise[] = [];
+
+        if (existingSession && newSession.exercises && newSession.exercises.length > 0) {
+          // Sessão já tem exercícios - usar existentes
+          console.log("Carregando exercícios existentes da sessão");
+          for (const exercise of newSession.exercises) {
+            loadedExercises.push({
+              id: exercise.exerciseDefId, // ID do ExerciseDef para referência
+              sessionExerciseId: exercise.id, // ID CORRETO do SessionExercise
+              name: exercise.exerciseDef?.name || "Exercício",
+              icon: getExerciseIcon(exercise.exerciseDef?.name || ""),
+              force: exercise.targetForcePct,
+              duration: exercise.durationSec,
+              repetitions: exercise.repetitionsPlanned,
+              exerciseDefId: exercise.exerciseDefId,
+            });
+          }
+          console.log("Exercícios carregados:", loadedExercises.map(ex => ({
+            name: ex.name,
+            sessionExerciseId: ex.sessionExerciseId
+          })));
+        } else {
+          // Criar novos exercícios no backend
+          console.log("Criando novos exercícios no backend");
+          for (let i = 0; i < plan.items.length; i++) {
+            const item = plan.items[i];
+
+            // Criar exercício no backend
+            const createdExercise = await sessionsService.createExercise(newSession.id, {
+              exerciseDefId: item.exerciseDefId,
+              order: i + 1,
+              targetForcePct: item.targetForcePct,
+              durationSec: item.durationSec,
+              repetitionsPlanned: item.repetitions,
+            });
+
+            // Adicionar à lista com o ID do SessionExercise
+            loadedExercises.push({
+              id: item.id,
+              sessionExerciseId: createdExercise.id, // Salvar o ID do backend
+              name: item.exerciseDef?.name || "Exercício",
+              icon: getExerciseIcon(item.exerciseDef?.name || ""),
+              force: item.targetForcePct,
+              duration: item.durationSec,
+              repetitions: item.repetitions,
+              exerciseDefId: item.exerciseDefId,
+            });
+          }
+        }
 
         setExercises(loadedExercises);
-
-        // 5. Adicionar exercícios à sessão no backend
-        for (let i = 0; i < plan.items.length; i++) {
-          const item = plan.items[i];
-          await sessionsService.createExercise(newSession.id, {
-            exerciseDefId: item.exerciseDefId,
-            order: i + 1,
-            targetForcePct: item.targetForcePct,
-            durationSec: item.durationSec,
-            repetitionsPlanned: item.repetitions,
-          });
-        }
 
         setLoading(false);
       } catch (err) {
@@ -162,8 +271,17 @@ export default function RehabilitationSession() {
    * Registra um callback para receber dados dos sensores da luva em tempo real
    */
   useEffect(() => {
+    console.log("Registrando callback de sensor Bluetooth");
+
+    let sensorCallCount = 0;
     const handleSensorUpdate = (data: SensorData) => {
-      console.log("Dados da luva recebidos:", data);
+      sensorCallCount++;
+
+      // Log a cada 5 chamadas para verificar se está recebendo dados
+      if (sensorCallCount % 5 === 0) {
+        console.log(`✓ Callback de sensor chamado ${sensorCallCount} vezes, isRunning: ${isRunningRef.current}`);
+      }
+
       setLatestSensorData(data);
       setIsBluetoothConnected(true);
 
@@ -174,8 +292,24 @@ export default function RehabilitationSession() {
 
       setCurrentForce(averageForce);
 
+      // Log quando isRunning for true
+      if (isRunningRef.current && sensorCallCount % 5 === 0) {
+        console.log(`✓ Sensor ATIVO - averageForce: ${averageForce.toFixed(1)}%`);
+      }
+
+      // Armazena dados de força para cálculo de média do exercício
+      if (isRunningRef.current) {
+        setExerciseForceData(prev => {
+          const newData = [...prev, averageForce];
+          if (newData.length % 10 === 0) { // Log a cada 10 leituras
+            console.log(`✓ Dados de força coletados: ${newData.length} leituras, média atual: ${Math.round(newData.reduce((a, b) => a + b, 0) / newData.length)}%`);
+          }
+          return newData;
+        });
+      }
+
       // Adiciona ao buffer de telemetria (armazenamento local)
-      if (session && isRunning) {
+      if (sessionRef.current && isRunningRef.current) {
         const telemetryEntry = {
           timestamp: new Date().toISOString(),
           payload: {
@@ -190,16 +324,22 @@ export default function RehabilitationSession() {
             rawAnular: data.rawValues.anular,
             rawMindinho: data.rawValues.mindinho,
             averageForce,
-            exerciseId: currentExercise?.id,
-            exerciseDefId: currentExercise?.exerciseDefId,
-            exerciseName: currentExercise?.name,
-            repetition: currentRepetition,
-            targetForce: currentExercise?.force,
-            sessionId: session.id,
+            exerciseId: currentExerciseRef.current?.id,
+            exerciseDefId: currentExerciseRef.current?.exerciseDefId,
+            exerciseName: currentExerciseRef.current?.name,
+            repetition: currentRepetitionRef.current,
+            targetForce: currentExerciseRef.current?.force,
+            sessionId: sessionRef.current.id,
           } as Record<string, unknown>
         };
 
-        setTelemetryBuffer(prev => [...prev, telemetryEntry]);
+        setTelemetryBuffer(prev => {
+          const newBuffer = [...prev, telemetryEntry];
+          if (newBuffer.length % 10 === 0) {
+            console.log(`✓ Telemetria adicionada ao buffer: ${newBuffer.length} leituras (avg força: ${averageForce.toFixed(1)}%)`);
+          }
+          return newBuffer;
+        });
 
         // Atualiza UI com dados da luva
         const now = new Date().toLocaleTimeString("pt-BR");
@@ -220,12 +360,14 @@ export default function RehabilitationSession() {
 
     // Registra callback
     bluetoothService.onSensorUpdate(handleSensorUpdate);
+    console.log("Callback de sensor registrado com sucesso");
 
     // Cleanup: remove callback ao desmontar
     return () => {
+      console.log("Removendo callback de sensor");
       bluetoothService.offSensorUpdate(handleSensorUpdate);
     };
-  }, [session, isRunning, currentExercise, currentRepetition]);
+  }, []); // Array vazio - callback registrado apenas uma vez, usando refs para acessar valores atualizados
 
   /**
    * HOOK: Controlar Exercício em Execução
@@ -286,21 +428,70 @@ export default function RehabilitationSession() {
     return () => clearInterval(interval);
   }, [isRunning, progress, currentExercise]);
 
-  const handleRepetitionComplete = () => {
+  const handleRepetitionComplete = async () => {
     if (currentRepetition < currentExercise.repetitions) {
       setCurrentRepetition(prev => prev + 1);
       setProgress(0);
     } else {
-      handleNextExercise();
+      await handleNextExercise();
     }
   };
 
-  const handleNextExercise = () => {
+  const handleNextExercise = async () => {
+    // Atualizar exercício atual no backend antes de passar para o próximo
+    if (session && currentExercise && currentExercise.sessionExerciseId) {
+      try {
+        console.log(`Tentando atualizar exercício:`, {
+          sessionId: session.id,
+          exerciseId: currentExercise.sessionExerciseId,
+          exerciseName: currentExercise.name,
+          currentRepetition,
+        });
+
+        // Calcular média de força
+        const avgForcePct = exerciseForceData.length > 0
+          ? Math.round(exerciseForceData.reduce((a, b) => a + b, 0) / exerciseForceData.length)
+          : 0;
+
+        // Calcular taxa de sucesso (% das leituras que atingiram a força alvo)
+        const successReadings = exerciseForceData.filter(f => f >= currentExercise.force).length;
+        const successRatePct = exerciseForceData.length > 0
+          ? Math.round((successReadings / exerciseForceData.length) * 100)
+          : 0;
+
+        // Atualizar exercício no backend
+        await sessionsService.updateExercise(
+          session.id,
+          currentExercise.sessionExerciseId,
+          {
+            repetitionsDone: currentRepetition,
+            avgForcePct,
+            successRatePct,
+          }
+        );
+
+        console.log(`Exercício ${currentExerciseIndex + 1} atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`);
+      } catch (err) {
+        console.error("Erro ao atualizar exercício:", err);
+        console.error("Dados do exercício atual:", currentExercise);
+        console.error("Session ID:", session?.id);
+        // Não bloqueia a navegação se falhar
+      }
+    } else {
+      console.warn("Não foi possível atualizar exercício - dados ausentes:", {
+        hasSession: !!session,
+        hasCurrentExercise: !!currentExercise,
+        hasSessionExerciseId: !!currentExercise?.sessionExerciseId,
+      });
+    }
+
+    // Passar para o próximo exercício
     if (currentExerciseIndex < totalExercises - 1) {
       setCurrentExerciseIndex(prev => prev + 1);
       setCurrentRepetition(1);
       setProgress(0);
       setCurrentForce(0);
+      setExerciseForceData([]); // Limpar dados de força do exercício anterior
     }
   };
 
@@ -308,10 +499,14 @@ export default function RehabilitationSession() {
     // Iniciar sessão no backend na primeira vez
     if (!isRunning && session && session.status === "CREATED") {
       try {
-        await sessionsService.startSession(session.id);
-        setSession({ ...session, status: "RUNNING" });
+        console.log("Iniciando sessão no backend:", session.id);
+        const startedSession = await sessionsService.startSession(session.id);
+        console.log("Sessão iniciada com sucesso:", startedSession);
+        setSession(startedSession); // Usar a sessão retornada pelo backend com startedAt
       } catch (err) {
         console.error("Erro ao iniciar sessão:", err);
+        alert("Erro ao iniciar sessão. Por favor, tente novamente.");
+        return; // Não permitir continuar se falhar
       }
     }
 
@@ -326,8 +521,45 @@ export default function RehabilitationSession() {
 
     try {
       console.log(`Finalizando sessão... ${telemetryBuffer.length} leituras armazenadas localmente`);
+      console.log("Estado da sessão antes de finalizar:", {
+        id: session.id,
+        status: session.status,
+        startedAt: session.startedAt,
+        hasStartedAt: !!session.startedAt
+      });
 
-      // 1. Enviar todas as leituras armazenadas localmente em lote
+      // 1. Atualizar último exercício no backend
+      if (currentExercise && currentExercise.sessionExerciseId) {
+        try {
+          // Calcular média de força do último exercício
+          const avgForcePct = exerciseForceData.length > 0
+            ? Math.round(exerciseForceData.reduce((a, b) => a + b, 0) / exerciseForceData.length)
+            : 0;
+
+          // Calcular taxa de sucesso do último exercício
+          const successReadings = exerciseForceData.filter(f => f >= currentExercise.force).length;
+          const successRatePct = exerciseForceData.length > 0
+            ? Math.round((successReadings / exerciseForceData.length) * 100)
+            : 0;
+
+          // Atualizar último exercício
+          await sessionsService.updateExercise(
+            session.id,
+            currentExercise.sessionExerciseId,
+            {
+              repetitionsDone: currentRepetition,
+              avgForcePct,
+              successRatePct,
+            }
+          );
+
+          console.log(`Último exercício atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`);
+        } catch (err) {
+          console.error("Erro ao atualizar último exercício:", err);
+        }
+      }
+
+      // 2. Enviar todas as leituras armazenadas localmente em lote
       if (telemetryBuffer.length > 0) {
         console.log("Enviando telemetria em lote para o backend...");
 
@@ -348,13 +580,33 @@ export default function RehabilitationSession() {
         console.warn("Nenhuma leitura de telemetria foi coletada durante a sessão");
       }
 
-      // 2. Completar sessão no backend
-      await sessionsService.completeSession(session.id);
+      // 3. Completar sessão no backend
+      console.log("Chamando completeSession...");
+      const completedSession = await sessionsService.completeSession(session.id);
+      console.log("Sessão completada com sucesso:", {
+        id: completedSession.id,
+        status: completedSession.status,
+        totalDurationSec: completedSession.totalDurationSec,
+        successRatePct: completedSession.successRatePct,
+        startedAt: completedSession.startedAt,
+        endedAt: completedSession.endedAt
+      });
 
-      // 3. Limpar buffer local
+      // 4. Se a sessão está vinculada a um appointment, marcar como PRESENT
+      if (session.appointmentId) {
+        try {
+          await appointmentsService.registerAttendance(session.appointmentId, "PRESENT");
+          console.log("Agendamento marcado como PRESENT");
+        } catch (err) {
+          console.error("Erro ao atualizar status do agendamento:", err);
+          // Não bloqueia a finalização da sessão se falhar
+        }
+      }
+
+      // 5. Limpar buffer local
       setTelemetryBuffer([]);
 
-      // 4. Redirecionar para resumo da sessão
+      // 6. Redirecionar para resumo da sessão
       navigate(`/sessoes/${session.id}`);
     } catch (err) {
       console.error("Erro ao finalizar sessão:", err);

@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useEffect, useState } from "react";
 import { sessionsService } from "../services/sessionsService";
+import { patientsService } from "../services/patientsService";
 
 // Ícones SVG inline
 const PeopleIcon = () => (
@@ -53,44 +54,62 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [sessoesEstaSemana, setSessoesEstaSemana] = useState(0);
-
-  // Dados mockados para os cards de estatísticas (exceto sessões)
-  const stats = {
-    pacientesAtivos: 24,
-    taxaProgresso: "87%",
-  };
+  const [pacientesAtivos, setPacientesAtivos] = useState(0);
+  const [taxaProgresso, setTaxaProgresso] = useState("0%");
 
   useEffect(() => {
-    loadSessionsData();
+    loadDashboardData();
   }, []);
 
-  async function loadSessionsData() {
+  async function loadDashboardData() {
     try {
       setLoading(true);
-      
-      // Buscar todas as sessões
-      const response = await sessionsService.listSessions(1, 100);
-      
-      // Calcular início da semana (segunda-feira)
+
+      // 1. Buscar pacientes ativos
+      const patientsResponse = await patientsService.listPatients();
+      setPacientesAtivos(patientsResponse.length);
+
+      // 2. Buscar todas as sessões
+      const sessionsResponse = await sessionsService.listSessions(1, 1000);
+
+      // 3. Calcular início da semana (segunda-feira)
       const today = new Date();
       const dayOfWeek = today.getDay(); // 0 = domingo, 1 = segunda, etc
       const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Se domingo, volta 6 dias
       const startOfWeek = new Date(today);
       startOfWeek.setDate(today.getDate() - daysToMonday);
       startOfWeek.setHours(0, 0, 0, 0);
-      
-      // Filtrar sessões desta semana
-      const sessionsThisWeek = response.items.filter((session) => {
+
+      // 4. Filtrar sessões desta semana
+      const sessionsThisWeek = sessionsResponse.items.filter((session) => {
         if (!session.startedAt) return false;
         const sessionDate = new Date(session.startedAt);
         return sessionDate >= startOfWeek && sessionDate <= today;
       });
-      
+
       setSessoesEstaSemana(sessionsThisWeek.length);
+
+      // 5. Calcular taxa de progresso média (de todas as sessões completadas)
+      const completedSessions = sessionsResponse.items.filter(
+        (session) => session.status === "COMPLETED" && session.successRatePct != null
+      );
+
+      if (completedSessions.length > 0) {
+        const avgProgress = Math.round(
+          completedSessions.reduce((acc, session) => acc + (session.successRatePct || 0), 0) /
+          completedSessions.length
+        );
+        setTaxaProgresso(`${avgProgress}%`);
+      } else {
+        setTaxaProgresso("0%");
+      }
+
     } catch (error: any) {
-      console.error("Erro ao carregar sessões:", error);
-      // Em caso de erro, mantém o valor 0
+      console.error("Erro ao carregar dados do dashboard:", error);
+      // Em caso de erro, mantém os valores padrão
+      setPacientesAtivos(0);
       setSessoesEstaSemana(0);
+      setTaxaProgresso("0%");
     } finally {
       setLoading(false);
     }
@@ -208,7 +227,7 @@ export default function Dashboard() {
                 fontSize: "36px",
               }}
             >
-              {stats.pacientesAtivos}
+              {loading ? <CircularProgress size={36} /> : pacientesAtivos}
             </Typography>
           </Paper>
         </Box>
@@ -298,7 +317,7 @@ export default function Dashboard() {
                 fontSize: "36px",
               }}
             >
-              {stats.taxaProgresso}
+              {loading ? <CircularProgress size={36} /> : taxaProgresso}
             </Typography>
           </Paper>
         </Box>

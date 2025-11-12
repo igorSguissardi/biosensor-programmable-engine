@@ -1152,28 +1152,26 @@ export default function Agenda() {
                             }}
                           >
                             <div>
-                              <Typography
-                                sx={{
-                                  fontFamily: "Montserrat, sans-serif",
-                                  fontSize:
-                                    appointment.durationMin <= 30
-                                      ? "11px"
-                                      : "13px",
-                                  fontWeight: 600,
-                                  color: "#FFF",
-                                  marginBottom:
-                                    appointment.durationMin <= 30
-                                      ? "1px"
-                                      : "4px",
-                                  lineHeight:
-                                    appointment.durationMin <= 30 ? 1.1 : 1.2,
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                {appointment.patientName}
-                              </Typography>
+                              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                                <Typography
+                                  sx={{
+                                    fontFamily: "Montserrat, sans-serif",
+                                    fontSize:
+                                      appointment.durationMin <= 30
+                                        ? "11px"
+                                        : "13px",
+                                    fontWeight: 600,
+                                    color: "#FFF",
+                                    lineHeight:
+                                      appointment.durationMin <= 30 ? 1.1 : 1.2,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  {appointment.patientName}
+                                </Typography>
+                              </Box>
                               <Typography
                                 sx={{
                                   fontFamily: "Roboto, sans-serif",

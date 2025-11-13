@@ -17,24 +17,29 @@ async function getErrorMessage(response: Response, defaultMessage: string): Prom
 
 export interface CreateSessionData {
   patientId: string;
-  planId?: string;
-  appointmentId?: string;
+  planId: string;
+  appointmentId: string;
 }
 
 export interface SessionExercise {
   id: string;
   sessionId: string;
-  exerciseDefId: string;
+  theraphyPlanItemId: string;
   order: number;
   targetForcePct: number;
   durationSec: number;
   repetitionsPlanned: number;
   repetitionsDone: number;
   successRatePct?: number;
-  exerciseDef?: {
+  avgForcePct?: number;
+  therapyPlanItem?: {
     id: string;
-    name: string;
-    grip?: string;
+    exerciseDefId?: string;
+    exerciseDef?: {
+      id: string;
+      name: string;
+      grip?: string;
+    };
   };
 }
 

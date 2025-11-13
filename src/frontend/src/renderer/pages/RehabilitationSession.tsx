@@ -60,6 +60,7 @@ export default function RehabilitationSession() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [patientName, setPatientName] = useState<string>("");
+  const [appointmentDate, setAppointmentDate] = useState<string>("");
 
   // Estados para armazenamento local de telemetria
   const [telemetryBuffer, setTelemetryBuffer] = useState<Array<{
@@ -129,20 +130,26 @@ export default function RehabilitationSession() {
         const patient = await patientsService.getPatientById(id);
         setPatientName(patient.fullName);
 
-        // 2. Buscar plano ativo do paciente
-        const plansData = await plansService.listPlans(1, 10, id, true);
-
-        if (plansData.items.length === 0 || !plansData.items[0].items || plansData.items[0].items.length === 0) {
+        // 2. Buscar plano ativo atual do paciente
+        let plan;
+        try {
+          plan = await plansService.getCurrentActivePlan(id);
+        } catch (error) {
           setError("Este paciente não possui um plano de exercícios ativo. Por favor, crie um plano antes de iniciar a sessão.");
           setLoading(false);
           return;
         }
 
-        const plan = plansData.items[0];
+        if (!plan.items || plan.items.length === 0) {
+          setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão.");
+          setLoading(false);
+          return;
+        }
 
-        // 3. Buscar appointment de hoje para este paciente
+        // 3. Buscar próximo appointment disponível para este paciente (OBRIGATÓRIO)
         let appointmentId: string | undefined;
         let existingSession: any = null;
+        let selectedAppointment: any = null;
 
         try {
           const today = new Date();
@@ -152,35 +159,83 @@ export default function RehabilitationSession() {
 
           const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
 
-          // Buscar APENAS appointment de HOJE
-          const todayAppointment = appointments.find(apt => {
-            const aptDate = new Date(apt.date);
-            aptDate.setHours(0, 0, 0, 0); // Normalizar para comparação
-            const aptDateStr = aptDate.toISOString().split("T")[0];
+          // Buscar o próximo appointment disponível (hoje ou futuro)
+          // que NÃO tenha sessão completada/cancelada
+          const availableAppointments = appointments.filter(apt => {
+            if (apt.patientId !== id) return false;
 
-            console.log(`Comparando: appointment ${aptDateStr} com hoje ${todayStr}, paciente: ${apt.patientId} === ${id}`);
-            return aptDateStr === todayStr && apt.patientId === id;
+            const aptDate = new Date(apt.date);
+            aptDate.setHours(0, 0, 0, 0);
+
+            // Só considera agendamentos de hoje em diante
+            if (aptDate < today) return false;
+
+            // Se não tem sessão, está disponível
+            if (!apt.session) return true;
+
+            // Se tem sessão CREATED ou RUNNING, está disponível
+            const status = apt.session.status;
+            return status === 'CREATED' || status === 'RUNNING';
           });
 
-          if (todayAppointment) {
-            appointmentId = todayAppointment.id;
-            console.log("Agendamento de HOJE encontrado:", appointmentId);
-            console.log("Appointment completo:", JSON.stringify(todayAppointment, null, 2));
-            console.log("todayAppointment.session =", todayAppointment.session);
+          // Ordena por data (mais próximo primeiro)
+          availableAppointments.sort((a, b) =>
+            new Date(a.date).getTime() - new Date(b.date).getTime()
+          );
 
-            // Verificar se já existe uma sessão para este appointment
-            if (todayAppointment.session) {
-              console.log("✓ Sessão existente encontrada para este agendamento:", todayAppointment.session.id);
-              existingSession = todayAppointment.session;
-            } else {
-              console.log("⚠ Nenhuma sessão existente para este agendamento");
+          console.log("Agendamentos disponíveis encontrados:", availableAppointments.length);
+          console.log("Todos os agendamentos:", appointments.map(a => ({
+            id: a.id,
+            date: a.date,
+            patientId: a.patientId,
+            sessionStatus: a.session?.status || 'sem sessão'
+          })));
+
+          selectedAppointment = availableAppointments[0];
+
+          if (!selectedAppointment) {
+            setError("Não há agendamento disponível. Todos os agendamentos existentes já possuem sessões concluídas. Por favor, crie um novo agendamento para iniciar uma sessão.");
+            setLoading(false);
+            return;
+          }
+
+          appointmentId = selectedAppointment.id;
+          const aptDate = new Date(selectedAppointment.date);
+          const aptDateStr = aptDate.toLocaleDateString('pt-BR');
+          setAppointmentDate(aptDateStr);
+          console.log("Agendamento selecionado:", appointmentId, "data:", aptDateStr);
+          console.log("Appointment completo:", JSON.stringify(selectedAppointment, null, 2));
+          console.log("selectedAppointment.session =", selectedAppointment.session);
+
+          // Verificar se já existe uma sessão para este appointment
+          if (selectedAppointment.session) {
+            const sessionStatus = selectedAppointment.session.status;
+
+            // Esta validação não deveria acontecer aqui porque já filtramos acima
+            // mas deixamos como segurança extra
+            if (sessionStatus === 'COMPLETED') {
+              setError("Este agendamento já possui uma sessão concluída. Por favor, crie um novo agendamento para iniciar outra sessão.");
+              setLoading(false);
+              return;
             }
+
+            if (sessionStatus === 'CANCELLED') {
+              setError("Este agendamento possui uma sessão cancelada. Por favor, crie um novo agendamento para iniciar outra sessão.");
+              setLoading(false);
+              return;
+            }
+
+            // Se CREATED ou RUNNING, pode reutilizar
+            console.log("✓ Sessão existente encontrada para este agendamento:", selectedAppointment.session.id);
+            existingSession = selectedAppointment.session;
           } else {
-            console.log("Nenhum agendamento encontrado para HOJE");
+            console.log("⚠ Nenhuma sessão existente para este agendamento - criando nova");
           }
         } catch (err) {
           console.error("Erro ao buscar appointment:", err);
-          // Continua sem appointmentId se não encontrar
+          setError("Erro ao buscar agendamento. Por favor, tente novamente.");
+          setLoading(false);
+          return;
         }
 
         // 4. Usar sessão existente ou criar nova
@@ -190,13 +245,19 @@ export default function RehabilitationSession() {
           newSession = await sessionsService.getSessionById(existingSession.id);
           console.log("Reutilizando sessão existente:", newSession.id);
         } else {
-          // Criar nova sessão
+          // Criar nova sessão (appointmentId é obrigatório)
+          if (!appointmentId) {
+            setError("Erro: agendamento não encontrado. Por favor, recarregue a página.");
+            setLoading(false);
+            return;
+          }
+
           newSession = await sessionsService.createSession({
             patientId: id,
             planId: plan.id,
-            appointmentId,
+            appointmentId: appointmentId,
           });
-          console.log("Nova sessão criada:", newSession.id);
+          console.log("Nova sessão criada:", newSession.id, "vinculada ao agendamento:", appointmentId);
         }
 
         setSession(newSession);
@@ -208,15 +269,19 @@ export default function RehabilitationSession() {
           // Sessão já tem exercícios - usar existentes
           console.log("Carregando exercícios existentes da sessão");
           for (const exercise of newSession.exercises) {
+            // ExerciseDef está aninhado dentro de therapyPlanItem
+            const exerciseDef = exercise.therapyPlanItem?.exerciseDef;
+            const exerciseDefId = exercise.therapyPlanItem?.exerciseDefId || "";
+
             loadedExercises.push({
-              id: exercise.exerciseDefId, // ID do ExerciseDef para referência
+              id: exerciseDefId, // ID do ExerciseDef para referência
               sessionExerciseId: exercise.id, // ID CORRETO do SessionExercise
-              name: exercise.exerciseDef?.name || "Exercício",
-              icon: getExerciseIcon(exercise.exerciseDef?.name || ""),
+              name: exerciseDef?.name || "Exercício",
+              icon: getExerciseIcon(exerciseDef?.name || ""),
               force: exercise.targetForcePct,
               duration: exercise.durationSec,
               repetitions: exercise.repetitionsPlanned,
-              exerciseDefId: exercise.exerciseDefId,
+              exerciseDefId: exerciseDefId,
             });
           }
           console.log("Exercícios carregados:", loadedExercises.map(ex => ({
@@ -338,23 +403,49 @@ export default function RehabilitationSession() {
           if (newBuffer.length % 10 === 0) {
             console.log(`✓ Telemetria adicionada ao buffer: ${newBuffer.length} leituras (avg força: ${averageForce.toFixed(1)}%)`);
           }
+
+          // Envia telemetria para o backend a cada 50 leituras para evitar perda de dados
+          if (newBuffer.length >= 50) {
+            const sessionId = sessionRef.current?.id;
+            if (sessionId) {
+              console.log(`📤 Enviando ${newBuffer.length} leituras de telemetria para o backend...`);
+              sessionsService.sendTelemetry(sessionId, {
+                readings: newBuffer
+              }).then(() => {
+                console.log('✓ Telemetria enviada com sucesso');
+                // Limpa o buffer após envio bem-sucedido
+                setTelemetryBuffer([]);
+              }).catch(err => {
+                console.error('❌ Erro ao enviar telemetria:', err);
+                // Mantém o buffer em caso de erro para tentar novamente depois
+              });
+            }
+          }
+
           return newBuffer;
         });
 
-        // Atualiza UI com dados da luva
+        // Atualiza UI com dados da luva - mostra os 5 dedos
         const now = new Date().toLocaleTimeString("pt-BR");
-        const status = averageForce >= (currentExercise?.force * 0.9 || 0) ? "✓ OK" : "↑ Aumentar";
+        const targetForce = currentExerciseRef.current?.force || 0;
 
-        setSensorData(prev => [
-          ...prev.slice(-4),
-          {
+        const fingerData = [
+          { name: "Polegar", value: data.polegar },
+          { name: "Indicador", value: data.indicador },
+          { name: "Médio", value: data.medio },
+          { name: "Anular", value: data.anular },
+          { name: "Mindinho", value: data.mindinho },
+        ];
+
+        setSensorData(
+          fingerData.map(finger => ({
             time: now,
-            value: averageForce,
-            status,
-            hand: "Luva Conectada",
-            finger: "Força Média"
-          }
-        ]);
+            value: finger.value,
+            status: finger.value >= (targetForce * 0.9) ? "✓ OK" : "↑ Aumentar",
+            hand: "Luva",
+            finger: finger.name
+          }))
+        );
       }
     };
 
@@ -388,28 +479,56 @@ export default function RehabilitationSession() {
 
         // Se não há conexão Bluetooth, simula dados (modo fallback)
         if (!isBluetoothConnected) {
-          const simulatedForce = Math.random() * currentExercise.force * 1.2;
+          // Simula valores para cada dedo
+          const simulatedFingers = {
+            polegar: Math.random() * currentExercise.force * 1.2,
+            indicador: Math.random() * currentExercise.force * 1.2,
+            medio: Math.random() * currentExercise.force * 1.2,
+            anular: Math.random() * currentExercise.force * 1.2,
+            mindinho: Math.random() * currentExercise.force * 1.2,
+          };
+
+          const simulatedForce = (
+            simulatedFingers.polegar +
+            simulatedFingers.indicador +
+            simulatedFingers.medio +
+            simulatedFingers.anular +
+            simulatedFingers.mindinho
+          ) / 5;
+
           setCurrentForce(simulatedForce);
 
           const now = new Date().toLocaleTimeString("pt-BR");
-          const status = simulatedForce >= currentExercise.force * 0.9 ? "✓ OK" : "↑ Aumentar";
+          const targetForce = currentExercise.force;
 
-          setSensorData(prev => [
-            ...prev.slice(-4),
-            {
+          const fingerData = [
+            { name: "Polegar", value: simulatedFingers.polegar },
+            { name: "Indicador", value: simulatedFingers.indicador },
+            { name: "Médio", value: simulatedFingers.medio },
+            { name: "Anular", value: simulatedFingers.anular },
+            { name: "Mindinho", value: simulatedFingers.mindinho },
+          ];
+
+          setSensorData(
+            fingerData.map(finger => ({
               time: now,
-              value: simulatedForce,
-              status,
-              hand: "Modo Simulado",
-              finger: "Sem Luva"
-            }
-          ]);
+              value: finger.value,
+              status: finger.value >= (targetForce * 0.9) ? "✓ OK" : "↑ Aumentar",
+              hand: "Simulado",
+              finger: finger.name
+            }))
+          );
 
           // Armazena telemetria simulada localmente
           const telemetryEntry = {
             timestamp: new Date().toISOString(),
             payload: {
-              force: simulatedForce,
+              polegar: simulatedFingers.polegar,
+              indicador: simulatedFingers.indicador,
+              medio: simulatedFingers.medio,
+              anular: simulatedFingers.anular,
+              mindinho: simulatedFingers.mindinho,
+              averageForce: simulatedForce,
               targetForce: currentExercise.force,
               exerciseId: currentExercise.id,
               exerciseDefId: currentExercise.exerciseDefId,
@@ -420,7 +539,24 @@ export default function RehabilitationSession() {
             } as Record<string, unknown>
           };
 
-          setTelemetryBuffer(prev => [...prev, telemetryEntry]);
+          setTelemetryBuffer(prev => {
+            const newBuffer = [...prev, telemetryEntry];
+
+            // Envia telemetria simulada a cada 50 leituras
+            if (newBuffer.length >= 50 && session?.id) {
+              console.log(`📤 Enviando ${newBuffer.length} leituras simuladas para o backend...`);
+              sessionsService.sendTelemetry(session.id, {
+                readings: newBuffer
+              }).then(() => {
+                console.log('✓ Telemetria simulada enviada com sucesso');
+                setTelemetryBuffer([]);
+              }).catch(err => {
+                console.error('❌ Erro ao enviar telemetria simulada:', err);
+              });
+            }
+
+            return newBuffer;
+          });
         }
         // Nota: Dados reais da luva são capturados no useEffect do bluetooth
       }, 1000);
@@ -639,6 +775,9 @@ export default function RehabilitationSession() {
   }
 
   if (error || !currentExercise) {
+    const isAppointmentError = error?.includes("agendamento");
+    const isCompletedSessionError = error?.includes("concluída") || error?.includes("cancelada");
+
     return (
       <Box
         sx={{
@@ -650,7 +789,7 @@ export default function RehabilitationSession() {
           p: 3,
         }}
       >
-        <Card sx={{ maxWidth: "500px", p: 4, textAlign: "center" }}>
+        <Card sx={{ maxWidth: "600px", p: 4, textAlign: "center" }}>
           <Typography
             variant="h5"
             sx={{
@@ -660,27 +799,48 @@ export default function RehabilitationSession() {
               mb: 2,
             }}
           >
-            Erro ao Carregar Sessão
+            {isAppointmentError || isCompletedSessionError ? "⚠️ Atenção" : "Erro ao Carregar Sessão"}
           </Typography>
           <Typography
             sx={{
               color: "#666",
               fontFamily: "Roboto, sans-serif",
               mb: 3,
+              fontSize: "16px",
             }}
           >
             {error || "Não foi possível carregar os exercícios"}
           </Typography>
-          <Button
-            variant="contained"
-            onClick={() => navigate(`/pacientes/${id}`)}
-            sx={{
-              backgroundColor: "#1A535C",
-              "&:hover": { backgroundColor: "#0D2D33" },
-            }}
-          >
-            Voltar para Detalhes do Paciente
-          </Button>
+
+          <Box sx={{ display: "flex", gap: 2, justifyContent: "center" }}>
+            <Button
+              variant="contained"
+              onClick={() => navigate(`/pacientes/${id}`)}
+              sx={{
+                backgroundColor: "#1A535C",
+                "&:hover": { backgroundColor: "#0D2D33" },
+              }}
+            >
+              Voltar para Detalhes
+            </Button>
+
+            {(isAppointmentError || isCompletedSessionError) && (
+              <Button
+                variant="outlined"
+                onClick={() => navigate(`/agenda`)}
+                sx={{
+                  borderColor: "#1A535C",
+                  color: "#1A535C",
+                  "&:hover": {
+                    borderColor: "#0D2D33",
+                    backgroundColor: "rgba(26, 83, 92, 0.08)",
+                  },
+                }}
+              >
+                Ir para Agenda
+              </Button>
+            )}
+          </Box>
         </Card>
       </Box>
     );
@@ -722,6 +882,7 @@ export default function RehabilitationSession() {
               }}
             >
               Exercício {currentExerciseIndex + 1}/{totalExercises} • Repetição {currentRepetition}/{totalRepetitions}
+              {appointmentDate && ` • Agendamento: ${appointmentDate}`}
             </Typography>
           </Box>
 
@@ -1177,13 +1338,13 @@ export default function RehabilitationSession() {
                     <Box
                       key={idx}
                       sx={{
-                        p: 2.5,
+                        p: 1.5,
                         backgroundColor: "#FAFAFA",
                         border: "1px solid #E8E8E8",
-                        borderRadius: "10px",
+                        borderRadius: "8px",
                         animation: "fadeIn 0.3s ease-in",
                         "@keyframes fadeIn": {
-                          from: { opacity: 0, transform: "translateY(-10px)" },
+                          from: { opacity: 0, transform: "translateY(-5px)" },
                           to: { opacity: 1, transform: "translateY(0)" },
                         },
                       }}
@@ -1193,31 +1354,31 @@ export default function RehabilitationSession() {
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
-                          mb: 1.5,
                         }}
                       >
-                        <Box>
-                          <Typography
-                            sx={{
-                              fontFamily: "Roboto, sans-serif",
-                              fontSize: "12px",
-                              fontWeight: 600,
-                              color: "#1A1A1A",
-                            }}
-                          >
-                            {data.hand}
-                          </Typography>
+                        <Box sx={{ flex: 1 }}>
                           <Typography
                             sx={{
                               fontFamily: "Roboto, sans-serif",
                               fontSize: "11px",
-                              color: "#666",
-                              mt: 0.25,
+                              fontWeight: 600,
+                              color: "#1A1A1A",
                             }}
                           >
                             {data.finger}
                           </Typography>
                         </Box>
+                        <Typography
+                          sx={{
+                            fontFamily: "Inter, sans-serif",
+                            fontSize: "16px",
+                            fontWeight: 600,
+                            color: "#1A535C",
+                            mx: 1,
+                          }}
+                        >
+                          {Math.round(data.value)}%
+                        </Typography>
                         <Chip
                           label={data.status}
                           size="small"
@@ -1226,37 +1387,10 @@ export default function RehabilitationSession() {
                             color: data.status.includes("OK") ? "#1A535C" : "#C23400",
                             fontFamily: "Roboto, sans-serif",
                             fontWeight: 600,
-                            fontSize: "11px",
-                            height: "24px",
+                            fontSize: "10px",
+                            height: "20px",
                           }}
                         />
-                      </Box>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                        }}
-                      >
-                        <Typography
-                          sx={{
-                            fontFamily: "Inter, sans-serif",
-                            fontSize: "20px",
-                            fontWeight: 600,
-                            color: "#1A1A1A",
-                          }}
-                        >
-                          {Math.round(data.value)}%
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontFamily: "Roboto, sans-serif",
-                            fontSize: "11px",
-                            color: "#999",
-                          }}
-                        >
-                          {data.time}
-                        </Typography>
                       </Box>
                     </Box>
                   ))

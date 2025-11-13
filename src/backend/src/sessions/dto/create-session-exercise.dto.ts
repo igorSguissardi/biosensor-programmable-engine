@@ -4,7 +4,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class CreateSessionExerciseDto {
   @ApiProperty({ description: 'ID of the exercise definition' })
   @IsString()
-  theraphyPlanItemId: string;
+  exerciseDefId: string;
 
   @ApiProperty({
     description: 'Order of the exercise in the session',

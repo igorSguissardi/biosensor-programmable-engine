@@ -1,0 +1,5 @@
+INICIA_SESSAO "Paciente Exemplo" {
+
+    mostrar "Ola, Mundo da TOYA!
+
+} FINALIZA_SESSAO

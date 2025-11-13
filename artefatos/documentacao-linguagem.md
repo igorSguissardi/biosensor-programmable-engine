@@ -438,7 +438,7 @@ INICIA_SESSAO "Marina" {
         mostrar media
 
         // Faixa alvo: entre 2500 e 3500
-        se (media >= 2500 && media <= 3500) {
+        se (media >= 2500 E media <= 3500) {
             mostrar "Resultado: SUCESSO"
         } senao {
             mostrar "Resultado: FORA DA FAIXA"

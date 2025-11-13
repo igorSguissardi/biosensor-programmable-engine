@@ -1,39 +1,150 @@
-# Analisador Léxico da Linguagem TOYA
+# **Analisador Léxico da Linguagem TOYA — Documentação Atualizada**
 
-Este documento descreve o artefato de análise léxica entregue para a linguagem TOYA. Ele complementa a especificação formal registrada em `documentacao-linguagem.md`, detalhando arquitetura, funcionalidades, testes automatizados e evidências de execução.
+Este documento descreve o artefato de análise léxica implementado para a linguagem **TOYA**, conforme definido na especificação oficial em `documentacao-linguagem.md`. O analisador é responsável por transformar o código-fonte `.to` em uma lista de tokens válidos, emitindo erros léxicos quando encontra símbolos inválidos ou estruturas malformadas.
 
-**Vídeo do Compilador:** [Link do Vídeo](https://drive.google.com/file/u/1/d/1PCwqavGhNv1oBoc2dCaH_sIB5_lXJrcX/view?usp=sharing)
+**Vídeo do Compilador:**
+[Link do Vídeo](https://drive.google.com/file/u/1/d/1PCwqavGhNv1oBoc2dCaH_sIB5_lXJrcX/view?usp=sharing)
+
+---
 
 ## 1. Visão Geral
 
-O analisador léxico é implementado em Python no módulo `src/compilador/analisador-lexico/AnalisadorLexico.py`. Ele recebe um código-fonte `.to`, remove comentários, reconhece tokens válidos definidos na Tabela de Tokens da linguagem e sinaliza erros léxicos com mensagens informativas.
+O analisador léxico TOYA está localizado em:
+
+```
+src/compilador/analisador-lexico/AnalisadorLexico.py
+```
 
 Componentes principais:
 
-- `AnalisadorLexico`: responsável por tokenizar o código.
-- `Token`: classe de apoio que representa cada token com tipo, lexema e linha.
-- `LexicalException`: exceção especializada que registra arquivo, linha, coluna e caractere inválido.
-- `test_all_cases.py`: script de regressão que varre todos os programas localizados em `/testes`, produz a listagem de tokens gerada e preenche os arquivos de log.
-- `src/compilador/api/main.py`: expõe o analisador por uma API REST FastAPI.
+| Arquivo                                     | Função                                                |
+| ------------------------------------------- | ----------------------------------------------------- |
+| **AnalisadorLexico.py**                     | Tokenização do código `.to`                           |
+| **Token (ClassesAuxiliares.py)**            | Representa cada token com tipo, valor e linha         |
+| **LexicalException (ClassesAuxiliares.py)** | Exceções com linha, coluna, arquivo e caractere       |
+| **test_all_cases.py**                       | Executa todos os `.to` da pasta `/testes` e gera logs |
+| **api/main.py**                             | Disponibiliza o analisador via FastAPI                |
 
-## 2. Funcionamento Interno
+O analisador foi construído para seguir **exatamente** a Tabela de Tokens definida na documentação da Linguagem TOYA.
 
-1. **Pré-processamento:** `removeComentarios` percorre o código e substitui comentários de linha (`// ...`) por quebras de linha e remove blocos (`/* ... */`), mantendo contagem correta de linhas e colunas.
-2. **Percurso único:** `getTokens` lê o código caractere a caractere, rastreia a posição (linha/coluna) e produz uma lista de objetos `Token`.
-3. **Categorias tratadas:**
-   - Strings com aspas simples ou duplas + suporte a F-strings (`f"..."`).
-   - Números inteiros e floats, com validação contra múltiplos pontos ou encerramento incorreto.
-   - Identificadores e palavras-chave conforme tabela.
-   - Operadores de 1 e 2 caracteres, inclusive `..` (intervalo) e `:=`.
-   - Delimitadores e pontuação.
-   - Espaços e quebras de linha são ignorados na lista final (apenas usados para posicionamento).
-4. **Erros léxicos:** quando encontra símbolo inválido ou string/número malformado, lança `LexicalException` com mensagem detalhada como `Símbolo '@' inválido - linha 3 coluna 5`.
+---
 
-O retorno padrão é uma lista de `Token`, e o utilitário `tokens_para_texto` (em `ClassesAuxiliares.py`) transforma essa lista em texto no formato `(TIPO LEXEMA LINHA)` para API e logs.
+## 2. Funcionamento Interno do Analisador
 
-## 3. Uso e Execução
+O funcionamento se dá em **4 etapas principais**:
 
-### 3.1 Script Local
+### **2.1 Remoção de Comentários**
+
+A função `removeComentarios()` trata:
+
+* `// comentário de linha` → substituído por `\n`
+* `/* comentário de bloco */` → removido, preservando quebras de linha internas
+
+Isso garante que a contagem de linhas usada nos erros continua correta.
+
+### **2.2 Percurso Caractere a Caractere**
+
+O método `getTokens()` percorre o código inteiro com:
+
+* posição global do caractere
+* número da linha
+* coluna atual
+* início da linha para calcular coluna real
+
+Cada categoria de token é reconhecida em blocos distintos.
+
+
+### **2.3 Reconhecimento de Tokens**
+
+### **Strings**
+
+Aceita:
+
+* `"texto"`
+* `'texto'`
+
+> Não há suporte a F-string (as removemos do léxico real).
+
+---
+
+### **Números**
+
+Suporta:
+
+* inteiros (`T_INT_LITERAL`)
+* floats (`T_FLOAT_LITERAL`)
+
+Erros tratados:
+
+* múltiplos pontos decimais: `123.45.67`
+* float que termina em ponto: `123.`
+
+### **Identificadores e Palavras-chave**
+
+Reconhecimento automático de:
+
+* `INICIA_SESSAO`
+* `FINALIZA_SESSAO`
+* controle de fluxo (`se`, `senao`, `repita`, `retorna`)
+* tipos (`numero`, `texto`, `logico`)
+* funções nativas (`mostrar`, `conectar_luva`, `criar_exercicio`, etc.)
+* operadores lógicos (`E`, `OU`)
+
+> Se não for palavra reservada → vira `T_IDENTIFICADOR`.
+
+### **Operadores Suportados**
+
+De acordo com a Tabela da TOYA:
+
+**Aritméticos:**
+`+`, `-`, `*`, `/`, `//`, `%`
+
+**Relacionais:**
+`==`, `!=`, `>`, `<`
+
+**Lógicos:**
+`E` e `OU` (não aceita `&&` ou `||`)
+
+**Atribuição:**
+`=`
+
+**Delimitadores:**
+`(`, `)`, `{`, `}`, **`,` (recém adicionado)**
+
+
+### **Token Final**
+
+O último token é sempre:
+
+```
+(T_EOF EOF <linha_final>)
+```
+
+### **2.4 Gestão de Erros Léxicos**
+
+Quando encontra um símbolo inválido (ex.: `@`, `&&`, `ß`, `&`, `` ` ``), ou strings/números malformados, lança:
+
+```
+LexicalException(
+    message="Descrição do erro",
+    linha=<num>,
+    coluna=<num>,
+    arquivo=<nome>,
+    caractere=<caractere>
+)
+```
+
+A mensagem é extremamente informativa:
+
+```
+Arquivo '06_caractere_invalido_errado.to' - linha 7 - coluna 19 - caractere '@': Caractere '@' não é válido na linguagem
+```
+
+---
+
+## 3. Execução
+
+### **3.1 Execução Local (CLI)**
 
 ```bash
 cd src/compilador/analisador-lexico
@@ -41,43 +152,62 @@ python3 test_all_cases.py
 ```
 
 O script:
-- Procura automaticamente por arquivos `.to` no diretório raiz `/testes`;
-- Gera para cada arquivo um `.log` correspondente dentro de `testes/logs`;
-- Imprime no terminal o mesmo conteúdo salvo em log;
-- Retorna mensagens específicas quando encontra erros léxicos.
 
-### 3.2 API REST
+* procura **todos os .to** em `/testes`
+* roda o analisador em cada arquivo
+* gera logs em `/testes/logs/*.log`
+* imprime a saída no terminal
+
+### **3.2 Execução via API FastAPI**
 
 ```bash
 cd src/compilador/api
 uvicorn main:app --reload
 ```
 
-Endpoint `POST /analyze`:
-- aceita upload de arquivo `.to`;
-- retorna a listagem de tokens como texto estruturado;
-- responde com HTTP 400 em caso de `LexicalException` e detalha a posição do erro.
+**POST /analyze**
 
-## 4. Testes e Exemplos
+* recebe `.to`
+* gera a lista de tokens
+* retorna erro estruturado em caso de `LexicalException`
 
-O diretório `/testes` contém seis programas estruturados escritos em TOYA. Cada cenário válido possui uma variação com erro léxico proposital. Os logs produzidos ficam em `testes/logs/*.log`.
+---
 
-| Arquivo válido | Arquivo com erro | Descrição |
-| :--- | :--- | :--- |
-| `testes/programa01_controle_valido.to` | `testes/programa01_controle_erro.to` | Monitoramento de temperatura com `if/else` e loop `for`. A versão inválida usa símbolo `@` em identificador. |
-| `testes/programa02_rotina_valido.to` | `testes/programa02_rotina_erro.to` | Configuração de rotina diária com `function`, `return` e listas. A variação possui literal string não fechada. |
-| `testes/programa03_relatorio_valido.to` | `testes/programa03_relatorio_erro.to` | Geração de relatório com `try/catch` e acumulação. O erro altera um número float para conter dois pontos decimais. |
+## 4. Casos de Teste Oficiais
 
-Cada log possui:
-- Cabeçalho com nome do arquivo;
-- Listagem de tokens um por linha no formato `(TIPO LEXEMA LINHA)` para casos válidos;
-- Mensagem `ERRO LÉXICO` com detalhes quando aplicável.
+A pasta `/testes` contém **6 programas TOYA** (3 válidos + 3 inválidos).
+Logs gerados automaticamente ficam em `/testes/logs`.
+
+| Arquivo Válido                 | Arquivo com Erro                    | Observação                                                      |
+| ------------------------------ | ----------------------------------- | --------------------------------------------------------------- |
+| `01_sessao_simples_correto.to` | —                                   | Sessão mínima com `mostrar`                                     |
+| `02_exercicio_ex1_correto.to`  | —                                   | Exercício configurado com vírgulas (importante para testar `,`) |
+| `03_modo_livre_correto.to`     | —                                   | Exercício manual usando `E` lógico                              |
+| —                              | `04_string_nao_fechada_errado.to`   | Deve gerar erro de “String não fechada”                         |
+| —                              | `05_numero_mal_formatado_errado.to` | Float com múltiplos pontos                                      |
+| —                              | `06_caractere_invalido_errado.to`   | Caractere proibido `@`                                          |
+
+Esses 6 casos cobrem:
+
+* sesssões simples
+* criação e execução de exercícios
+* leitura de força
+* operadores lógicos
+* vírgulas (importante para funções variádicas)
+* strings malformadas
+* números inválidos
+* caracteres proibidos
+
+---
 
 ## 5. Evidências e Próximos Passos
 
-- **Documentação formal:** `documentacao-linguagem.md`.
-- **Fontes do analisador:** `src/compilador/analisador-lexico/*.py`.
-- **Testes e evidências:** códigos em `/testes` e logs em `/testes/logs`.
-- **Vídeo demonstrativo:** deverá ser gravado (3 a 7 minutos) demonstrando a execução dos três casos válidos e inválidos. Recomenda-se registrar o arquivo final em `artefatos/video-analisador.mp4` (a ser incluído pelo grupo).
+* **Código fonte:** `src/compilador/analisador-lexico/AnalisadorLexico.py`
 
-Este artefato garante alinhamento entre especificação, implementação e exemplos, servindo de base para as próximas etapas do compilador.
+* **Documentação da linguagem:** `documentacao-linguagem.md`
+
+* **Testes e logs oficiais:** `testes/` e `testes/logs/`
+
+* **Vídeo de demonstração:** Vídeo gravado mostrando execução dos 3 válidos e 3 inválidos.
+
+* **Próxima Etapa:** Implementar o Analisador Sintático (parser) com base nos tokens gerados.

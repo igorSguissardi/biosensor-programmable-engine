@@ -142,11 +142,7 @@ export class SessionsService {
         appointment: { select: { id: true, date: true, type: true } },
         exercises: {
           include: {
-            therapyPlanItem: {
-              include: {
-                exerciseDef: true, // Incluir ExerciseDef para o frontend usar
-              },
-            },
+            therapyPlanItem: true,
           },
         },
         observations: true,
@@ -267,19 +263,6 @@ export class SessionsService {
     // Buscar o TherapyPlanItem correspondente ao exerciseDefId no plano da sessão
     if (!session.planId) {
       throw new BadRequestException('Session must have a plan to add exercises');
-    }
-
-    const therapyPlanItem = await this.prisma.therapyPlanItem.findFirst({
-      where: {
-        planId: session.planId,
-        exerciseDefId: dto.exerciseDefId,
-      },
-    });
-
-    if (!therapyPlanItem) {
-      throw new NotFoundException(
-        `Exercise ${dto.exerciseDefId} not found in therapy plan ${session.planId}`,
-      );
     }
 
     return this.prisma.sessionExercise.create({

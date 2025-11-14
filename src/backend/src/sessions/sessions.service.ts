@@ -268,7 +268,7 @@ export class SessionsService {
     return this.prisma.sessionExercise.create({
       data: {
         sessionId,
-        theraphyPlanItemId: therapyPlanItem.id,
+        theraphyPlanItemId: dto.theraphyPlanItemId,
         order: dto.order,
         targetForcePct: dto.targetForcePct,
         durationSec: dto.durationSec,

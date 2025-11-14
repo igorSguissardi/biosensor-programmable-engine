@@ -96,7 +96,7 @@ export interface CreateObservationData {
 }
 
 export interface CreateSessionExerciseData {
-  exerciseDefId: string;
+  theraphyPlanItemId: string;
   order: number;
   targetForcePct: number;
   durationSec: number;
@@ -233,6 +233,36 @@ class SessionsService {
   }
 
   /**
+   * Atualizar sessão
+   */
+  async updateSession(id: string, data: { planId?: string; status?: string }): Promise<Session> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error('Token de acesso não encontrado');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/sessions/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.updateSession(id, data);
+      }
+      const errorMessage = await getErrorMessage(response, 'Erro ao atualizar sessão');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
    * Iniciar sessão
    */
   async startSession(id: string): Promise<Session> {
@@ -348,6 +378,35 @@ class SessionsService {
     }
 
     return response.json();
+  }
+
+  /**
+   * Deletar exercício da sessão
+   */
+  async deleteExercise(sessionId: string, exerciseId: string): Promise<void> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error('Token de acesso não encontrado');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/sessions/${sessionId}/exercises/${exerciseId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.deleteExercise(sessionId, exerciseId);
+      }
+      const errorMessage = await getErrorMessage(response, 'Erro ao deletar exercício');
+      throw new Error(errorMessage);
+    }
+
+    return;
   }
 
   /**

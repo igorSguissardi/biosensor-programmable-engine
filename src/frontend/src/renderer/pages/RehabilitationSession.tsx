@@ -240,10 +240,26 @@ export default function RehabilitationSession() {
 
         // 4. Usar sessão existente ou criar nova
         let newSession;
+
         if (existingSession) {
           // Buscar sessão completa do backend
           newSession = await sessionsService.getSessionById(existingSession.id);
           console.log("Reutilizando sessão existente:", newSession.id);
+          console.log("Status da sessão:", newSession.status);
+          console.log("Plano da sessão:", newSession.planId);
+          console.log("Plano ativo atual:", plan.id);
+
+          // Se sessão está CREATED (não iniciada) E o plano mudou, atualizar para usar plano ativo
+          if (newSession.status === 'CREATED' && newSession.planId !== plan.id) {
+            console.log("⚠️ Plano mudou! Atualizando sessão para usar plano ativo:", plan.id, plan.title);
+
+            // Atualizar sessão para usar o novo plano
+            newSession = await sessionsService.updateSession(newSession.id, {
+              planId: plan.id,
+            });
+
+            console.log("✓ Sessão atualizada para plano ativo");
+          }
         } else {
           // Criar nova sessão (appointmentId é obrigatório)
           if (!appointmentId) {
@@ -262,20 +278,20 @@ export default function RehabilitationSession() {
 
         setSession(newSession);
 
-        // 5. Carregar exercícios (existentes ou criar novos)
+        // 5. Carregar exercícios - sempre usar plano ATIVO para sessões CREATED
         const loadedExercises: Exercise[] = [];
 
-        if (existingSession && newSession.exercises && newSession.exercises.length > 0) {
-          // Sessão já tem exercícios - usar existentes
-          console.log("Carregando exercícios existentes da sessão");
+        // Se sessão já foi INICIADA (não está mais CREATED), manter exercícios existentes
+        if (newSession.status !== 'CREATED' && newSession.exercises && newSession.exercises.length > 0) {
+          // Sessão já foi iniciada - usar exercícios salvos
+          console.log("Sessão já iniciada - carregando exercícios existentes");
           for (const exercise of newSession.exercises) {
-            // ExerciseDef está aninhado dentro de therapyPlanItem
             const exerciseDef = exercise.therapyPlanItem?.exerciseDef;
             const exerciseDefId = exercise.therapyPlanItem?.exerciseDefId || "";
 
             loadedExercises.push({
-              id: exerciseDefId, // ID do ExerciseDef para referência
-              sessionExerciseId: exercise.id, // ID CORRETO do SessionExercise
+              id: exerciseDefId,
+              sessionExerciseId: exercise.id,
               name: exerciseDef?.name || "Exercício",
               icon: getExerciseIcon(exerciseDef?.name || ""),
               force: exercise.targetForcePct,
@@ -284,29 +300,31 @@ export default function RehabilitationSession() {
               exerciseDefId: exerciseDefId,
             });
           }
-          console.log("Exercícios carregados:", loadedExercises.map(ex => ({
-            name: ex.name,
-            sessionExerciseId: ex.sessionExerciseId
-          })));
         } else {
-          // Criar novos exercícios no backend
-          console.log("Criando novos exercícios no backend");
+          // Sessão está CREATED ou sem exercícios - criar/recriar do plano ATIVO
+          console.log("Criando exercícios do plano ATIVO:", plan.id, plan.title);
+
+          if (!plan.items || plan.items.length === 0) {
+            setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano.");
+            setLoading(false);
+            return;
+          }
+
           for (let i = 0; i < plan.items.length; i++) {
             const item = plan.items[i];
 
             // Criar exercício no backend
             const createdExercise = await sessionsService.createExercise(newSession.id, {
-              exerciseDefId: item.exerciseDefId,
+              theraphyPlanItemId: item.id,
               order: i + 1,
               targetForcePct: item.targetForcePct,
               durationSec: item.durationSec,
               repetitionsPlanned: item.repetitions,
             });
 
-            // Adicionar à lista com o ID do SessionExercise
             loadedExercises.push({
               id: item.id,
-              sessionExerciseId: createdExercise.id, // Salvar o ID do backend
+              sessionExerciseId: createdExercise.id,
               name: item.exerciseDef?.name || "Exercício",
               icon: getExerciseIcon(item.exerciseDef?.name || ""),
               force: item.targetForcePct,
@@ -315,6 +333,8 @@ export default function RehabilitationSession() {
               exerciseDefId: item.exerciseDefId,
             });
           }
+
+          console.log("✓ Exercícios criados do plano ativo:", loadedExercises.map(ex => ex.name));
         }
 
         setExercises(loadedExercises);

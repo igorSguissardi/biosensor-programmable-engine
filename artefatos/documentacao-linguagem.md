@@ -17,11 +17,12 @@ A TOYA foi pensada para dois cenários complementares:
 
 Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
 
-* **Tipagem:** A TOYA utiliza tipagem estática com três tipos básicos:
+* **Tipagem:** A TOYA utiliza tipagem estática com quatro tipos básicos:
 
   * `numero`: valores numéricos (inteiros ou decimais)
   * `texto`: sequências de caracteres (strings)
   * `logico`: valores lógicos (`verdadeiro` ou `falso`)
+  * `dedo`: representa um dedo específico da luva sensorial (polegar, indicador, medio, anelar ou minimo)
 
 * **Declaração de Variáveis:**
   A declaração de variáveis na linguagem Toya não exige declaração explícita de tipagem, sendo assim é permitido declarar de forma simplificada (inferindo o tipo a partir do valor):
@@ -69,19 +70,20 @@ Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
   Essas construções são suficientes para expressar fluxos clínicos como “se mantiver força X por Y segundos, então reforço positivo; senão, repetir”.
 
 ---
-
 ## 2. Tipos de Dados
 
 A linguagem implementa os seguintes tipos de dados básicos:
 
-| Categoria    | Tipo     | Exemplo                 | Descrição                                                                                                |
-| :----------- | :------- | :---------------------- | :------------------------------------------------------------------------------------------------------- |
-| **Numérico** |          |                         |                                                                                                          |
-|              | `numero` | `10`, `-5`, `0`, `3.14` | Representa números inteiros ou decimais, usados para força (N), tempo (ms), contagens de repetições etc. |
-| **Texto**    |          |                         |                                                                                                          |
-|              | `texto`  | `"Olá"`, `'TOYA'`       | (String) Representa uma sequência de caracteres, como mensagens ao paciente ou descrições de resultados. |
-| **Lógico**   |          |                         |                                                                                                          |
-|              | `logico` | `verdadeiro`, `falso`   | Representa valores lógicos usados em condições e metas clínicas.                                         |
+| Categoria    | Tipo     | Exemplo                               | Descrição                                                                                                   |
+| :----------- | :------- | :------------------------------------ | :---------------------------------------------------------------------------------------------------------- |
+| **Numérico** |          |                                       |                                                                                                             |
+|              | `numero` | `10`, `-5`, `0`, `3.14`               | Representa números inteiros ou decimais, usados para força (N), tempo (ms), contagens de repetições etc.   |
+| **Texto**    |          |                                       |                                                                                                             |
+|              | `texto`  | `"Olá"`, `'TOYA'`                     | Representa mensagens ao paciente ou descrições de avaliações.                                               |
+| **Lógico**   |          |                                       |                                                                                                             |
+|              | `logico` | `verdadeiro`, `falso`                 | Representa valores lógicos usados em decisões e metas clínicas.                                             |
+| **Dedo**     |          |                                       |                                                                                                             |
+|              | `dedo`   | `polegar`, `indicador`, `medio`, `anelar`, `minimo` | Representa um dedo específico da luva sensorial, usado em funções que lidam com leitura de força. |
 
 ---
 
@@ -107,6 +109,7 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | *Tipos*   | `numero` | `TIPO_NUMERO`        |
 |           | `texto`  | `TIPO_TEXTO`         |
 |           | `logico` | `TIPO_LOGICO`        |
+|           | `dedo`   | `TIPO_DEDO`          |
 
 ### 3.3 Funções Nativas (Sessão, Luva e Exercícios)
 
@@ -126,13 +129,14 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 
 ### 3.4 Literais
 
-| Categoria  | Lexema / Padrão    | Token Correspondente |
-| :--------- | :----------------- | :------------------- |
-| *Lógico*   | `verdadeiro`       | `LOGICO_LITERAL`     |
-|            | `falso`            | `LOGICO_LITERAL`     |
-| *Numérico* | `123`              | `T_INT_LITERAL`      |
-|            | `1.23`             | `T_FLOAT_LITERAL`    |
-| *Texto*    | `"..."` ou `'...'` | `T_STRING_LITERAL`   |
+| Categoria  | Lexema / Padrão                    | Token Correspondente |
+| :--------- | :-------------------------------- | :------------------- |
+| *Lógico*   | `verdadeiro`                       | `LOGICO_LITERAL`     |
+|            | `falso`                            | `LOGICO_LITERAL`     |
+| *Numérico* | `123`                              | `T_INT_LITERAL`      |
+|            | `1.23`                             | `T_FLOAT_LITERAL`    |
+| *Texto*    | `"..."` ou `'...'`                 | `T_STRING_LITERAL`   |
+| *Dedo*     | `polegar`, `indicador`, `medio`, `anelar`, `minimo` | `DEDO_LITERAL` |
 
 ### 3.5 Operadores (Atribuição)
 
@@ -140,25 +144,30 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | :------------------- | :----- | :------------------- |
 | *Atribuição simples* | `=`    | `RECEBA`             |
 
-### 3.6 Operadores (Aritméticos)
+## 3.6 Operadores de Soma — `OP_SUM`
 
-| Categoria     | Lexema | Token Correspondente |
-| :------------ | :----- | :------------------- |
-| *Aritméticos* | `+`    | `MAIS`               |
-|               | `-`    | `MENOS`              |
-|               | `*`    | `VEZES`              |
-|               | `/`    | `DIVIDE`             |
-|               | `//`   | `DIVISAO_INTEIRA`    |
-|               | `%`    | `MODULO`             |
+| Categoria                   | Lexema | Token Correspondente |
+| :-------------------------- | :----- | :------------------- |
+| *Soma / Subtração*         | `+`    | `OP_SUM`             |
+|                            | `-`    | `OP_SUM`             |
+| *Disjunção lógica (OU)*    | `ou`   | `OP_SUM`             |
 
-### 3.7 Operadores (Relacionais)
+> **Observação:**  
+> O número literal não inclui sinal.  
+> Ex.: `-10` → `OP_SUM("-")` + `T_INT_LITERAL("10")`.
 
-| Categoria     | Lexema | Token Correspondente |
-| :------------ | :----- | :------------------- |
-| *Relacionais* | `==`   | `IGUAL`              |
-|               | `!=`   | `DIFERENTE`          |
-|               | `>`    | `MAIOR`              |
-|               | `<`    | `MENOR`              |
+---
+
+## 3.7 Operadores de Multiplicação — `OP_MULT`
+
+| Categoria                    | Lexema | Token Correspondente |
+| :--------------------------- | :----- | :------------------- |
+| *Multiplicação / Divisão*   | `*`    | `OP_MULT`            |
+|                             | `/`    | `OP_MULT`            |
+|                             | `//`   | `OP_MULT`            |
+|                             | `%`    | `OP_MULT`            |
+| *Conjunção lógica (E)*      | `E`    | `OP_MULT`            |
+
 
 ### 3.8 Operadores (Lógicos)
 
@@ -231,12 +240,12 @@ Esses índices são usados nas funções que recebem `dedo` como parâmetro.
 
 Essas funções permitem que o terapeuta defina exercícios independentes da IDE e do SHAP, ainda que a IDE possa gerar esse código automaticamente.
 
-| Função                       | Assinatura (Parâmetros e Retorno)                                                 | Descrição                                                                                                              |
-| :--------------------------- | :-------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| `criar_exercicio`            | `criar_exercicio(nome, dedo1, dedo2, ...)` <br> *Retorno:* `numero`               | Cria um exercício com um nome e uma lista de dedos envolvidos (1 a 5). Retorna um ID de exercício.                     |
-| `configurar_exercicio_forca` | `configurar_exercicio_forca(exercicio, forca_alvo, repeticoes)` <br> *Retorno:* — | Define a força alvo global do exercício (por exemplo 3000) e o número de repetições desejadas.                         |
-| `configurar_exercicio_tempo` | `configurar_exercicio_tempo(exercicio, tempo_execucao_ms)` <br> *Retorno:* —      | Define o tempo máximo, em milissegundos, para cada repetição do exercício.                                             |
-| `configurar_forca_alvo`      | `configurar_forca_alvo(exercicio, dedo, min, max)` <br> *Retorno:* —              | Ajusta uma faixa de força esperada para um dedo específico dentro de um exercício (por ex.: 2500–3500 para o polegar). |
+| Função                       | Assinatura (Parâmetros e Retorno)                                                       | Descrição                                                                                                              |
+| :--------------------------- | :--------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| `criar_exercicio`            | `criar_exercicio(nome, dedo1, dedo2, ...)` <br> *Retorno:* `numero`                     | Cria um exercício com um nome e uma lista de dedos envolvidos (valores do tipo `dedo`). Retorna um ID de exercício.   |
+| `configurar_exercicio_forca` | `configurar_exercicio_forca(exercicio, forca_alvo, repeticoes)` <br> *Retorno:* —       | Define a força alvo global do exercício e o número de repetições.                                                      |
+| `configurar_exercicio_tempo` | `configurar_exercicio_tempo(exercicio, tempo_execucao_ms)` <br> *Retorno:* —            | Define o tempo máximo para cada repetição.                                                                             |
+| `configurar_forca_alvo`      | `configurar_forca_alvo(exercicio, dedo_especifico, min, max)` <br> *Retorno:* —         | Ajusta uma faixa de força esperada para um dedo específico do exercício.                                              |
 
 Exemplo de uso:
 
@@ -252,10 +261,11 @@ configurar_forca_alvo(ex1, 2, 2500, 3500)  // indicador
 
 ### 4.4 Funções de Execução e Leitura de Sensores
 
-| Função               | Assinatura (Parâmetros e Retorno)                 | Descrição                                                                                               |
-| :------------------- | :------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
-| `ler_forca`          | `ler_forca(dedo)` <br> *Retorno:* `numero`        | Lê a força atual de um determinado dedo (1 a 5).                                                        |
-| `executar_exercicio` | `executar_exercicio(exercicio)` <br> *Retorno:* — | Executa o exercício conforme as configurações de força, tempo e repetições, gerando logs com `mostrar`. |
+| Função               | Assinatura (Parâmetros e Retorno)                             | Descrição                                                                                               |
+| :------------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `ler_forca`          | `ler_forca(d)` <br> *Parâmetro:* `d` do tipo `dedo` <br> *Retorno:* `numero` | Lê a força atual de um determinado dedo (`polegar`, `indicador`, etc.).                                |
+| `executar_exercicio` | `executar_exercicio(exercicio)` <br> *Retorno:* —             | Executa o exercício conforme suas configurações, registrando logs com `mostrar`.                       |
+
 
 A função `executar_exercicio` é uma camada de maior nível que:
 

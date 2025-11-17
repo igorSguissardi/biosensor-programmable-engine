@@ -84,6 +84,9 @@ export default function RehabilitationSession() {
   const currentExerciseRef = useRef<Exercise | undefined>(undefined);
   const currentRepetitionRef = useRef(currentRepetition);
 
+  // Ref para evitar chamadas duplicadas (React Strict Mode)
+  const sessionInitializedRef = useRef(false);
+
   useEffect(() => {
     isRunningRef.current = isRunning;
   }, [isRunning]);
@@ -117,6 +120,12 @@ export default function RehabilitationSession() {
    */
   useEffect(() => {
     const initializeSession = async () => {
+      // Evitar execução duplicada (React Strict Mode double-invoke)
+      if (sessionInitializedRef.current) {
+        console.log("⚠️ Sessão já inicializada - ignorando chamada duplicada");
+        return;
+      }
+
       if (!id) {
         setError("ID do paciente não encontrado");
         setLoading(false);
@@ -124,6 +133,8 @@ export default function RehabilitationSession() {
       }
 
       try {
+        // Marcar como iniciada ANTES de fazer qualquer operação
+        sessionInitializedRef.current = true;
         setLoading(true);
 
         // 1. Buscar informações do paciente
@@ -341,6 +352,8 @@ export default function RehabilitationSession() {
 
         setLoading(false);
       } catch (err) {
+        // Resetar flag em caso de erro para permitir retry
+        sessionInitializedRef.current = false;
         const errorMessage = err instanceof Error ? err.message : "Erro ao inicializar sessão";
         setError(errorMessage);
         setLoading(false);
@@ -517,6 +530,9 @@ export default function RehabilitationSession() {
           ) / 5;
 
           setCurrentForce(simulatedForce);
+
+          // Armazenar dados de força para cálculo de média (igual ao modo Bluetooth)
+          setExerciseForceData(prev => [...prev, simulatedForce]);
 
           const now = new Date().toLocaleTimeString("pt-BR");
           const targetForce = currentExercise.force;

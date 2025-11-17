@@ -1,0 +1,17 @@
+node_modules
+.vscode
+.git
+.env
+.vite
+.vite/*
+dist
+out
+build
+*.log
+npm-debug.log
+.DS_Store
+coverage
+.idea
+*.tgz
+# se houver arquivos gerados pelo OneDrive
+Desktop.ini

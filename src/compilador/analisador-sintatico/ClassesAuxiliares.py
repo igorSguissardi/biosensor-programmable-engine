@@ -3,25 +3,17 @@ class SyntaxException(Exception):
     Exceção para erros sintáticos
     """
     
-    def __init__(self, message, linha=None, coluna=None, arquivo=None, token=None):
+    def __init__(self, message, linha=None, token=None):
         self.message = message
         self.linha = linha
-        self.coluna = coluna
-        self.arquivo = arquivo
         self.token = token
         super().__init__(self.format_message())
     
     def format_message(self):
         partes = []
         
-        if self.arquivo:
-            partes.append(f"Arquivo '{self.arquivo}'")
-        
         if self.linha:
             partes.append(f"linha {self.linha}")
-        
-        if self.coluna:
-            partes.append(f"coluna {self.coluna}")
         
         if self.token:
             partes.append(f"token '{self.token}'")
@@ -35,9 +27,7 @@ class SyntaxException(Exception):
 class Token:
 	"""
 	Classe que representa um token.
-	Por simplicidade, mantenha os atributos públicos.
 	"""
-
 	def __init__(self, tipo, valor, linha):
 		self.tipo = tipo
 		self.valor = valor
@@ -115,4 +105,3 @@ class NoFolha:
 
 	def __repr__(self):
 		return f'NoFolha(op="{self.op}", valor="{self.valor}", linha={self.linha})'
-

@@ -488,6 +488,7 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
 <type> ::= TIPO_NUMERO 
          | TIPO_TEXTO 
          | TIPO_LOGICO
+         | TIPO_DEDO
 
 <assignment_statement> ::= T_IDENTIFICADOR RECEBA <expression>
 
@@ -524,41 +525,26 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
 <argument_list_tail> ::= , <expression> <argument_list_tail>
                        | ε
 
-<expression> ::= <logical_or_expression>
+<expression> ::= <sum_expression>
 
-<logical_or_expression> ::= <logical_and_expression> <logical_or_tail>
+<sum_expression> ::= <mult_expression> <sum_tail>
 
-<logical_or_tail> ::= OU <logical_and_expression> <logical_or_tail>
-                    | ε
+<sum_tail> ::= OP_SUM <mult_expression> <sum_tail>
+             | ε
 
-<logical_and_expression> ::= <relational_expression> <logical_and_tail>
+<mult_expression> ::= <relational_expression> <mult_tail>
 
-<logical_and_tail> ::= E <relational_expression> <logical_and_tail>
-                     | ε
+<mult_tail> ::= OP_MULT <relational_expression> <mult_tail>
+              | ε
 
-<relational_expression> ::= <additive_expression> [<relational_operator> <additive_expression>]
+<relational_expression> ::= <unary_expression> [<relational_operator> <unary_expression>]
 
 <relational_operator> ::= IGUAL 
                         | DIFERENTE 
                         | MAIOR 
                         | MENOR
 
-<additive_expression> ::= <multiplicative_expression> <additive_tail>
-
-<additive_tail> ::= MAIS <multiplicative_expression> <additive_tail>
-                  | MENOS <multiplicative_expression> <additive_tail>
-                  | ε
-
-<multiplicative_expression> ::= <unary_expression> <multiplicative_tail>
-
-<multiplicative_tail> ::= VEZES <unary_expression> <multiplicative_tail>
-                        | DIVIDE <unary_expression> <multiplicative_tail>
-                        | DIVISAO_INTEIRA <unary_expression> <multiplicative_tail>
-                        | MODULO <unary_expression> <multiplicative_tail>
-                        | ε
-
-<unary_expression> ::= MAIS <primary_expression>
-                     | MENOS <primary_expression>
+<unary_expression> ::= OP_SUM <primary_expression>
                      | <primary_expression>
 
 <primary_expression> ::= T_IDENTIFICADOR
@@ -566,9 +552,11 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
                        | T_FLOAT_LITERAL
                        | T_STRING_LITERAL
                        | LOGICO_LITERAL
+                       | DEDO_LITERAL
                        | <function_call>
                        | ABRE_PARENTESES <expression> FECHA_PARENTESES
 ```
+
 ## 7. Conclusão
 
 A linguagem TOYA oferece uma sintaxe clara, em português, com palavras-chave simples, um bloco explícito de sessão (`INICIA_SESSAO` / `FINALIZA_SESSAO`) e funções nativas específicas para uso da luva e configuração de exercícios.

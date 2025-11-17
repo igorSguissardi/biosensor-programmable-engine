@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  HttpException,
 } from '@nestjs/common';
 import { GenerateCodeDto } from './dto/generate-code.dto';
 import { GenerateCodeResponseDto } from './dto/generate-code-response.dto';
@@ -10,19 +11,21 @@ const DEFAULT_OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
 
 @Injectable()
 export class AgentService {
-  private readonly endpoint =
-    process.env.OPENAI_URL ?? DEFAULT_OPENAI_URL;
+  private readonly endpoint = process.env.OPENAI_URL ?? DEFAULT_OPENAI_URL;
 
   async generateCode(dto: GenerateCodeDto): Promise<GenerateCodeResponseDto> {
+    const trimmedPrompt = dto.prompt?.trim();
+    if (!trimmedPrompt) {
+      throw new BadRequestException(
+        'A prompt describing the code is required.',
+      );
+    }
+
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       throw new InternalServerErrorException(
         'OPENAI_API_KEY is not configured on the server.',
       );
-    }
-
-    if (!dto.prompt?.trim()) {
-      throw new BadRequestException('A prompt describing the code is required.');
     }
 
     const payload = {
@@ -36,7 +39,7 @@ export class AgentService {
         },
         {
           role: 'user',
-          content: this.buildPrompt(dto),
+          content: this.buildPrompt(dto, trimmedPrompt),
         },
       ],
     };
@@ -58,8 +61,9 @@ export class AgentService {
         const providerMessage =
           errorBody?.error?.message ?? response.statusText ?? 'Unknown error';
 
+        const sanitizedMessage = this.sanitizeErrorMessage(providerMessage);
         throw new InternalServerErrorException(
-          `OpenAI request failed (status ${response.status}): ${providerMessage}`,
+          `OpenAI request failed (status ${response.status}): ${sanitizedMessage}`,
         );
       }
 
@@ -78,26 +82,36 @@ export class AgentService {
         usage: data.usage,
       };
     } catch (err) {
+      if (err instanceof HttpException) {
+        throw err;
+      }
+
       throw new InternalServerErrorException(
         err instanceof Error ? err.message : 'OpenAI request failed.',
       );
     }
   }
 
-  private buildPrompt(dto: GenerateCodeDto) {
+  private buildPrompt(dto: GenerateCodeDto, trimmedPrompt: string) {
     const promptSections = [
-      `### Tarefa\n${dto.prompt.trim()}`,
-      dto.language ? `### Linguagem alvo\n${dto.language}` : undefined,
-      dto.context ? `### Contexto do projeto\n${dto.context.trim()}` : undefined,
+      `### Tarefa\n${trimmedPrompt}`,
+      dto.language?.trim()
+        ? `### Linguagem alvo\n${dto.language.trim()}`
+        : undefined,
+      dto.context?.trim()
+        ? `### Contexto do projeto\n${dto.context.trim()}`
+        : undefined,
       '### Instruções\n- Retorne apenas o código essencial em um bloco markdown.\n- Evite explicações longas, foque no snippet pronto para uso.',
     ].filter(Boolean);
 
     return promptSections.join('\n\n');
   }
 
-  private async safeJson(response: Response) {
+  private async safeJson(
+    response: Response,
+  ): Promise<Record<string, unknown> | null> {
     try {
-      return await response.json();
+      return (await response.json()) as Record<string, unknown>;
     } catch {
       return null;
     }
@@ -108,11 +122,26 @@ export class AgentService {
       return '';
     }
 
-    const codeBlock = content.match(/```[a-zA-Z0-9+\-_.]*\n?([\s\S]*?)```/);
+    const codeBlock = content.match(
+      /```\s*[a-zA-Z0-9+\-_.]*\s*\n([\s\S]*?)```/,
+    );
     if (codeBlock) {
       return codeBlock[1].trim();
     }
 
     return content.trim();
+  }
+
+  private sanitizeErrorMessage(message?: string) {
+    if (!message) {
+      return 'Unknown error';
+    }
+
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      return message;
+    }
+
+    return message.split(apiKey).join('[redacted]');
   }
 }

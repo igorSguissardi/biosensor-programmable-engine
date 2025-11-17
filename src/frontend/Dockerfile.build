@@ -31,4 +31,4 @@ COPY . .
 
 # Comando padrão que será executado pelo contêiner.
 # Ele vai executar o build e criar a pasta 'out'
-CMD ["npm", "run", "make"]
+CMD ["npm", "run", "dev"]

@@ -1,0 +1,167 @@
+Teste: 03_modo_livre_correto
+Data/Hora: 2025-11-18 10:29:13
+Arquivo: 03_modo_livre_correto.to
+--------------------------------------------------------------------------------
+
+CÓDIGO FONTE:
+INICIA_SESSAO "Marina" {
+
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Falha na conexao da luva."
+        retorna
+    }
+
+    adicionar_luva("luva_direita", "direita")
+    calibrar_luva()
+
+    numero repeticao = 1
+
+    mostrar "Exercicio livre: 4 repeticoes"
+
+    repita (4) {
+        mostrar "Repeticao "
+        mostrar repeticao
+
+        numero f1 = ler_forca(1)
+        numero f2 = ler_forca(2)
+        numero media = (f1 + f2) / 2
+
+        mostrar "Forca media: "
+        mostrar media
+
+        se (media >= 2500 E media <= 3500) {
+            mostrar "SUCESSO"
+        } senao {
+            mostrar "FORA DA FAIXA"
+        }
+
+        repeticao = repeticao + 1
+        esperar(1000)
+    }
+
+    mostrar "Sessao concluida."
+
+} FINALIZA_SESSAO
+
+--------------------------------------------------------------------------------
+
+[FASE 1] ANÁLISE LÉXICA
+--------------------------------------------------------------------------------
+✓ Análise léxica concluída com sucesso!
+✓ Total de tokens gerados: 108
+  Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
+  Token   2: (T_STRING_LITERAL "Marina" 1)
+  Token   3: (ABRE_CHAVES { 1)
+  Token   4: (TIPO_LOGICO logico 3)
+  Token   5: (T_IDENTIFICADOR conectado 3)
+  Token   6: (RECEBA = 3)
+  Token   7: (FUNC_CONECTAR_LUVA conectar_luva 3)
+  Token   8: (ABRE_PARENTESES ( 3)
+  Token   9: (FECHA_PARENTESES ) 3)
+  Token  10: (SE se 5)
+  Token  11: (ABRE_PARENTESES ( 5)
+  Token  12: (T_IDENTIFICADOR conectado 5)
+  Token  13: (IGUAL == 5)
+  Token  14: (LOGICO_LITERAL falso 5)
+  Token  15: (FECHA_PARENTESES ) 5)
+  Token  16: (ABRE_CHAVES { 5)
+  Token  17: (FUNC_MOSTRAR mostrar 6)
+  Token  18: (T_STRING_LITERAL "Falha na conexao da luva." 6)
+  Token  19: (RETORNA retorna 7)
+  Token  20: (FECHA_CHAVES } 8)
+  Token  21: (FUNC_ADICIONAR_LUVA adicionar_luva 10)
+  Token  22: (ABRE_PARENTESES ( 10)
+  Token  23: (T_STRING_LITERAL "luva_direita" 10)
+  Token  24: (VIRGULA , 10)
+  Token  25: (T_STRING_LITERAL "direita" 10)
+  Token  26: (FECHA_PARENTESES ) 10)
+  Token  27: (FUNC_CALIBRAR_LUVA calibrar_luva 11)
+  Token  28: (ABRE_PARENTESES ( 11)
+  Token  29: (FECHA_PARENTESES ) 11)
+  Token  30: (TIPO_NUMERO numero 13)
+  Token  31: (T_IDENTIFICADOR repeticao 13)
+  Token  32: (RECEBA = 13)
+  Token  33: (T_INT_LITERAL 1 13)
+  Token  34: (FUNC_MOSTRAR mostrar 15)
+  Token  35: (T_STRING_LITERAL "Exercicio livre: 4 repeticoes" 15)
+  Token  36: (REPITA repita 17)
+  Token  37: (ABRE_PARENTESES ( 17)
+  Token  38: (T_INT_LITERAL 4 17)
+  Token  39: (FECHA_PARENTESES ) 17)
+  Token  40: (ABRE_CHAVES { 17)
+  Token  41: (FUNC_MOSTRAR mostrar 18)
+  Token  42: (T_STRING_LITERAL "Repeticao " 18)
+  Token  43: (FUNC_MOSTRAR mostrar 19)
+  Token  44: (T_IDENTIFICADOR repeticao 19)
+  Token  45: (TIPO_NUMERO numero 21)
+  Token  46: (T_IDENTIFICADOR f1 21)
+  Token  47: (RECEBA = 21)
+  Token  48: (FUNC_LER_FORCA ler_forca 21)
+  Token  49: (ABRE_PARENTESES ( 21)
+  Token  50: (T_INT_LITERAL 1 21)
+  Token  51: (FECHA_PARENTESES ) 21)
+  Token  52: (TIPO_NUMERO numero 22)
+  Token  53: (T_IDENTIFICADOR f2 22)
+  Token  54: (RECEBA = 22)
+  Token  55: (FUNC_LER_FORCA ler_forca 22)
+  Token  56: (ABRE_PARENTESES ( 22)
+  Token  57: (T_INT_LITERAL 2 22)
+  Token  58: (FECHA_PARENTESES ) 22)
+  Token  59: (TIPO_NUMERO numero 23)
+  Token  60: (T_IDENTIFICADOR media 23)
+  Token  61: (RECEBA = 23)
+  Token  62: (ABRE_PARENTESES ( 23)
+  Token  63: (T_IDENTIFICADOR f1 23)
+  Token  64: (OP_SUM + 23)
+  Token  65: (T_IDENTIFICADOR f2 23)
+  Token  66: (FECHA_PARENTESES ) 23)
+  Token  67: (OP_MULT / 23)
+  Token  68: (T_INT_LITERAL 2 23)
+  Token  69: (FUNC_MOSTRAR mostrar 25)
+  Token  70: (T_STRING_LITERAL "Forca media: " 25)
+  Token  71: (FUNC_MOSTRAR mostrar 26)
+  Token  72: (T_IDENTIFICADOR media 26)
+  Token  73: (SE se 28)
+  Token  74: (ABRE_PARENTESES ( 28)
+  Token  75: (T_IDENTIFICADOR media 28)
+  Token  76: (MAIOR > 28)
+  Token  77: (RECEBA = 28)
+  Token  78: (T_INT_LITERAL 2500 28)
+  Token  79: (OP_MULT E 28)
+  Token  80: (T_IDENTIFICADOR media 28)
+  Token  81: (MENOR < 28)
+  Token  82: (RECEBA = 28)
+  Token  83: (T_INT_LITERAL 3500 28)
+  Token  84: (FECHA_PARENTESES ) 28)
+  Token  85: (ABRE_CHAVES { 28)
+  Token  86: (FUNC_MOSTRAR mostrar 29)
+  Token  87: (T_STRING_LITERAL "SUCESSO" 29)
+  Token  88: (FECHA_CHAVES } 30)
+  Token  89: (SENAO senao 30)
+  Token  90: (ABRE_CHAVES { 30)
+  Token  91: (FUNC_MOSTRAR mostrar 31)
+  Token  92: (T_STRING_LITERAL "FORA DA FAIXA" 31)
+  Token  93: (FECHA_CHAVES } 32)
+  Token  94: (T_IDENTIFICADOR repeticao 34)
+  Token  95: (RECEBA = 34)
+  Token  96: (T_IDENTIFICADOR repeticao 34)
+  Token  97: (OP_SUM + 34)
+  Token  98: (T_INT_LITERAL 1 34)
+  Token  99: (FUNC_ESPERAR esperar 35)
+  Token 100: (ABRE_PARENTESES ( 35)
+  Token 101: (T_INT_LITERAL 1000 35)
+  Token 102: (FECHA_PARENTESES ) 35)
+  Token 103: (FECHA_CHAVES } 36)
+  Token 104: (FUNC_MOSTRAR mostrar 38)
+  Token 105: (T_STRING_LITERAL "Sessao concluida." 38)
+  Token 106: (FECHA_CHAVES } 40)
+  Token 107: (FINALIZA_SESSAO FINALIZA_SESSAO 40)
+  Token 108: (T_EOF EOF 41)
+
+--------------------------------------------------------------------------------
+[FASE 2] ANÁLISE SINTÁTICA
+--------------------------------------------------------------------------------
+
+✗ ERRO SINTÁTICO: linha 28 - token '=': Token inesperado "RECEBA" na linha 28, tipo esperado: "FECHA_PARENTESES"

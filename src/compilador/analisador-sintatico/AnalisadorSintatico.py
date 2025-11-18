@@ -239,7 +239,7 @@ class AnalisadorSintatico:
         if self.tokenCorrente.tipo in [
             "T_IDENTIFICADOR", "T_INT_LITERAL", "T_FLOAT_LITERAL", 
             "T_STRING_LITERAL", "LOGICO_LITERAL", "DEDO_LITERAL",
-            "MAIS", "MENOS", "ABRE_PARENTESES",
+            "OP_SUM", "ABRE_PARENTESES",
             "FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_CONECTAR_LUVA",
             "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
             "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA",
@@ -273,14 +273,21 @@ class AnalisadorSintatico:
 
     def coreFunction(self):
         """
-        <core_function> ::= FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+        <core_function> ::= FUNC_MOSTRAR <expression>
+                          | FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+                          | FUNC_ESPERAR <expression>
                           | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
         """
         if self.tokenCorrente.tipo == "FUNC_MOSTRAR":
             func_token = self.comparar("FUNC_MOSTRAR")
-            self.comparar("ABRE_PARENTESES")
-            arg = self.expression()
-            self.comparar("FECHA_PARENTESES")
+            
+            # Aceita tanto com quanto sem parênteses
+            if self.tokenCorrente.tipo == "ABRE_PARENTESES":
+                self.comparar("ABRE_PARENTESES")
+                arg = self.expression()
+                self.comparar("FECHA_PARENTESES")
+            else:
+                arg = self.expression()
             
             return NoInterno(
                 op="coreFunction",
@@ -290,9 +297,14 @@ class AnalisadorSintatico:
         
         elif self.tokenCorrente.tipo == "FUNC_ESPERAR":
             func_token = self.comparar("FUNC_ESPERAR")
-            self.comparar("ABRE_PARENTESES")
-            arg = self.expression()
-            self.comparar("FECHA_PARENTESES")
+            
+            # Aceita tanto com quanto sem parênteses
+            if self.tokenCorrente.tipo == "ABRE_PARENTESES":
+                self.comparar("ABRE_PARENTESES")
+                arg = self.expression()
+                self.comparar("FECHA_PARENTESES")
+            else:
+                arg = self.expression()
             
             return NoInterno(
                 op="coreFunction",
@@ -442,8 +454,8 @@ class AnalisadorSintatico:
         """
         <sum_tail> ::= OP_SUM <mult_expression> <sum_tail> | ε
         """
-        if self.tokenCorrente.tipo in ["MAIS", "MENOS"]:
-            op_token = self.comparar(self.tokenCorrente.tipo)
+        if self.tokenCorrente.tipo == "OP_SUM":
+            op_token = self.comparar("OP_SUM")
             
             right = self.multExpression()
             node = NoInterno(
@@ -469,17 +481,9 @@ class AnalisadorSintatico:
         """
         <mult_tail> ::= OP_MULT <relational_expression> <mult_tail> | ε
         """
-        if self.tokenCorrente.tipo in ["VEZES", "DIVIDE", "DIVISAO_INTEIRA", "MODULO"]:
-            op_token = self.comparar(self.tokenCorrente.tipo)
-            
-            if op_token.tipo == "VEZES":
-                self.comparar("VEZES")
-            elif op_token.tipo == "DIVIDE":
-                self.comparar("DIVIDE")
-            elif op_token.tipo == "DIVISAO_INTEIRA":
-                self.comparar("DIVISAO_INTEIRA")
-            else:
-                self.comparar("MODULO")
+        if self.tokenCorrente.tipo == "OP_MULT":
+            op_token = self.tokenCorrente
+            self.comparar("OP_MULT")
             
             right = self.relationalExpression()
             node = NoInterno(
@@ -532,12 +536,9 @@ class AnalisadorSintatico:
         <unary_expression> ::= OP_SUM <primary_expression>
                              | <primary_expression>
         """
-        if self.tokenCorrente.tipo in ["MAIS", "MENOS"]:
+        if self.tokenCorrente.tipo == "OP_SUM":
             op_token = self.tokenCorrente
-            if op_token.tipo == "MAIS":
-                self.comparar("MAIS")
-            else:
-                self.comparar("MENOS")
+            self.comparar("OP_SUM")
             
             expr = self.primaryExpression()
             

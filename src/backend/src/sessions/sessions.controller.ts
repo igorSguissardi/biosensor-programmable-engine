@@ -133,7 +133,12 @@ export class SessionsController {
     @Param('exerciseId') exerciseId: string,
     @Body() dto: UpdateSessionExerciseDto,
   ) {
-    return this.sessionsService.updateExercise(user.id, sessionId, exerciseId, dto);
+    return this.sessionsService.updateExercise(
+      user.id,
+      sessionId,
+      exerciseId,
+      dto,
+    );
   }
 
   @Post(':id/telemetry')

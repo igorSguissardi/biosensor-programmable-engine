@@ -1,9 +1,14 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PostgresPrismaService } from 'src/prisma/postgres-prisma.service';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { WeeklyQueryDto } from './dto/weekly-query.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 import { UpdateAppointmentStatusDto } from './dto/update-appointment-status.dto';
+import { Prisma } from '@prisma/client';
 
 // Converte "YYYY-MM-DD" -> 00:00:00Z
 function toUTCStartOfDay(dateStr: string): Date {
@@ -24,7 +29,12 @@ function combineDateAndTimeToUTC(dateStr: string, timeStr: string): Date {
 }
 
 // Verifica overlap entre [startA, endA) e [startB, endB)
-function hasOverlap(startA: Date, durationMinA: number, startB: Date, durationMinB: number): boolean {
+function hasOverlap(
+  startA: Date,
+  durationMinA: number,
+  startB: Date,
+  durationMinB: number,
+): boolean {
   const endA = new Date(startA.getTime() + durationMinA * 60_000);
   const endB = new Date(startB.getTime() + durationMinB * 60_000);
   return startA < endB && startB < endA;
@@ -46,13 +56,14 @@ export class AppointmentsService {
   }
 
   private async assertPatient(patientId: string) {
-    const patient = await this.pg.patient.findUnique({ where: { id: patientId } });
+    const patient = await this.pg.patient.findUnique({
+      where: { id: patientId },
+    });
     if (!patient) throw new NotFoundException('Patient not found');
     return patient;
   }
 
- 
-    //  Cria consulta.
+  //  Cria consulta.
   async create(userId: string, dto: CreateAppointmentDto) {
     const therapist = await this.assertUser(userId);
     await this.assertPatient(dto.patientId);
@@ -71,9 +82,13 @@ export class AppointmentsService {
       select: { id: true, date: true, durationMin: true },
     });
 
-    const clash = sameDay.some(a => hasOverlap(a.date, a.durationMin, startAt, dto.durationMin));
+    const clash = sameDay.some((a) =>
+      hasOverlap(a.date, a.durationMin, startAt, dto.durationMin),
+    );
     if (clash) {
-      throw new BadRequestException('Conflito de agenda: já existe consulta que colide nesse horário.');
+      throw new BadRequestException(
+        'Conflito de agenda: já existe consulta que colide nesse horário.',
+      );
     }
 
     return this.pg.appointment.create({
@@ -98,7 +113,7 @@ export class AppointmentsService {
     const from = toUTCStartOfDay(query.from);
     const to = addDays(from, 7);
 
-    const where: any = {
+    const where: Prisma.AppointmentWhereInput = {
       therapistId: therapist.id,
       date: { gte: from, lt: to },
     };
@@ -114,7 +129,7 @@ export class AppointmentsService {
     });
 
     // Se quiser devolver também o "startTime" derivado (HH:mm):
-    const mapped = items.map(it => ({
+    const mapped = items.map((it) => ({
       ...it,
       startTime: it.date.toISOString().substring(11, 16),
     }));
@@ -159,7 +174,10 @@ export class AppointmentsService {
     // Calcula novo início
     const currentYMD = dateToYMD(current.date);
     const nextYMD = dto.date ?? currentYMD;
-    const nextStart = combineDateAndTimeToUTC(nextYMD, dto.startTime ?? current.date.toISOString().substring(11, 16));
+    const nextStart = combineDateAndTimeToUTC(
+      nextYMD,
+      dto.startTime ?? current.date.toISOString().substring(11, 16),
+    );
     const nextDuration = dto.durationMin ?? current.durationMin;
 
     // Checa overlap (mesmo dia)
@@ -174,14 +192,21 @@ export class AppointmentsService {
       select: { id: true, date: true, durationMin: true },
     });
 
-    const clash = sameDay.some(a => hasOverlap(a.date, a.durationMin, nextStart, nextDuration));
-    if (clash) throw new BadRequestException('Conflito de agenda: já existe consulta que colide nesse horário.');
+    const clash = sameDay.some((a) =>
+      hasOverlap(a.date, a.durationMin, nextStart, nextDuration),
+    );
+    if (clash)
+      throw new BadRequestException(
+        'Conflito de agenda: já existe consulta que colide nesse horário.',
+      );
 
     return this.pg.appointment.update({
       where: { id },
       data: {
         ...(dto.patientId !== undefined && { patientId: dto.patientId }),
-        ...(dto.date !== undefined || dto.startTime !== undefined) && { date: nextStart },
+        ...((dto.date !== undefined || dto.startTime !== undefined) && {
+          date: nextStart,
+        }),
         ...(dto.durationMin !== undefined && { durationMin: dto.durationMin }),
         ...(dto.type !== undefined && { type: dto.type }),
         ...(dto.notes !== undefined && { notes: dto.notes }),
@@ -189,7 +214,33 @@ export class AppointmentsService {
     });
   }
 
-  async updateStatus(userId: string, id: string, dto: UpdateAppointmentStatusDto) {
+  async findNextByPatient(userId: string, patientId: string) {
+    const therapist = await this.assertUser(userId);
+    await this.assertPatient(patientId);
+
+    const now = new Date();
+
+    const appt = await this.pg.appointment.findFirst({
+      where: {
+        therapistId: therapist.id,
+        patientId,
+        date: { gt: now },
+      },
+      orderBy: { date: 'asc' },
+    });
+    if (!appt) throw new NotFoundException('Appointment not found');
+
+    return {
+      ...appt,
+      startTime: appt.date.toISOString().substring(11, 16),
+    };
+  }
+
+  async updateStatus(
+    userId: string,
+    id: string,
+    dto: UpdateAppointmentStatusDto,
+  ) {
     const therapist = await this.assertUser(userId);
 
     const appt = await this.pg.appointment.findFirst({
@@ -199,7 +250,7 @@ export class AppointmentsService {
 
     return this.pg.appointment.update({
       where: { id },
-      data: { status: dto.status as any },
+      data: { status: dto.status },
     });
   }
 
@@ -216,7 +267,7 @@ export class AppointmentsService {
     return { ok: true };
   }
 
-  async find(userId: string){
+  async find(userId: string) {
     const user = await this.pg.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found');
 

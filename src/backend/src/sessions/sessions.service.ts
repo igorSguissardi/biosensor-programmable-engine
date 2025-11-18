@@ -262,13 +262,15 @@ export class SessionsService {
 
     // Buscar o TherapyPlanItem correspondente ao exerciseDefId no plano da sessão
     if (!session.planId) {
-      throw new BadRequestException('Session must have a plan to add exercises');
+      throw new BadRequestException(
+        'Session must have a plan to add exercises',
+      );
     }
 
     return this.prisma.sessionExercise.create({
       data: {
         sessionId,
-        theraphyPlanItemId: dto.theraphyPlanItemId,
+        therapyPlanItemId: dto.theraphyPlanItemId,
         order: dto.order,
         targetForcePct: dto.targetForcePct,
         durationSec: dto.durationSec,
@@ -312,15 +314,7 @@ export class SessionsService {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
-    // Prisma client bundle in the container misses the SessionReading delegate,
-    // so we temporarily cast to access the runtime API without blocking builds.
-    const prismaAny = this.prisma as unknown as {
-      sessionReading: {
-        createMany: typeof this.prisma.sessionExercise.createMany;
-      };
-    };
-
-    await prismaAny.sessionReading.createMany({
+    await this.prisma.sessionReading.createMany({
       data: dto.readings.map((r) => ({
         sessionId,
         timestamp: new Date(r.timestamp),
@@ -402,17 +396,33 @@ export class SessionsService {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
-    return this.prisma.session.findUnique({
+    const session = await this.prisma.session.findUnique({
       where: { id: sessionId },
       include: {
-        patient: true,
-        therapist: true,
         exercises: {
           orderBy: { order: 'asc' },
           include: { therapyPlanItem: true },
         },
+        patient: true,
+        therapist: true,
         observations: true,
       },
     });
+
+    const telemetry = await this.prisma.sessionReading.findMany({
+      where: { sessionId },
+      select: {
+        payload: true,
+        timestamp: true,
+        sessionId: true,
+        sensorId: true,
+      },
+      orderBy: { timestamp: 'asc' },
+    });
+
+    return {
+      ...session,
+      telemetry,
+    };
   }
 }

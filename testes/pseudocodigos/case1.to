@@ -1,2 +1,0 @@
-int const nivel = 10
-println(f"Nível atual: {nivel}")

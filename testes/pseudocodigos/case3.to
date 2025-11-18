@@ -1,3 +1,0 @@
-float valor = 3.5
-valor += 1.5
-println(f"Valor final: {valor}")

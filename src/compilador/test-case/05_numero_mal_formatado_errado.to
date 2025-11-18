@@ -1,0 +1,8 @@
+INICIA_SESSAO "Paciente Numero" {
+
+    numero valor = 123.45.67
+
+    mostrar "Teste com numero mal formatado"
+    mostrar valor
+
+} FINALIZA_SESSAO

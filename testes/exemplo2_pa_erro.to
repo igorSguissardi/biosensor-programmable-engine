@@ -1,0 +1,18 @@
+INICIA_SESSAO "Exemplo 2 com ERRO: operador faltante" {
+    mostrar "=== Cálculo da Soma de PA ==="
+    numero a1 = 2
+    numero r = 3
+    numero n = 5
+    
+    numero soma = 0
+    numero termo_atual = a1
+    numero contador = 0
+    
+    repita (contador < n) {
+        soma = soma termo_atual
+        termo_atual = termo_atual + r
+        contador = contador + 1
+    }
+    
+    mostrar soma
+} FINALIZA_SESSAO

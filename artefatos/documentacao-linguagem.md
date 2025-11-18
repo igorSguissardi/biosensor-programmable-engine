@@ -17,19 +17,26 @@ A TOYA foi pensada para dois cenários complementares:
 
 Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
 
-* **Tipagem:** A TOYA utiliza tipagem estática com três tipos básicos:
+* **Tipagem:** A TOYA utiliza tipagem estática explícita com três tipos básicos:
 
   * `numero`: valores numéricos (inteiros ou decimais)
   * `texto`: sequências de caracteres (strings)
   * `logico`: valores lógicos (`verdadeiro` ou `falso`)
 
 * **Declaração de Variáveis:**
-  A declaração de variáveis na linguagem Toya não exige declaração explícita de tipagem, sendo assim é permitido declarar de forma simplificada (inferindo o tipo a partir do valor):
+  A declaração de variáveis na linguagem Toya **exige declaração explícita de tipo**, seguindo a sintaxe: `tipo nome = valor`
 
   ```to
-  forca = 3.5      // inferido como numero
-  nome = "Ana"     // inferido como texto
-  ok = verdadeiro  // inferido como logico
+  numero forca = 3.5
+  texto nome = "Ana"
+  logico ok = verdadeiro
+  ```
+
+  **Importante:** Após a primeira declaração com tipo, atribuições subsequentes à mesma variável usam apenas o operador `=` sem repetir o tipo:
+
+  ```to
+  numero forca = 3.5    // declaração
+  forca = 4.0           // atribuição
   ```
 
 * **Bloco de Sessão (Obrigatório):**
@@ -238,7 +245,7 @@ Essas funções permitem que o terapeuta defina exercícios independentes da IDE
 | `configurar_exercicio_tempo` | `configurar_exercicio_tempo(exercicio, tempo_execucao_ms)` <br> *Retorno:* —      | Define o tempo máximo, em milissegundos, para cada repetição do exercício.                                             |
 | `configurar_forca_alvo`      | `configurar_forca_alvo(exercicio, dedo, min, max)` <br> *Retorno:* —              | Ajusta uma faixa de força esperada para um dedo específico dentro de um exercício (por ex.: 2500–3500 para o polegar). |
 
-Exemplo de uso:
+**Exemplo de uso:**
 
 ```to
 numero ex1 = criar_exercicio("Pinca palmar", 1, 2)
@@ -247,7 +254,6 @@ configurar_exercicio_tempo(ex1, 5000)
 configurar_forca_alvo(ex1, 1, 2500, 3500)  // polegar
 configurar_forca_alvo(ex1, 2, 2500, 3500)  // indicador
 ```
-
 ---
 
 ### 4.4 Funções de Execução e Leitura de Sensores
@@ -461,7 +467,7 @@ A gramática da linguagem TOYA está descrita a seguir. Por conveniência, intro
 
 A gramática define a estrutura sintática completa da linguagem, incluindo:
 - Estrutura obrigatória de sessão terapêutica
-- Declaração de variáveis com tipagem estática e inferência opcional
+- Declaração de variáveis com tipagem estática explícita obrigatória
 - Estruturas de controle (condicionais e repetição)
 - Expressões aritméticas, relacionais e lógicas com precedência de operadores
 - Chamadas a funções nativas para controle de sessão, luva e exercícios
@@ -483,7 +489,7 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
               | <return_statement>
               | <function_call_statement>
 
-<variable_declaration> ::= [<type>] T_IDENTIFICADOR RECEBA <expression>
+<variable_declaration> ::= <type> T_IDENTIFICADOR RECEBA <expression>
 
 <type> ::= TIPO_NUMERO 
          | TIPO_TEXTO 

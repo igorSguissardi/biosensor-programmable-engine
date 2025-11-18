@@ -22,6 +22,8 @@ A reabilitação de exercícios manuais enfrenta a falta de ferramentas acessív
 
 ---
 
+## Motivação
+
 A capacidade de realizar movimentos precisos e coordenados com as mãos é fundamental para a autonomia nas atividades cotidianas. Milhões de pessoas ao redor do mundo enfrentam limitações motoras manuais decorrentes de acidentes vasculares cerebrais, lesões traumáticas, doenças neuromusculares e condições ortopédicas. No Brasil, a escassez de ferramentas acessíveis e objetivas para monitoramento terapêutico impede que terapeutas ocupacionais e fisioterapeutas personalizem tratamentos com base em dados quantitativos. Este artigo apresenta o RehabSense, uma plataforma inovadora que integra sensores vestíveis de pressão com uma interface programável, permitindo que profissionais de saúde criem exercícios personalizados, monitorem o progresso em tempo real e tomem decisões clínicas baseadas em evidências—transformando a reabilitação da preensão manual em uma prática mais científica, acessível e eficaz.
 
 ---

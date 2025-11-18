@@ -386,11 +386,4 @@ INICIA_SESSAO "Exemplo 3 com ERRO: parêntese não fechado" {
 
 ### 5.3 Script de Automação
 
-- `testes/processar_exemplos.py` - 189 linhas, processa todos os exemplos e gera logs consolidados
-
----
-
-**Data do Relatório**: 18 de novembro de 2025  
-**Versão dos Analisadores**: 1.0  
-**Total de Testes Executados**: 6  
-**Taxa de Sucesso Geral**: 100%
+- `testes/processar_exemplos.py` - Processa todos os exemplos e gera logs consolidados

@@ -25,12 +25,19 @@ Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
   * `dedo`: representa um dedo específico da luva sensorial (polegar, indicador, medio, anelar ou minimo)
 
 * **Declaração de Variáveis:**
-  A declaração de variáveis na linguagem Toya não exige declaração explícita de tipagem, sendo assim é permitido declarar de forma simplificada (inferindo o tipo a partir do valor):
+  A declaração de variáveis na linguagem Toya **exige declaração explícita de tipo**, seguindo a sintaxe: `tipo nome = valor`
 
   ```to
-  forca = 3.5      // inferido como numero
-  nome = "Ana"     // inferido como texto
-  ok = verdadeiro  // inferido como logico
+  numero forca = 3.5
+  texto nome = "Ana"
+  logico ok = verdadeiro
+  ```
+
+  **Importante:** Após a primeira declaração com tipo, atribuições subsequentes à mesma variável usam apenas o operador `=` sem repetir o tipo:
+
+  ```to
+  numero forca = 3.5    // declaração
+  forca = 4.0           // atribuição
   ```
 
 * **Bloco de Sessão (Obrigatório):**
@@ -247,7 +254,7 @@ Essas funções permitem que o terapeuta defina exercícios independentes da IDE
 | `configurar_exercicio_tempo` | `configurar_exercicio_tempo(exercicio, tempo_execucao_ms)` <br> *Retorno:* —            | Define o tempo máximo para cada repetição.                                                                             |
 | `configurar_forca_alvo`      | `configurar_forca_alvo(exercicio, dedo_especifico, min, max)` <br> *Retorno:* —         | Ajusta uma faixa de força esperada para um dedo específico do exercício.                                              |
 
-Exemplo de uso:
+**Exemplo de uso:**
 
 ```to
 numero ex1 = criar_exercicio("Pinca palmar", 1, 2)
@@ -256,7 +263,6 @@ configurar_exercicio_tempo(ex1, 5000)
 configurar_forca_alvo(ex1, 1, 2500, 3500)  // polegar
 configurar_forca_alvo(ex1, 2, 2500, 3500)  // indicador
 ```
-
 ---
 
 ### 4.4 Funções de Execução e Leitura de Sensores
@@ -466,8 +472,108 @@ INICIA_SESSAO "Marina" {
 Esse exemplo mostra como a linguagem continua flexível: a IDE pode sugerir padrões com SHAP, mas o terapeuta pode criar algo totalmente próprio quando desejar.
 
 ---
+## 6. Gramática da Linguagem
+A gramática da linguagem TOYA está descrita a seguir. Por conveniência, introduzimos a notação **[α]** que é equivalente a **α|ε**, ou seja, indica que a cadeia é opcional. Os símbolos não-terminais da gramática são nomes entre os símbolos **< e >**. Já os símbolos terminais aparecem em letras maiúsculas representando o tipo do token conforme a tabela de tokens da linguagem (INICIA_SESSAO, FINALIZA_SESSAO, SE, SENAO, REPITA, T_IDENTIFICADOR, RECEBA, MAIS, MENOS, ABRE_CHAVES, FECHA_CHAVES, etc).
 
-## 6. Conclusão
+A gramática define a estrutura sintática completa da linguagem, incluindo:
+- Estrutura obrigatória de sessão terapêutica
+- Declaração de variáveis com tipagem estática explícita obrigatória
+- Estruturas de controle (condicionais e repetição)
+- Expressões aritméticas, relacionais e lógicas com precedência de operadores
+- Chamadas a funções nativas para controle de sessão, luva e exercícios
+
+Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delimitado por INICIA_SESSAO e FINALIZA_SESSAO.
+
+```
+<programa> ::= <sessao>
+
+<sessao> ::= INICIA_SESSAO T_STRING_LITERAL ABRE_CHAVES <statement_list> FECHA_CHAVES FINALIZA_SESSAO
+
+<statement_list> ::= <statement> <statement_list> 
+                   | ε
+
+<statement> ::= <variable_declaration>
+              | <assignment_statement>
+              | <if_statement>
+              | <repeat_statement>
+              | <return_statement>
+              | <function_call_statement>
+
+<variable_declaration> ::= <type> T_IDENTIFICADOR RECEBA <expression>
+
+<type> ::= TIPO_NUMERO 
+         | TIPO_TEXTO 
+         | TIPO_LOGICO
+         | TIPO_DEDO
+
+<assignment_statement> ::= T_IDENTIFICADOR RECEBA <expression>
+
+<if_statement> ::= SE ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES [<else_part>]
+
+<else_part> ::= SENAO ABRE_CHAVES <statement_list> FECHA_CHAVES
+
+<repeat_statement> ::= REPITA ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES
+
+<return_statement> ::= RETORNA [<expression>]
+
+<function_call_statement> ::= <function_call>
+
+<function_call> ::= <core_function>
+                  | <session_function>
+                  | <exercise_function>
+
+<core_function> ::= FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+                  | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+
+<session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
+                     | FUNC_ADICIONAR_LUVA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                     | FUNC_CALIBRAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
+
+<exercise_function> ::= FUNC_CRIAR_EXERCICIO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_CONFIG_EX_FORCA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_CONFIG_EX_TEMPO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_CONFIG_FORCA_ALVO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_LER_FORCA ABRE_PARENTESES <expression> FECHA_PARENTESES
+                      | FUNC_EXECUTAR_EXERCICIO ABRE_PARENTESES <expression> FECHA_PARENTESES
+
+<argument_list> ::= <expression> <argument_list_tail>
+
+<argument_list_tail> ::= , <expression> <argument_list_tail>
+                       | ε
+
+<expression> ::= <sum_expression>
+
+<sum_expression> ::= <mult_expression> <sum_tail>
+
+<sum_tail> ::= OP_SUM <mult_expression> <sum_tail>
+             | ε
+
+<mult_expression> ::= <relational_expression> <mult_tail>
+
+<mult_tail> ::= OP_MULT <relational_expression> <mult_tail>
+              | ε
+
+<relational_expression> ::= <unary_expression> [<relational_operator> <unary_expression>]
+
+<relational_operator> ::= IGUAL 
+                        | DIFERENTE 
+                        | MAIOR 
+                        | MENOR
+
+<unary_expression> ::= OP_SUM <primary_expression>
+                     | <primary_expression>
+
+<primary_expression> ::= T_IDENTIFICADOR
+                       | T_INT_LITERAL
+                       | T_FLOAT_LITERAL
+                       | T_STRING_LITERAL
+                       | LOGICO_LITERAL
+                       | DEDO_LITERAL
+                       | <function_call>
+                       | ABRE_PARENTESES <expression> FECHA_PARENTESES
+```
+
+## 7. Conclusão
 
 A linguagem TOYA oferece uma sintaxe clara, em português, com palavras-chave simples, um bloco explícito de sessão (`INICIA_SESSAO` / `FINALIZA_SESSAO`) e funções nativas específicas para uso da luva e configuração de exercícios.
 

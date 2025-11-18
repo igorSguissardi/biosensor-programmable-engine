@@ -18,8 +18,9 @@ INICIA_SESSAO "Marina" {
         mostrar "Repeticao "
         mostrar repeticao
 
-        numero f1 = ler_forca(1)
-        numero f2 = ler_forca(2)
+        // leitura de força usando tipo dedo
+        numero f1 = ler_forca(polegar)
+        numero f2 = ler_forca(indicador)
         numero media = (f1 + f2) / 2
 
         mostrar "Forca media: "

@@ -1,5 +1,3 @@
-# AnalisadorLexico.py
-
 from ClassesAuxiliares import Token, LexicalException
 
 
@@ -21,6 +19,7 @@ class AnalisadorLexico:
         'numero': 'TIPO_NUMERO',
         'texto': 'TIPO_TEXTO',
         'logico': 'TIPO_LOGICO',
+        'dedo': 'TIPO_DEDO',
 
         # Funções Nativas (Sessão, Luva e Exercícios)
         'mostrar': 'FUNC_MOSTRAR',
@@ -39,33 +38,43 @@ class AnalisadorLexico:
         'verdadeiro': 'LOGICO_LITERAL',
         'falso': 'LOGICO_LITERAL',
 
-        # Operadores (Atribuição)
-        '=': 'RECEBA',
+        # Literais de dedo (tipo `dedo`)
+        'polegar': 'DEDO_LITERAL',
+        'indicador': 'DEDO_LITERAL',
+        'medio': 'DEDO_LITERAL',
+        'anelar': 'DEDO_LITERAL',
+        'minimo': 'DEDO_LITERAL',
 
-        # Operadores (Aritméticos)
-        '+': 'MAIS',
-        '-': 'MENOS',
-        '*': 'VEZES',
-        '/': 'DIVIDE',
-        '//': 'DIVISAO_INTEIRA',
-        '%': 'MODULO',
+        # Operadores de soma (numérico + lógico) -> OP_SUM
+        '+': 'OP_SUM',
+        '-': 'OP_SUM',
+        'ou': 'OP_SUM',   # disjunção lógica
+        'OU': 'OP_SUM',   # opcional: aceita maiúsculo também
+
+        # Operadores de multiplicação (numérico + lógico) -> OP_MULT
+        '*': 'OP_MULT',
+        '/': 'OP_MULT',
+        '//': 'OP_MULT',
+        '%': 'OP_MULT',
+        'E': 'OP_MULT',   # conjunção lógica
+        'e': 'OP_MULT',   # opcional: aceita minúsculo
 
         # Operadores (Relacionais)
+        # (mantidos como antes; se mudar a gramática para OP_REL, trocar aqui)
         '==': 'IGUAL',
         '!=': 'DIFERENTE',
         '>': 'MAIOR',
         '<': 'MENOR',
 
-        # Operadores (Lógicos) – conforme tabela: lexemas E e OU
-        'E': 'E',
-        'OU': 'OU',
+        # Operador de atribuição
+        '=': 'RECEBA',
 
         # Delimitadores/Pontuação
         '{': 'ABRE_CHAVES',
         '}': 'FECHA_CHAVES',
         '(': 'ABRE_PARENTESES',
         ')': 'FECHA_PARENTESES',
-        ',': 'VIRGULA', 
+        ',': 'VIRGULA',
     }
 
     def __init__(self, codigoFonte, nomeArquivo=None):
@@ -204,7 +213,7 @@ class AnalisadorLexico:
                     adicionar_token('T_INT_LITERAL', numero, linha)
                 continue
 
-            # Palavras-chave e identificadores
+            # Palavras-chave, literais de dedo e identificadores
             if char.isalpha() or char == '_':
                 identificador = char
                 i += 1
@@ -213,7 +222,7 @@ class AnalisadorLexico:
                     identificador += self.codigo[i]
                     i += 1
 
-                # Verifica se é palavra reservada (inclui INICIA_SESSAO, FINALIZA_SESSAO, funções, etc.)
+                # Verifica se é palavra reservada / literal especial
                 if identificador in self.simbolos:
                     adicionar_token(self.simbolos[identificador], identificador, linha)
                 else:

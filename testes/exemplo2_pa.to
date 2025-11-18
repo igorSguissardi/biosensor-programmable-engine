@@ -1,0 +1,24 @@
+INICIA_SESSAO "Exemplo 2: Soma de Progressão Aritmética" {
+    mostrar "=== Cálculo da Soma de PA ==="
+    mostrar "Digite o primeiro termo (a1):"
+    numero a1 = 2
+    
+    mostrar "Digite a razão (r):"
+    numero r = 3
+    
+    mostrar "Digite a quantidade de termos (n):"
+    numero n = 5
+    
+    numero soma = 0
+    numero termo_atual = a1
+    numero contador = 0
+    
+    repita (contador < n) {
+        soma = soma + termo_atual
+        termo_atual = termo_atual + r
+        contador = contador + 1
+    }
+    
+    mostrar "A soma da PA é:"
+    mostrar soma
+} FINALIZA_SESSAO

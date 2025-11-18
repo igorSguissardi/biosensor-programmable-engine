@@ -30,7 +30,7 @@ A capacidade de realizar movimentos precisos e coordenados com as mãos é funda
 
 A reabilitação da capacidade manual é uma área crítica da medicina física e reabilitação, com impacto direto na qualidade de vida e independência funcional de pacientes com déficits motores decorrentes de condições neurológicas, ortopédicas ou traumáticas. A integração de tecnologias digitais que possibilitem tanto a quantificação objetiva quanto a interpretação clínica contextualizada permanece como um desafio significativo na prática clínica contemporânea.
 
-O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect) [[8]](#ref-8), o MusicGlove (Flint Rehab) [[7]](#ref-7) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares a mais de dez mil dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas [[9]](#ref-9).  
+O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções como o Rapael Smart Glove (Neofect) [[8]](#ref-8), o MusicGlove (Flint Rehab) [[7]](#ref-7) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados — variando de alguns milhares a mais de dez mil dólares — e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo. No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente, mantendo as terapias majoritariamente manuais e subjetivas [[9]](#ref-9).
 
 Este trabalho tem como objetivo desenvolver o RehabSense, uma plataforma que integra dispositivos sensoriais vestíveis (luvas inteligentes equipadas com sensores de pressão FSR 402) a uma Interface de Desenvolvimento Integrado (IDE) programável, especificamente projetada para capacitar profissionais de saúde a criar, executar e acompanhar exercícios de reabilitação personalizados para padrões de preensão manual. Os objetivos específicos compreendem: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 12 sensores FSR para captura de dados de força e pressão em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE) garantindo confiabilidade e baixo consumo energético; (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados possibilitando registro da evolução clínica, visualização de métricas de desempenho e geração de relatórios de progresso.
 
@@ -43,6 +43,7 @@ Esta seção apresenta a metodologia do RehabSense, que integra um protótipo de
 ### 2.1 Materiais e Ferramentas
 
 **Linguagens de Programação**
+
 - C/C++ (firmware do ESP32-C3): para aquisição via ADC, filtragem básica, calibração, BLE GATT e gerenciamento de energia no microcontrolador.
 - TypeScript: backend (NestJS) e aplicação desktop (Electron + React).
 - SQL: persistência relacional dos dados (PostgreSQL) utilizando Prisma ORM.
@@ -50,12 +51,14 @@ Esta seção apresenta a metodologia do RehabSense, que integra um protótipo de
 - Linguagem Programável Customizada: linguagem desenvolvida pela equipe para ser utilizada na IDE, permitindo a criação de exercícios personalizados de reabilitação.
 
 **Bibliotecas e Frameworks**
+
 - Firmware: ESP-IDF/Arduino Core no ESP32-C3 e stack BLE (GATT/ATT) para telemetria de 12 canais FSR.
 - Desktop (IDE RehabSense): Electron + Vite + React, UI com Material UI (MUI), TailwindCSS e styled-components; React Router para navegação.
 - Backend: NestJS (Node.js/Express) Prisma ORM (geradores para PostgreSQL) e JWT para autenticação.
 - Bancos de dados: PostgreSQL (dados relacionais — usuários, pacientes, planos, sessões).
 
 **Ambientes e Ferramentas de Desenvolvimento**
+
 - VS Code como IDE principal do time.
 - Electron Forge para empacotamento e distribuição da aplicação desktop.
 - Node.js LTS e npm para gerenciamento de dependências e builds (frontend e backend).
@@ -63,6 +66,7 @@ Esta seção apresenta a metodologia do RehabSense, que integra um protótipo de
 - Docker: utilizado para criar ambientes isolados e consistentes para desenvolvimento, testes e implantação.
 
 **Hardware**
+
 - ESP32-C3-SUPER-MINI (módulo tipo relógio) com ADCs para 12 canais analógicos, BLE 5.0 e modos de baixo consumo.
 - 12× sensores FSR 402 distribuídos nas luvas têxteis com fios condutivos e conexão ao módulo.
 - Interface de comunicação: entradas analógicas (divisor de tensão) e enlace sem fio BLE (GATT/ATT) entre luvas e IDE desktop.
@@ -115,6 +119,15 @@ Kim et al. (2021) [[5]](#ref-5) conduziram revisão sistemática de estudos inve
 **Discussão Crítica:** Estes trabalhos estabelecem viabilidade e importância clínica de sensorização vestível contínua para compreensão de padrões de uso real do membro superior. Contudo, ambos focam primariamente em movimento global (aceleração, orientação) sem mensuração específica de força por dedo nem integração com protocolos padronizados de reabilitação de preensão (ex: SHAP). Além disso, os estudos não incorporam feedback em tempo real durante exercícios nem estrutura de IDE para terapeuta programar intervenções customizadas — limitação crítica para prática clínica proativa. O RehabSense avança ao combinar: (1) sensorização contínua multidedo de força/pressão (não apenas movimento), (2) feedback em tempo real durante exercícios, (3) IDE programável permitindo terapeuta desenhar protocolos personalizados sem conhecimento técnico, e (4) integração com protocolo SHAP internacionalmente reconhecido, viabilizando transição de abordagem meramente observacional para intervenção clínica estruturada e quantitativa.
 
 ### 3.4 Síntese dos Trabalhos Relacionados
+
+| Característica                     | RehabSense (Proposta do Artigo)                                                                              | Rapael Smart Glove (Neofect)                                                                                 | MusicGlove (Flint Rehab)                                                   | Syrebo (Soft Robotics)                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Princípio Tecnológico**          | Sensoriamento de Pressão (Cinética). Utiliza FSR 402 para medir força de preensão.                           | Sensoriamento de Movimento (Cinemática). IMUs (Acelerômetros) + Sensores de Flexão.                          | Sensoriamento de Contato. Detecta oposição (toque) entre polegar e dedos.  | Assistência Pneumática. Atuadores macios que movem a mão passivamente.           |
+| **Microcontrolador/Processamento** | ESP32-C3 (Baixo custo, Wi-Fi/BLE nativo, Open source).                                                       | Hardware Proprietário (Baseado em ARM Cortex-M3 ou similar).                                                 | Proprietário (Integrado a Tablet dedicado ou via USB).                     | Unidade de Controle Proprietária (Bombas e válvulas).                            |
+| **Personalização pelo Terapeuta**  | Alta (IDE Programável). O terapeuta escreve/configura a lógica do exercício (ex: "se força > 5N, então..."). | Média (Algorítmica). O sistema ajusta a dificuldade automaticamente (IA), mas o terapeuta não cria a lógica. | Baixa (Seleção). Escolha de músicas e nível de dificuldade pré-definido.   | Baixa (Modos). Modos fixos: Passivo, Assistido, Espelho, Jogos.                  |
+| **Custo Estimado**                 | Baixo (< $100 - $200 USD). Focado em acessibilidade e replicação.                                            | Alto (> $10.000 USD). Modelo clínico ou aluguel mensal para pacientes.                                       | Médio ($369 - $3.200 USD). Varia entre versão home e kit clínico completo. | Variável ($95 - $12.000+ USD). Luva avulsa barata; sistema clínico caro.         |
+| **Público-Alvo**                   | Clínicas públicas (SUS), Terapeutas independentes, Países em desenvolvimento.                                | Grandes Centros de Reabilitação, Hospitais Privados, Home Care de alto padrão.                               | Reabilitação Domiciliar (Foco em AVC crônico e motricidade fina).          | Pacientes com plegia severa (Força grau 0) que precisam de assistência mecânica. |
+| **Validação Clínica Principal**    | Protocolo SHAP (Proposto/Em validação).                                                                      | Neuroplasticidade via repetição gamificada e biofeedback visual.                                             | "Alta Dosagem" (High Dosage) - milhares de repetições via música.          | Prevenção de espasticidade e manutenção de amplitude (ROM).                      |
 
 A análise dos três trabalhos relacionados revela que enquanto existem avanços significativos em sensorização objetiva, portabilidade e validação clínica de sistemas de reabilitação de mão, permanecem lacunas críticas: (1) sistemas com mensuração de força multidedo ainda são raros e tipicamente caros ou não-portáveis; (2) plataformas de software que empoderem terapeuta a customizar protocolos sem intermediação técnica são praticamente inexistentes na literatura; (3) integração entre hardware sensorial, feedback em tempo real e análise longitudinal de dados clínicos carece de exemplos publicados de baixo custo e acessíveis em contextos de saúde pública. O RehabSense emerge como solução integrada que sintetiza as contribuições destes trabalhos — mensuração objetiva de força [1,2], portabilidade domiciliar [3,4] e captura contínua de dados [5,6] — enquanto preenche lacunas críticas através de IDE programável, sensores multidedo de baixo custo, e integração estruturada com protocolo clínico padronizado (SHAP). Esta combinação tem potencial de transformar reabilitação de preensão manual em contextos de saúde pública brasileira, onde acesso a tecnologias especializadas é severamente limitado.
 
@@ -182,24 +195,22 @@ Testes de reconhecimento de exercícios focaram validação de identificação a
 
 ---
 
+[1] {#ref-1} KURILLO, G.; BAJD, T.; KAMNIK, R.; ŽIGMAN, M. A kinematic model for determination of contact forces in the human hand during precision grasping. _Mechanism and Machine Theory_, v. 40, n. 3, p. 298-318, 2005.
 
+[2] {#ref-2} KURILLO, G.; ZUPAN, A.; BAJD, T. Force tracking system for the assessment of grip force control in patients with neuromuscular diseases. _Clinical Biomechanics_, v. 19, n. 10, p. 1014-1021, 2004.
 
-[1] {#ref-1} KURILLO, G.; BAJD, T.; KAMNIK, R.; ŽIGMAN, M. A kinematic model for determination of contact forces in the human hand during precision grasping. *Mechanism and Machine Theory*, v. 40, n. 3, p. 298-318, 2005.
+[3] {#ref-3} RADDER, B.; PRANGE-LASONDER, G. B.; KOTTINK, A. I. R.; HOLMBERG, J.; SLETTA, K.; et al. Home rehabilitation supported by a wearable soft-robotic device for improving hand function in older adults: A pilot randomized controlled trial. _PLOS ONE_, v. 14, n. 8, e0220544, 2019. DOI: 10.1371/journal.pone.0220544. Disponível em: https://doi.org/10.1371/journal.pone.0220544. Acesso em: 5 nov. 2025.
 
-[2] {#ref-2} KURILLO, G.; ZUPAN, A.; BAJD, T. Force tracking system for the assessment of grip force control in patients with neuromuscular diseases. *Clinical Biomechanics*, v. 19, n. 10, p. 1014-1021, 2004.
+[4] {#ref-4} KOTTINK, A. I. R.; PRANGE-LASONDER, G. B.; SCHURER, J. M.; BOS, F.; RIETMAN, J. S. Therapeutic Effect of a Soft Robotic Glove for Activities of Daily Living in People with Impaired Hand Strength: Protocol for a Multicenter Clinical Trial (IHand). _JMIR Research Protocols_, v. 11, n. 4, p. e34200, 5 abr. 2022. DOI: 10.2196/34200. Disponível em: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9019626/. Acesso em: 5 nov. 2025.
 
-[3] {#ref-3} RADDER, B.; PRANGE-LASONDER, G. B.; KOTTINK, A. I. R.; HOLMBERG, J.; SLETTA, K.; et al. Home rehabilitation supported by a wearable soft-robotic device for improving hand function in older adults: A pilot randomized controlled trial. *PLOS ONE*, v. 14, n. 8, e0220544, 2019. DOI: 10.1371/journal.pone.0220544. Disponível em: https://doi.org/10.1371/journal.pone.0220544. Acesso em: 5 nov. 2025.
+[5] {#ref-5} KIM, G. J.; PARNANDI, A.; EVA, S.; SCHAMBRA, H. The use of wearable sensors to assess and treat the upper extremity after stroke: a scoping review. _Disability and Rehabilitation_, v. 44, n. 20, p. 6119-6138, out. 2022. DOI: 10.1080/09638288.2021.1957027. Disponível em: https://pubmed.ncbi.nlm.nih.gov/34328803/. Acesso em: 5 nov. 2025.
 
-[4] {#ref-4} KOTTINK, A. I. R.; PRANGE-LASONDER, G. B.; SCHURER, J. M.; BOS, F.; RIETMAN, J. S. Therapeutic Effect of a Soft Robotic Glove for Activities of Daily Living in People with Impaired Hand Strength: Protocol for a Multicenter Clinical Trial (IHand). *JMIR Research Protocols*, v. 11, n. 4, p. e34200, 5 abr. 2022. DOI: 10.2196/34200. Disponível em: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9019626/. Acesso em: 5 nov. 2025.
-
-[5] {#ref-5} KIM, G. J.; PARNANDI, A.; EVA, S.; SCHAMBRA, H. The use of wearable sensors to assess and treat the upper extremity after stroke: a scoping review. *Disability and Rehabilitation*, v. 44, n. 20, p. 6119-6138, out. 2022. DOI: 10.1080/09638288.2021.1957027. Disponível em: https://pubmed.ncbi.nlm.nih.gov/34328803/. Acesso em: 5 nov. 2025.
-
-[6] {#ref-6} DEMERS, M.; FUNG, K.; SUBRAMANIAN, S. K.; LEMAY, M.; ROBERT, M. T. Wearable Technology to Capture Arm Use of People with Stroke in Home and Community Settings: Feasibility and Early Insights on Motor Performance. *Physical Therapy*, v. 104, n. 2, 2 jan. 2024. DOI: 10.1093/ptj/pzad172. Disponível em: https://doi.org/10.1093/ptj/pzad172. Acesso em: 5 nov. 2025.
+[6] {#ref-6} DEMERS, M.; FUNG, K.; SUBRAMANIAN, S. K.; LEMAY, M.; ROBERT, M. T. Wearable Technology to Capture Arm Use of People with Stroke in Home and Community Settings: Feasibility and Early Insights on Motor Performance. _Physical Therapy_, v. 104, n. 2, 2 jan. 2024. DOI: 10.1093/ptj/pzad172. Disponível em: https://doi.org/10.1093/ptj/pzad172. Acesso em: 5 nov. 2025.
 
 [7] {#ref-7} FLINT REHAB. MusicGlove – Hand Therapy Device for Stroke Recovery. Irvine, CA, 2023. Disponível em: https://www.flintrehab.com/product/musicglove-clinic. Acesso em: 30 out. 2025.
 
 [8] {#ref-8} NEOFECT. RAPAEL Smart Glove – Product Brochure. Seul: Neofect Inc., 2023. Disponível em: https://content.neofect.com/en/wp-content/uploads/2016/03/RAPAEL-GLOVE-Brochure_Eng.pdf. Acesso em: 30 out. 2025.
 
-[9] {#ref-9} BRASIL precisa fortalecer indústria nacional de dispositivos médicos. *Portal Omni Hospitalar*, 31 out. 2025. Disponível em: https://omnihospitalar.com.br/2025/10/31/industria-dispositivos-medicos/. Acesso em: 3 nov. 2025.
+[9] {#ref-9} BRASIL precisa fortalecer indústria nacional de dispositivos médicos. _Portal Omni Hospitalar_, 31 out. 2025. Disponível em: https://omnihospitalar.com.br/2025/10/31/industria-dispositivos-medicos/. Acesso em: 3 nov. 2025.
 
 </div>

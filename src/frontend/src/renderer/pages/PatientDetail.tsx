@@ -14,10 +14,10 @@ import {
   TextField,
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
-import { patientsService, Patient } from "../services/patientsService";
+import { patientsService, Patient, PatientSessionsSummary } from "../services/patientsService";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService, Plan } from "../services/plansService";
-import { appointmentsService } from "../services/appointmentsService";
+import { appointmentsService, Appointment } from "../services/appointmentsService";
 
 // Ícones SVG inline
 const ArrowLeftIcon = () => (

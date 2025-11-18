@@ -66,6 +66,19 @@ export interface Patient {
   updatedAt: string;
 }
 
+export interface PatientSessionsSummary {
+  patientId: string;
+  totalSessions: number;
+  avgSuccessRate: number;
+  totalDuration: number;
+  progressData: Array<{
+    date: string;
+    força: number;
+    coordenação: number;
+    sessionId: string;
+  }>;
+}
+
 class PatientsService {
   /**
    * Criar novo paciente
@@ -145,6 +158,22 @@ class PatientsService {
       const errorMessage = await getErrorMessage(
         error,
         "Erro ao deletar paciente"
+      );
+      throw new Error(errorMessage);
+    }
+  }
+
+  /**
+   * Obter resumo de todas as sessões de um paciente (progresso ao longo do tempo)
+   */
+  async getPatientSessionsSummary(patientId: string): Promise<PatientSessionsSummary> {
+    try {
+      const response = await this.api.get(`/patients/${patientId}/sessions-summary`);
+      return response.data;
+    } catch (error: unknown) {
+      const errorMessage = await getErrorMessage(
+        error,
+        "Erro ao buscar resumo das sessões do paciente"
       );
       throw new Error(errorMessage);
     }

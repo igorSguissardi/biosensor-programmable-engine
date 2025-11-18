@@ -199,6 +199,22 @@ class AppointmentsService {
       throw new Error(errorMessage);
     }
   }
+
+  /**
+   * Buscar próximo agendamento do paciente
+   */
+  async getNextAppointmentByPatient(patientId: string): Promise<Appointment> {
+    try {
+      const response = await this.api.get(`/appointments/patient/${patientId}/next-appointment`);
+      return response.data;
+    } catch (error: unknown) {
+      const errorMessage = await getErrorMessage(
+        error,
+        "Erro ao buscar próximo agendamento"
+      );
+      throw new Error(errorMessage);
+    }
+  }
 }
 
 // Exportar instância única do serviço

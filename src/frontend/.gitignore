@@ -23,6 +23,8 @@ lib-cov
 coverage
 *.lcov
 
+.idea
+
 # nyc test coverage
 .nyc_output
 
@@ -31,6 +33,10 @@ coverage
 
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 build/Release
+
+.vscode
+
+.git
 
 # Dependency directories
 node_modules/
@@ -54,6 +60,8 @@ typings/
 # Output of 'npm pack'
 *.tgz
 
+Desktop.ini
+
 # Yarn Integrity file
 .yarn-integrity
 
@@ -69,6 +77,10 @@ typings/
 
 # nuxt.js build output
 .nuxt
+
+dist
+
+build
 
 # vuepress build output
 .vuepress/dist
@@ -87,6 +99,8 @@ typings/
 
 # Vite
 .vite/
+
+.vite/*
 
 # Electron-Forge
 out/

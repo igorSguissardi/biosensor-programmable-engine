@@ -151,7 +151,7 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | :------------------- | :----- | :------------------- |
 | *Atribuição simples* | `=`    | `RECEBA`             |
 
-## 3.6 Operadores de Soma — `OP_SUM`
+### 3.6 Operadores de Soma — `OP_SUM`
 
 | Categoria                   | Lexema | Token Correspondente |
 | :-------------------------- | :----- | :------------------- |
@@ -165,7 +165,7 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 
 ---
 
-## 3.7 Operadores de Multiplicação — `OP_MULT`
+### 3.7 Operadores de Multiplicação — `OP_MULT`
 
 | Categoria                    | Lexema | Token Correspondente |
 | :--------------------------- | :----- | :------------------- |
@@ -175,15 +175,29 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 |                             | `%`    | `OP_MULT`            |
 | *Conjunção lógica (E)*      | `E`    | `OP_MULT`            |
 
+---
 
-### 3.8 Operadores (Lógicos)
+### 3.8 Operadores Relacionais
+
+| Categoria     | Lexema | Token Correspondente |
+| :------------ | :----- | :------------------- |
+| *Igualdade*   | `==`   | `IGUAL`              |
+| *Diferença*   | `!=`   | `DIFERENTE`          |
+| *Maior que*   | `>`    | `MAIOR`              |
+| *Menor que*   | `<`    | `MENOR`              |
+
+> **Nota:** Os operadores relacionais são utilizados para comparações em expressões condicionais (como em estruturas `se`). A linguagem TOYA atualmente não suporta os operadores `>=` (maior ou igual) e `<=` (menor ou igual). Para implementar essas comparações, use operadores lógicos: `(x > y) OU (x == y)` para "maior ou igual".
+
+---
+
+### 3.9 Operadores (Lógicos)
 
 | Categoria | Lexema | Token Correspondente |
 | :-------- | :----- | :------------------- |
 | *Lógicos* | `E`   | `E`                  |
 |           | `OU` | `OU`                 |
 
-### 3.9 Delimitadores / Pontuação
+### 3.10 Delimitadores / Pontuação
 
 | Categoria              | Lexema | Token Correspondente |
 | :--------------------- | :----- | :------------------- |
@@ -191,8 +205,9 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 |                        | `}`    | `FECHA_CHAVES`       |
 |                        | `(`    | `ABRE_PARENTESES`    |
 |                        | `)`    | `FECHA_PARENTESES`   |
+| *Separador*            | `,`    | `VIRGULA`            |
 
-### 3.10 Identificadores e Fim de Arquivo
+### 3.11 Identificadores e Fim de Arquivo
 
 | Categoria        | Lexema / Padrão          | Token Correspondente |
 | :--------------- | :----------------------- | :------------------- |
@@ -454,7 +469,7 @@ INICIA_SESSAO "Marina" {
         mostrar media
 
         // Faixa alvo: entre 2500 e 3500
-        se (media >= 2500 E media <= 3500) {
+        se ((media > 2500 OU media == 2500) E (media < 3500 OU media == 3500)) {
             mostrar "Resultado: SUCESSO"
         } senao {
             mostrar "Resultado: FORA DA FAIXA"
@@ -538,7 +553,7 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
 
 <argument_list> ::= <expression> <argument_list_tail>
 
-<argument_list_tail> ::= , <expression> <argument_list_tail>
+<argument_list_tail> ::= VIRGULA <expression> <argument_list_tail>
                        | ε
 
 <expression> ::= <sum_expression>
@@ -579,7 +594,7 @@ A linguagem TOYA oferece uma sintaxe clara, em português, com palavras-chave si
 
 Sua combinação de:
 
-* tipagem estática simples (`numero`, `texto`, `logico`),
+* tipagem estática explícita obrigatória com quatro tipos (`numero`, `texto`, `logico`, `dedo`),
 * estruturas de controle reduzidas (`se`, `senao`, `repita`, `retorna`),
 * e uma biblioteca de funções voltadas para conectar e calibrar a luva, criar exercícios, configurar força/tempo, ler sensores e mostrar logs,
 

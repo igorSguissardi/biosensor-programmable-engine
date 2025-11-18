@@ -322,6 +322,9 @@ export default function PatientDetail() {
   const [patient, setPatient] = useState<Patient | null>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [currentPlan, setCurrentPlan] = useState<Plan | null>(null);
+  const [nextAppointment, setNextAppointment] = useState<Appointment | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openEditModal, setOpenEditModal] = useState(false);
@@ -395,7 +398,7 @@ export default function PatientDetail() {
         setSessions(patientSessions.slice(0, 4)); // Últimas 4 sessões
       } catch (err) {
         console.error("Erro ao carregar sessões:", err);
-      }
+      }//
 
       // Carregar plano ativo do paciente
       try {
@@ -405,6 +408,16 @@ export default function PatientDetail() {
         }
       } catch (err) {
         console.error("Erro ao carregar plano:", err);
+      }
+
+      // Carregar próximo agendamento
+      try {
+        const nextAppointmentData =
+          await appointmentsService.getNextAppointmentByPatient(patientId);
+        setNextAppointment(nextAppointmentData);
+      } catch (err) {
+        console.error("Erro ao carregar próximo agendamento:", err);
+        setNextAppointment(null); // Garantir que não haja dados antigos
       }
     } catch (err) {
       const errorMessage =
@@ -478,7 +491,18 @@ export default function PatientDetail() {
   // Formatar data para exibição
   const formatDate = (dateString?: string) => {
     if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("pt-BR");
+    return new Date(dateString).toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+    });
+  };
+
+  const formatTime = (dateString?: string) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   // Formatar duração em segundos para minutos
@@ -809,28 +833,45 @@ export default function PatientDetail() {
               </Typography>
               <CalendarIcon />
             </Box>
-            <Typography
-              variant="h3"
-              sx={{
-                fontFamily: "Montserrat, sans-serif",
-                color: "#FFB515",
-                fontWeight: 700,
-                fontSize: "36px",
-                marginBottom: "8px",
-              }}
-            >
-              14/10
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                fontFamily: "Roboto, sans-serif",
-                color: "#7F8C8D",
-                fontSize: "12px",
-              }}
-            >
-              às 10:00
-            </Typography>
+            {nextAppointment ? (
+              <>
+                <Typography
+                  variant="h3"
+                  sx={{
+                    fontFamily: "Montserrat, sans-serif",
+                    color: "#FFB515",
+                    fontWeight: 700,
+                    fontSize: "36px",
+                    marginBottom: "8px",
+                  }}
+                >
+                  {formatDate(nextAppointment.date)}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: "Roboto, sans-serif",
+                    color: "#7F8C8D",
+                    fontSize: "12px",
+                  }}
+                >
+                  às {formatTime(nextAppointment.date)}
+                </Typography>
+              </>
+            ) : (
+              <Typography
+                variant="body1"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  color: "#7F8C8D",
+                  fontSize: "14px",
+                  textAlign: "center",
+                  paddingTop: "16px",
+                }}
+              >
+                Nenhuma sessão agendada
+              </Typography>
+            )}
           </Paper>
         </Box>
 

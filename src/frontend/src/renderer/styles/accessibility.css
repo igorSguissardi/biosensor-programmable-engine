@@ -38,10 +38,35 @@ body.high-contrast h6 {
   color: #FFFFFF !important;
 }
 
-body.high-contrast p,
-body.high-contrast span,
-body.high-contrast div {
+/* Texto padrão - mas não forçar em TODOS os elementos */
+body.high-contrast p:not([style*="color"]):not(.MuiListItemText-primary *),
+body.high-contrast span:not([style*="color"]):not(.MuiListItemText-primary *),
+body.high-contrast div:not([style*="color"]):not(.MuiListItemText-primary *) {
   color: #FFFFFF !important;
+}
+
+/* Preservar cores de destaque - elementos com cor primária (#4ECDC4) ficam em amarelo */
+body.high-contrast [style*="#4ECDC4"],
+body.high-contrast [style*="4ECDC4"] {
+  color: #FFFF00 !important;
+}
+
+/* Typography do MUI com cores específicas */
+body.high-contrast .MuiTypography-root[style*="#4ECDC4"],
+body.high-contrast .MuiTypography-root[style*="4ECDC4"] {
+  color: #FFFF00 !important;
+}
+
+/* Forçar MuiTypography genérico a NÃO sobrescrever cores da sidebar */
+body.high-contrast .MuiTypography-root:not(.MuiListItemText-primary *):not([style*="color"]) {
+  color: #FFFFFF !important;
+}
+
+/* Chips e badges com cor primária */
+body.high-contrast .MuiChip-root[style*="#4ECDC4"],
+body.high-contrast .MuiChip-label {
+  color: #000000 !important;
+  background-color: #FFFF00 !important;
 }
 
 body.high-contrast a {
@@ -66,10 +91,25 @@ body.high-contrast .MuiButton-root {
   border: 2px solid #FFFF00 !important;
 }
 
+/* Botões com cor primária verde ficam com fundo amarelo */
+body.high-contrast button[style*="#4ECDC4"],
+body.high-contrast .MuiButton-root[style*="#4ECDC4"],
+body.high-contrast .MuiButton-contained {
+  background-color: #FFFF00 !important;
+  color: #000000 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
 body.high-contrast button:hover,
 body.high-contrast .MuiButton-root:hover {
   background-color: #333333 !important;
   color: #00FFFF !important;
+  border-color: #00FFFF !important;
+}
+
+body.high-contrast .MuiButton-contained:hover {
+  background-color: #00FFFF !important;
+  color: #000000 !important;
   border-color: #00FFFF !important;
 }
 
@@ -159,28 +199,54 @@ body.high-contrast .MuiTableCell-head {
 /* ==================== NAVEGAÇÃO E SIDEBAR ==================== */
 
 body.high-contrast .MuiDrawer-paper {
-  background-color: #000000 !important;
-  border-right: 3px solid #FFFF00 !important;
+  background-color: #FFFF00 !important;
+  border-right: 3px solid #000000 !important;
 }
 
 body.high-contrast .MuiListItemButton-root {
-  color: #FFFFFF !important;
+  color: #000000 !important;
 }
 
 body.high-contrast .MuiListItemButton-root:hover {
-  background-color: #333333 !important;
+  background-color: rgba(0, 0, 0, 0.1) !important;
 }
 
 body.high-contrast .MuiListItemButton-root.Mui-selected {
-  background-color: #1A1A1A !important;
-  border-left: 4px solid #FFFF00 !important;
+  background-color: #000000 !important;
+  border-left: 4px solid #000000 !important;
 }
 
+/* Ícones dos itens do menu - preto no estado normal */
 body.high-contrast .MuiListItemIcon-root {
-  color: #FFFF00 !important;
+  color: #000000 !important;
 }
 
-body.high-contrast .MuiListItemText-primary {
+/* Ícones quando selecionado - branco */
+body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root {
+  color: #FFFFFF !important;
+}
+
+/* SVG paths dos ícones - preto */
+body.high-contrast .MuiListItemIcon-root svg path {
+  stroke: #000000 !important;
+}
+
+/* SVG paths quando selecionado - branco */
+body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root svg path {
+  stroke: #FFFFFF !important;
+}
+
+/* Texto dos itens do menu - preto no estado normal (NÃO selecionado) */
+body.high-contrast .MuiListItemButton-root:not(.Mui-selected) .MuiListItemText-primary,
+body.high-contrast .MuiListItemButton-root:not(.Mui-selected) .MuiListItemText-primary span,
+body.high-contrast .MuiListItemButton-root:not(.Mui-selected) .MuiListItemText-primary .MuiTypography-root {
+  color: #000000 !important;
+}
+
+/* Texto quando selecionado - branco */
+body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemText-primary,
+body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemText-primary span,
+body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemText-primary .MuiTypography-root {
   color: #FFFFFF !important;
 }
 
@@ -196,9 +262,13 @@ body.high-contrast hr {
 /* ==================== CHIPS E BADGES ==================== */
 
 body.high-contrast .MuiChip-root {
-  background-color: #000000 !important;
-  color: #FFFF00 !important;
+  background-color: #FFFF00 !important;
+  color: #000000 !important;
   border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .MuiChip-label {
+  color: #000000 !important;
 }
 
 body.high-contrast .MuiBadge-badge {
@@ -293,12 +363,93 @@ body.high-contrast .MuiAlert-standardInfo {
 body.high-contrast svg,
 body.high-contrast .MuiSvgIcon-root {
   color: #FFFF00 !important;
+}
+
+/* SVG paths com stroke verde ficam em amarelo */
+body.high-contrast svg path[stroke="#4ECDC4"],
+body.high-contrast svg path[stroke*="4ECDC4"] {
+  stroke: #FFFF00 !important;
+}
+
+/* SVG paths com fill verde ficam em amarelo */
+body.high-contrast svg path[fill="#4ECDC4"],
+body.high-contrast svg path[fill*="4ECDC4"],
+body.high-contrast svg circle[fill="#4ECDC4"],
+body.high-contrast svg circle[fill*="4ECDC4"],
+body.high-contrast svg rect[fill="#4ECDC4"],
+body.high-contrast svg rect[fill*="4ECDC4"] {
   fill: #FFFF00 !important;
 }
 
-body.high-contrast svg path {
+/* SVG genéricos */
+body.high-contrast svg path:not([stroke]):not([fill]) {
   stroke: #FFFF00 !important;
-  fill: none !important;
+}
+
+/* Ícones de navegação do sidebar permanecem em amarelo */
+body.high-contrast .MuiListItemIcon-root svg path {
+  stroke: #FFFF00 !important;
+}
+
+/* Ícone de acessibilidade */
+body.high-contrast .MuiIconButton-root {
+  color: #FFFF00 !important;
+}
+
+body.high-contrast .MuiIconButton-root:hover {
+  background-color: rgba(255, 255, 0, 0.1) !important;
+  color: #00FFFF !important;
+}
+
+/* TrendingUp, Clock, Target icons from lucide-react */
+body.high-contrast svg.lucide {
+  stroke: #FFFF00 !important;
+  color: #FFFF00 !important;
+}
+
+/* ==================== GRÁFICOS (RECHARTS) ==================== */
+
+/* Linhas dos gráficos que eram verdes ficam em amarelo */
+body.high-contrast .recharts-line-curve,
+body.high-contrast .recharts-bar-rectangle,
+body.high-contrast .recharts-area {
+  stroke: #FFFF00 !important;
+  fill: #FFFF00 !important;
+}
+
+/* Pontos (dots) dos gráficos */
+body.high-contrast .recharts-dot {
+  stroke: #FFFF00 !important;
+  fill: #000000 !important;
+}
+
+/* Grid e eixos permanecem visíveis mas discretos */
+body.high-contrast .recharts-cartesian-grid line {
+  stroke: #666666 !important;
+}
+
+body.high-contrast .recharts-cartesian-axis-line {
+  stroke: #FFFF00 !important;
+}
+
+body.high-contrast .recharts-text {
+  fill: #FFFFFF !important;
+}
+
+/* Tooltip dos gráficos */
+body.high-contrast .recharts-tooltip-wrapper {
+  background-color: #000000 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+body.high-contrast .recharts-default-tooltip {
+  background-color: #000000 !important;
+  border: 2px solid #FFFF00 !important;
+}
+
+/* Legend dos gráficos */
+body.high-contrast .recharts-legend-item-text {
+  color: #FFFFFF !important;
 }
 
 /* ==================== FOCUS INDICATORS ==================== */
@@ -348,4 +499,78 @@ body.high-contrast .MuiTooltip-tooltip {
 
 body.high-contrast .MuiTooltip-arrow {
   color: #FFFF00 !important;
+}
+
+/* ==================== TAMANHO DE FONTE (WCAG 1.4.4) ==================== */
+
+/**
+ * Sistema de tamanho de fonte baseado em atributo data-font-size
+ * Aplica multiplicadores proporcionais a todos os textos da aplicação
+ *
+ * - small: 87.5% (14px base)
+ * - medium: 100% (16px base) - Padrão
+ * - large: 125% (20px base)
+ *
+ * Usa font-size no html para permitir escala proporcional com rem
+ */
+
+/* Tamanho Pequeno (87.5%) */
+html[data-font-size="small"] {
+  font-size: 14px;
+}
+
+/* Tamanho Médio (100%) - Padrão */
+html[data-font-size="medium"],
+html:not([data-font-size]) {
+  font-size: 16px;
+}
+
+/* Tamanho Grande (125%) */
+html[data-font-size="large"] {
+  font-size: 20px;
+}
+
+/* Garantir que todos os elementos usem rem para escala proporcional */
+body {
+  font-size: 1rem;
+}
+
+/* Ajustes para componentes MUI que usam px fixo */
+html[data-font-size="small"] .MuiTypography-root {
+  font-size: 0.875em !important;
+}
+
+html[data-font-size="large"] .MuiTypography-root {
+  font-size: 1.25em !important;
+}
+
+/* Ajustes para inputs e botões */
+html[data-font-size="small"] .MuiButton-root,
+html[data-font-size="small"] .MuiTextField-root input,
+html[data-font-size="small"] .MuiInputBase-root {
+  font-size: 0.875em !important;
+}
+
+html[data-font-size="large"] .MuiButton-root,
+html[data-font-size="large"] .MuiTextField-root input,
+html[data-font-size="large"] .MuiInputBase-root {
+  font-size: 1.25em !important;
+}
+
+/* Ajustes para tabelas */
+html[data-font-size="small"] .MuiTableCell-root {
+  font-size: 0.875em !important;
+}
+
+html[data-font-size="large"] .MuiTableCell-root {
+  font-size: 1.25em !important;
+}
+
+/* Ajustes para menus e dropdowns */
+html[data-font-size="small"] .MuiMenuItem-root {
+  font-size: 0.875em !important;
+}
+
+html[data-font-size="large"] .MuiMenuItem-root {
+  font-size: 1.25em !important;
 }

@@ -9,6 +9,7 @@ import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import { CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
 import { sessionsService, SessionSummary } from "../services/sessionsService";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 // Ícone de voltar
 const ArrowBackIcon = () => (
@@ -24,11 +25,11 @@ const ArrowBackIcon = () => (
 );
 
 // Componente de Gráfico de Barras para Performance por Exercício
-interface BarChartProps {
+interface ExercisePerformanceChartProps {
   exercises: SessionSummary['exercises'];
 }
 
-const ExercisePerformanceChart = ({ exercises }: BarChartProps) => {
+const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) => {
   if (!exercises || exercises.length === 0) {
     return (
       <Typography sx={{ textAlign: "center", color: "#7F8C8D", py: 4 }}>
@@ -37,97 +38,70 @@ const ExercisePerformanceChart = ({ exercises }: BarChartProps) => {
     );
   }
 
-  const maxSuccess = 100;
-  const chartHeight = 250;
-  const barWidth = Math.min(60, 400 / exercises.length);
-  const gap = 20;
+  // Preparar dados para o gráfico
+  const chartData = exercises.map((exercise, index) => ({
+    name: exercise.therapyPlanItem?.exerciseDef?.name?.substring(0, 12) || `Ex ${index + 1}`,
+    fullName: exercise.therapyPlanItem?.exerciseDef?.name || `Exercício ${index + 1}`,
+    successRate: exercise.successRatePct || 0,
+    repetitions: `${exercise.repetitionsDone}/${exercise.repetitionsPlanned}`,
+    completionRate: exercise.repetitionsPlanned > 0
+      ? ((exercise.repetitionsDone / exercise.repetitionsPlanned) * 100).toFixed(0)
+      : 0
+  }));
+
+  // Função para determinar cor da barra
+  const getBarColor = (successRate: number) => {
+    if (successRate >= 70) return "#4ECDC4";
+    if (successRate >= 40) return "#FFB515";
+    return "#EE3F00";
+  };
 
   return (
-    <Box sx={{ overflowX: "auto", pb: 2 }}>
-      <svg
-        width={Math.max(600, exercises.length * (barWidth + gap) + 40)}
-        height={chartHeight + 80}
-        style={{ minWidth: "100%" }}
-      >
-        {/* Grid lines */}
-        {[0, 25, 50, 75, 100].map((value) => {
-          const y = chartHeight - (value / maxSuccess) * chartHeight + 20;
-          return (
-            <g key={`grid-${value}`}>
-              <line
-                x1={30}
-                y1={y}
-                x2={exercises.length * (barWidth + gap) + 30}
-                y2={y}
-                stroke="#E8E8E8"
-                strokeDasharray="4,4"
-              />
-              <text x={5} y={y + 4} fontSize="12" fill="#7F8C8D">
-                {value}%
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Bars */}
-        {exercises.map((exercise, index) => {
-          const successRate = exercise.successRatePct || 0;
-          const barHeight = (successRate / maxSuccess) * chartHeight;
-          const x = 40 + index * (barWidth + gap);
-          const y = chartHeight - barHeight + 20;
-
-          const completionRate = exercise.repetitionsPlanned > 0
-            ? (exercise.repetitionsDone / exercise.repetitionsPlanned) * 100
-            : 0;
-
-          return (
-            <g key={exercise.id}>
-              {/* Bar */}
-              <rect
-                x={x}
-                y={y}
-                width={barWidth}
-                height={barHeight}
-                fill={successRate >= 70 ? "#4ECDC4" : successRate >= 40 ? "#FFB515" : "#EE3F00"}
-                rx={4}
-              />
-              {/* Success Rate Label */}
-              <text
-                x={x + barWidth / 2}
-                y={y - 5}
-                fontSize="12"
-                fontWeight="600"
-                fill="#2C3E50"
-                textAnchor="middle"
-              >
-                {successRate.toFixed(0)}%
-              </text>
-              {/* Exercise Name */}
-              <text
-                x={x + barWidth / 2}
-                y={chartHeight + 35}
-                fontSize="11"
-                fill="#2C3E50"
-                textAnchor="middle"
-                fontWeight="500"
-              >
-                {exercise.therapyPlanItem?.exerciseDef?.name?.substring(0, 12) || `Ex ${index + 1}`}
-              </text>
-              {/* Repetitions info */}
-              <text
-                x={x + barWidth / 2}
-                y={chartHeight + 50}
-                fontSize="10"
-                fill="#7F8C8D"
-                textAnchor="middle"
-              >
-                {exercise.repetitionsDone}/{exercise.repetitionsPlanned} ({completionRate.toFixed(0)}%)
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </Box>
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
+        <XAxis
+          dataKey="name"
+          stroke="#7F8C8D"
+          angle={-45}
+          textAnchor="end"
+          height={80}
+          style={{ fontFamily: "Roboto, sans-serif", fontSize: "11px" }}
+        />
+        <YAxis
+          stroke="#7F8C8D"
+          domain={[0, 100]}
+          label={{ value: 'Taxa de Sucesso (%)', angle: -90, position: 'insideLeft', style: { fontFamily: "Roboto, sans-serif", fontSize: "12px" } }}
+          style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+        />
+        <Tooltip
+          contentStyle={{
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "12px",
+            borderRadius: "8px",
+            border: "1px solid #E8E8E8"
+          }}
+          formatter={(value: number, name: string) => {
+            if (name === 'successRate') {
+              return [`${value.toFixed(0)}%`, 'Taxa de Sucesso'];
+            }
+            return [value, name];
+          }}
+          labelFormatter={(label, payload) => {
+            if (payload && payload[0]) {
+              const data = payload[0].payload;
+              return `${data.fullName}\nRepetições: ${data.repetitions} (${data.completionRate}%)`;
+            }
+            return label;
+          }}
+        />
+        <Bar dataKey="successRate" radius={[8, 8, 0, 0]}>
+          {chartData.map((entry, index) => (
+            <Cell key={`cell-${index}`} fill={getBarColor(entry.successRate)} />
+          ))}
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
   );
 };
 
@@ -147,9 +121,9 @@ const SessionTimeline = ({ startedAt, endedAt, exercises }: TimelineProps) => {
     );
   }
 
-  const start = new Date(startedAt).getTime();
-  const end = new Date(endedAt).getTime();
-  const totalDuration = end - start;
+  // const start = new Date(startedAt).getTime();
+  // const end = new Date(endedAt).getTime();
+  // const totalDuration = end - start;
 
   return (
     <Box sx={{ position: "relative", pt: 3, pb: 2 }}>
@@ -269,12 +243,6 @@ export default function ResumoSessao() {
     if (!seconds) return "0 min";
     const minutes = Math.floor(seconds / 60);
     return `${minutes} min`;
-  };
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "-";
-    const date = new Date(dateString);
-    return date.toLocaleString("pt-BR");
   };
 
   const handleSave = async () => {

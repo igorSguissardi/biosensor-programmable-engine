@@ -5,7 +5,8 @@ export const API_CONFIG = {
   //@ts-expect-error ENV exists in Vite projects
   BASE_URL: import.meta.env.VITE_API_URL || "http://localhost:3000",
   //@ts-expect-error ENV exists in Vite projects
-  COMPILER_URL: import.meta.env.VITE_COMPILER_API_URL || "http://localhost:8000",
+  COMPILER_URL:
+    import.meta.env.VITE_COMPILER_API_URL || "http://localhost:8000",
   TIMEOUT: 30000, // 30 segundos
 };
 
@@ -47,7 +48,7 @@ export const API_ENDPOINTS = {
     RESTORE: (id: string) => `/exercises/${id}/restore`,
   },
   COMPILER: {
-    ANALYZE: "/analyze",
+    COMPILE: "/compile",
   },
   AGENT: {
     GENERATE_CODE: "/agent/generate-code",

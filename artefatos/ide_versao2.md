@@ -10,7 +10,7 @@ Esta documentação complementa a [versão anterior](./ide_versao1.md) e foca ex
 
 ### O que há de novo na Versão 2.0
 
-A **Sprint 2** trouxe melhorias significativas focadas em tornar a IDE RehabSense mais **inclusiva** e **acessível** para todos os usuários, especialmente pessoas com deficiências visuais, motoras ou cognitivas. Todas as melhorias foram implementadas seguindo as diretrizes **WCAG 2.1 (Web Content Accessibility Guidelines)**. As principais melhorias implementadas incluem a conformidade total com o requisito **RNF06 - Acessibilidade WCAG 2.1 Nível AA**, a introdução de um modo de **alto contraste** com paleta de cores otimizada, a funcionalidade de **ajuste de tamanho de fonte** em três níveis, suporte completo para **navegação por teclado**, a implementação de **skip links** para navegação rápida, o uso extensivo de atributos **ARIA e semântica** para leitores de tela e a criação de uma **documentação de testes** detalhada para validar os recursos de acessibilidade.
+A **Sprint 2** trouxe melhorias significativas focadas em tornar a IDE RehabSense mais **inclusiva** e **acessível** para todos os usuários, especialmente pessoas com deficiências visuais, motoras ou cognitivas. Todas as melhorias foram implementadas seguindo as diretrizes **WCAG 2.1 (Web Content Accessibility Guidelines)**. As principais melhorias implementadas incluem a conformidade total com o requisito **RNF06 - Acessibilidade WCAG 2.1 Nível AA**, a introdução de um modo de **alto contraste** com paleta de cores otimizada, a funcionalidade de **ajuste de tamanho de fonte** em três níveis, suporte completo para **navegação por teclado**, a implementação de **skip links** para navegação rápida.
 
 ---
 
@@ -64,10 +64,6 @@ O ajuste do tamanho da fonte é controlado por uma escala multiplicadora no elem
 
 Foi realizada uma auditoria completa para garantir que todos os elementos interativos sejam acessíveis por teclado. Elementos nativos como botões e links funcionam por padrão, enquanto componentes customizados receberam um `tabIndex={0}` e handlers de eventos para as teclas "Enter" e "Espaço". A ordem de foco segue a estrutura lógica do DOM, e modais foram configurados para "prender" o foco, impedindo a navegação para elementos fora deles enquanto estiverem abertos. Por exemplo, botões customizados foram implementados com o `role="button"` e um evento `onKeyDown` que dispara a ação do botão ao pressionar "Enter" ou "Espaço".
 
-### ARIA Labels e Semântica
-
-Para garantir que os leitores de tela comuniquem corretamente a função e o estado de cada componente, foram aplicados princípios de semântica HTML e ARIA. Isso inclui o uso de roles semânticos (como `navigation`, `main`, `alert`), labels descritivos que explicam a função de cada controle, comunicação de estados dinâmicos (como `aria-pressed` para botões de toggle) e a explicitação de relações entre elementos com `aria-labelledby`. Ícones puramente decorativos foram marcados com `aria-hidden="true"` para serem ignorados por tecnologias assistivas.
-
 ### Feedback Visual Aprimorado
 
 Os indicadores de foco foram aprimorados para serem mais visíveis, com um contorno de 3 pixels que se destaca tanto no modo padrão quanto no de alto contraste. As interações com o mouse também receberam feedback visual claro, com mudanças de cor e transformações sutis em estados de `hover` e `active`. As transições de estado, como a seleção de um item, são animadas suavemente para fornecer um feedback claro da ação do usuário.
@@ -75,10 +71,6 @@ Os indicadores de foco foram aprimorados para serem mais visíveis, com um conto
 ### Integração com Componentes Existentes
 
 As melhorias de acessibilidade foram integradas em todas as páginas existentes. O `Dashboard.tsx` agora possui um container de conteúdo principal identificado para o skip link e labels ARIA nos cards de KPI. As telas de `Pacientes.tsx` e `NovoPaciente.tsx` tiveram seus formulários e tabelas adaptados com labels e validação acessível. A página `Programacao.tsx` recebeu roles e estados ARIA nos padrões SHAP, sliders com `aria-valuetext` e feedback de compilação acessível. A sessão de reabilitação e a barra lateral também foram atualizadas para anunciar status e indicar a página atual corretamente.
-
-### Documentação de Testes de Acessibilidade
-
-Um guia completo de testes, localizado em `src/frontend/ACCESSIBILITY_TESTING.md`, foi criado para validar a conformidade das implementações. O documento fornece um checklist de recursos, procedimentos detalhados para testes manuais e com leitores de tela (NVDA, VoiceOver, Orca), e instruções para uso de ferramentas automatizadas como axe DevTools e Lighthouse. Ele serve como uma referência para desenvolvedores, testadores e auditores avaliarem a conformidade da aplicação com os critérios WCAG.
 
 ### Conformidade WCAG 2.1
 
@@ -89,4 +81,5 @@ A aplicação atinge conformidade com todos os critérios de Nível A e AA da WC
 Os próximos passos para aprimorar ainda mais a acessibilidade incluem a implementação de `FocusTrap` em todos os modais, a adição de texto alternativo em todas as imagens, o suporte ao modo de animações reduzidas (`prefers-reduced-motion`), a criação de um tema escuro nativo, a documentação de atalhos de teclado e a implementação de um modo de leitura simplificado para relatórios.
 
 ---
+
 ## Implementar a parte do compilador aqui ...

@@ -4,8 +4,8 @@ import { authService } from "../services/authService";
 export const API_CONFIG = {
   //@ts-expect-error ENV exists in Vite projects
   BASE_URL: import.meta.env.VITE_API_URL || "http://localhost:3000",
-  //@ts-expect-error ENV exists in Vite projects
   COMPILER_URL:
+    //@ts-expect-error ENV exists in Vite projects
     import.meta.env.VITE_COMPILER_API_URL || "http://localhost:8000",
   TIMEOUT: 30000, // 30 segundos
 };

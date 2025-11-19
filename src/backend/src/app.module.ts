@@ -16,7 +16,21 @@ import { HealthModule } from './health/health.module';
 import { AgentModule } from './agent/agent.module';
 
 @Module({
-  imports: [UsersModule, AuthModule, PatientsModule, AppointmentsModule, ExercisesModule, PlansModule, SessionsModule, DevicesModule, TelemetryModule, ReportsModule, FilesModule, PrismaModule, HealthModule, AgentModule],
+  imports: [
+    UsersModule,
+    AuthModule,
+    PatientsModule,
+    AppointmentsModule,
+    ExercisesModule,
+    PlansModule,
+    SessionsModule,
+    DevicesModule,
+    ReportsModule,
+    FilesModule,
+    PrismaModule,
+    HealthModule,
+    AgentModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

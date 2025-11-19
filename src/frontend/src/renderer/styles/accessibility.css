@@ -18,7 +18,7 @@
 
 body.high-contrast {
   background-color: #000000 !important;
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 body.high-contrast * {
@@ -35,50 +35,51 @@ body.high-contrast h3,
 body.high-contrast h4,
 body.high-contrast h5,
 body.high-contrast h6 {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 /* Texto padrão - mas não forçar em TODOS os elementos */
 body.high-contrast p:not([style*="color"]):not(.MuiListItemText-primary *),
 body.high-contrast span:not([style*="color"]):not(.MuiListItemText-primary *),
 body.high-contrast div:not([style*="color"]):not(.MuiListItemText-primary *) {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 /* Preservar cores de destaque - elementos com cor primária (#4ECDC4) ficam em amarelo */
 body.high-contrast [style*="#4ECDC4"],
 body.high-contrast [style*="4ECDC4"] {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 /* Typography do MUI com cores específicas */
 body.high-contrast .MuiTypography-root[style*="#4ECDC4"],
 body.high-contrast .MuiTypography-root[style*="4ECDC4"] {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 /* Forçar MuiTypography genérico a NÃO sobrescrever cores da sidebar */
-body.high-contrast .MuiTypography-root:not(.MuiListItemText-primary *):not([style*="color"]) {
-  color: #FFFFFF !important;
+body.high-contrast
+  .MuiTypography-root:not(.MuiListItemText-primary *):not([style*="color"]) {
+  color: #ffffff !important;
 }
 
 /* Chips e badges com cor primária */
 body.high-contrast .MuiChip-root[style*="#4ECDC4"],
 body.high-contrast .MuiChip-label {
   color: #000000 !important;
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
 }
 
 body.high-contrast a {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
   text-decoration: underline !important;
 }
 
 body.high-contrast a:hover,
 body.high-contrast a:focus {
-  color: #00FFFF !important;
+  color: #00ffff !important;
   text-decoration: underline !important;
-  outline: 2px solid #00FFFF !important;
+  outline: 2px solid #00ffff !important;
   outline-offset: 2px !important;
 }
 
@@ -87,35 +88,35 @@ body.high-contrast a:focus {
 body.high-contrast button,
 body.high-contrast .MuiButton-root {
   background-color: #000000 !important;
-  color: #FFFF00 !important;
-  border: 2px solid #FFFF00 !important;
+  color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 /* Botões com cor primária verde ficam com fundo amarelo */
 body.high-contrast button[style*="#4ECDC4"],
 body.high-contrast .MuiButton-root[style*="#4ECDC4"],
 body.high-contrast .MuiButton-contained {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
   color: #000000 !important;
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast button:hover,
 body.high-contrast .MuiButton-root:hover {
   background-color: #333333 !important;
-  color: #00FFFF !important;
-  border-color: #00FFFF !important;
+  color: #00ffff !important;
+  border-color: #00ffff !important;
 }
 
 body.high-contrast .MuiButton-contained:hover {
-  background-color: #00FFFF !important;
+  background-color: #00ffff !important;
   color: #000000 !important;
-  border-color: #00FFFF !important;
+  border-color: #00ffff !important;
 }
 
 body.high-contrast button:focus,
 body.high-contrast .MuiButton-root:focus {
-  outline: 3px solid #00FFFF !important;
+  outline: 3px solid #00ffff !important;
   outline-offset: 3px !important;
 }
 
@@ -131,8 +132,8 @@ body.high-contrast .MuiButton-root:disabled {
 body.high-contrast .MuiCard-root,
 body.high-contrast .MuiPaper-root {
   background-color: #000000 !important;
-  color: #FFFFFF !important;
-  border: 2px solid #FFFF00 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast .MuiCardHeader-root,
@@ -148,58 +149,58 @@ body.high-contrast select,
 body.high-contrast .MuiTextField-root input,
 body.high-contrast .MuiOutlinedInput-root {
   background-color: #000000 !important;
-  color: #FFFFFF !important;
-  border: 2px solid #FFFF00 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast input:focus,
 body.high-contrast textarea:focus,
 body.high-contrast select:focus,
 body.high-contrast .MuiOutlinedInput-root.Mui-focused {
-  border-color: #00FFFF !important;
-  outline: 2px solid #00FFFF !important;
+  border-color: #00ffff !important;
+  outline: 2px solid #00ffff !important;
   outline-offset: 2px !important;
 }
 
 body.high-contrast .MuiOutlinedInput-notchedOutline {
-  border-color: #FFFF00 !important;
+  border-color: #ffff00 !important;
   border-width: 2px !important;
 }
 
 body.high-contrast .MuiInputLabel-root {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 body.high-contrast .MuiInputLabel-root.Mui-focused {
-  color: #00FFFF !important;
+  color: #00ffff !important;
 }
 
 /* ==================== TABELAS ==================== */
 
 body.high-contrast table,
 body.high-contrast .MuiTable-root {
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast th,
 body.high-contrast td,
 body.high-contrast .MuiTableCell-root {
   background-color: #000000 !important;
-  color: #FFFFFF !important;
-  border: 1px solid #FFFF00 !important;
+  color: #ffffff !important;
+  border: 1px solid #ffff00 !important;
 }
 
 body.high-contrast th,
 body.high-contrast .MuiTableCell-head {
   background-color: #000000 !important;
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
   font-weight: 700 !important;
 }
 
 /* ==================== NAVEGAÇÃO E SIDEBAR ==================== */
 
 body.high-contrast .MuiDrawer-paper {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
   border-right: 3px solid #000000 !important;
 }
 
@@ -223,7 +224,7 @@ body.high-contrast .MuiListItemIcon-root {
 
 /* Ícones quando selecionado - branco */
 body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 /* SVG paths dos ícones - preto */
@@ -232,39 +233,59 @@ body.high-contrast .MuiListItemIcon-root svg path {
 }
 
 /* SVG paths quando selecionado - branco */
-body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemIcon-root svg path {
-  stroke: #FFFFFF !important;
+body.high-contrast
+  .MuiListItemButton-root.Mui-selected
+  .MuiListItemIcon-root
+  svg
+  path {
+  stroke: #ffffff !important;
 }
 
 /* Texto dos itens do menu - preto no estado normal (NÃO selecionado) */
-body.high-contrast .MuiListItemButton-root:not(.Mui-selected) .MuiListItemText-primary,
-body.high-contrast .MuiListItemButton-root:not(.Mui-selected) .MuiListItemText-primary span,
-body.high-contrast .MuiListItemButton-root:not(.Mui-selected) .MuiListItemText-primary .MuiTypography-root {
+body.high-contrast
+  .MuiListItemButton-root:not(.Mui-selected)
+  .MuiListItemText-primary,
+body.high-contrast
+  .MuiListItemButton-root:not(.Mui-selected)
+  .MuiListItemText-primary
+  span,
+body.high-contrast
+  .MuiListItemButton-root:not(.Mui-selected)
+  .MuiListItemText-primary
+  .MuiTypography-root {
   color: #000000 !important;
 }
 
 /* Texto quando selecionado - branco */
-body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemText-primary,
-body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemText-primary span,
-body.high-contrast .MuiListItemButton-root.Mui-selected .MuiListItemText-primary .MuiTypography-root {
-  color: #FFFFFF !important;
+body.high-contrast
+  .MuiListItemButton-root.Mui-selected
+  .MuiListItemText-primary,
+body.high-contrast
+  .MuiListItemButton-root.Mui-selected
+  .MuiListItemText-primary
+  span,
+body.high-contrast
+  .MuiListItemButton-root.Mui-selected
+  .MuiListItemText-primary
+  .MuiTypography-root {
+  color: #ffffff !important;
 }
 
 /* ==================== DIVISORES ==================== */
 
 body.high-contrast .MuiDivider-root,
 body.high-contrast hr {
-  background-color: #FFFF00 !important;
-  border-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
+  border-color: #ffff00 !important;
   height: 2px !important;
 }
 
 /* ==================== CHIPS E BADGES ==================== */
 
 body.high-contrast .MuiChip-root {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
   color: #000000 !important;
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast .MuiChip-label {
@@ -272,7 +293,7 @@ body.high-contrast .MuiChip-label {
 }
 
 body.high-contrast .MuiBadge-badge {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
   color: #000000 !important;
 }
 
@@ -283,11 +304,11 @@ body.high-contrast .MuiLinearProgress-root {
 }
 
 body.high-contrast .MuiLinearProgress-bar {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
 }
 
 body.high-contrast .MuiCircularProgress-root {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 /* ==================== MENUS E DROPDOWNS ==================== */
@@ -295,80 +316,80 @@ body.high-contrast .MuiCircularProgress-root {
 body.high-contrast .MuiMenu-paper,
 body.high-contrast .MuiPopover-paper {
   background-color: #000000 !important;
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast .MuiMenuItem-root {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 body.high-contrast .MuiMenuItem-root:hover {
   background-color: #333333 !important;
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 /* ==================== SWITCHES E CHECKBOXES ==================== */
 
 body.high-contrast .MuiSwitch-track {
   background-color: #333333 !important;
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast .MuiSwitch-thumb {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
 }
 
 body.high-contrast .MuiCheckbox-root {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 body.high-contrast .MuiCheckbox-root.Mui-checked {
-  color: #00FFFF !important;
+  color: #00ffff !important;
 }
 
 body.high-contrast .MuiRadio-root {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 body.high-contrast .MuiRadio-root.Mui-checked {
-  color: #00FFFF !important;
+  color: #00ffff !important;
 }
 
 /* ==================== ALERTAS E NOTIFICAÇÕES ==================== */
 
 body.high-contrast .MuiAlert-root {
   background-color: #000000 !important;
-  color: #FFFFFF !important;
-  border: 2px solid #FFFF00 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast .MuiAlert-standardSuccess {
-  border-color: #00FF00 !important;
+  border-color: #00ff00 !important;
 }
 
 body.high-contrast .MuiAlert-standardError {
-  border-color: #FF0000 !important;
+  border-color: #ff0000 !important;
 }
 
 body.high-contrast .MuiAlert-standardWarning {
-  border-color: #FFFF00 !important;
+  border-color: #ffff00 !important;
 }
 
 body.high-contrast .MuiAlert-standardInfo {
-  border-color: #00FFFF !important;
+  border-color: #00ffff !important;
 }
 
 /* ==================== ÍCONES ==================== */
 
 body.high-contrast svg,
 body.high-contrast .MuiSvgIcon-root {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 /* SVG paths com stroke verde ficam em amarelo */
 body.high-contrast svg path[stroke="#4ECDC4"],
 body.high-contrast svg path[stroke*="4ECDC4"] {
-  stroke: #FFFF00 !important;
+  stroke: #ffff00 !important;
 }
 
 /* SVG paths com fill verde ficam em amarelo */
@@ -378,33 +399,33 @@ body.high-contrast svg circle[fill="#4ECDC4"],
 body.high-contrast svg circle[fill*="4ECDC4"],
 body.high-contrast svg rect[fill="#4ECDC4"],
 body.high-contrast svg rect[fill*="4ECDC4"] {
-  fill: #FFFF00 !important;
+  fill: #ffff00 !important;
 }
 
 /* SVG genéricos */
 body.high-contrast svg path:not([stroke]):not([fill]) {
-  stroke: #FFFF00 !important;
+  stroke: #ffff00 !important;
 }
 
 /* Ícones de navegação do sidebar permanecem em amarelo */
 body.high-contrast .MuiListItemIcon-root svg path {
-  stroke: #FFFF00 !important;
+  stroke: #ffff00 !important;
 }
 
 /* Ícone de acessibilidade */
 body.high-contrast .MuiIconButton-root {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 body.high-contrast .MuiIconButton-root:hover {
   background-color: rgba(255, 255, 0, 0.1) !important;
-  color: #00FFFF !important;
+  color: #00ffff !important;
 }
 
 /* TrendingUp, Clock, Target icons from lucide-react */
 body.high-contrast svg.lucide {
-  stroke: #FFFF00 !important;
-  color: #FFFF00 !important;
+  stroke: #ffff00 !important;
+  color: #ffff00 !important;
 }
 
 /* ==================== GRÁFICOS (RECHARTS) ==================== */
@@ -413,13 +434,13 @@ body.high-contrast svg.lucide {
 body.high-contrast .recharts-line-curve,
 body.high-contrast .recharts-bar-rectangle,
 body.high-contrast .recharts-area {
-  stroke: #FFFF00 !important;
-  fill: #FFFF00 !important;
+  stroke: #ffff00 !important;
+  fill: #ffff00 !important;
 }
 
 /* Pontos (dots) dos gráficos */
 body.high-contrast .recharts-dot {
-  stroke: #FFFF00 !important;
+  stroke: #ffff00 !important;
   fill: #000000 !important;
 }
 
@@ -429,40 +450,40 @@ body.high-contrast .recharts-cartesian-grid line {
 }
 
 body.high-contrast .recharts-cartesian-axis-line {
-  stroke: #FFFF00 !important;
+  stroke: #ffff00 !important;
 }
 
 body.high-contrast .recharts-text {
-  fill: #FFFFFF !important;
+  fill: #ffffff !important;
 }
 
 /* Tooltip dos gráficos */
 body.high-contrast .recharts-tooltip-wrapper {
   background-color: #000000 !important;
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 body.high-contrast .recharts-default-tooltip {
   background-color: #000000 !important;
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
 }
 
 /* Legend dos gráficos */
 body.high-contrast .recharts-legend-item-text {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 /* ==================== FOCUS INDICATORS ==================== */
 
 body.high-contrast *:focus {
-  outline: 3px solid #00FFFF !important;
+  outline: 3px solid #00ffff !important;
   outline-offset: 3px !important;
 }
 
 /* ==================== IMAGENS ==================== */
 
 body.high-contrast img {
-  border: 2px solid #FFFF00 !important;
+  border: 2px solid #ffff00 !important;
   /* Opcional: aplicar filtro de alto contraste */
   filter: contrast(1.5) brightness(1.1);
 }
@@ -476,29 +497,29 @@ body.high-contrast ::-webkit-scrollbar {
 
 body.high-contrast ::-webkit-scrollbar-track {
   background-color: #000000 !important;
-  border: 1px solid #FFFF00 !important;
+  border: 1px solid #ffff00 !important;
 }
 
 body.high-contrast ::-webkit-scrollbar-thumb {
-  background-color: #FFFF00 !important;
+  background-color: #ffff00 !important;
   border: 2px solid #000000 !important;
 }
 
 body.high-contrast ::-webkit-scrollbar-thumb:hover {
-  background-color: #00FFFF !important;
+  background-color: #00ffff !important;
 }
 
 /* ==================== TOOLTIPS ==================== */
 
 body.high-contrast .MuiTooltip-tooltip {
   background-color: #000000 !important;
-  color: #FFFF00 !important;
-  border: 2px solid #FFFF00 !important;
+  color: #ffff00 !important;
+  border: 2px solid #ffff00 !important;
   font-size: 14px !important;
 }
 
 body.high-contrast .MuiTooltip-arrow {
-  color: #FFFF00 !important;
+  color: #ffff00 !important;
 }
 
 /* ==================== TAMANHO DE FONTE (WCAG 1.4.4) ==================== */

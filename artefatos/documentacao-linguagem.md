@@ -660,25 +660,7 @@ Converta para TOYA: "Pinça palmar 2500-3500 mN, 3s, 6 repetições, 2s interval
 Alertar se > 4000 mN". Inclua estrutura completa.
 ```
 
-### 8.4 Problemas Comuns e Soluções
-
-| Problema | Sintoma | Solução |
-|:---------|:--------|:--------|
-| Sintaxe inexistente | `para i de 1 ate 5 {` | Lembre: "Use apenas `repita (expr) {}`" |
-| Tipagem esquecida | `x = 10` | Corrija: "Declaração obrigatória: `numero x = 10`" |
-| Operadores inválidos | `se (x >= 5)` | Reescreva: "Use `se (x > 5 OU x == 5)`" |
-
-### 8.5 Checklist de Validação
-
-Verifique código gerado pela IA:
-
-- [ ] Estrutura: `INICIA_SESSAO` + `FINALIZA_SESSAO` com nome em string
-- [ ] Tipagem: tipos explícitos na primeira declaração
-- [ ] Sintaxe: `{ }`, `se/senao`, `repita`, operadores válidos
-- [ ] Funções: nomes corretos, parênteses, argumentos compatíveis
-- [ ] Literais: `verdadeiro/falso`, não `true/false`
-
-### 8.6 Recursos Úteis
+### 8.4 Recursos Úteis
 
 Ao trabalhar com IA, tenha disponíveis:
 - **Tabela de Tokens** (Seção 3)

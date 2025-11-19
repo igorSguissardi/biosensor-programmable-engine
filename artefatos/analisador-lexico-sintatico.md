@@ -25,9 +25,126 @@ O script `testes/processar_exemplos.py` automatiza a execução dos testes e ger
 
 ---
 
-## 3. Casos de Teste - Programas Corretos
+## 3. Processo de Análise
 
-### 3.1 Exemplo 1: Encontrar o Menor de Três Números
+### 3.1 Analisador Léxico
+
+**Input**: Arquivo de código-fonte em linguagem TOYA (`.to`)
+
+**Processo**:
+
+O Analisador Léxico (`src/compilador/analisador-lexico/AnalisadorLexico.py`) é responsável pela primeira fase da compilação, transformando o código-fonte em uma sequência de tokens.
+
+**Funções Principais**:
+
+1. **`__init__(codigoFonte, nomeArquivo)`**
+   - Inicializa o analisador com o código-fonte
+   - Remove comentários antes da tokenização
+
+2. **`removeComentarios()`**
+   - Remove comentários de linha (`// ...`) e de bloco (`/* ... */`)
+   - Preserva quebras de linha para manter numeração correta
+
+3. **`getTokens()`**
+   - Método principal que percorre o código caractere por caractere
+   - Identifica e classifica tokens conforme a tabela de símbolos
+   - Processa:
+     - Palavras-chave (estrutura, controle, tipos)
+     - Literais (strings, números, lógicos, dedos)
+     - Operadores (aritméticos, relacionais, lógicos)
+     - Delimitadores (chaves, parênteses, vírgulas)
+     - Identificadores
+   - Gera exceções `LexicalException` para erros léxicos
+
+4. **`_get_erro_msg_detalhada(char, posicao)`**
+   - Gera mensagens de erro descritivas para caracteres inválidos
+
+**Output**: Lista de objetos `Token`, cada um contendo:
+- **tipo**: Classificação do token (ex: `TIPO_NUMERO`, `T_IDENTIFICADOR`, `OP_SUM`)
+- **valor**: Lexema original do código (ex: `"numero"`, `"contador"`, `"+"`)
+- **linha**: Número da linha onde o token foi encontrado
+
+**Exemplo de Saída**:
+```
+Token(tipo="INICIA_SESSAO", valor="INICIA_SESSAO", linha=1)
+Token(tipo="T_STRING_LITERAL", valor='"Exemplo 1"', linha=1)
+Token(tipo="ABRE_CHAVES", valor="{", linha=1)
+Token(tipo="TIPO_NUMERO", valor="numero", linha=2)
+Token(tipo="T_IDENTIFICADOR", valor="a", linha=2)
+Token(tipo="RECEBA", valor="=", linha=2)
+Token(tipo="T_INT_LITERAL", valor="10", linha=2)
+...
+```
+
+---
+
+### 3.2 Analisador Sintático
+
+**Input**: Lista de tokens gerada pelo Analisador Léxico
+
+**Processo**:
+
+O Analisador Sintático (`src/compilador/analisador-sintatico/AnalisadorSintatico.py`) valida a estrutura gramatical do programa e constrói a Árvore Sintática Abstrata (AST).
+
+**Funções Principais**:
+
+1. **`__init__(listaTokens)`**
+   - Inicializa o parser com a lista de tokens
+   - Posiciona no primeiro token
+
+2. **`proximoToken()`**
+   - Avança para o próximo token da lista
+   - Atualiza `tokenCorrente`
+
+3. **`comparar(tipoEsperado)`**
+   - Verifica se o token atual corresponde ao tipo esperado
+   - Lança `SyntaxException` em caso de incompatibilidade
+   - Retorna o token validado
+
+4. **`lancarErro(tipoEsperado)`**
+   - Gera mensagens de erro sintático detalhadas
+   - Inclui linha e tipo esperado vs encontrado
+
+5. **Métodos da Gramática** (implementam produções da gramática TOYA):
+   - **`programa()`**: Ponto de entrada da análise
+   - **`sessao()`**: Valida estrutura `INICIA_SESSAO ... FINALIZA_SESSAO`
+   - **`statementList()`**: Processa lista de instruções
+   - **`statement()`**: Identifica tipo de instrução (declaração, atribuição, controle)
+   - **`variableDeclaration()`**: Processa declarações de variáveis
+   - **`assignmentStatement()`**: Valida atribuições
+   - **`ifStatement()`**: Constrói estruturas condicionais
+   - **`repeatStatement()`**: Valida estruturas de repetição
+   - **`expression()`**: Processa expressões aritméticas e lógicas
+   - **`coreFunction()`**: Valida chamadas de funções nativas
+
+**Output**: Árvore Sintática Abstrata (AST)
+
+A AST é composta por dois tipos de nós:
+- **`NoFolha`**: Representa tokens terminais (literais, identificadores)
+- **`NoInterno`**: Representa estruturas da gramática (expressões, statements)
+
+**Exemplo de Estrutura AST**:
+```
+NoInterno(op="sessao",
+  nome=NoFolha(op="T_STRING_LITERAL", valor='"Exemplo"', linha=1),
+  statementList=
+    NoInterno(op="statementList",
+      statement=
+        NoInterno(op="variableDeclaration",
+          tipo=NoFolha(op="TIPO_NUMERO", ...),
+          id=NoFolha(op="T_IDENTIFICADOR", valor="a", ...),
+          expressao=NoFolha(op="T_INT_LITERAL", valor="10", ...)
+        ),
+      prox=...
+    )
+)
+```
+
+---
+
+## 4. Casos de Teste - Programas Corretos
+
+### 4.1 Exemplo 1: Encontrar o Menor de Três Números
 
 **Arquivo**: `testes/exemplo1_menor_tres.to`
 
@@ -84,62 +201,7 @@ INICIA_SESSAO "Exemplo 1: Encontrar o menor entre três números" {
 
 ---
 
-### 3.2 Exemplo 2: Soma de Progressão Aritmética
-
-**Arquivo**: `testes/exemplo2_pa.to`
-
-**Objetivo**: Testar estrutura de repetição (`repita`), operações aritméticas e expressões compostas.
-
-**Código**:
-```to
-INICIA_SESSAO "Exemplo 2: Soma de Progressão Aritmética" {
-    mostrar "=== Cálculo da Soma de PA ==="
-    mostrar "Digite o primeiro termo (a1):"
-    numero a1 = 2
-    
-    mostrar "Digite a razão (r):"
-    numero r = 3
-    
-    mostrar "Digite a quantidade de termos (n):"
-    numero n = 5
-    
-    numero soma = 0
-    numero termo_atual = a1
-    numero contador = 0
-    
-    repita (contador < n) {
-        soma = soma + termo_atual
-        termo_atual = termo_atual + r
-        contador = contador + 1
-    }
-    
-    mostrar "A soma da PA é:"
-    mostrar soma
-} FINALIZA_SESSAO
-```
-
-**Análise Léxica**:
-- Total de tokens gerados: **65 tokens**
-- Tokens relevantes:
-  - Estrutura de controle: `REPITA`
-  - Operadores aritméticos: `OP_SUM` (`+`)
-  - Operador relacional: `MENOR` (`<`)
-  - 6 declarações de variáveis
-  - Expressões compostas com múltiplos operadores
-
-**Análise Sintática**:
-- **Árvore sintática gerada com sucesso**
-- Estrutura da AST:
-  - Raiz: `NoInterno(op="sessao")`
-  - 6 declarações de variáveis (`variableDeclaration`)
-  - 1 estrutura de repetição (`repeatStatement`) com condição
-  - Corpo do loop contém 3 atribuições com expressões aritméticas binárias
-  - Operações: `soma + termo_atual`, `termo_atual + r`, `contador + 1`
-  - Validação correta da precedência e associatividade dos operadores
-
----
-
-### 3.3 Exemplo 3: Verificar se Número Contém Dígito
+### 4.2 Exemplo 2: Verificar se Número Contém Dígito
 
 **Arquivo**: `testes/exemplo3_contem_digito.to`
 
@@ -217,9 +279,9 @@ INICIA_SESSAO "Exemplo 3: Verificar se número contém dígito" {
 
 ---
 
-## 4. Casos de Teste - Programas com Erros
+## 5. Casos de Teste - Programas com Erros
 
-### 4.1 Exemplo 1: Erro de Chaves Não Fechada
+### 5.1 Exemplo 1: Erro de Chaves Não Fechada
 
 **Arquivo**: `testes/exemplo1_menor_tres_erro.to`
 
@@ -266,55 +328,7 @@ INICIA_SESSAO "Exemplo 1 com ERRO: falta fechar chaves do SE" {
 
 ---
 
-### 4.2 Exemplo 2: Erro de Operador Faltante
-
-**Arquivo**: `testes/exemplo2_pa_erro.to`
-
-**Erro Intencional**: Falta operador `+` na expressão de atribuição.
-
-**Código**:
-```to
-INICIA_SESSAO "Exemplo 2 com ERRO: operador faltante" {
-    mostrar "=== Cálculo da Soma de PA ==="
-    numero a1 = 2
-    numero r = 3
-    numero n = 5
-    
-    numero soma = 0
-    numero termo_atual = a1
-    numero contador = 0
-    
-    repita (contador < n) {
-        soma = soma termo_atual  // ERRO: Falta o operador +
-        termo_atual = termo_atual + r
-        contador = contador + 1
-    }
-    
-    mostrar soma
-} FINALIZA_SESSAO
-```
-
-**Análise Léxica**:
-- Total de tokens gerados: **56 tokens**
-- Análise léxica concluída com sucesso (tokens individuais são válidos)
-
-**Análise Sintática**:
-- **Erro detectado na linha 13**
-- **Mensagem de erro**:
-  ```
-  Token inesperado "T_IDENTIFICADOR" na linha 13, tipo esperado: "RECEBA"
-  ```
-
-**Análise do Erro**:
-- O parser interpretou `soma = soma` como uma atribuição completa
-- Esperava novo statement iniciando com atribuição (`RECEBA`)
-- Encontrou outro identificador (`termo_atual`) onde deveria haver um operador
-- Demonstra validação de estrutura de expressões
-- Mensagem de erro indica expectativa de nova instrução
-
----
-
-### 4.3 Exemplo 3: Erro de Parêntese Não Fechado
+### 5.2 Exemplo 2: Erro de Parêntese Não Fechado
 
 **Arquivo**: `testes/exemplo3_contem_digito_erro.to`
 
@@ -367,23 +381,21 @@ INICIA_SESSAO "Exemplo 3 com ERRO: parêntese não fechado" {
 
 ---
 
-## 5. Anexos
+## 6. Anexos
 
-### 5.1 Arquivos de Teste
+### 6.1 Arquivos de Teste
 
 - `testes/exemplo1_menor_tres.to` - Programa correto com condicionais
-- `testes/exemplo2_pa.to` - Programa correto com loop
 - `testes/exemplo3_contem_digito.to` - Programa correto complexo
 - `testes/exemplo1_menor_tres_erro.to` - Erro de chave não fechada
-- `testes/exemplo2_pa_erro.to` - Erro de operador faltante
 - `testes/exemplo3_contem_digito_erro.to` - Erro de parêntese não fechado
 
-### 5.2 Arquivos de Log Gerados
+### 6.2 Arquivos de Log Gerados
 
-- `testes/logs_execucao/tokens.txt` - 464 linhas com todos os tokens
-- `testes/logs_execucao/arvore_sintatica.txt` - 845 linhas com 3 ASTs
-- `testes/logs_execucao/erros.txt` - 35 linhas com 3 mensagens de erro
+- `testes/logs_execucao/tokens.txt` - Todos os tokens gerados
+- `testes/logs_execucao/arvore_sintatica.txt` - Árvores sintáticas abstratas (AST)
+- `testes/logs_execucao/erros.txt` - Mensagens de erro
 
-### 5.3 Script de Automação
+### 6.3 Script de Automação
 
 - `testes/processar_exemplos.py` - Processa todos os exemplos e gera logs consolidados

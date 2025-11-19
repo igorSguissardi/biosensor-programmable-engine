@@ -29,6 +29,7 @@ RUN apt-get update && apt-get install -y \
     xvfb \
     x11-utils \
     xauth \
+    procps \
     dbus-x11 \
     --no-install-recommends \
     && apt-get clean \
@@ -67,4 +68,4 @@ ENTRYPOINT ["/usr/local/bin/frontend-entrypoint.sh"]
 
 # Comando padrão (modo dev): usa xvfb e passa --no-sandbox para o Electron
 # O "--" indica que o argumento seguinte será passado para o processo do Electron
-CMD ["xvfb-run", "-a", "npm", "start", "--", "--no-sandbox"]
+CMD ["xvfb-run", "-a", "npm", "start", "--", "--", "--no-sandbox"]

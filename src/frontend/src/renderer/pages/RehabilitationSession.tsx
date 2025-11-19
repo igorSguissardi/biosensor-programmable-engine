@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -8,30 +8,40 @@ import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import LinearProgress from "@mui/material/LinearProgress";
 import Chip from "@mui/material/Chip";
-import CircularProgress from "@mui/material/CircularProgress";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
 import SkipNextIcon from "@mui/icons-material/SkipNext";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import GestureIcon from "@mui/icons-material/Gesture";
-import { sessionsService, Session, SessionExercise } from "../services/sessionsService";
+import { sessionsService, Session } from "../services/sessionsService";
+import { plansService } from "../services/plansService";
+import { patientsService } from "../services/patientsService";
+import { appointmentsService } from "../services/appointmentsService";
+import { bluetoothService, SensorData } from "../services/bluetooth";
 
 interface Exercise {
-  id: number;
+  id: string;
+  sessionExerciseId?: string; // ID do SessionExercise no backend
   name: string;
   icon: string;
   force: number;
   duration: number;
   repetitions: number;
+  exerciseDefId: string;
 }
 
-const mockExercises: Exercise[] = [
-  { id: 1, name: "Pinça Polpa-Polpa", icon: "👌", force: 50, duration: 10, repetitions: 3 },
-  { id: 2, name: "Preensão Palmar", icon: "✊", force: 60, duration: 8, repetitions: 4 },
-  { id: 3, name: "Pinça Trípode", icon: "🤏", force: 45, duration: 12, repetitions: 3 },
-  { id: 4, name: "Preensão Lateral", icon: "👍", force: 55, duration: 9, repetitions: 3 },
-];
+// Mapear nomes de exercícios para ícones
+const getExerciseIcon = (name: string): string => {
+  const iconMap: Record<string, string> = {
+    "Pinça Polpa-Polpa": "👌",
+    "Pinça Trípode": "🤏",
+    "Preensão Palmar": "✊",
+    "Preensão Lateral": "👍",
+    "Gancho": "🪝",
+  };
+  return iconMap[name] || "🤲";
+};
 
 export default function RehabilitationSession() {
   const navigate = useNavigate();
@@ -44,14 +54,448 @@ export default function RehabilitationSession() {
   const [currentForce, setCurrentForce] = useState(0);
   const [sensorData, setSensorData] = useState<{ time: string; value: number; status: string; hand: string; finger: string }[]>([]);
 
-  const currentExercise = mockExercises[currentExerciseIndex];
-  const totalExercises = mockExercises.length;
-  const totalRepetitions = currentExercise.repetitions;
+  // Novos estados para integração
+  const [session, setSession] = useState<Session | null>(null);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [patientName, setPatientName] = useState<string>("");
+  const [appointmentDate, setAppointmentDate] = useState<string>("");
 
-  const overallProgress = Math.round(
-    ((currentExerciseIndex * 100 + (currentRepetition - 1) * (100 / currentExercise.repetitions)) / totalExercises)
-  );
+  // Estados para armazenamento local de telemetria
+  const [telemetryBuffer, setTelemetryBuffer] = useState<Array<{
+    timestamp: string;
+    payload: Record<string, unknown>;
+  }>>([]);
+  const [isBluetoothConnected, setIsBluetoothConnected] = useState(false);
+  const [latestSensorData, setLatestSensorData] = useState<SensorData | null>(null);
 
+  // Estados para rastrear dados de cada exercício
+  const [exerciseForceData, setExerciseForceData] = useState<number[]>([]); // Forças coletadas no exercício atual
+  const [exerciseStartTime, setExerciseStartTime] = useState<Date | null>(null);
+
+  const currentExercise = exercises[currentExerciseIndex];
+  const totalExercises = exercises.length;
+  const totalRepetitions = currentExercise?.repetitions || 1;
+
+  // Refs para acessar valores atualizados dentro do callback do Bluetooth
+  const isRunningRef = useRef(isRunning);
+  const sessionRef = useRef<Session | null>(null);
+  const currentExerciseRef = useRef<Exercise | undefined>(undefined);
+  const currentRepetitionRef = useRef(currentRepetition);
+
+  // Ref para evitar chamadas duplicadas (React Strict Mode)
+  const sessionInitializedRef = useRef(false);
+
+  useEffect(() => {
+    isRunningRef.current = isRunning;
+  }, [isRunning]);
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
+  useEffect(() => {
+    currentExerciseRef.current = currentExercise;
+  }, [currentExercise]);
+
+  useEffect(() => {
+    currentRepetitionRef.current = currentRepetition;
+  }, [currentRepetition]);
+
+  const overallProgress = currentExercise
+    ? Math.round(
+        ((currentExerciseIndex * 100 + (currentRepetition - 1) * (100 / currentExercise.repetitions)) / totalExercises)
+      )
+    : 0;
+
+  /**
+   * HOOK: Inicializar Sessão
+   *
+   * Ao carregar a página:
+   * 1. Busca informações do paciente
+   * 2. Busca plano ativo do paciente
+   * 3. Cria sessão no backend
+   * 4. Carrega exercícios do plano
+   */
+  useEffect(() => {
+    const initializeSession = async () => {
+      // Evitar execução duplicada (React Strict Mode double-invoke)
+      if (sessionInitializedRef.current) {
+        console.log("⚠️ Sessão já inicializada - ignorando chamada duplicada");
+        return;
+      }
+
+      if (!id) {
+        setError("ID do paciente não encontrado");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        // Marcar como iniciada ANTES de fazer qualquer operação
+        sessionInitializedRef.current = true;
+        setLoading(true);
+
+        // 1. Buscar informações do paciente
+        const patient = await patientsService.getPatientById(id);
+        setPatientName(patient.fullName);
+
+        // 2. Buscar plano ativo atual do paciente
+        let plan;
+        try {
+          plan = await plansService.getCurrentActivePlan(id);
+        } catch (error) {
+          setError("Este paciente não possui um plano de exercícios ativo. Por favor, crie um plano antes de iniciar a sessão.");
+          setLoading(false);
+          return;
+        }
+
+        if (!plan.items || plan.items.length === 0) {
+          setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão.");
+          setLoading(false);
+          return;
+        }
+
+        // 3. Buscar próximo appointment disponível para este paciente (OBRIGATÓRIO)
+        let appointmentId: string | undefined;
+        let existingSession: any = null;
+        let selectedAppointment: any = null;
+
+        try {
+          const today = new Date();
+          // Normalizar para início do dia
+          today.setHours(0, 0, 0, 0);
+          const todayStr = today.toISOString().split("T")[0];
+
+          const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
+
+          // Buscar o próximo appointment disponível (hoje ou futuro)
+          // que NÃO tenha sessão completada/cancelada
+          const availableAppointments = appointments.filter(apt => {
+            if (apt.patientId !== id) return false;
+
+            const aptDate = new Date(apt.date);
+            aptDate.setHours(0, 0, 0, 0);
+
+            // Só considera agendamentos de hoje em diante
+            if (aptDate < today) return false;
+
+            // Se não tem sessão, está disponível
+            if (!apt.session) return true;
+
+            // Se tem sessão CREATED ou RUNNING, está disponível
+            const status = apt.session.status;
+            return status === 'CREATED' || status === 'RUNNING';
+          });
+
+          // Ordena por data (mais próximo primeiro)
+          availableAppointments.sort((a, b) =>
+            new Date(a.date).getTime() - new Date(b.date).getTime()
+          );
+
+          console.log("Agendamentos disponíveis encontrados:", availableAppointments.length);
+          console.log("Todos os agendamentos:", appointments.map(a => ({
+            id: a.id,
+            date: a.date,
+            patientId: a.patientId,
+            sessionStatus: a.session?.status || 'sem sessão'
+          })));
+
+          selectedAppointment = availableAppointments[0];
+
+          if (!selectedAppointment) {
+            setError("Não há agendamento disponível. Todos os agendamentos existentes já possuem sessões concluídas. Por favor, crie um novo agendamento para iniciar uma sessão.");
+            setLoading(false);
+            return;
+          }
+
+          appointmentId = selectedAppointment.id;
+          const aptDate = new Date(selectedAppointment.date);
+          const aptDateStr = aptDate.toLocaleDateString('pt-BR');
+          setAppointmentDate(aptDateStr);
+          console.log("Agendamento selecionado:", appointmentId, "data:", aptDateStr);
+          console.log("Appointment completo:", JSON.stringify(selectedAppointment, null, 2));
+          console.log("selectedAppointment.session =", selectedAppointment.session);
+
+          // Verificar se já existe uma sessão para este appointment
+          if (selectedAppointment.session) {
+            const sessionStatus = selectedAppointment.session.status;
+
+            // Esta validação não deveria acontecer aqui porque já filtramos acima
+            // mas deixamos como segurança extra
+            if (sessionStatus === 'COMPLETED') {
+              setError("Este agendamento já possui uma sessão concluída. Por favor, crie um novo agendamento para iniciar outra sessão.");
+              setLoading(false);
+              return;
+            }
+
+            if (sessionStatus === 'CANCELLED') {
+              setError("Este agendamento possui uma sessão cancelada. Por favor, crie um novo agendamento para iniciar outra sessão.");
+              setLoading(false);
+              return;
+            }
+
+            // Se CREATED ou RUNNING, pode reutilizar
+            console.log("✓ Sessão existente encontrada para este agendamento:", selectedAppointment.session.id);
+            existingSession = selectedAppointment.session;
+          } else {
+            console.log("⚠ Nenhuma sessão existente para este agendamento - criando nova");
+          }
+        } catch (err) {
+          console.error("Erro ao buscar appointment:", err);
+          setError("Erro ao buscar agendamento. Por favor, tente novamente.");
+          setLoading(false);
+          return;
+        }
+
+        // 4. Usar sessão existente ou criar nova
+        let newSession;
+
+        if (existingSession) {
+          // Buscar sessão completa do backend
+          newSession = await sessionsService.getSessionById(existingSession.id);
+          console.log("Reutilizando sessão existente:", newSession.id);
+          console.log("Status da sessão:", newSession.status);
+          console.log("Plano da sessão:", newSession.planId);
+          console.log("Plano ativo atual:", plan.id);
+
+          // Se sessão está CREATED (não iniciada) E o plano mudou, atualizar para usar plano ativo
+          if (newSession.status === 'CREATED' && newSession.planId !== plan.id) {
+            console.log("⚠️ Plano mudou! Atualizando sessão para usar plano ativo:", plan.id, plan.title);
+
+            // Atualizar sessão para usar o novo plano
+            newSession = await sessionsService.updateSession(newSession.id, {
+              planId: plan.id,
+            });
+
+            console.log("✓ Sessão atualizada para plano ativo");
+          }
+        } else {
+          // Criar nova sessão (appointmentId é obrigatório)
+          if (!appointmentId) {
+            setError("Erro: agendamento não encontrado. Por favor, recarregue a página.");
+            setLoading(false);
+            return;
+          }
+
+          newSession = await sessionsService.createSession({
+            patientId: id,
+            planId: plan.id,
+            appointmentId: appointmentId,
+          });
+          console.log("Nova sessão criada:", newSession.id, "vinculada ao agendamento:", appointmentId);
+        }
+
+        setSession(newSession);
+
+        // 5. Carregar exercícios - sempre usar plano ATIVO para sessões CREATED
+        const loadedExercises: Exercise[] = [];
+
+        // Se sessão já foi INICIADA (não está mais CREATED), manter exercícios existentes
+        if (newSession.status !== 'CREATED' && newSession.exercises && newSession.exercises.length > 0) {
+          // Sessão já foi iniciada - usar exercícios salvos
+          console.log("Sessão já iniciada - carregando exercícios existentes");
+          for (const exercise of newSession.exercises) {
+            const exerciseDef = exercise.therapyPlanItem?.exerciseDef;
+            const exerciseDefId = exercise.therapyPlanItem?.exerciseDefId || "";
+
+            loadedExercises.push({
+              id: exerciseDefId,
+              sessionExerciseId: exercise.id,
+              name: exerciseDef?.name || "Exercício",
+              icon: getExerciseIcon(exerciseDef?.name || ""),
+              force: exercise.targetForcePct,
+              duration: exercise.durationSec,
+              repetitions: exercise.repetitionsPlanned,
+              exerciseDefId: exerciseDefId,
+            });
+          }
+        } else {
+          // Sessão está CREATED ou sem exercícios - criar/recriar do plano ATIVO
+          console.log("Criando exercícios do plano ATIVO:", plan.id, plan.title);
+
+          if (!plan.items || plan.items.length === 0) {
+            setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano.");
+            setLoading(false);
+            return;
+          }
+
+          for (let i = 0; i < plan.items.length; i++) {
+            const item = plan.items[i];
+
+            // Criar exercício no backend
+            const createdExercise = await sessionsService.createExercise(newSession.id, {
+              theraphyPlanItemId: item.id,
+              order: i + 1,
+              targetForcePct: item.targetForcePct,
+              durationSec: item.durationSec,
+              repetitionsPlanned: item.repetitions,
+            });
+
+            loadedExercises.push({
+              id: item.id,
+              sessionExerciseId: createdExercise.id,
+              name: item.exerciseDef?.name || "Exercício",
+              icon: getExerciseIcon(item.exerciseDef?.name || ""),
+              force: item.targetForcePct,
+              duration: item.durationSec,
+              repetitions: item.repetitions,
+              exerciseDefId: item.exerciseDefId,
+            });
+          }
+
+          console.log("✓ Exercícios criados do plano ativo:", loadedExercises.map(ex => ex.name));
+        }
+
+        setExercises(loadedExercises);
+
+        setLoading(false);
+      } catch (err) {
+        // Resetar flag em caso de erro para permitir retry
+        sessionInitializedRef.current = false;
+        const errorMessage = err instanceof Error ? err.message : "Erro ao inicializar sessão";
+        setError(errorMessage);
+        setLoading(false);
+      }
+    };
+
+    initializeSession();
+  }, [id]);
+
+  /**
+   * HOOK: Conectar ao Bluetooth e Registrar Callback
+   *
+   * Registra um callback para receber dados dos sensores da luva em tempo real
+   */
+  useEffect(() => {
+    console.log("Registrando callback de sensor Bluetooth");
+
+    let sensorCallCount = 0;
+    const handleSensorUpdate = (data: SensorData) => {
+      sensorCallCount++;
+
+      // Log a cada 5 chamadas para verificar se está recebendo dados
+      if (sensorCallCount % 5 === 0) {
+        console.log(`✓ Callback de sensor chamado ${sensorCallCount} vezes, isRunning: ${isRunningRef.current}`);
+      }
+
+      setLatestSensorData(data);
+      setIsBluetoothConnected(true);
+
+      // Calcula força média de todos os dedos
+      const averageForce = (
+        data.polegar + data.indicador + data.medio + data.anular + data.mindinho
+      ) / 5;
+
+      setCurrentForce(averageForce);
+
+      // Log quando isRunning for true
+      if (isRunningRef.current && sensorCallCount % 5 === 0) {
+        console.log(`✓ Sensor ATIVO - averageForce: ${averageForce.toFixed(1)}%`);
+      }
+
+      // Armazena dados de força para cálculo de média do exercício
+      if (isRunningRef.current) {
+        setExerciseForceData(prev => {
+          const newData = [...prev, averageForce];
+          if (newData.length % 10 === 0) { // Log a cada 10 leituras
+            console.log(`✓ Dados de força coletados: ${newData.length} leituras, média atual: ${Math.round(newData.reduce((a, b) => a + b, 0) / newData.length)}%`);
+          }
+          return newData;
+        });
+      }
+
+      // Adiciona ao buffer de telemetria (armazenamento local)
+      if (sessionRef.current && isRunningRef.current) {
+        const telemetryEntry = {
+          timestamp: new Date().toISOString(),
+          payload: {
+            polegar: data.polegar,
+            indicador: data.indicador,
+            medio: data.medio,
+            anular: data.anular,
+            mindinho: data.mindinho,
+            rawPolegar: data.rawValues.polegar,
+            rawIndicador: data.rawValues.indicador,
+            rawMedio: data.rawValues.medio,
+            rawAnular: data.rawValues.anular,
+            rawMindinho: data.rawValues.mindinho,
+            averageForce,
+            exerciseId: currentExerciseRef.current?.id,
+            exerciseDefId: currentExerciseRef.current?.exerciseDefId,
+            exerciseName: currentExerciseRef.current?.name,
+            repetition: currentRepetitionRef.current,
+            targetForce: currentExerciseRef.current?.force,
+            sessionId: sessionRef.current.id,
+          } as Record<string, unknown>
+        };
+
+        setTelemetryBuffer(prev => {
+          const newBuffer = [...prev, telemetryEntry];
+          if (newBuffer.length % 10 === 0) {
+            console.log(`✓ Telemetria adicionada ao buffer: ${newBuffer.length} leituras (avg força: ${averageForce.toFixed(1)}%)`);
+          }
+
+          // Envia telemetria para o backend a cada 50 leituras para evitar perda de dados
+          if (newBuffer.length >= 50) {
+            const sessionId = sessionRef.current?.id;
+            if (sessionId) {
+              console.log(`📤 Enviando ${newBuffer.length} leituras de telemetria para o backend...`);
+              sessionsService.sendTelemetry(sessionId, {
+                readings: newBuffer
+              }).then(() => {
+                console.log('✓ Telemetria enviada com sucesso');
+                // Limpa o buffer após envio bem-sucedido
+                setTelemetryBuffer([]);
+              }).catch(err => {
+                console.error('❌ Erro ao enviar telemetria:', err);
+                // Mantém o buffer em caso de erro para tentar novamente depois
+              });
+            }
+          }
+
+          return newBuffer;
+        });
+
+        // Atualiza UI com dados da luva - mostra os 5 dedos
+        const now = new Date().toLocaleTimeString("pt-BR");
+        const targetForce = currentExerciseRef.current?.force || 0;
+
+        const fingerData = [
+          { name: "Polegar", value: data.polegar },
+          { name: "Indicador", value: data.indicador },
+          { name: "Médio", value: data.medio },
+          { name: "Anular", value: data.anular },
+          { name: "Mindinho", value: data.mindinho },
+        ];
+
+        setSensorData(
+          fingerData.map(finger => ({
+            time: now,
+            value: finger.value,
+            status: finger.value >= (targetForce * 0.9) ? "✓ OK" : "↑ Aumentar",
+            hand: "Luva",
+            finger: finger.name
+          }))
+        );
+      }
+    };
+
+    // Registra callback
+    bluetoothService.onSensorUpdate(handleSensorUpdate);
+    console.log("Callback de sensor registrado com sucesso");
+
+    // Cleanup: remove callback ao desmontar
+    return () => {
+      console.log("Removendo callback de sensor");
+      bluetoothService.offSensorUpdate(handleSensorUpdate);
+    };
+  }, []); // Array vazio - callback registrado apenas uma vez, usando refs para acessar valores atualizados
+
+  /**
+   * HOOK: Controlar Exercício em Execução
+   */
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isRunning && progress < 100) {
@@ -66,48 +510,377 @@ export default function RehabilitationSession() {
           return newProgress;
         });
 
-        const simulatedForce = Math.random() * currentExercise.force * 1.2;
-        setCurrentForce(simulatedForce);
+        // Se não há conexão Bluetooth, simula dados (modo fallback)
+        if (!isBluetoothConnected) {
+          // Simula valores para cada dedo
+          const simulatedFingers = {
+            polegar: Math.random() * currentExercise.force * 1.2,
+            indicador: Math.random() * currentExercise.force * 1.2,
+            medio: Math.random() * currentExercise.force * 1.2,
+            anular: Math.random() * currentExercise.force * 1.2,
+            mindinho: Math.random() * currentExercise.force * 1.2,
+          };
 
-        const now = new Date().toLocaleTimeString("pt-BR");
-        const status = simulatedForce >= currentExercise.force * 0.9 ? "✓ OK" : "↑ Aumentar";
-        const hands = ["Mão Esquerda", "Mão Direita"];
-        const fingers = ["Polegar", "Indicador", "Médio", "Anelar", "Mínimo"];
-        const hand = hands[Math.floor(Math.random() * hands.length)];
-        const finger = fingers[Math.floor(Math.random() * fingers.length)];
+          const simulatedForce = (
+            simulatedFingers.polegar +
+            simulatedFingers.indicador +
+            simulatedFingers.medio +
+            simulatedFingers.anular +
+            simulatedFingers.mindinho
+          ) / 5;
 
-        setSensorData(prev => [...prev.slice(-4), { time: now, value: simulatedForce, status, hand, finger }]);
+          setCurrentForce(simulatedForce);
+
+          // Armazenar dados de força para cálculo de média (igual ao modo Bluetooth)
+          setExerciseForceData(prev => [...prev, simulatedForce]);
+
+          const now = new Date().toLocaleTimeString("pt-BR");
+          const targetForce = currentExercise.force;
+
+          const fingerData = [
+            { name: "Polegar", value: simulatedFingers.polegar },
+            { name: "Indicador", value: simulatedFingers.indicador },
+            { name: "Médio", value: simulatedFingers.medio },
+            { name: "Anular", value: simulatedFingers.anular },
+            { name: "Mindinho", value: simulatedFingers.mindinho },
+          ];
+
+          setSensorData(
+            fingerData.map(finger => ({
+              time: now,
+              value: finger.value,
+              status: finger.value >= (targetForce * 0.9) ? "✓ OK" : "↑ Aumentar",
+              hand: "Simulado",
+              finger: finger.name
+            }))
+          );
+
+          // Armazena telemetria simulada localmente
+          const telemetryEntry = {
+            timestamp: new Date().toISOString(),
+            payload: {
+              polegar: simulatedFingers.polegar,
+              indicador: simulatedFingers.indicador,
+              medio: simulatedFingers.medio,
+              anular: simulatedFingers.anular,
+              mindinho: simulatedFingers.mindinho,
+              averageForce: simulatedForce,
+              targetForce: currentExercise.force,
+              exerciseId: currentExercise.id,
+              exerciseDefId: currentExercise.exerciseDefId,
+              exerciseName: currentExercise.name,
+              repetition: currentRepetition,
+              sessionId: session?.id,
+              mode: "simulated",
+            } as Record<string, unknown>
+          };
+
+          setTelemetryBuffer(prev => {
+            const newBuffer = [...prev, telemetryEntry];
+
+            // Envia telemetria simulada a cada 50 leituras
+            if (newBuffer.length >= 50 && session?.id) {
+              console.log(`📤 Enviando ${newBuffer.length} leituras simuladas para o backend...`);
+              sessionsService.sendTelemetry(session.id, {
+                readings: newBuffer
+              }).then(() => {
+                console.log('✓ Telemetria simulada enviada com sucesso');
+                setTelemetryBuffer([]);
+              }).catch(err => {
+                console.error('❌ Erro ao enviar telemetria simulada:', err);
+              });
+            }
+
+            return newBuffer;
+          });
+        }
+        // Nota: Dados reais da luva são capturados no useEffect do bluetooth
       }, 1000);
     }
     return () => clearInterval(interval);
   }, [isRunning, progress, currentExercise]);
 
-  const handleRepetitionComplete = () => {
+  const handleRepetitionComplete = async () => {
     if (currentRepetition < currentExercise.repetitions) {
       setCurrentRepetition(prev => prev + 1);
       setProgress(0);
     } else {
-      handleNextExercise();
+      await handleNextExercise();
     }
   };
 
-  const handleNextExercise = () => {
+  const handleNextExercise = async () => {
+    // Atualizar exercício atual no backend antes de passar para o próximo
+    if (session && currentExercise && currentExercise.sessionExerciseId) {
+      try {
+        console.log(`Tentando atualizar exercício:`, {
+          sessionId: session.id,
+          exerciseId: currentExercise.sessionExerciseId,
+          exerciseName: currentExercise.name,
+          currentRepetition,
+        });
+
+        // Calcular média de força
+        const avgForcePct = exerciseForceData.length > 0
+          ? Math.round(exerciseForceData.reduce((a, b) => a + b, 0) / exerciseForceData.length)
+          : 0;
+
+        // Calcular taxa de sucesso (% das leituras que atingiram a força alvo)
+        const successReadings = exerciseForceData.filter(f => f >= currentExercise.force).length;
+        const successRatePct = exerciseForceData.length > 0
+          ? Math.round((successReadings / exerciseForceData.length) * 100)
+          : 0;
+
+        // Atualizar exercício no backend
+        await sessionsService.updateExercise(
+          session.id,
+          currentExercise.sessionExerciseId,
+          {
+            repetitionsDone: currentRepetition,
+            avgForcePct,
+            successRatePct,
+          }
+        );
+
+        console.log(`Exercício ${currentExerciseIndex + 1} atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`);
+      } catch (err) {
+        console.error("Erro ao atualizar exercício:", err);
+        console.error("Dados do exercício atual:", currentExercise);
+        console.error("Session ID:", session?.id);
+        // Não bloqueia a navegação se falhar
+      }
+    } else {
+      console.warn("Não foi possível atualizar exercício - dados ausentes:", {
+        hasSession: !!session,
+        hasCurrentExercise: !!currentExercise,
+        hasSessionExerciseId: !!currentExercise?.sessionExerciseId,
+      });
+    }
+
+    // Passar para o próximo exercício
     if (currentExerciseIndex < totalExercises - 1) {
       setCurrentExerciseIndex(prev => prev + 1);
       setCurrentRepetition(1);
       setProgress(0);
       setCurrentForce(0);
+      setExerciseForceData([]); // Limpar dados de força do exercício anterior
     }
   };
 
-  const handlePlayPause = () => {
+  const handlePlayPause = async () => {
+    // Iniciar sessão no backend na primeira vez
+    if (!isRunning && session && session.status === "CREATED") {
+      try {
+        console.log("Iniciando sessão no backend:", session.id);
+        const startedSession = await sessionsService.startSession(session.id);
+        console.log("Sessão iniciada com sucesso:", startedSession);
+        setSession(startedSession); // Usar a sessão retornada pelo backend com startedAt
+      } catch (err) {
+        console.error("Erro ao iniciar sessão:", err);
+        alert("Erro ao iniciar sessão. Por favor, tente novamente.");
+        return; // Não permitir continuar se falhar
+      }
+    }
+
     setIsRunning(!isRunning);
     if (!isRunning && progress === 100) {
       setProgress(0);
     }
   };
 
-  const isSessionComplete = currentExerciseIndex === totalExercises - 1 && currentRepetition === currentExercise.repetitions;
+  const handleFinishSession = async () => {
+    if (!session) return;
+
+    try {
+      console.log(`Finalizando sessão... ${telemetryBuffer.length} leituras armazenadas localmente`);
+      console.log("Estado da sessão antes de finalizar:", {
+        id: session.id,
+        status: session.status,
+        startedAt: session.startedAt,
+        hasStartedAt: !!session.startedAt
+      });
+
+      // 1. Atualizar último exercício no backend
+      if (currentExercise && currentExercise.sessionExerciseId) {
+        try {
+          // Calcular média de força do último exercício
+          const avgForcePct = exerciseForceData.length > 0
+            ? Math.round(exerciseForceData.reduce((a, b) => a + b, 0) / exerciseForceData.length)
+            : 0;
+
+          // Calcular taxa de sucesso do último exercício
+          const successReadings = exerciseForceData.filter(f => f >= currentExercise.force).length;
+          const successRatePct = exerciseForceData.length > 0
+            ? Math.round((successReadings / exerciseForceData.length) * 100)
+            : 0;
+
+          // Atualizar último exercício
+          await sessionsService.updateExercise(
+            session.id,
+            currentExercise.sessionExerciseId,
+            {
+              repetitionsDone: currentRepetition,
+              avgForcePct,
+              successRatePct,
+            }
+          );
+
+          console.log(`Último exercício atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`);
+        } catch (err) {
+          console.error("Erro ao atualizar último exercício:", err);
+        }
+      }
+
+      // 2. Enviar todas as leituras armazenadas localmente em lote
+      if (telemetryBuffer.length > 0) {
+        console.log("Enviando telemetria em lote para o backend...");
+
+        // Envia em chunks de 100 leituras para não sobrecarregar o servidor
+        const chunkSize = 100;
+        for (let i = 0; i < telemetryBuffer.length; i += chunkSize) {
+          const chunk = telemetryBuffer.slice(i, i + chunkSize);
+
+          await sessionsService.sendTelemetry(session.id, {
+            readings: chunk
+          });
+
+          console.log(`Chunk ${Math.floor(i / chunkSize) + 1} enviado (${chunk.length} leituras)`);
+        }
+
+        console.log("Todas as leituras foram enviadas com sucesso!");
+      } else {
+        console.warn("Nenhuma leitura de telemetria foi coletada durante a sessão");
+      }
+
+      // 3. Completar sessão no backend
+      console.log("Chamando completeSession...");
+      const completedSession = await sessionsService.completeSession(session.id);
+      console.log("Sessão completada com sucesso:", {
+        id: completedSession.id,
+        status: completedSession.status,
+        totalDurationSec: completedSession.totalDurationSec,
+        successRatePct: completedSession.successRatePct,
+        startedAt: completedSession.startedAt,
+        endedAt: completedSession.endedAt
+      });
+
+      // 4. Se a sessão está vinculada a um appointment, marcar como PRESENT
+      if (session.appointmentId) {
+        try {
+          await appointmentsService.registerAttendance(session.appointmentId, "PRESENT");
+          console.log("Agendamento marcado como PRESENT");
+        } catch (err) {
+          console.error("Erro ao atualizar status do agendamento:", err);
+          // Não bloqueia a finalização da sessão se falhar
+        }
+      }
+
+      // 5. Limpar buffer local
+      setTelemetryBuffer([]);
+
+      // 6. Redirecionar para resumo da sessão
+      navigate(`/sessoes/${session.id}`);
+    } catch (err) {
+      console.error("Erro ao finalizar sessão:", err);
+      alert("Erro ao finalizar sessão. Por favor, tente novamente.");
+    }
+  };
+
+  const isSessionComplete = currentExerciseIndex === totalExercises - 1 && currentRepetition === currentExercise?.repetitions;
+
+  // Estados de loading e erro
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#FAFAFA",
+        }}
+      >
+        <Box sx={{ textAlign: "center" }}>
+          <LinearProgress sx={{ width: "200px", mb: 2 }} />
+          <Typography sx={{ color: "#666", fontFamily: "Roboto, sans-serif" }}>
+            Carregando sessão...
+          </Typography>
+        </Box>
+      </Box>
+    );
+  }
+
+  if (error || !currentExercise) {
+    const isAppointmentError = error?.includes("agendamento");
+    const isCompletedSessionError = error?.includes("concluída") || error?.includes("cancelada");
+
+    return (
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#FAFAFA",
+          p: 3,
+        }}
+      >
+        <Card sx={{ maxWidth: "600px", p: 4, textAlign: "center" }}>
+          <Typography
+            variant="h5"
+            sx={{
+              fontFamily: "Montserrat, sans-serif",
+              fontWeight: 700,
+              color: "#D32F2F",
+              mb: 2,
+            }}
+          >
+            {isAppointmentError || isCompletedSessionError ? "⚠️ Atenção" : "Erro ao Carregar Sessão"}
+          </Typography>
+          <Typography
+            sx={{
+              color: "#666",
+              fontFamily: "Roboto, sans-serif",
+              mb: 3,
+              fontSize: "16px",
+            }}
+          >
+            {error || "Não foi possível carregar os exercícios"}
+          </Typography>
+
+          <Box sx={{ display: "flex", gap: 2, justifyContent: "center" }}>
+            <Button
+              variant="contained"
+              onClick={() => navigate(`/pacientes/${id}`)}
+              sx={{
+                backgroundColor: "#1A535C",
+                "&:hover": { backgroundColor: "#0D2D33" },
+              }}
+            >
+              Voltar para Detalhes
+            </Button>
+
+            {(isAppointmentError || isCompletedSessionError) && (
+              <Button
+                variant="outlined"
+                onClick={() => navigate(`/agenda`)}
+                sx={{
+                  borderColor: "#1A535C",
+                  color: "#1A535C",
+                  "&:hover": {
+                    borderColor: "#0D2D33",
+                    backgroundColor: "rgba(26, 83, 92, 0.08)",
+                  },
+                }}
+              >
+                Ir para Agenda
+              </Button>
+            )}
+          </Box>
+        </Card>
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ minHeight: "100vh", backgroundColor: "#FAFAFA", p: 3 }}>
@@ -145,21 +918,46 @@ export default function RehabilitationSession() {
               }}
             >
               Exercício {currentExerciseIndex + 1}/{totalExercises} • Repetição {currentRepetition}/{totalRepetitions}
+              {appointmentDate && ` • Agendamento: ${appointmentDate}`}
             </Typography>
           </Box>
 
-          <Chip
-            label={`${overallProgress}% CONCLUÍDO`}
-            sx={{
-              backgroundColor: "#1A535C",
-              color: "#FFF",
-              fontFamily: "Roboto, sans-serif",
-              fontWeight: 600,
-              fontSize: "14px",
-              padding: "8px 16px",
-              height: "auto",
-            }}
-          />
+          <Box sx={{ display: "flex", gap: 1 }}>
+            <Chip
+              label={isBluetoothConnected ? "🔗 Luva Conectada" : "📱 Modo Simulado"}
+              sx={{
+                backgroundColor: isBluetoothConnected ? "#4ECDC4" : "#FFB515",
+                color: "#FFF",
+                fontFamily: "Roboto, sans-serif",
+                fontWeight: 600,
+                fontSize: "12px",
+                height: "auto",
+              }}
+            />
+            <Chip
+              label={`📊 ${telemetryBuffer.length} leituras`}
+              sx={{
+                backgroundColor: "#7F8C8D",
+                color: "#FFF",
+                fontFamily: "Roboto, sans-serif",
+                fontWeight: 600,
+                fontSize: "12px",
+                height: "auto",
+              }}
+            />
+            <Chip
+              label={`${overallProgress}% CONCLUÍDO`}
+              sx={{
+                backgroundColor: "#1A535C",
+                color: "#FFF",
+                fontFamily: "Roboto, sans-serif",
+                fontWeight: 600,
+                fontSize: "14px",
+                padding: "8px 16px",
+                height: "auto",
+              }}
+            />
+          </Box>
         </Box>
       </Box>
 
@@ -372,7 +1170,7 @@ export default function RehabilitationSession() {
                     },
                   }}
                 >
-                  {mockExercises.map((ex, idx) => (
+                  {exercises.map((ex, idx) => (
                     <Box
                       key={`${ex.id}-${idx}`}
                       sx={{
@@ -483,7 +1281,7 @@ export default function RehabilitationSession() {
                 variant="contained"
                 fullWidth
                 startIcon={<CheckCircleIcon />}
-                onClick={() => navigate(`/pacientes/${id}`)}
+                onClick={handleFinishSession}
                 sx={{
                   backgroundColor: "#4ECDC4",
                   color: "#FFF",
@@ -576,13 +1374,13 @@ export default function RehabilitationSession() {
                     <Box
                       key={idx}
                       sx={{
-                        p: 2.5,
+                        p: 1.5,
                         backgroundColor: "#FAFAFA",
                         border: "1px solid #E8E8E8",
-                        borderRadius: "10px",
+                        borderRadius: "8px",
                         animation: "fadeIn 0.3s ease-in",
                         "@keyframes fadeIn": {
-                          from: { opacity: 0, transform: "translateY(-10px)" },
+                          from: { opacity: 0, transform: "translateY(-5px)" },
                           to: { opacity: 1, transform: "translateY(0)" },
                         },
                       }}
@@ -592,31 +1390,31 @@ export default function RehabilitationSession() {
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
-                          mb: 1.5,
                         }}
                       >
-                        <Box>
-                          <Typography
-                            sx={{
-                              fontFamily: "Roboto, sans-serif",
-                              fontSize: "12px",
-                              fontWeight: 600,
-                              color: "#1A1A1A",
-                            }}
-                          >
-                            {data.hand}
-                          </Typography>
+                        <Box sx={{ flex: 1 }}>
                           <Typography
                             sx={{
                               fontFamily: "Roboto, sans-serif",
                               fontSize: "11px",
-                              color: "#666",
-                              mt: 0.25,
+                              fontWeight: 600,
+                              color: "#1A1A1A",
                             }}
                           >
                             {data.finger}
                           </Typography>
                         </Box>
+                        <Typography
+                          sx={{
+                            fontFamily: "Inter, sans-serif",
+                            fontSize: "16px",
+                            fontWeight: 600,
+                            color: "#1A535C",
+                            mx: 1,
+                          }}
+                        >
+                          {Math.round(data.value)}%
+                        </Typography>
                         <Chip
                           label={data.status}
                           size="small"
@@ -625,43 +1423,150 @@ export default function RehabilitationSession() {
                             color: data.status.includes("OK") ? "#1A535C" : "#C23400",
                             fontFamily: "Roboto, sans-serif",
                             fontWeight: 600,
-                            fontSize: "11px",
-                            height: "24px",
+                            fontSize: "10px",
+                            height: "20px",
                           }}
                         />
-                      </Box>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                        }}
-                      >
-                        <Typography
-                          sx={{
-                            fontFamily: "Inter, sans-serif",
-                            fontSize: "20px",
-                            fontWeight: 600,
-                            color: "#1A1A1A",
-                          }}
-                        >
-                          {Math.round(data.value)}%
-                        </Typography>
-                        <Typography
-                          sx={{
-                            fontFamily: "Roboto, sans-serif",
-                            fontSize: "11px",
-                            color: "#999",
-                          }}
-                        >
-                          {data.time}
-                        </Typography>
                       </Box>
                     </Box>
                   ))
                 )}
               </CardContent>
             </Card>
+
+            {/* Sensor Details Card - Só aparece quando a luva está conectada */}
+            {isBluetoothConnected && latestSensorData && (
+              <Card
+                sx={{
+                  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+                  border: "2px solid #4ECDC4",
+                  borderRadius: "12px",
+                }}
+              >
+                <CardHeader
+                  avatar={
+                    <Box
+                      sx={{
+                        width: "40px",
+                        height: "40px",
+                        borderRadius: "50%",
+                        backgroundColor: "#E8F5F4",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "20px",
+                      }}
+                    >
+                      🤚
+                    </Box>
+                  }
+                  title={
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "16px",
+                        fontWeight: 600,
+                        color: "#1A1A1A",
+                      }}
+                    >
+                      Sensores da Luva
+                    </Typography>
+                  }
+                  subheader={
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "12px",
+                        color: "#4ECDC4",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Conectada via Bluetooth
+                    </Typography>
+                  }
+                />
+                <CardContent sx={{ pt: 0 }}>
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                    {[
+                      { name: "Polegar", value: latestSensorData.polegar, raw: latestSensorData.rawValues.polegar },
+                      { name: "Indicador", value: latestSensorData.indicador, raw: latestSensorData.rawValues.indicador },
+                      { name: "Médio", value: latestSensorData.medio, raw: latestSensorData.rawValues.medio },
+                      { name: "Anular", value: latestSensorData.anular, raw: latestSensorData.rawValues.anular },
+                      { name: "Mindinho", value: latestSensorData.mindinho, raw: latestSensorData.rawValues.mindinho },
+                    ].map((sensor) => (
+                      <Box
+                        key={sensor.name}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          p: 1.5,
+                          backgroundColor: "#FAFAFA",
+                          borderRadius: "8px",
+                          border: "1px solid #E8E8E8",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontFamily: "Roboto, sans-serif",
+                            fontSize: "13px",
+                            fontWeight: 500,
+                            color: "#1A1A1A",
+                          }}
+                        >
+                          {sensor.name}
+                        </Typography>
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                          <Box sx={{ width: "100px" }}>
+                            <LinearProgress
+                              variant="determinate"
+                              value={sensor.value}
+                              sx={{
+                                height: "8px",
+                                borderRadius: "4px",
+                                backgroundColor: "#E8E8E8",
+                                "& .MuiLinearProgress-bar": {
+                                  backgroundColor:
+                                    sensor.value >= 80
+                                      ? "#4ECDC4"
+                                      : sensor.value >= 60
+                                      ? "#FFB515"
+                                      : "#EE3F00",
+                                  borderRadius: "4px",
+                                },
+                              }}
+                            />
+                          </Box>
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "14px",
+                              fontWeight: 600,
+                              color: "#1A535C",
+                              minWidth: "40px",
+                              textAlign: "right",
+                            }}
+                          >
+                            {sensor.value}%
+                          </Typography>
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "11px",
+                              color: "#999",
+                              minWidth: "60px",
+                              textAlign: "right",
+                            }}
+                          >
+                            ADC: {sensor.raw}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                </CardContent>
+              </Card>
+            )}
           </Box>
         </Box>
       </Box>

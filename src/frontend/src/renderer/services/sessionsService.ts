@@ -1,12 +1,15 @@
-import { API_CONFIG } from '../config/api';
-import { authService } from './authService';
+import { API_CONFIG } from "../config/api";
+import { authService } from "./authService";
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
 /**
  * Helper para extrair mensagem de erro de forma segura
  */
-async function getErrorMessage(response: Response, defaultMessage: string): Promise<string> {
+async function getErrorMessage(
+  response: Response,
+  defaultMessage: string
+): Promise<string> {
   try {
     const error = await response.json();
     return error.message || defaultMessage;
@@ -17,24 +20,29 @@ async function getErrorMessage(response: Response, defaultMessage: string): Prom
 
 export interface CreateSessionData {
   patientId: string;
-  planId?: string;
-  appointmentId?: string;
+  planId: string;
+  appointmentId: string;
 }
 
 export interface SessionExercise {
   id: string;
   sessionId: string;
-  exerciseDefId: string;
+  theraphyPlanItemId: string;
   order: number;
   targetForcePct: number;
   durationSec: number;
   repetitionsPlanned: number;
   repetitionsDone: number;
   successRatePct?: number;
-  exerciseDef?: {
+  avgForcePct?: number;
+  therapyPlanItem?: {
     id: string;
-    name: string;
-    grip?: string;
+    exerciseDefId?: string;
+    exerciseDef?: {
+      id: string;
+      name: string;
+      grip?: string;
+    };
   };
 }
 
@@ -44,7 +52,7 @@ export interface Session {
   therapistId: string;
   planId?: string;
   appointmentId?: string;
-  status: 'CREATED' | 'RUNNING' | 'COMPLETED' | 'CANCELLED';
+  status: "CREATED" | "RUNNING" | "COMPLETED" | "CANCELLED";
   startedAt?: string;
   endedAt?: string;
   successRatePct?: number;
@@ -91,11 +99,18 @@ export interface CreateObservationData {
 }
 
 export interface CreateSessionExerciseData {
-  exerciseDefId: string;
+  theraphyPlanItemId: string;
   order: number;
   targetForcePct: number;
   durationSec: number;
   repetitionsPlanned: number;
+}
+
+export interface UpdateSessionExerciseData {
+  repetitionsDone?: number;
+  avgForcePct?: number;
+  successRatePct?: number;
+  notes?: string;
 }
 
 export interface SessionSummary {
@@ -134,14 +149,14 @@ class SessionsService {
   async createSession(data: CreateSessionData): Promise<Session> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
     });
@@ -151,7 +166,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.createSession(data);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao criar sessão');
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage =
+        errorData.message || `Erro ao criar sessão (${response.status})`;
+      console.error("Erro ao criar sessão:", errorMessage, errorData);
       throw new Error(errorMessage);
     }
 
@@ -161,19 +179,22 @@ class SessionsService {
   /**
    * Listar todas as sessões com paginação
    */
-  async listSessions(page: number = 1, pageSize: number = 10): Promise<PaginatedSessions> {
+  async listSessions(
+    page: number = 1,
+    pageSize: number = 10
+  ): Promise<PaginatedSessions> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const url = `${API_BASE_URL}/sessions?page=${page}&pageSize=${pageSize}`;
 
     const response = await fetch(url, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -182,7 +203,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.listSessions(page, pageSize);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao listar sessões');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao listar sessões"
+      );
       throw new Error(errorMessage);
     }
 
@@ -195,14 +219,14 @@ class SessionsService {
   async getSessionById(id: string): Promise<Session> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions/${id}`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -211,7 +235,46 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.getSessionById(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao buscar sessão');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao buscar sessão"
+      );
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Atualizar sessão
+   */
+  async updateSession(
+    id: string,
+    data: { planId?: string; status?: string }
+  ): Promise<Session> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error("Token de acesso não encontrado");
+    }
+
+    const response = await fetch(`${API_BASE_URL}/sessions/${id}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.updateSession(id, data);
+      }
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao atualizar sessão"
+      );
       throw new Error(errorMessage);
     }
 
@@ -224,14 +287,14 @@ class SessionsService {
   async startSession(id: string): Promise<Session> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions/${id}/start`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -240,7 +303,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.startSession(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao iniciar sessão');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao iniciar sessão"
+      );
       throw new Error(errorMessage);
     }
 
@@ -250,26 +316,38 @@ class SessionsService {
   /**
    * Obter próximo exercício
    */
-  async getNextExercise(id: string): Promise<{ hasNext: boolean; message: string; nextExercise: SessionExercise | null }> {
+  async getNextExercise(
+    id: string
+  ): Promise<{
+    hasNext: boolean;
+    message: string;
+    nextExercise: SessionExercise | null;
+  }> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
-    const response = await fetch(`${API_BASE_URL}/sessions/${id}/next-exercise`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${id}/next-exercise`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
     if (!response.ok) {
       if (response.status === 401) {
         await authService.refreshAccessToken();
         return this.getNextExercise(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao buscar próximo exercício');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao buscar próximo exercício"
+      );
       throw new Error(errorMessage);
     }
 
@@ -279,27 +357,36 @@ class SessionsService {
   /**
    * Adicionar exercício à sessão
    */
-  async createExercise(sessionId: string, data: CreateSessionExerciseData): Promise<SessionExercise> {
+  async createExercise(
+    sessionId: string,
+    data: CreateSessionExerciseData
+  ): Promise<SessionExercise> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
-    const response = await fetch(`${API_BASE_URL}/sessions/${sessionId}/exercises`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${sessionId}/exercises`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
 
     if (!response.ok) {
       if (response.status === 401) {
         await authService.refreshAccessToken();
         return this.createExercise(sessionId, data);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao adicionar exercício');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao adicionar exercício"
+      );
       throw new Error(errorMessage);
     }
 
@@ -307,29 +394,113 @@ class SessionsService {
   }
 
   /**
-   * Enviar dados de telemetria
+   * Atualizar exercício da sessão
    */
-  async sendTelemetry(sessionId: string, data: CreateTelemetryData): Promise<{ success: boolean }> {
+  async updateExercise(
+    sessionId: string,
+    exerciseId: string,
+    data: UpdateSessionExerciseData
+  ): Promise<SessionExercise> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
-    const response = await fetch(`${API_BASE_URL}/sessions/${sessionId}/telemetry`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${sessionId}/exercises/${exerciseId}`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.updateExercise(sessionId, exerciseId, data);
+      }
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao atualizar exercício"
+      );
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Deletar exercício da sessão
+   */
+  async deleteExercise(sessionId: string, exerciseId: string): Promise<void> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error("Token de acesso não encontrado");
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${sessionId}/exercises/${exerciseId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.deleteExercise(sessionId, exerciseId);
+      }
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao deletar exercício"
+      );
+      throw new Error(errorMessage);
+    }
+
+    return;
+  }
+
+  /**
+   * Enviar dados de telemetria
+   */
+  async sendTelemetry(
+    sessionId: string,
+    data: CreateTelemetryData
+  ): Promise<{ success: boolean }> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error("Token de acesso não encontrado");
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${sessionId}/telemetry`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
 
     if (!response.ok) {
       if (response.status === 401) {
         await authService.refreshAccessToken();
         return this.sendTelemetry(sessionId, data);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao enviar telemetria');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao enviar telemetria"
+      );
       throw new Error(errorMessage);
     }
 
@@ -342,14 +513,14 @@ class SessionsService {
   async completeSession(id: string): Promise<Session> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions/${id}/complete`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -358,7 +529,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.completeSession(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao completar sessão');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao completar sessão"
+      );
       throw new Error(errorMessage);
     }
 
@@ -371,14 +545,14 @@ class SessionsService {
   async cancelSession(id: string): Promise<Session> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions/${id}/cancel`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -387,7 +561,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.cancelSession(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao cancelar sessão');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao cancelar sessão"
+      );
       throw new Error(errorMessage);
     }
 
@@ -397,27 +574,36 @@ class SessionsService {
   /**
    * Adicionar observação à sessão
    */
-  async addObservation(sessionId: string, data: CreateObservationData): Promise<SessionObservation> {
+  async addObservation(
+    sessionId: string,
+    data: CreateObservationData
+  ): Promise<SessionObservation> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
-    const response = await fetch(`${API_BASE_URL}/sessions/${sessionId}/observations`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${sessionId}/observations`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
 
     if (!response.ok) {
       if (response.status === 401) {
         await authService.refreshAccessToken();
         return this.addObservation(sessionId, data);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao adicionar observação');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao adicionar observação"
+      );
       throw new Error(errorMessage);
     }
 
@@ -430,14 +616,14 @@ class SessionsService {
   async getSessionSummary(id: string): Promise<SessionSummary> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions/${id}/summary`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -446,7 +632,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.getSessionSummary(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao buscar resumo da sessão');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao buscar resumo da sessão"
+      );
       throw new Error(errorMessage);
     }
 
@@ -459,14 +648,14 @@ class SessionsService {
   async deleteSession(id: string): Promise<void> {
     const token = authService.getAccessToken();
     if (!token) {
-      throw new Error('Token de acesso não encontrado');
+      throw new Error("Token de acesso não encontrado");
     }
 
     const response = await fetch(`${API_BASE_URL}/sessions/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
@@ -475,7 +664,10 @@ class SessionsService {
         await authService.refreshAccessToken();
         return this.deleteSession(id);
       }
-      const errorMessage = await getErrorMessage(response, 'Erro ao deletar sessão');
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao deletar sessão"
+      );
       throw new Error(errorMessage);
     }
 

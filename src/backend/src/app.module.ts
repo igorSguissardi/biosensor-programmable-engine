@@ -9,7 +9,6 @@ import { ExercisesModule } from './exercises-shap/exercises-shap.module';
 import { PlansModule } from './plans/plans.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { DevicesModule } from './devices/devices.module';
-import { TelemetryModule } from './telemetry/telemetry.module';
 import { ReportsModule } from './reports/reports.module';
 import { FilesModule } from './files/files.module';
 import { PrismaModule } from './prisma/prisma.module';

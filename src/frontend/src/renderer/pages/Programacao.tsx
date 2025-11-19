@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -20,9 +20,12 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PanToolIcon from "@mui/icons-material/PanTool";
 import BuildIcon from "@mui/icons-material/Build";
 import CodeIcon from "@mui/icons-material/Code";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { API_CONFIG, API_ENDPOINTS } from "../config/api";
 import { authService } from "../services/authService";
 import { exercisesService } from "../services/exercisesService";
+import { plansService } from "../services/plansService";
+import { agentService } from "../services/agentService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -54,6 +57,8 @@ interface Exercise {
   force: number;
   duration: number;
   repetitions: number;
+  weightKg: number;
+  description: string;
 }
 
 /**
@@ -83,6 +88,8 @@ export default function ExerciseProgramming() {
   const [force, setForce] = useState(50);
   const [duration, setDuration] = useState("10");
   const [repetitions, setRepetitions] = useState("3");
+  const [weightKg, setWeightKg] = useState("0");
+  const [description, setDescription] = useState("");
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "warning">("success");
@@ -90,8 +97,63 @@ export default function ExerciseProgramming() {
   const [compileResult, setCompileResult] = useState<string | null>(null);
   const [compileError, setCompileError] = useState<Record<string, unknown> | null>(null);
   const [isCompiling, setIsCompiling] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [mode, setMode] = useState<"blocks" | "code">("blocks");
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoadingPlan, setIsLoadingPlan] = useState(false);
+
+  /**
+   * HOOK: Carregar Plano Existente
+   *
+   * Ao abrir a página, verifica se o paciente já tem um plano ativo.
+   * Se tiver, carrega os exercícios do plano e popula a interface.
+   */
+  useEffect(() => {
+    const loadExistingPlan = async () => {
+      if (!id) return;
+
+      setIsLoadingPlan(true);
+      try {
+        // Buscar plano ativo do paciente
+        const plansData = await plansService.listPlans(1, 10, id, true);
+
+        if (plansData.items.length > 0 && plansData.items[0].items) {
+          const plan = plansData.items[0];
+
+          // Converter PlanItems para formato de exercícios da página
+          const loadedExercises = plan.items.map((item, index) => {
+            // Encontrar o padrão SHAP correspondente
+            const pattern = graspPatterns.find(
+              (p) => p.name === item.exerciseDef?.name
+            ) || graspPatterns[0]; // Fallback para o primeiro padrão
+
+            return {
+              id: Date.now() + index, // ID temporário para a interface
+              pattern: pattern,
+              force: item.targetForcePct,
+              duration: item.durationSec,
+              repetitions: item.repetitions,
+              weightKg: 0, // Valor padrão ao carregar
+              description: item.exerciseDef?.name || pattern.description,
+            };
+          });
+
+          setExercises(loadedExercises);
+
+          setSnackbarMessage(`Plano "${plan.title}" carregado com ${loadedExercises.length} exercício(s)`);
+          setSnackbarSeverity("success");
+          setSnackbarOpen(true);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar plano:", error);
+        // Não exibir erro se o plano não existir (é normal para novos pacientes)
+      } finally {
+        setIsLoadingPlan(false);
+      }
+    };
+
+    loadExistingPlan();
+  }, [id]);
 
   /**
    * FUNÇÃO: Adicionar Exercício à Sequência
@@ -118,6 +180,7 @@ export default function ExerciseProgramming() {
 
     const durationNum = parseInt(duration);
     const repetitionsNum = parseInt(repetitions);
+    const weightKgNum = parseInt(weightKg);
 
     if (isNaN(durationNum) || durationNum < 5 || durationNum > 60) {
       setSnackbarMessage("Duração deve estar entre 5 e 60 segundos");
@@ -133,16 +196,33 @@ export default function ExerciseProgramming() {
       return;
     }
 
+    if (isNaN(weightKgNum) || weightKgNum < 0) {
+      setSnackbarMessage("Peso deve ser maior ou igual a 0");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    if (!description.trim()) {
+      setSnackbarMessage("Por favor, preencha a descrição do exercício");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
     const newExercise: Exercise = {
       id: Date.now(),
       pattern: selectedPattern,
       force,
       duration: durationNum,
       repetitions: repetitionsNum,
+      weightKg: weightKgNum,
+      description: description.trim(),
     };
 
     setExercises([...exercises, newExercise]);
     setSelectedPattern(null);
+    setDescription("");
     setSnackbarMessage("Exercício adicionado com sucesso!");
     setSnackbarSeverity("success");
     setSnackbarOpen(true);
@@ -168,12 +248,20 @@ export default function ExerciseProgramming() {
   /**
    * FUNÇÃO: Salvar Programa de Exercícios
    *
-   * Valida e salva a sequência completa de exercícios via API, depois redireciona
-   * para a página de detalhes do paciente.
+   * Valida e salva a sequência completa de exercícios via API como um TherapyPlan,
+   * depois redireciona para a página de detalhes do paciente.
+   *
+   * FLUXO:
+   * 1. Verifica se paciente já tem plano ativo
+   * 2. Cria novo plano ou usa existente
+   * 3. Para cada exercício:
+   *    - Busca exercício na biblioteca (ExerciseDef)
+   *    - Se não existir, cria novo
+   *    - Adiciona ao plano como TherapyPlanItem
    *
    * VALIDAÇÕES:
    * - Deve haver pelo menos um exercício na sequência
-   * - Converte dados locais (patterns SHAP) para formato da API
+   * - Paciente deve ter ID válido
    *
    * FEEDBACK:
    * - Mensagem de sucesso ao salvar
@@ -189,31 +277,102 @@ export default function ExerciseProgramming() {
       return;
     }
 
+    if (!id) {
+      setSnackbarMessage("ID do paciente não encontrado");
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
     setIsSaving(true);
 
     try {
-      // Mapear exercícios locais para formato esperado pela API
-      const exercisesToCreate = exercises.map((exercise) => ({
-        name: exercise.pattern.name,
-        grip: exercise.pattern.name, // Usar o nome do padrão como tipo de preensão
-        description: `${exercise.pattern.description} - ${exercise.repetitions}x de ${exercise.duration}s com ${exercise.force}% de força`,
-        defaultForcePct: exercise.force,
-        defaultDurationSec: exercise.duration,
-        defaultRepetitions: exercise.repetitions,
-        isActive: true,
-      }));
+      // 1. Verificar se já existe plano ativo para o paciente
+      const existingPlans = await plansService.listPlans(1, 10, id, true);
 
-      // Salvar cada exercício via API
-      for (const exerciseData of exercisesToCreate) {
-        await exercisesService.createExercise(exerciseData);
+      let planId: string;
+      let orderOffset = 0;
+
+      if (existingPlans.items.length > 0) {
+        // Já existe plano ativo
+        planId = existingPlans.items[0].id;
+        orderOffset = existingPlans.items[0].items?.length || 0;
+
+        // Perguntar se deseja adicionar ao plano existente ou criar novo
+        const confirmUpdate = window.confirm(
+          "Já existe um plano ativo para este paciente. Deseja adicionar esses exercícios ao plano existente?\n\n" +
+          "OK = Adicionar ao plano existente\n" +
+          "Cancelar = Criar novo plano (desativará o anterior)"
+        );
+
+        if (!confirmUpdate) {
+          // Criar novo plano (backend desativa o anterior automaticamente)
+          planId = await createNewPlanWithExercises(id, exercises);
+
+          setSnackbarMessage("Novo plano criado e anterior desativado com sucesso!");
+          setSnackbarSeverity("success");
+          setSnackbarOpen(true);
+          setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+          return;
+        }
+      } else {
+        // Não existe plano ativo - criar novo
+        planId = await createNewPlanWithExercises(id, exercises);
+
+        setSnackbarMessage("Plano de reabilitação criado com sucesso!");
+        setSnackbarSeverity("success");
+        setSnackbarOpen(true);
+        setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+        return;
       }
 
-      setSnackbarMessage("Programa salvo com sucesso!");
+      // 2. Adicionar exercícios ao plano existente
+      for (let i = 0; i < exercises.length; i++) {
+        const exercise = exercises[i];
+
+        // 2a. Buscar ou criar exercício na biblioteca
+        const exerciseList = await exercisesService.listExercises({
+          search: exercise.pattern.name,
+          active: "true"
+        });
+
+        let exerciseDefId: string;
+
+        if (exerciseList.items.length > 0) {
+          exerciseDefId = exerciseList.items[0].id;
+        } else {
+          const newExercise = await exercisesService.createExercise({
+            name: exercise.pattern.name,
+            grip: exercise.pattern.name,
+            description: exercise.pattern.description,
+            defaultForcePct: exercise.force,
+            defaultDurationSec: exercise.duration,
+            defaultRepetitions: exercise.repetitions,
+            isActive: true
+          });
+          exerciseDefId = newExercise.id;
+        }
+
+        // 2b. Adicionar exercício ao plano
+        await plansService.addPlanItem(planId, {
+          order: orderOffset + i + 1,
+          exerciseDefId: exerciseDefId,
+          targetForcePercent: exercise.force,
+          durationSec: exercise.duration,
+          weightKg: exercise.weightKg,
+          description: exercise.description,
+          repetitions: exercise.repetitions,
+          notes: `${exercise.pattern.name} - ${exercise.repetitions}x de ${exercise.duration}s @ ${exercise.force}%`
+        });
+      }
+
+      setSnackbarMessage("Exercícios adicionados ao plano com sucesso!");
       setSnackbarSeverity("success");
       setSnackbarOpen(true);
       setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro ao salvar programa";
+      const errorMessage = error instanceof Error ? error.message : "Erro ao salvar plano";
       setSnackbarMessage(errorMessage);
       setSnackbarSeverity("error");
       setSnackbarOpen(true);
@@ -223,12 +382,118 @@ export default function ExerciseProgramming() {
   };
 
   /**
+   * Função auxiliar para criar novo plano com exercícios
+   */
+  const createNewPlanWithExercises = async (patientId: string, exercises: Exercise[]): Promise<string> => {
+    // Preparar items do plano
+    const items: any[] = [];
+
+    for (let i = 0; i < exercises.length; i++) {
+      const exercise = exercises[i];
+
+      // Buscar ou criar exercício na biblioteca
+      const exerciseList = await exercisesService.listExercises({
+        search: exercise.pattern.name,
+        active: "true"
+      });
+
+      let exerciseDefId: string;
+
+      if (exerciseList.items.length > 0) {
+        exerciseDefId = exerciseList.items[0].id;
+      } else {
+        const newExercise = await exercisesService.createExercise({
+          name: exercise.pattern.name,
+          grip: exercise.pattern.name,
+          description: exercise.pattern.description,
+          defaultForcePct: exercise.force,
+          defaultDurationSec: exercise.duration,
+          defaultRepetitions: exercise.repetitions,
+          isActive: true
+        });
+        exerciseDefId = newExercise.id;
+      }
+
+      items.push({
+        order: i + 1,
+        exerciseDefId: exerciseDefId,
+        targetForcePercent: exercise.force,
+        durationSec: exercise.duration,
+        weightKg: exercise.weightKg,
+        description: exercise.description,
+        repetitions: exercise.repetitions,
+        notes: `${exercise.pattern.name} - ${exercise.repetitions}x de ${exercise.duration}s @ ${exercise.force}%`
+      });
+    }
+
+    // Criar plano com items usando endpoint /plans/with-items
+    const plan = await plansService.createPlanWithItems({
+      patientId: patientId,
+      title: "Plano de Reabilitação Manual",
+      items: items
+    });
+
+    return plan.id;
+  };
+
+  /**
    * FUNÇÃO: Fechar Snackbar de Feedback
    *
    * Fecha a mensagem de feedback exibida ao usuário.
    */
   const handleSnackbarClose = () => {
     setSnackbarOpen(false);
+  };
+
+  /**
+   * FUNÇÃO: Gerar Código com IA
+   *
+   * Envia a descrição do exercício para o agente de IA gerar código na linguagem customizada.
+   *
+   * VALIDAÇÕES:
+   * - Descrição não pode estar vazia
+   *
+   * RETORNO:
+   * - Sucesso: código gerado é colocado no editor customCode
+   * - Erro: exibe mensagem de erro
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao gerar
+   * - Mensagem de erro se falhar
+   */
+  const generateCodeWithAI = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva a descrição do exercício antes de gerar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsGenerating(true);
+    setCompileResult(null);
+    setCompileError(null);
+
+    try {
+      const response = await agentService.generateCode({
+        prompt: customCode,
+        language: "custom",
+        context: "Gere código na linguagem customizada para exercícios de reabilitação manual. O código deve seguir a sintaxe da linguagem de terapia ocupacional.",
+        temperature: 0.3,
+      });
+
+      // Atualizar o campo de código com o código gerado
+      setCustomCode(response.code);
+      setSnackbarMessage("Código gerado com sucesso! Você pode editá-lo antes de buildar.");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Erro ao gerar código com IA";
+      setSnackbarMessage(errorMessage);
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   /**
@@ -426,7 +691,7 @@ export default function ExerciseProgramming() {
             >
               {mode === "blocks"
                 ? "Crie uma sequência personalizada de exercícios"
-                : "Escreva exercícios na nossa linguagem customizada"}
+                : "Escreva exercícios para o agente processar"}
             </Typography>
           </Box>
 
@@ -727,10 +992,12 @@ export default function ExerciseProgramming() {
                   type="number"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  inputProps={{
-                    min: 5,
-                    max: 60,
-                    "aria-label": "Duração do exercício em segundos, mínimo 5 e máximo 60"
+                  slotProps={{
+                    htmlInput: {
+                      min: 5,
+                      max: 60,
+                      "aria-label": "Duração do exercício em segundos, mínimo 5 e máximo 60"
+                    }
                   }}
                   variant="outlined"
                   fullWidth
@@ -752,11 +1019,64 @@ export default function ExerciseProgramming() {
                   type="number"
                   value={repetitions}
                   onChange={(e) => setRepetitions(e.target.value)}
-                  inputProps={{
-                    min: 1,
-                    max: 20,
-                    "aria-label": "Número de repetições do exercício, mínimo 1 e máximo 20"
+                  slotProps={{
+                    htmlInput: {
+                      min: 1,
+                      max: 20,
+                      "aria-label": "Número de repetições do exercício, mínimo 1 e máximo 20"
+                    }
                   }}
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      fontFamily: "Roboto, sans-serif",
+                      "& fieldset": {
+                        borderColor: "#E8E8E8",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "#1A535C",
+                      },
+                    },
+                  }}
+                />
+              </Box>
+
+              {/* Weight and Description */}
+              <Box sx={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 2 }}>
+                <TextField
+                  label="Peso (kg)"
+                  type="number"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  slotProps={{
+                    htmlInput: {
+                      min: 0,
+                      "aria-label": "Peso em quilogramas, mínimo 0"
+                    }
+                  }}
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      fontFamily: "Roboto, sans-serif",
+                      "& fieldset": {
+                        borderColor: "#E8E8E8",
+                      },
+                      "&:hover fieldset": {
+                        borderColor: "#1A535C",
+                      },
+                    },
+                  }}
+                />
+                <TextField
+                  label="Descrição"
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Ex: Apertar bola de borracha"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -809,9 +1129,16 @@ export default function ExerciseProgramming() {
           ) : (
             /* ===== CARD: EDITOR DE CÓDIGO CUSTOMIZADO =====
                 Editor para escrever exercícios em linguagem customizada:
-                1. EDITOR: Campo de texto multilinha para código
-                2. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
-                3. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
+                1. EDITOR: Campo de texto multilinha para descrição/código
+                2. BOTÃO GERAR COM IA: Envia descrição para IA gerar código
+                3. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
+                4. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
+
+                FLUXO:
+                - Usuário escreve descrição do exercício em linguagem natural
+                - Clica "Gerar com IA" → código gerado aparece no editor
+                - Pode editar o código manualmente
+                - Clica "Buildar" → compila o código
                 ============================================ */
             <Card
             sx={{
@@ -835,7 +1162,7 @@ export default function ExerciseProgramming() {
                     color: "#1A1A1A",
                   }}
                 >
-                  Editor de Código Customizado
+                  Escreva o exercício que o paciente deve realizar!
                 </Typography>
               }
               subheader={
@@ -846,19 +1173,19 @@ export default function ExerciseProgramming() {
                     fontSize: "14px",
                   }}
                 >
-                  Escreva exercícios na nossa linguagem
+                  Escreva exercício e o nosso agente transformará na nossa linguagem
                 </Typography>
               }
             />
             <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               {/* Code Editor */}
               <TextField
-                label="Código"
+                label="Descreva o exercício ou escreva código diretamente"
                 multiline
                 rows={10}
                 value={customCode}
                 onChange={(e) => setCustomCode(e.target.value)}
-                placeholder="Digite seu código aqui..."
+                placeholder="Ex: Criar um exercício de preensão palmar com força de 70% durante 15 segundos, repetir 5 vezes..."
                 variant="outlined"
                 fullWidth
                 sx={{
@@ -874,6 +1201,36 @@ export default function ExerciseProgramming() {
                   },
                 }}
               />
+
+              {/* Generate with AI Button */}
+              <Button
+                variant="contained"
+                startIcon={<AutoAwesomeIcon />}
+                onClick={generateCodeWithAI}
+                disabled={isGenerating || !customCode.trim()}
+                fullWidth
+                sx={{
+                  backgroundColor: "#FF6B6B",
+                  color: "#FFF",
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "15px",
+                  fontWeight: 500,
+                  textTransform: "none",
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  boxShadow: "0 2px 4px rgba(255, 107, 107, 0.2)",
+                  "&:hover": {
+                    backgroundColor: "#FF5252",
+                    boxShadow: "0 4px 8px rgba(255, 107, 107, 0.3)",
+                  },
+                  "&:disabled": {
+                    backgroundColor: "#CCC",
+                    color: "#999",
+                  },
+                }}
+              >
+                {isGenerating ? "Gerando..." : "Gerar com IA"}
+              </Button>
 
               {/* Build Button */}
               <Button

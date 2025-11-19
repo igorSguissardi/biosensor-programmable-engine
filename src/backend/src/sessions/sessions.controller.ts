@@ -20,6 +20,7 @@ import { CreateSessionDto } from './dto/create-session.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
 import { QuerySessionsDto } from './dto/query-sessions.dto';
 import { CreateSessionExerciseDto } from './dto/create-session-exercise.dto';
+import { UpdateSessionExerciseDto } from './dto/update-session-exercise.dto';
 import { CreateTelemetryDto } from './dto/create-telemetry.dto';
 import { CreateObservationDto } from './dto/create-observation.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
@@ -120,6 +121,24 @@ export class SessionsController {
     @Body() dto: CreateSessionExerciseDto,
   ) {
     return this.sessionsService.createExercise(user.id, sessionId, dto);
+  }
+
+  @Patch(':id/exercises/:exerciseId')
+  @ApiOperation({ summary: 'Update an exercise in the session' })
+  @ApiResponse({ status: 200, description: 'Exercise successfully updated' })
+  @ApiResponse({ status: 404, description: 'Session or exercise not found' })
+  updateExercise(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') sessionId: string,
+    @Param('exerciseId') exerciseId: string,
+    @Body() dto: UpdateSessionExerciseDto,
+  ) {
+    return this.sessionsService.updateExercise(
+      user.id,
+      sessionId,
+      exerciseId,
+      dto,
+    );
   }
 
   @Post(':id/telemetry')

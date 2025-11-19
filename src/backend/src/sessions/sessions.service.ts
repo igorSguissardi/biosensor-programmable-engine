@@ -45,25 +45,41 @@ export class SessionsService {
     const therapist = await this.assertUser(userId);
     await this.assertPatient(dto.patientId);
 
-    if (dto.planId) {
-      const plan = await this.prisma.therapyPlan.findFirst({
-        where: { id: dto.planId, therapistId: therapist.id },
-      });
-      if (!plan) throw new NotFoundException('Therapy plan not found');
+    // Validação: appointmentId e planId são obrigatórios
+    if (!dto.appointmentId) {
+      throw new BadRequestException(
+        'Appointment is required to create a session',
+      );
     }
 
-    if (dto.appointmentId) {
-      const appointment = await this.prisma.appointment.findFirst({
-        where: { id: dto.appointmentId, therapistId: therapist.id },
-      });
-      if (!appointment) throw new NotFoundException('Appointment not found');
+    if (!dto.planId) {
+      throw new BadRequestException(
+        'Therapy plan is required to create a session',
+      );
+    }
 
-      const existingSession = await this.prisma.session.findFirst({
-        where: { appointmentId: dto.appointmentId },
-      });
-      if (existingSession) {
-        throw new BadRequestException('Appointment already has a session');
-      }
+    // Validar plano
+    const plan = await this.prisma.therapyPlan.findFirst({
+      where: { id: dto.planId, therapistId: therapist.id, isActive: true },
+    });
+    if (!plan) {
+      throw new NotFoundException('Active therapy plan not found');
+    }
+
+    // Validar appointment
+    const appointment = await this.prisma.appointment.findFirst({
+      where: { id: dto.appointmentId, therapistId: therapist.id },
+    });
+    if (!appointment) throw new NotFoundException('Appointment not found');
+
+    // Verificar se já existe sessão para este appointment
+    const existingSession = await this.prisma.session.findFirst({
+      where: { appointmentId: dto.appointmentId },
+    });
+    if (existingSession) {
+      throw new BadRequestException(
+        'This appointment already has a session. Please create a new appointment to start another session.',
+      );
     }
 
     return this.prisma.session.create({
@@ -242,12 +258,23 @@ export class SessionsService {
     dto: CreateSessionExerciseDto,
   ) {
     const therapist = await this.assertUser(userId);
-    await this.assertSession(sessionId, therapist.id);
+    const session = await this.assertSession(sessionId, therapist.id);
+
+    // Buscar o TherapyPlanItem correspondente ao exerciseDefId no plano da sessão
+    if (!session.planId) {
+      throw new BadRequestException(
+        'Session must have a plan to add exercises',
+      );
+    }
 
     return this.prisma.sessionExercise.create({
       data: {
         sessionId,
-        ...dto,
+        therapyPlanItemId: dto.theraphyPlanItemId,
+        order: dto.order,
+        targetForcePct: dto.targetForcePct,
+        durationSec: dto.durationSec,
+        repetitionsPlanned: dto.repetitionsPlanned,
       },
       include: {
         therapyPlanItem: true,
@@ -377,17 +404,33 @@ export class SessionsService {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
-    return this.prisma.session.findUnique({
+    const session = await this.prisma.session.findUnique({
       where: { id: sessionId },
       include: {
-        patient: true,
-        therapist: true,
         exercises: {
           orderBy: { order: 'asc' },
           include: { therapyPlanItem: true },
         },
+        patient: true,
+        therapist: true,
         observations: true,
       },
     });
+
+    const telemetry = await this.prisma.sessionReading.findMany({
+      where: { sessionId },
+      select: {
+        payload: true,
+        timestamp: true,
+        sessionId: true,
+        sensorId: true,
+      },
+      orderBy: { timestamp: 'asc' },
+    });
+
+    return {
+      ...session,
+      telemetry,
+    };
   }
 }

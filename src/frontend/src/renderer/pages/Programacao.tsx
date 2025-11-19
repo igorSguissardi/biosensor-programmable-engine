@@ -615,9 +615,35 @@ export default function ExerciseProgramming() {
     try {
       const response = await agentService.generateCode({
         prompt: customCode,
-        language: "custom",
-        context:
-          "Gere código na linguagem customizada para exercícios de reabilitação manual. O código deve seguir a sintaxe da linguagem de terapia ocupacional.",
+        language: "TOYA",
+        context: `Gere código na linguagem TOYA para exercícios de reabilitação manual.
+
+A linguagem TOYA segue esta sintaxe obrigatória:
+
+INICIA_SESSAO "Nome da Sessão" {
+    // comandos aqui
+} FINALIZA_SESSAO
+
+Exemplo completo:
+INICIA_SESSAO "Treino de Força" {
+    numero forca = 70
+    numero duracao = 15
+
+    mostrar("Iniciando exercício")
+    criar_exercicio("Preensão Palmar")
+    configurar_forca_alvo(forca)
+    configurar_exercicio_tempo(duracao)
+    executar_exercicio()
+    mostrar("Exercício concluído")
+} FINALIZA_SESSAO
+
+Tipos de dados: numero, texto, logico, dedo
+Estruturas: se/senao, repita
+Funções disponíveis: mostrar, esperar, criar_exercicio, configurar_forca_alvo, configurar_exercicio_tempo, executar_exercicio, ler_forca
+Dedos: polegar, indicador, medio, anelar, minimo
+Valores lógicos: verdadeiro, falso
+
+IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SESSAO.`,
         temperature: 0.3,
       });
 

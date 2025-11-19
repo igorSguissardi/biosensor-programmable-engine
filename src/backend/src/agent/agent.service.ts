@@ -28,14 +28,20 @@ export class AgentService {
       );
     }
 
+    const isToyaLanguage = dto.language?.toLowerCase() === 'toya' ||
+                           dto.language?.toLowerCase() === 'custom';
+
+    const systemPrompt = isToyaLanguage
+      ? 'You are an AI pair programmer specialized in the TOYA language for rehabilitation therapy. You MUST follow the exact syntax: start with INICIA_SESSAO, end with FINALIZA_SESSAO. Only use valid TOYA commands. Produce only runnable code snippets without explanations.'
+      : 'You are an AI pair programmer that only produces runnable code snippets and short explanations when necessary.';
+
     const payload = {
       model: process.env.OPENAI_MODEL ?? 'gpt-4o-mini',
       temperature: dto.temperature ?? 0.2,
       messages: [
         {
           role: 'system',
-          content:
-            'You are an AI pair programmer that only produces runnable code snippets and short explanations when necessary.',
+          content: systemPrompt,
         },
         {
           role: 'user',
@@ -93,6 +99,9 @@ export class AgentService {
   }
 
   private buildPrompt(dto: GenerateCodeDto, trimmedPrompt: string) {
+    const isToyaLanguage = dto.language?.toLowerCase() === 'toya' ||
+                           dto.language?.toLowerCase() === 'custom';
+
     const promptSections = [
       `### Tarefa\n${trimmedPrompt}`,
       dto.language?.trim()
@@ -101,7 +110,9 @@ export class AgentService {
       dto.context?.trim()
         ? `### Contexto do projeto\n${dto.context.trim()}`
         : undefined,
-      '### Instruções\n- Retorne apenas o código essencial em um bloco markdown.\n- Evite explicações longas, foque no snippet pronto para uso.',
+      isToyaLanguage
+        ? '### Instruções\n- Retorne apenas o código essencial em um bloco markdown.\n- O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SESSAO.\n- Use a sintaxe exata da linguagem TOYA.\n- Não invente comandos, use apenas os disponíveis.\n- Evite explicações longas, foque no snippet pronto para uso.'
+        : '### Instruções\n- Retorne apenas o código essencial em um bloco markdown.\n- Evite explicações longas, foque no snippet pronto para uso.',
     ].filter(Boolean);
 
     return promptSections.join('\n\n');

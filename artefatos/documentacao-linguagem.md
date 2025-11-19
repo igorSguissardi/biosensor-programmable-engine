@@ -601,3 +601,87 @@ Sua combinação de:
 permite que terapeutas ocupacionais descrevam rotinas clínicas de forma legível e altamente personalizável, conectando diretamente o raciocínio terapêutico ao comportamento do dispositivo IoT (a luva).
 
 A IDE pode ser orientada por SHAP (sugestão de exercícios padrão), mas a linguagem TOYA permanece orientada à liberdade do terapeuta, permitindo criar, combinar e adaptar exercícios para cada paciente, enquanto os logs gerados são aproveitados para registro e relatório clínico.
+
+---
+
+## 8. Usando TOYA com Vibe Coding (IA)
+
+Esta seção fornece orientações para usar assistentes de IA (Claude, ChatGPT, Copilot, etc.) ao programar em TOYA.
+
+### 8.1 Prompt Template Inicial
+
+Use este template ao iniciar uma sessão com IA:
+
+```
+Você vai me ajudar a programar em TOYA (linguagem para terapia ocupacional).
+
+REGRAS:
+- Estrutura obrigatória: INICIA_SESSAO "nome" { ... } FINALIZA_SESSAO
+- Tipos: numero, texto, logico, dedo (tipagem obrigatória na declaração)
+- Controle: se/senao, repita, retorna
+- Operadores: +, -, *, /, //, %, ==, !=, >, <, E, OU (sem >=, <=, &&, ||, for, while)
+- Literais: verdadeiro/falso, polegar/indicador/medio/anelar/minimo
+- Funções: conectar_luva(), calibrar_luva(), ler_forca(dedo), criar_exercicio(),
+  configurar_exercicio_forca(), executar_exercicio(), mostrar(), esperar()
+
+TAREFA: [descreva sua tarefa]
+```
+
+### 8.2 Melhores Práticas
+
+**✅ Faça:**
+- Especifique tipo de exercício, dedos, força alvo e repetições
+- Forneça código completo + linha + mensagem de erro ao debugar
+- Peça validações (conexão, limites de força)
+
+**❌ Evite:**
+- Prompts vagos ("faça um exercício")
+- Assumir sintaxe de outras linguagens (for, while, >=, <=, true/false)
+- Esquecer bloco INICIA_SESSAO
+
+### 8.3 Templates de Prompts
+
+**Criar Exercício:**
+```
+Crie exercício TOYA de [TIPO] com dedos [LISTA], força [VALOR] mN,
+[N] repetições, [TEMPO] ms. Inclua conexão, calibração e validações.
+```
+
+**Debugging:**
+```
+Erro TOYA linha [N]: [MENSAGEM]
+Código: [COLE AQUI]
+O que está errado?
+```
+
+**Conversão Clínica:**
+```
+Converta para TOYA: "Pinça palmar 2500-3500 mN, 3s, 6 repetições, 2s intervalo.
+Alertar se > 4000 mN". Inclua estrutura completa.
+```
+
+### 8.4 Problemas Comuns e Soluções
+
+| Problema | Sintoma | Solução |
+|:---------|:--------|:--------|
+| Sintaxe inexistente | `para i de 1 ate 5 {` | Lembre: "Use apenas `repita (expr) {}`" |
+| Tipagem esquecida | `x = 10` | Corrija: "Declaração obrigatória: `numero x = 10`" |
+| Operadores inválidos | `se (x >= 5)` | Reescreva: "Use `se (x > 5 OU x == 5)`" |
+
+### 8.5 Checklist de Validação
+
+Verifique código gerado pela IA:
+
+- [ ] Estrutura: `INICIA_SESSAO` + `FINALIZA_SESSAO` com nome em string
+- [ ] Tipagem: tipos explícitos na primeira declaração
+- [ ] Sintaxe: `{ }`, `se/senao`, `repita`, operadores válidos
+- [ ] Funções: nomes corretos, parênteses, argumentos compatíveis
+- [ ] Literais: `verdadeiro/falso`, não `true/false`
+
+### 8.6 Recursos Úteis
+
+Ao trabalhar com IA, tenha disponíveis:
+- **Tabela de Tokens** (Seção 3)
+- **Gramática** (Seção 6)
+- **Funções Nativas** (Seção 4)
+- **Exemplos** (Seção 5)

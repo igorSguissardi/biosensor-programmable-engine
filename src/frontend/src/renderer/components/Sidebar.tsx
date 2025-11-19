@@ -6,6 +6,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Box from "@mui/material/Box";
+import AccessibilityMenu from "./AccessibilityMenu";
 
 interface SidebarProps {
   open?: boolean;
@@ -360,6 +361,19 @@ export default function Sidebar({
             style={{ width: "100%", height: "auto" }}
           />
         )}
+      </Box>
+
+      {/* Menu de Acessibilidade - Fixo no topo */}
+      <Box
+        sx={{
+          padding: "10px",
+          borderBottom: "1px solid #E8E8E8",
+          display: "flex",
+          justifyContent: collapsed ? "center" : "flex-end",
+          alignItems: "center",
+        }}
+      >
+        <AccessibilityMenu />
       </Box>
 
       {/* Navigation Items */}

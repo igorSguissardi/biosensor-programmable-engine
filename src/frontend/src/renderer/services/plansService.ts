@@ -29,9 +29,11 @@ export interface PlanItem {
   id: string;
   planId: string;
   order: number;
-  exerciseDefId: string;
+  exerciseDefId?: string;
   targetForcePct: number;
   durationSec: number;
+  weight?: number;
+  description?: string;
   repetitions: number;
   notes?: string;
   exerciseDef?: {
@@ -57,10 +59,12 @@ export interface Plan {
 }
 
 export interface CreatePlanItemData {
-  exerciseDefId: string;
   order: number;
+  exerciseDefId?: string;
   targetForcePercent: number;
   durationSec: number;
+  weightKg: number;
+  description: string;
   repetitions: number;
   notes?: string;
 }
@@ -70,6 +74,8 @@ export interface UpdatePlanItemData {
   exerciseDefId?: string;
   targetForcePercent?: number;
   durationSec?: number;
+  weight?: number;
+  description?: string;
   repetitions?: number;
   notes?: string;
 }
@@ -114,6 +120,36 @@ class PlansService {
   }
 
   /**
+   * Criar plano com items de uma vez
+   */
+  async createPlanWithItems(data: CreatePlanData & { items: CreatePlanItemData[] }): Promise<Plan> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error('Token de acesso não encontrado');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/plans/with-items`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.createPlanWithItems(data);
+      }
+      const errorMessage = await getErrorMessage(response, 'Erro ao criar plano com items');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
    * Listar todos os planos com paginação e filtros
    */
   async listPlans(
@@ -151,6 +187,41 @@ class PlansService {
         return this.listPlans(page, pageSize, patientId, active);
       }
       const errorMessage = await getErrorMessage(response, 'Erro ao listar planos');
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Buscar plano ativo atual de um paciente
+   */
+  async getCurrentActivePlan(patientId: string): Promise<Plan> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error('Token de acesso não encontrado');
+    }
+
+    const params = new URLSearchParams({
+      patientId: patientId,
+    });
+
+    const url = `${API_BASE_URL}/plans/current/active?${params.toString()}`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.getCurrentActivePlan(patientId);
+      }
+      const errorMessage = await getErrorMessage(response, 'Erro ao buscar plano ativo');
       throw new Error(errorMessage);
     }
 
@@ -225,7 +296,7 @@ class PlansService {
       throw new Error('Token de acesso não encontrado');
     }
 
-    const response = await fetch(`${API_BASE_URL}/plans/${planId}/items`, {
+    const response = await fetch(`${API_BASE_URL}/plans/${planId}/item`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,

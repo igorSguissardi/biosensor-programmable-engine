@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-	PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -15,6 +15,9 @@ RUN pip install --upgrade pip && \
 
 # Copiar o analisador léxico
 COPY analisador-lexico/ ./analisador-lexico/
+
+# Copiar o analisador sintático (ADICIONAR ESTA LINHA)
+COPY analisador-sintatico/ ./analisador-sintatico/
 
 # Copiar a API
 COPY api/ ./api/

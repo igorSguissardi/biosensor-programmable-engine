@@ -1,0 +1,17 @@
+INICIA_SESSAO "Exemplo 1 com ERRO: falta fechar chaves do SE" {
+    mostrar "=== Encontrar o Menor de Três Números ==="
+    numero a = 10
+    numero b = 5
+    numero c = 8
+    
+    numero menor = a
+    
+    se (b < menor) {
+        menor = b
+    
+    se (c < menor) {
+        menor = c
+    }
+    
+    mostrar menor
+} FINALIZA_SESSAO

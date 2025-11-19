@@ -4,8 +4,9 @@ import { authService } from "../services/authService";
 export const API_CONFIG = {
   //@ts-expect-error ENV exists in Vite projects
   BASE_URL: import.meta.env.VITE_API_URL || "http://localhost:3000",
-  //@ts-expect-error ENV exists in Vite projects
-  COMPILER_URL: import.meta.env.VITE_COMPILER_API_URL || "http://localhost:8000",
+  COMPILER_URL:
+    //@ts-expect-error ENV exists in Vite projects
+    import.meta.env.VITE_COMPILER_API_URL || "http://localhost:8000",
   TIMEOUT: 30000, // 30 segundos
 };
 
@@ -47,7 +48,10 @@ export const API_ENDPOINTS = {
     RESTORE: (id: string) => `/exercises/${id}/restore`,
   },
   COMPILER: {
-    ANALYZE: "/analyze",
+    COMPILE: "/compile",
+  },
+  AGENT: {
+    GENERATE_CODE: "/agent/generate-code",
   },
 };
 
@@ -63,10 +67,21 @@ let apiInstance: AxiosInstance | null = null;
 function createApiInstance(): AxiosInstance {
   const instance = axios.create({
     baseURL: API_CONFIG.BASE_URL,
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("accessToken") || ""}`,
-    },
   });
+
+  // Interceptor de request para adicionar o token dinamicamente
+  instance.interceptors.request.use(
+    (config) => {
+      const token = localStorage.getItem("accessToken");
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
+    },
+    (error) => {
+      return Promise.reject(error);
+    }
+  );
 
   instance.interceptors.response.use(
     (response) => {

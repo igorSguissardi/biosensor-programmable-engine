@@ -9,9 +9,14 @@ export class CreatePlanItemDto {
 
   @ApiProperty({ description: 'ID of the exercise definition' })
   @IsString()
-  exerciseDefId: string;
+  @IsOptional()
+  exerciseDefId?: string;
 
-  @ApiProperty({ description: 'Target force percentage', minimum: 0, maximum: 100 })
+  @ApiProperty({
+    description: 'Target force percentage',
+    minimum: 0,
+    maximum: 100,
+  })
   @IsInt()
   @Min(0)
   @Max(100)
@@ -21,6 +26,15 @@ export class CreatePlanItemDto {
   @IsInt()
   @Min(1)
   durationSec: number;
+
+  @ApiProperty({ description: 'Weight in kilograms', minimum: 0 })
+  @IsInt()
+  @Min(0)
+  weightKg: number;
+
+  @ApiProperty({ description: 'Description of the exercise item' })
+  @IsString()
+  description: string;
 
   @ApiProperty({ description: 'Number of repetitions', minimum: 1 })
   @IsInt()

@@ -14,9 +14,11 @@ import {
   TextField,
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
-import { patientsService, Patient } from "../services/patientsService";
+import { patientsService, Patient, PatientSessionsSummary } from "../services/patientsService";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService, Plan } from "../services/plansService";
+import { appointmentsService, Appointment } from "../services/appointmentsService";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 // Ícones SVG inline
 const ArrowLeftIcon = () => (
@@ -151,169 +153,6 @@ const EditIcon = () => (
   </svg>
 );
 
-const progressData = [
-  { date: "01/10", força: 45, coordenação: 52 },
-  { date: "03/10", força: 52, coordenação: 58 },
-  { date: "05/10", força: 61, coordenação: 65 },
-  { date: "07/10", força: 68, coordenação: 72 },
-  { date: "09/10", força: 75, coordenação: 78 },
-  { date: "11/10", força: 82, coordenação: 85 },
-  { date: "13/10", força: 87, coordenação: 87 },
-];
-
-// Componente de Gráfico de Linhas em SVG
-interface LineChartProps {
-  data: Array<{ date: string; força: number; coordenação: number }>;
-  height?: number;
-}
-
-const SimpleLineChart = ({ data, height = 300 }: LineChartProps) => {
-  const width = 600;
-  const padding = 40;
-  const chartWidth = width - padding * 2;
-  const chartHeight = height - padding * 2;
-
-  const allValues = data.flatMap((d) => [d.força, d.coordenação]);
-  const minValue = Math.min(...allValues);
-  const maxValue = Math.max(...allValues);
-  const range = maxValue - minValue || 10;
-
-  const getY = (value: number) => {
-    const normalized = (value - minValue) / range;
-    return padding + chartHeight - normalized * chartHeight;
-  };
-
-  const getX = (index: number) => {
-    return padding + (index / (data.length - 1)) * chartWidth;
-  };
-
-  const forcaPath = data
-    .map((d, i) => `${Math.round(getX(i))},${Math.round(getY(d.força))}`)
-    .join(" ");
-
-  const coordenacaoPath = data
-    .map((d, i) => `${Math.round(getX(i))},${Math.round(getY(d.coordenação))}`)
-    .join(" ");
-
-  return (
-    <svg width="100%" height={height} style={{ overflow: "visible" }}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <line
-          key={`grid-${i}`}
-          x1={padding}
-          y1={padding + (chartHeight / 4) * i}
-          x2={width - padding}
-          y2={padding + (chartHeight / 4) * i}
-          stroke="#E8E8E8"
-          strokeDasharray="4,4"
-          strokeWidth="1"
-        />
-      ))}
-      <line
-        x1={padding}
-        y1={padding}
-        x2={padding}
-        y2={height - padding}
-        stroke="#7F8C8D"
-        strokeWidth="2"
-      />
-      <line
-        x1={padding}
-        y1={height - padding}
-        x2={width - padding}
-        y2={height - padding}
-        stroke="#7F8C8D"
-        strokeWidth="2"
-      />
-      {Array.from({ length: 5 }).map((_, i) => {
-        const value = minValue + (range / 4) * i;
-        const y = padding + chartHeight - (chartHeight / 4) * i;
-        return (
-          <g key={`label-y-${i}`}>
-            <line
-              x1={padding - 4}
-              y1={y}
-              x2={padding}
-              y2={y}
-              stroke="#7F8C8D"
-              strokeWidth="1"
-            />
-            <text
-              x={padding - 12}
-              y={y + 4}
-              textAnchor="end"
-              fontSize="12"
-              fill="#7F8C8D"
-              fontFamily="Roboto, sans-serif"
-            >
-              {Math.round(value)}
-            </text>
-          </g>
-        );
-      })}
-      {data.map((d, i) => (
-        <g key={`label-x-${i}`}>
-          <line
-            x1={getX(i)}
-            y1={height - padding}
-            x2={getX(i)}
-            y2={height - padding + 4}
-            stroke="#7F8C8D"
-            strokeWidth="1"
-          />
-          <text
-            x={getX(i)}
-            y={height - padding + 16}
-            textAnchor="middle"
-            fontSize="12"
-            fill="#7F8C8D"
-            fontFamily="Roboto, sans-serif"
-          >
-            {d.date}
-          </text>
-        </g>
-      ))}
-      <polyline
-        points={forcaPath}
-        fill="none"
-        stroke="#4ECDC4"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <polyline
-        points={coordenacaoPath}
-        fill="none"
-        stroke="#A3E7FC"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {data.map((d, i) => (
-        <circle
-          key={`point-forca-${i}`}
-          cx={getX(i)}
-          cy={getY(d.força)}
-          r="4"
-          fill="#FFFFFF"
-          stroke="#4ECDC4"
-          strokeWidth="2"
-        />
-      ))}
-      {data.map((d, i) => (
-        <circle
-          key={`point-coord-${i}`}
-          cx={getX(i)}
-          cy={getY(d.coordenação)}
-          r="4"
-          fill="#FFFFFF"
-          stroke="#A3E7FC"
-          strokeWidth="2"
-        />
-      ))}
-    </svg>
-  );
-};
 
 export default function PatientDetail() {
   const navigate = useNavigate();
@@ -321,6 +160,10 @@ export default function PatientDetail() {
   const [patient, setPatient] = useState<Patient | null>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [currentPlan, setCurrentPlan] = useState<Plan | null>(null);
+  const [nextAppointment, setNextAppointment] = useState<Appointment | null>(
+    null
+  );
+  const [sessionsSummary, setSessionsSummary] = useState<PatientSessionsSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openEditModal, setOpenEditModal] = useState(false);
@@ -385,13 +228,21 @@ export default function PatientDetail() {
       const patientData = await patientsService.getPatientById(patientId);
       setPatient(patientData);
 
-      // Carregar últimas sessões
+      // Carregar resumo completo das sessões do paciente
+      try {
+        const summary = await patientsService.getPatientSessionsSummary(patientId);
+        setSessionsSummary(summary);
+      } catch (err) {
+        console.error("Erro ao carregar resumo das sessões:", err);
+      }
+
+      // Carregar últimas 4 sessões para o histórico
       try {
         const sessionsData = await sessionsService.listSessions(1, 10);
         const patientSessions = sessionsData.items.filter(
           (s) => s.patientId === patientId
         );
-        setSessions(patientSessions.slice(0, 4)); // Últimas 4 sessões
+        setSessions(patientSessions.slice(0, 4));
       } catch (err) {
         console.error("Erro ao carregar sessões:", err);
       }
@@ -405,6 +256,16 @@ export default function PatientDetail() {
       } catch (err) {
         console.error("Erro ao carregar plano:", err);
       }
+
+      // Carregar próximo agendamento
+      try {
+        const nextAppointmentData =
+          await appointmentsService.getNextAppointmentByPatient(patientId);
+        setNextAppointment(nextAppointmentData);
+      } catch (err) {
+        console.error("Erro ao carregar próximo agendamento:", err);
+        setNextAppointment(null); // Garantir que não haja dados antigos
+      }
     } catch (err) {
       const errorMessage =
         err instanceof Error
@@ -415,6 +276,48 @@ export default function PatientDetail() {
       setLoading(false);
     }
   }
+
+  // Handler para iniciar sessão
+  const handleStartSession = async () => {
+    if (!id) return;
+
+    try {
+      // 1. Verificar se o paciente tem um plano ativo
+      if (!currentPlan) {
+        alert("O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão.");
+        return;
+      }
+
+      // 2. Verificar se existe um agendamento para hoje
+      const today = new Date();
+      const todayStr = today.toISOString().split("T")[0];
+
+      try {
+        const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
+
+        // Verificar se há um agendamento para hoje
+        const todayAppointment = appointments.find(apt => {
+          const aptDate = new Date(apt.date).toISOString().split("T")[0];
+          return aptDate === todayStr && apt.patientId === id;
+        });
+
+        if (!todayAppointment) {
+          alert("Não há agendamento para este paciente hoje. Agende uma consulta na agenda antes de iniciar a sessão.");
+          return;
+        }
+      } catch (err) {
+        console.error("Erro ao verificar agendamentos:", err);
+        alert("Erro ao verificar agendamentos. Verifique se há uma consulta agendada para hoje.");
+        return;
+      }
+
+      // Se passou nas validações, navegar para a página de sessão
+      navigate(`/pacientes/${id}/sessao`);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Erro ao iniciar sessão";
+      alert(errorMessage);
+    }
+  };
 
   // Calcular idade se tiver data de nascimento
   const calculateAge = (birthDate?: string) => {
@@ -435,7 +338,18 @@ export default function PatientDetail() {
   // Formatar data para exibição
   const formatDate = (dateString?: string) => {
     if (!dateString) return "-";
-    return new Date(dateString).toLocaleDateString("pt-BR");
+    return new Date(dateString).toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+    });
+  };
+
+  const formatTime = (dateString?: string) => {
+    if (!dateString) return "-";
+    return new Date(dateString).toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   // Formatar duração em segundos para minutos
@@ -445,18 +359,31 @@ export default function PatientDetail() {
     return `${minutes} min`;
   };
 
-  // Calcular estatísticas das sessões
-  const totalSessions = sessions.length;
-  const completedSessions = sessions.filter(
+  // Formatar duração total (para estatísticas gerais)
+  const formatTotalDuration = (seconds?: number) => {
+    if (!seconds) return "-";
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    if (hours > 0) {
+      return `${hours}h ${minutes}min`;
+    }
+    return `${minutes}min`;
+  };
+
+  // Usar estatísticas do resumo completo se disponível, caso contrário usar dados das últimas 4 sessões
+  const totalSessions = sessionsSummary?.totalSessions ?? sessions.length;
+  const completedSessions = sessionsSummary?.totalSessions ?? sessions.filter(
     (s) => s.status === "COMPLETED"
   ).length;
-  const averageSuccessRate =
+  const averageSuccessRate = sessionsSummary?.avgSuccessRate ?? (
     sessions.length > 0
       ? Math.round(
           sessions.reduce((acc, s) => acc + (s.successRatePct || 0), 0) /
             sessions.length
         )
-      : 0;
+      : 0
+  );
+  const totalDuration = sessionsSummary?.totalDuration;
 
   if (loading) {
     return (
@@ -553,7 +480,7 @@ export default function PatientDetail() {
           <Box sx={{ display: "flex", gap: "12px" }}>
             <Button
               variant="contained"
-              onClick={() => navigate(`/pacientes/${id}/sessao`)}
+              onClick={handleStartSession}
               startIcon={<PlayIcon />}
               sx={{
                 backgroundColor: "#1A535C",
@@ -726,6 +653,7 @@ export default function PatientDetail() {
               }}
             >
               {completedSessions} concluídas
+              {totalDuration && ` • ${formatTotalDuration(totalDuration)}`}
             </Typography>
           </Paper>
 
@@ -766,28 +694,45 @@ export default function PatientDetail() {
               </Typography>
               <CalendarIcon />
             </Box>
-            <Typography
-              variant="h3"
-              sx={{
-                fontFamily: "Montserrat, sans-serif",
-                color: "#FFB515",
-                fontWeight: 700,
-                fontSize: "36px",
-                marginBottom: "8px",
-              }}
-            >
-              14/10
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                fontFamily: "Roboto, sans-serif",
-                color: "#7F8C8D",
-                fontSize: "12px",
-              }}
-            >
-              às 10:00
-            </Typography>
+            {nextAppointment ? (
+              <>
+                <Typography
+                  variant="h3"
+                  sx={{
+                    fontFamily: "Montserrat, sans-serif",
+                    color: "#FFB515",
+                    fontWeight: 700,
+                    fontSize: "36px",
+                    marginBottom: "8px",
+                  }}
+                >
+                  {formatDate(nextAppointment.date)}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: "Roboto, sans-serif",
+                    color: "#7F8C8D",
+                    fontSize: "12px",
+                  }}
+                >
+                  às {formatTime(nextAppointment.date)}
+                </Typography>
+              </>
+            ) : (
+              <Typography
+                variant="body1"
+                sx={{
+                  fontFamily: "Roboto, sans-serif",
+                  color: "#7F8C8D",
+                  fontSize: "14px",
+                  textAlign: "center",
+                  paddingTop: "16px",
+                }}
+              >
+                Nenhuma sessão agendada
+              </Typography>
+            )}
           </Paper>
         </Box>
 
@@ -836,56 +781,66 @@ export default function PatientDetail() {
             </Typography>
 
             {/* Gráfico de linhas */}
-            <SimpleLineChart data={progressData} height={300} />
-
-            {/* Legenda */}
-            <Box
-              sx={{
-                display: "flex",
-                gap: "24px",
-                marginTop: "16px",
-                justifyContent: "center",
-              }}
-            >
-              <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Box
-                  sx={{
-                    width: "12px",
-                    height: "2px",
-                    backgroundColor: "#4ECDC4",
-                  }}
-                />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontFamily: "Roboto, sans-serif",
-                    color: "#2C3E50",
-                    fontSize: "12px",
-                  }}
-                >
-                  Força
-                </Typography>
+            {sessionsSummary && sessionsSummary.progressData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={sessionsSummary.progressData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
+                  <XAxis
+                    dataKey="date"
+                    stroke="#7F8C8D"
+                    style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+                  />
+                  <YAxis
+                    stroke="#7F8C8D"
+                    style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                      borderRadius: "8px",
+                      border: "1px solid #E8E8E8"
+                    }}
+                  />
+                  <Legend
+                    wrapperStyle={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px"
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="força"
+                    stroke="#4ECDC4"
+                    strokeWidth={2}
+                    dot={{ fill: "#4ECDC4", strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="coordenação"
+                    stroke="#A3E7FC"
+                    strokeWidth={2}
+                    dot={{ fill: "#A3E7FC", strokeWidth: 2, r: 4 }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  height: 300,
+                  color: "#7F8C8D",
+                  fontFamily: "Roboto, sans-serif",
+                  fontSize: "14px",
+                }}
+              >
+                Sem dados de progresso disponíveis
               </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Box
-                  sx={{
-                    width: "12px",
-                    height: "2px",
-                    backgroundColor: "#A3E7FC",
-                  }}
-                />
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontFamily: "Roboto, sans-serif",
-                    color: "#2C3E50",
-                    fontSize: "12px",
-                  }}
-                >
-                  Coordenação
-                </Typography>
-              </Box>
-            </Box>
+            )}
           </Paper>
 
           {/* Card - Histórico de Sessões */}
@@ -1357,21 +1312,22 @@ export default function PatientDetail() {
                   >
                     {currentPlan.title}
                   </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontFamily: "Roboto, sans-serif",
-                      color: "#7F8C8D",
-                      fontSize: "12px",
-                    }}
-                  >
-                    Criado em: {formatDate(currentPlan.createdAt)}
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        color: "#7F8C8D",
+                        fontSize: "12px",
+                      }}
+                    >
+                      Criado em: {formatDate(currentPlan.createdAt)}
+                    </Typography>
                     {currentPlan.isActive && (
                       <Chip
                         label="Ativo"
                         size="small"
                         sx={{
-                          ml: 1,
                           backgroundColor: "#4ECDC4",
                           color: "#FFF",
                           height: "20px",
@@ -1379,9 +1335,85 @@ export default function PatientDetail() {
                         }}
                       />
                     )}
-                  </Typography>
+                  </Box>
                 </Box>
               </Box>
+
+              {/* Lista de Exercícios do Plano */}
+              {currentPlan.items && currentPlan.items.length > 0 && (
+                <Box sx={{ marginTop: "16px" }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontFamily: "Roboto, sans-serif",
+                      color: "#1A535C",
+                      fontSize: "14px",
+                      fontWeight: 600,
+                      marginBottom: "12px",
+                    }}
+                  >
+                    Exercícios do Plano ({currentPlan.items.length})
+                  </Typography>
+                  <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    {currentPlan.items.map((item, index) => (
+                      <Box
+                        key={item.id}
+                        sx={{
+                          padding: "12px",
+                          backgroundColor: "#FFF",
+                          borderRadius: "8px",
+                          border: "1px solid #E0E0E0",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: "32px",
+                            height: "32px",
+                            borderRadius: "50%",
+                            backgroundColor: "#4ECDC4",
+                            color: "#FFF",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: "14px",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {index + 1}
+                        </Box>
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              color: "#1A535C",
+                              fontSize: "14px",
+                              fontWeight: 600,
+                              marginBottom: "4px",
+                            }}
+                          >
+                            {item.exerciseDef?.name || "Exercício"}
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              color: "#7F8C8D",
+                              fontSize: "12px",
+                            }}
+                          >
+                            {item.repetitions}x • {item.durationSec}s • {item.targetForcePct}% força
+                            {item.notes && ` • ${item.notes}`}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                </Box>
+              )}
             </Box>
           ) : (
             <Box

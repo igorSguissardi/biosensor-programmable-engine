@@ -53,6 +53,10 @@ export interface Appointment {
   status: "SCHEDULED" | "PRESENT" | "ABSENT" | "PENDING";
   notes?: string;
   patient: Patient;
+  session?: {
+    id: string;
+    status: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -191,6 +195,22 @@ class AppointmentsService {
       const errorMessage = await getErrorMessage(
         error,
         "Erro ao deletar agendamento"
+      );
+      throw new Error(errorMessage);
+    }
+  }
+
+  /**
+   * Buscar próximo agendamento do paciente
+   */
+  async getNextAppointmentByPatient(patientId: string): Promise<Appointment> {
+    try {
+      const response = await this.api.get(`/appointments/patient/${patientId}/next-appointment`);
+      return response.data;
+    } catch (error: unknown) {
+      const errorMessage = await getErrorMessage(
+        error,
+        "Erro ao buscar próximo agendamento"
       );
       throw new Error(errorMessage);
     }

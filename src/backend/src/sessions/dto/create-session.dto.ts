@@ -1,18 +1,16 @@
-import { IsOptional, IsString } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateSessionDto {
   @ApiProperty({ description: 'ID of the patient' })
   @IsString()
   patientId: string;
 
-  @ApiPropertyOptional({ description: 'ID of the therapy plan' })
-  @IsOptional()
+  @ApiProperty({ description: 'ID of the therapy plan (required)' })
   @IsString()
-  planId?: string;
+  planId: string;
 
-  @ApiPropertyOptional({ description: 'ID of the appointment' })
-  @IsOptional()
+  @ApiProperty({ description: 'ID of the appointment (required)' })
   @IsString()
-  appointmentId?: string;
+  appointmentId: string;
 }

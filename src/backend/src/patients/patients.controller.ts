@@ -1,5 +1,22 @@
-import { Body, Controller, Delete, Get, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery, ApiParam } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+  ApiParam,
+} from '@nestjs/swagger';
 import { PatientsService } from './patients.service';
 import { CreatePatientDTO } from './dto/createPatient.dto';
 import { UpdatePatientDTO } from './dto/updatePatient.dto';
@@ -18,139 +35,181 @@ export class PatientsController {
   @Post()
   @ApiOperation({
     summary: 'Criar novo paciente',
-    description: 'Cadastra um novo paciente associado ao terapeuta autenticado'
+    description: 'Cadastra um novo paciente associado ao terapeuta autenticado',
   })
   @ApiResponse({
     status: 201,
-    description: 'Paciente criado com sucesso'
+    description: 'Paciente criado com sucesso',
   })
   @ApiResponse({
     status: 400,
-    description: 'Dados inválidos'
+    description: 'Dados inválidos',
   })
   @ApiResponse({
     status: 401,
-    description: 'Usuário não autenticado'
+    description: 'Usuário não autenticado',
   })
-  async create(@CurrentUser() user: CurrentUserPayload, @Body() body: CreatePatientDTO) {
+  async create(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() body: CreatePatientDTO,
+  ) {
     return this.patientsService.createPatient(user.id, body);
   }
 
   @Get()
   @ApiOperation({
     summary: 'Listar todos os pacientes',
-    description: 'Retorna todos os pacientes do terapeuta autenticado, com busca opcional por nome'
+    description:
+      'Retorna todos os pacientes do terapeuta autenticado, com busca opcional por nome',
   })
   @ApiQuery({
     name: 'search',
     required: false,
-    description: 'Termo de busca para filtrar pacientes por nome'
+    description: 'Termo de busca para filtrar pacientes por nome',
   })
   @ApiResponse({
     status: 200,
-    description: 'Lista de pacientes retornada com sucesso'
+    description: 'Lista de pacientes retornada com sucesso',
   })
   @ApiResponse({
     status: 401,
-    description: 'Usuário não autenticado'
+    description: 'Usuário não autenticado',
   })
-  async getAll(@CurrentUser() user: CurrentUserPayload, @Query('search') search?: string ) {
-    console.log(user)
-    return this.patientsService.listAllPatients(user.id,search);
+  async getAll(
+    @CurrentUser() user: CurrentUserPayload,
+    @Query('search') search?: string,
+  ) {
+    console.log(user);
+    return this.patientsService.listAllPatients(user.id, search);
   }
 
   @Get(':id')
   @ApiOperation({
     summary: 'Buscar paciente por ID',
-    description: 'Retorna os detalhes de um paciente específico'
+    description: 'Retorna os detalhes de um paciente específico',
   })
   @ApiParam({
     name: 'id',
-    description: 'ID do paciente'
+    description: 'ID do paciente',
   })
   @ApiResponse({
     status: 200,
-    description: 'Paciente encontrado com sucesso'
+    description: 'Paciente encontrado com sucesso',
   })
   @ApiResponse({
     status: 401,
-    description: 'Usuário não autenticado'
+    description: 'Usuário não autenticado',
   })
   @ApiResponse({
     status: 403,
-    description: 'Usuário não tem permissão para acessar este paciente'
+    description: 'Usuário não tem permissão para acessar este paciente',
   })
   @ApiResponse({
     status: 404,
-    description: 'Paciente não encontrado'
+    description: 'Paciente não encontrado',
   })
-  async getById(@CurrentUser() user: CurrentUserPayload, @Req() req: any) {
-    const id = req.params.id;
+  async getById(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
     return this.patientsService.getPatientById(user.id, id);
   }
 
   @Patch(':id')
   @ApiOperation({
     summary: 'Atualizar paciente',
-    description: 'Atualiza os dados de um paciente específico'
+    description: 'Atualiza os dados de um paciente específico',
   })
   @ApiParam({
     name: 'id',
-    description: 'ID do paciente a ser atualizado'
+    description: 'ID do paciente a ser atualizado',
   })
   @ApiResponse({
     status: 200,
-    description: 'Paciente atualizado com sucesso'
+    description: 'Paciente atualizado com sucesso',
   })
   @ApiResponse({
     status: 400,
-    description: 'Dados inválidos'
+    description: 'Dados inválidos',
   })
   @ApiResponse({
     status: 401,
-    description: 'Usuário não autenticado'
+    description: 'Usuário não autenticado',
   })
   @ApiResponse({
     status: 403,
-    description: 'Usuário não tem permissão para atualizar este paciente'
+    description: 'Usuário não tem permissão para atualizar este paciente',
   })
   @ApiResponse({
     status: 404,
-    description: 'Paciente não encontrado'
+    description: 'Paciente não encontrado',
   })
-  async update(@CurrentUser() user: CurrentUserPayload, @Req() req: any, @Body() body: UpdatePatientDTO) {
-    const id = req.params.id;
+  async update(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() body: UpdatePatientDTO,
+    @Param('id') id: string,
+  ) {
     return this.patientsService.updatePatient(user.id, id, body);
   }
 
   @Delete(':id')
   @ApiOperation({
     summary: 'Deletar paciente',
-    description: 'Remove um paciente do sistema'
+    description: 'Remove um paciente do sistema',
   })
   @ApiParam({
     name: 'id',
-    description: 'ID do paciente a ser deletado'
+    description: 'ID do paciente a ser deletado',
   })
   @ApiResponse({
     status: 200,
-    description: 'Paciente deletado com sucesso'
+    description: 'Paciente deletado com sucesso',
   })
   @ApiResponse({
     status: 401,
-    description: 'Usuário não autenticado'
+    description: 'Usuário não autenticado',
   })
   @ApiResponse({
     status: 403,
-    description: 'Usuário não tem permissão para deletar este paciente'
+    description: 'Usuário não tem permissão para deletar este paciente',
   })
   @ApiResponse({
     status: 404,
-    description: 'Paciente não encontrado'
+    description: 'Paciente não encontrado',
   })
-  async delete(@CurrentUser() user: CurrentUserPayload, @Req() req: any) {
-    const id = req.params.id;
+  async delete(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
     return this.patientsService.deletePatient(user.id, id);
   }
 
+  @Get(':id/sessions-summary')
+  @ApiOperation({
+    summary: 'Obter resumo das sessões do paciente',
+    description:
+      'Retorna dados agregados de todas as sessões completadas do paciente (progresso ao longo do tempo, taxa de sucesso média, etc.)',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do paciente',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Resumo das sessões retornado com sucesso',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Usuário não autenticado',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Paciente não encontrado',
+  })
+  async getSessionsSummary(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
+    return this.patientsService.getPatientSessionsSummary(user.id, id);
+  }
 }

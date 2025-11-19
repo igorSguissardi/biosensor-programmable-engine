@@ -1,0 +1,26 @@
+INICIA_SESSAO "Carlos" {
+
+    logico conectado = verdadeiro
+
+    conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Nao foi possivel conectar a luva."
+        retorna
+    }
+
+    numero luva_direita = adicionar_luva("luva_direita", "direita")
+    calibrar_luva()
+
+    // uso do tipo dedo com literais: polegar, indicador
+    numero ex1 = criar_exercicio("Pinca palmar", polegar, indicador)
+    configurar_exercicio_forca(ex1, 3000, 4)
+    configurar_exercicio_tempo(ex1, 5000)
+    configurar_forca_alvo(ex1, polegar, 2500, 3500)
+    configurar_forca_alvo(ex1, indicador, 2500, 3500)
+
+    mostrar "Iniciando EX1"
+    executar_exercicio(ex1)
+    mostrar "EX1 concluido"
+
+} FINALIZA_SESSAO

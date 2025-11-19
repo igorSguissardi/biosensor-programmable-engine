@@ -1,0 +1,41 @@
+INICIA_SESSAO "Exemplo 3: Verificar se número contém dígito" {
+    mostrar "=== Verificar Dígito em Número ==="
+    mostrar "Digite o número x:"
+    numero x = 12345
+    
+    mostrar "Digite o dígito y (0-9):"
+    numero y = 3
+    
+    se (y < 0 ou y > 9) {
+        mostrar "Erro: y deve ser um dígito entre 0 e 9"
+        retorna
+    }
+    
+    logico encontrado = falso
+    numero x_abs = x
+    
+    se (x_abs < 0) {
+        x_abs = 0 - x_abs
+    }
+    
+    repita (x_abs > 0) {
+        numero digito_atual = x_abs % 10
+        
+        se (digito_atual == y) {
+            encontrado = verdadeiro
+            x_abs = 0
+        } senao {
+            x_abs = x_abs / 10
+        }
+    }
+    
+    se (x == 0 E y == 0) {
+        encontrado = verdadeiro
+    }
+    
+    se (encontrado == verdadeiro) {
+        mostrar "O número contém o dígito"
+    } senao {
+        mostrar "O número NÃO contém o dígito"
+    }
+} FINALIZA_SESSAO

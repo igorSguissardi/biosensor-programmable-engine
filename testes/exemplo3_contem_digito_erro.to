@@ -1,0 +1,24 @@
+INICIA_SESSAO "Exemplo 3 com ERRO: parêntese não fechado" {
+    mostrar "=== Verificar Dígito em Número ==="
+    numero x = 12345
+    numero y = 3
+    
+    se (y < 0 ou y > 9) {
+        mostrar "Erro: y deve estar entre 0 e 9"
+        retorna
+    }
+    
+    logico encontrado = falso
+    numero x_abs = x
+    
+    repita (x_abs > 0 {
+        numero digito_atual = x_abs % 10
+        
+        se (digito_atual == y) {
+            encontrado = verdadeiro
+            x_abs = 0
+        }
+    }
+    
+    mostrar encontrado
+} FINALIZA_SESSAO

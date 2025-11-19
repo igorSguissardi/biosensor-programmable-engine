@@ -1,2 +1,0 @@
-int @contador = 5
-println("Contador:", @contador)

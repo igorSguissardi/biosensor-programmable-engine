@@ -1,236 +1,588 @@
 # Documentação da Linguagem TOYA
 
-![Toya Logo](./assets/Generated%20Image%20October%2029,%202025%20-%205_51PM.png)
+![Toya Logo](./assets/logoToya.png)
 
-*Nome:* TOYA
-*Extensão:* .to
-*Descrição:* A linguagem TOYA foi criada com o intuito de simplificar a programação de dispositivos IoT para terapia ocupacional. O nome faz referência à "Therapeutic Ocupational hYper Automate".
+### ***Nome**:* TOYA
+
+### ***Extensão:*** `.to`
+
+#### ***Descrição:*** A Linguagem Toya, acrônimo de **"Therapeutic Ocupational hYper Automate"**, é uma linguagem em português, simples e legível, para descrever rotinas e avaliações terapêuticas, auxiliando na programação de dispositivos IoT para terapia ocupacional. Sendo assim, essa linguagem busca priorizar frases curtas, palavras conhecidas e poucos símbolos.
+
+A TOYA foi pensada para dois cenários complementares:
+
+1. **IDE orientada por SHAP** (por exemplo, pinça palmar, pinça lateral, cilíndrica etc.), que gera código automaticamente;
+2. **Linguagem livre**, em que o terapeuta pode criar e personalizar exercícios independentemente da IDE ou do SHAP, combinando dedos, forças, repetições e sequência de exercícios.
 
 ## 1. Características Principais (Definições da Linguagem)
 
 Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
 
-* *Tipagem (e):* A TOYA utiliza *Tipagem Estática*. Os tipos das variáveis são verificados em tempo de compilação.
-* *Declaração de Variáveis (e):* A declaração de variáveis é *obrigatória*.
-    * Use o sinalizador const para declarar variáveis imutáveis (que não podem mudar de valor).
-    * Variáveis declaradas sem const são mutáveis (variáveis) por padrão.
-* *Abertura e Fechamento de Blocos (e):* Abertura e fechamento de blocos de escopo (como em funções, if, for, etc.) são realizados exclusivamente com *chaves* ({}).
-* *Abertura e Fechamento de Strings (e):*
-    * Strings podem ser declaradas com aspas simples ('...') ou duplas ("...").
-    * Strings formatadas são precedidas por f, permitindo a interpolação de variáveis com chaves: f"O valor do sensor é: {leitura}".
-* *Estruturas de Controle (e):* A linguagem inclui if, else if, else, for, try/catch, import/from, continue, break e return.
+* **Tipagem:** A TOYA utiliza tipagem estática com quatro tipos básicos:
 
+  * `numero`: valores numéricos (inteiros ou decimais)
+  * `texto`: sequências de caracteres (strings)
+  * `logico`: valores lógicos (`verdadeiro` ou `falso`)
+  * `dedo`: representa um dedo específico da luva sensorial (polegar, indicador, medio, anelar ou minimo)
+
+* **Declaração de Variáveis:**
+  A declaração de variáveis na linguagem Toya **exige declaração explícita de tipo**, seguindo a sintaxe: `tipo nome = valor`
+
+  ```to
+  numero forca = 3.5
+  texto nome = "Ana"
+  logico ok = verdadeiro
+  ```
+
+  **Importante:** Após a primeira declaração com tipo, atribuições subsequentes à mesma variável usam apenas o operador `=` sem repetir o tipo:
+
+  ```to
+  numero forca = 3.5    // declaração
+  forca = 4.0           // atribuição
+  ```
+
+* **Bloco de Sessão (Obrigatório):**
+  Todo código TOYA válido é organizado dentro de uma **sessão terapêutica**, que sempre começa com `INICIA_SESSAO` e termina com `FINALIZA_SESSAO`.
+  A forma geral é:
+
+  ```to
+  INICIA_SESSAO "Nome do Paciente" {
+      // código da sessão
+  } FINALIZA_SESSAO
+  ```
+
+  Tudo que envolve a luva, exercícios, leitura de sensores e logs deve estar dentro desse bloco.
+
+* **Abertura e Fechamento de Blocos:**
+  Abertura e fechamento de blocos de escopo (em `se`, `senao`, `repita`, etc.) são realizados com chaves:
+
+  ```to
+  se (condicao) {
+      // bloco
+  } senao {
+      // bloco alternativo
+  }
+  ```
+
+* **Abertura e Fechamento de Strings:**
+
+  * Strings podem ser declaradas com **aspas simples** (`'...'`) ou **aspas duplas** (`"..."`).
+
+* **Estruturas de Controle (núcleo):**
+  A linguagem inclui:
+
+  * `se` / `senao` — para decisões condicionais
+  * `repita`       — para repetição simples
+  * `retorna`      — para encerrar a rotina ou devolver um resultado intermediário dentro da sessão
+
+  Essas construções são suficientes para expressar fluxos clínicos como “se mantiver força X por Y segundos, então reforço positivo; senão, repetir”.
+
+---
 ## 2. Tipos de Dados
 
-Conforme o requisito (b), a linguagem implementa os seguintes tipos de dados:
+A linguagem implementa os seguintes tipos de dados básicos:
 
-| Categoria | Tipo | Exemplo | Descrição |
-| :--- | :--- | :--- | :--- |
-| *Numérico* | --- | --- | --- |
-| | int | 10, -5, 0 | (Inteiro) Representa números inteiros, positivos ou negativos. |
-| | float | 3.14, -0.5 | Representa números de ponto flutuante (decimais). |
-| *Texto* | --- | --- | --- |
-| | str | "Olá", 'TOYA' | (String) Representa uma sequência de caracteres. |
-| *Lógico* | --- | --- | --- |
-| | bool | true, false | (Booleano) Representa valores lógicos de verdadeiro ou falso. |
-| *Coleções* | --- | --- | --- |
-| | lista | [1, "a", true] | Representa uma coleção ordenada e *mutável* de itens. |
-| | tupla | (1, "a", true) | Representa uma coleção ordenada e *imutável* de itens. |
-| *Mapeamento* | --- | --- | --- |
-| | dict | {"id": 1} | Representa uma coleção de pares chave-valor (dicionário). |
-| *Nulo* | --- | --- | --- |
-| | null | null | Representa a ausência intencional de valor. |
+| Categoria    | Tipo     | Exemplo                               | Descrição                                                                                                   |
+| :----------- | :------- | :------------------------------------ | :---------------------------------------------------------------------------------------------------------- |
+| **Numérico** |          |                                       |                                                                                                             |
+|              | `numero` | `10`, `-5`, `0`, `3.14`               | Representa números inteiros ou decimais, usados para força (N), tempo (ms), contagens de repetições etc.   |
+| **Texto**    |          |                                       |                                                                                                             |
+|              | `texto`  | `"Olá"`, `'TOYA'`                     | Representa mensagens ao paciente ou descrições de avaliações.                                               |
+| **Lógico**   |          |                                       |                                                                                                             |
+|              | `logico` | `verdadeiro`, `falso`                 | Representa valores lógicos usados em decisões e metas clínicas.                                             |
+| **Dedo**     |          |                                       |                                                                                                             |
+|              | `dedo`   | `polegar`, `indicador`, `medio`, `anelar`, `minimo` | Representa um dedo específico da luva sensorial, usado em funções que lidam com leitura de força. |
+
+---
 
 ## 3. Tabela de Tokens
 
-Conforme o requisito (c), esta tabela define a correspondência entre lexemas e tokens.
+Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo com o analisador léxico implementado.
+
+### 3.1 Palavras-chave (Estrutura)
+
+| Categoria               | Lexema            | Token Correspondente |
+| :---------------------- | :---------------- | :------------------- |
+| *Estrutura de sessão*   | `INICIA_SESSAO`   | `INICIA_SESSAO`      |
+|                         | `FINALIZA_SESSAO` | `FINALIZA_SESSAO`    |
+| *Estrutura de controle* | `se`              | `SE`                 |
+|                         | `senao`           | `SENAO`              |
+|                         | `repita`          | `REPITA`             |
+|                         | `retorna`         | `RETORNA`            |
+
+### 3.2 Palavras-chave (Tipos)
+
+| Categoria | Lexema   | Token Correspondente |
+| :-------- | :------- | :------------------- |
+| *Tipos*   | `numero` | `TIPO_NUMERO`        |
+|           | `texto`  | `TIPO_TEXTO`         |
+|           | `logico` | `TIPO_LOGICO`        |
+|           | `dedo`   | `TIPO_DEDO`          |
+
+### 3.3 Funções Nativas (Sessão, Luva e Exercícios)
+
+| Categoria        | Lexema                       | Token Correspondente      |
+| :--------------- | :--------------------------- | :------------------------ |
+| *Saída de texto* | `mostrar`                    | `FUNC_MOSTRAR`            |
+| *Tempo*          | `esperar`                    | `FUNC_ESPERAR`            |
+| *Sessão / Luva*  | `conectar_luva`              | `FUNC_CONECTAR_LUVA`      |
+|                  | `adicionar_luva`             | `FUNC_ADICIONAR_LUVA`     |
+|                  | `calibrar_luva`              | `FUNC_CALIBRAR_LUVA`      |
+| *Exercícios*     | `criar_exercicio`            | `FUNC_CRIAR_EXERCICIO`    |
+|                  | `configurar_exercicio_forca` | `FUNC_CONFIG_EX_FORCA`    |
+|                  | `configurar_exercicio_tempo` | `FUNC_CONFIG_EX_TEMPO`    |
+|                  | `configurar_forca_alvo`      | `FUNC_CONFIG_FORCA_ALVO`  |
+|                  | `ler_forca`                  | `FUNC_LER_FORCA`          |
+|                  | `executar_exercicio`         | `FUNC_EXECUTAR_EXERCICIO` |
+
+### 3.4 Literais
+
+| Categoria  | Lexema / Padrão                    | Token Correspondente |
+| :--------- | :-------------------------------- | :------------------- |
+| *Lógico*   | `verdadeiro`                       | `LOGICO_LITERAL`     |
+|            | `falso`                            | `LOGICO_LITERAL`     |
+| *Numérico* | `123`                              | `T_INT_LITERAL`      |
+|            | `1.23`                             | `T_FLOAT_LITERAL`    |
+| *Texto*    | `"..."` ou `'...'`                 | `T_STRING_LITERAL`   |
+| *Dedo*     | `polegar`, `indicador`, `medio`, `anelar`, `minimo` | `DEDO_LITERAL` |
+
+### 3.5 Operadores (Atribuição)
+
+| Categoria            | Lexema | Token Correspondente |
+| :------------------- | :----- | :------------------- |
+| *Atribuição simples* | `=`    | `RECEBA`             |
+
+## 3.6 Operadores de Soma — `OP_SUM`
+
+| Categoria                   | Lexema | Token Correspondente |
+| :-------------------------- | :----- | :------------------- |
+| *Soma / Subtração*         | `+`    | `OP_SUM`             |
+|                            | `-`    | `OP_SUM`             |
+| *Disjunção lógica (OU)*    | `ou`   | `OP_SUM`             |
+
+> **Observação:**  
+> O número literal não inclui sinal.  
+> Ex.: `-10` → `OP_SUM("-")` + `T_INT_LITERAL("10")`.
+
+---
+
+## 3.7 Operadores de Multiplicação — `OP_MULT`
+
+| Categoria                    | Lexema | Token Correspondente |
+| :--------------------------- | :----- | :------------------- |
+| *Multiplicação / Divisão*   | `*`    | `OP_MULT`            |
+|                             | `/`    | `OP_MULT`            |
+|                             | `//`   | `OP_MULT`            |
+|                             | `%`    | `OP_MULT`            |
+| *Conjunção lógica (E)*      | `E`    | `OP_MULT`            |
+
+
+### 3.8 Operadores (Lógicos)
 
 | Categoria | Lexema | Token Correspondente |
-| :--- | :--- | :--- |
-| *Palavras-chave (Estrutura)* | --- | --- |
-| | if | T_IF |
-| | else | T_ELSE |
-| | else if | T_ELSE_IF |
-| | for | T_FOR |
-| | int | T_IN |
-| | try | T_TRY |
-| | catch | T_CATCH |
-| | import | T_IMPORT |
-| | from | T_FROM |
-| | continue | T_CONTINUE |
-| | break | T_BREAK |
-| | return | T_RETURN |
-| | function | T_FUNCTION |
-| | class | T_CLASS |
-| *Palavras-chave (Modificadores)* | --- | --- |
-| | const | T_CONSTANTE |
-| | public | T_PUBLIC |
-| | private | T_PRIVATE |
-| *Palavras-chave (Tipos)* | --- | --- |
-| | int | T_TIPO_INT |
-| | float | T_TIPO_FLOAT |
-| | str | T_TIPO_STR |
-| | lista | T_TIPO_LISTA |
-| | tupla | T_TIPO_TUPLA |
-| | bool | T_TIPO_BOOL |
-| | dict | T_TIPO_DICT |
-| | void | T_VAZIO |
-| *Funções Nativas* | --- | --- |
-| | print | T_FUNC_PRINT |
-| | println | T_FUNC_PRINTLN |
-| | input | T_FUNC_INPUT |
-| *Literais* | --- | --- |
-| | true | T_BOOL_LITERAL |
-| | false | T_BOOL_LITERAL |
-| | null | T_NULL_LITERAL |
-| | (ex: 123) | T_INT_LITERAL |
-| | (ex: 1.23) | T_FLOAT_LITERAL |
-| | (ex: "...") | T_STRING_LITERAL |
-| *Operadores (Atribuição)* | --- | --- |
-| | = | T_ATRIBUICAO |
-| | += | T_MAIS_IGUAL |
-| | -= | T_MENOS_IGUAL |
-| | *= | T_VEZES_IGUAL |
-| | /= | T_DIVIDE_IGUAL |
-| *Operadores (Aritméticos)* | --- | --- |
-| | + | T_MAIS |
-| | - | T_MENOS |
-| | * | T_VEZES |
-| | / | T_DIVIDE |
-| | // | T_DIVISAO_INTEIRA |
-| | % | T_MODULO |
-| | ** | T_EXPONENCIACAO |
-| *Operadores (Relacionais)* | --- | --- |
-| | == | T_IGUAL_IGUAL |
-| | != | T_DIFERENTE |
-| | > | T_MAIOR |
-| | < | T_MENOR |
-| | >= | T_MAIOR_IGUAL |
-| | <= | T_MENOS_IGUAL |
-| *Operadores (Lógicos/Ternário)* | --- | --- |
-| | ! | T_NEGACAO |
-| | ? | T_INTERROGACAO |
-| | && | T_AND |
-| | \|\| | T_OR |
-| *Delimitadores/Pontuação* | --- | --- |
-| | { | T_ABRE_CHAVES |
-| | } | T_FECHA_CHAVES |
-| | ( | T_ABRE_PARENTESES |
-| | ) | T_FECHA_PARENTESES |
-| | [ | T_ABRE_COLCHETES |
-| | ] | T_FECHA_COLCHETES |
-| | : | T_DOIS_PONTOS |
-| | ; | T_PONTO_VIRGULA |
-| *Identificador* | --- | --- |
-| | (ex: nome_var) | T_IDENTIFICADOR |
-| *Fim de Arquivo* | --- | --- |
-| | (EOF) | T_EOF |
+| :-------- | :----- | :------------------- |
+| *Lógicos* | `E`   | `E`                  |
+|           | `OU` | `OU`                 |
+
+### 3.9 Delimitadores / Pontuação
+
+| Categoria              | Lexema | Token Correspondente |
+| :--------------------- | :----- | :------------------- |
+| *Blocos e agrupamento* | `{`    | `ABRE_CHAVES`        |
+|                        | `}`    | `FECHA_CHAVES`       |
+|                        | `(`    | `ABRE_PARENTESES`    |
+|                        | `)`    | `FECHA_PARENTESES`   |
+
+### 3.10 Identificadores e Fim de Arquivo
+
+| Categoria        | Lexema / Padrão          | Token Correspondente |
+| :--------------- | :----------------------- | :------------------- |
+| *Identificador*  | ex.: `nome_var`, `forca` | `T_IDENTIFICADOR`    |
+| *Fim de Arquivo* | (EOF)                    | `T_EOF`              |
+
+---
 
 ## 4. Funções Nativas
 
-Conforme o requisito (d), aqui estão as funções iniciais, suas assinaturas e descrições.
+Conforme o requisito, esta seção apresenta as funções nativas da TOYA, com foco em:
 
-| Função | Assinatura (Parâmetros e Retorno) | Descrição |
-| :--- | :--- | :--- |
-| print | print(valor1, valor2, ...) <br> *Retorno:* null | Imprime os argumentos fornecidos no console (saída padrão) sem pular linha ao final. |
-| println | println(valor1, valor2, ...) <br> *Retorno:* null | Imprime os argumentos fornecidos no console (saída padrão) e adiciona uma quebra de linha (\n) ao final. |
-| input | input() <br> *Retorno:* str | Lê uma linha de texto da entrada padrão (geralmente o teclado) e a retorna como um tipo str. |
+1. **Funções de núcleo** (saída, tempo)
+2. **Funções específicas para sessão, luva e exercícios**.
+
+A TOYA assume uma luva sensorial com 5 sensores (um por dedo), numerados da seguinte forma:
+
+* `1` = polegar
+* `2` = indicador
+* `3` = médio
+* `4` = anelar
+* `5` = mínimo
+
+Esses índices são usados nas funções que recebem `dedo` como parâmetro.
+
+---
+
+### 4.1 Funções de Núcleo (Core)
+
+| Função    | Assinatura (Parâmetros e Retorno)         | Descrição                                                                                 |
+| :-------- | :---------------------------------------- | :---------------------------------------------------------------------------------------- |
+| `mostrar` | `mostrar(valorOuTexto)` <br> *Retorno:* — | Mostra um texto ou valor (ex.: força atual, nome do exercício) na saída da sessão (logs). |
+| `esperar` | `esperar(ms)` <br> *Retorno:* —           | Pausa a execução da rotina por `ms` milissegundos.                                        |
+
+> **Importante:** tudo que é exibido via `mostrar` pode ser capturado pela IDE como **log da sessão**. A linguagem TOYA apenas exibe; quem salva em banco e gera relatórios é a aplicação.
+
+---
+
+### 4.2 Funções de Sessão e Luva
+
+| Função           | Assinatura (Parâmetros e Retorno)                    | Descrição                                                                                          |
+| :--------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
+| `conectar_luva`  | `conectar_luva()` <br> *Retorno:* `logico`           | Tenta conectar à luva. Retorna `verdadeiro` se a conexão foi bem-sucedida, `falso` caso contrário. |
+| `adicionar_luva` | `adicionar_luva(nome, mao)` <br> *Retorno:* `numero` | Registra uma luva na sessão. `mao` pode ser `"direita"` ou `"esquerda"`. Retorna um ID numérico.   |
+| `calibrar_luva`  | `calibrar_luva()` <br> *Retorno:* —                  | Realiza a calibração da luva em repouso (zera os sensores).                                        |
+
+> Em implementações simples é possível ignorar o ID retornado por `adicionar_luva` e tratar como uma única luva ativa, mas a linguagem já está preparada para cenários com mais de um dispositivo.
+
+---
+
+### 4.3 Funções de Criação e Configuração de Exercícios
+
+Essas funções permitem que o terapeuta defina exercícios independentes da IDE e do SHAP, ainda que a IDE possa gerar esse código automaticamente.
+
+| Função                       | Assinatura (Parâmetros e Retorno)                                                       | Descrição                                                                                                              |
+| :--------------------------- | :--------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| `criar_exercicio`            | `criar_exercicio(nome, dedo1, dedo2, ...)` <br> *Retorno:* `numero`                     | Cria um exercício com um nome e uma lista de dedos envolvidos (valores do tipo `dedo`). Retorna um ID de exercício.   |
+| `configurar_exercicio_forca` | `configurar_exercicio_forca(exercicio, forca_alvo, repeticoes)` <br> *Retorno:* —       | Define a força alvo global do exercício e o número de repetições.                                                      |
+| `configurar_exercicio_tempo` | `configurar_exercicio_tempo(exercicio, tempo_execucao_ms)` <br> *Retorno:* —            | Define o tempo máximo para cada repetição.                                                                             |
+| `configurar_forca_alvo`      | `configurar_forca_alvo(exercicio, dedo_especifico, min, max)` <br> *Retorno:* —         | Ajusta uma faixa de força esperada para um dedo específico do exercício.                                              |
+
+**Exemplo de uso:**
+
+```to
+numero ex1 = criar_exercicio("Pinca palmar", 1, 2)
+configurar_exercicio_forca(ex1, 3000, 4)
+configurar_exercicio_tempo(ex1, 5000)
+configurar_forca_alvo(ex1, 1, 2500, 3500)  // polegar
+configurar_forca_alvo(ex1, 2, 2500, 3500)  // indicador
+```
+---
+
+### 4.4 Funções de Execução e Leitura de Sensores
+
+| Função               | Assinatura (Parâmetros e Retorno)                             | Descrição                                                                                               |
+| :------------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `ler_forca`          | `ler_forca(d)` <br> *Parâmetro:* `d` do tipo `dedo` <br> *Retorno:* `numero` | Lê a força atual de um determinado dedo (`polegar`, `indicador`, etc.).                                |
+| `executar_exercicio` | `executar_exercicio(exercicio)` <br> *Retorno:* —             | Executa o exercício conforme suas configurações, registrando logs com `mostrar`.                       |
+
+
+A função `executar_exercicio` é uma camada de maior nível que:
+
+* lê as configurações associadas ao exercício (`forca_alvo`, `repeticoes`, `tempo_execucao`, faixas de força por dedo);
+* realiza internamente os laços de repetição;
+* utiliza `ler_forca(dedo)` para avaliar o desempenho;
+* chama `mostrar(...)` para registrar logs de cada repetição (sucesso, falha, valores medidos).
+
+O terapeuta pode escolher:
+
+1. **Modo automático** — apenas configurar e chamar `executar_exercicio(ex1)`.
+2. **Modo livre** — ignorar `executar_exercicio` e montar sua própria lógica com `repita`, `se`, `ler_forca(dedo)` e `mostrar(...)`.
+
+---
 
 ## 5. Exemplos de Código
 
-Esta seção apresenta exemplos de código TOYA, cobrindo desde o básico até recursos avançados.
+Esta seção apresenta exemplos de código TOYA, desde o clássico “Olá, Mundo” até uma sessão com exercícios configurados (como no caso de pinça palmar com força alvo e repetições).
 
-### 5.1. Olá Mundo
+### 5.1. Olá Mundo com Sessão
 
-O clássico exemplo "Olá Mundo" em TOYA:
+```to
+INICIA_SESSAO "Paciente Exemplo" {
 
-to
-println("Olá, Mundo!")
+    mostrar "Olá, Mundo da Terapia Ocupacional!"
 
-
-### 5.2. Variáveis e Tipos
-
-Exemplo demonstrando declaração de variáveis de diferentes tipos:
-
-to
-mut nome := "João" // string
-idade := 28 // int
-peso := 75.5 // float
-ativo := true // bool
-
-println("Nome: ", nome)
-println("Idade: ", idade)
-println("Peso: ", peso)
-println("Ativo: ", ativo)
-
-
-### 5.3. Estruturas de Controle
-
-Usando if, else e for em TOYA:
-
-to
-numero := 10
-
-if numero > 0 {
-    println("Número positivo")
-} else if numero < 0 {
-    println("Número negativo")
-} else {
-    println("Zero")
-}
-
-for i in 1..5 {
-    println("Contagem: ", i)
-}
-
-
-### 5.4. Funções
-
-Definindo e chamando funções em TOYA:
-
-to
-function saudacao(string nome) string {
-    return "Olá, " + nome + "!"
-}
-
-mensagem := saudacao("Maria")
-println(mensagem)
-
-
-### 5.5. Manipulação de Erros
-
-Exemplo usando try e catch para tratamento de exceções:
-
-to
-try {
-    // Código que pode gerar erro
-    resultado := 10 / 0
-    println("Resultado: ", resultado)
-} catch (erro) {
-    println("Ocorreu um erro: ", erro)
-}
-
-
-### 5.6. Trabalhando com Listas e Dicionários
-
-Operações básicas com coleções em TOYA:
-
-to
-minha_lista := [1, 2, 3, 4, 5]
-meu_dict := {"um": 1, "dois": 2}
-
-minha_lista.adicionar(6)
-println("Lista: ", minha_lista)
-
-valor := meu_dict.obter("dois")
-println("Valor associado à chave 'dois': ", valor)
-
-
-## 6. Conclusão
-
-A linguagem TOYA oferece uma sintaxe clara e recursos poderosos para o desenvolvimento de aplicações em dispositivos IoT. Sua tipagem estática, combinada com uma variedade de tipos de dados e estruturas de controle, permite que os desenvolvedores criem soluções eficientes e confiáveis para terapia ocupacional e além.
+} FINALIZA_SESSAO
+```
 
 ---
-### Link do Vídeo do Projeto
 
-**Vídeo da Execução do Compilador:** [Link do Vídeo](https://drive.google.com/file/u/1/d/1PCwqavGhNv1oBoc2dCaH_sIB5_lXJrcX/view?usp=sharing)
+### 5.2. Variáveis e Tipos em uma Sessão
+
+```to
+INICIA_SESSAO "Ana" {
+
+    numero forca = 4.5       // numero
+    texto nome = "Ana"       // texto
+    logico ok = verdadeiro   // logico
+
+    mostrar "Paciente: " 
+    mostrar nome
+
+    mostrar "Força inicial: "
+    mostrar forca
+
+    mostrar "Meta atingida? "
+    mostrar ok
+
+} FINALIZA_SESSAO
+```
+
+---
+
+### 5.3. Estruturas de Controle e Leitura de Força
+
+```to
+INICIA_SESSAO "Joao" {
+
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Nao foi possivel conectar a luva."
+        retorna
+    }
+
+    adicionar_luva("luva_direita", "direita")
+    calibrar_luva()
+
+    numero forca = ler_forca(1)  // dedo 1 = polegar
+
+    mostrar "Avaliacao de pinca (polegar)"
+
+    se (forca > 3000) {
+        mostrar "Forca alta, peça para o paciente reduzir."
+    } senao {
+        mostrar "Forca adequada ou baixa."
+    }
+
+    // Repetir uma instrução simples 5 vezes
+    numero i = 0
+    repita (5) {
+        mostrar "Aperta e solta"
+        i = i + 1
+        esperar(1000)
+    }
+
+} FINALIZA_SESSAO
+```
+
+---
+
+### 5.4. Sessão com Exercício de Pinça Palmar (EX1)
+
+Exemplo de sessão onde o terapeuta cria um exercício (EX1), configura força alvo, repetições e tempo, e deixa a execução automática por conta de `executar_exercicio`.
+
+```to
+INICIA_SESSAO "Carlos" {
+
+    // 1. Conexao e preparacao da luva
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Erro: nao foi possivel conectar a luva."
+        retorna
+    }
+
+    numero luva_direita = adicionar_luva("luva_direita", "direita")
+
+    mostrar "Luva conectada. Iniciando calibracao..."
+    calibrar_luva()
+    mostrar "Calibracao concluida para o paciente Carlos."
+
+    // 2. Criacao do EX1 - Pinca palmar
+    // Dedos 1 = polegar, 2 = indicador
+    numero ex1 = criar_exercicio("Pinca palmar", 1, 2)
+
+    // Forca alvo global: 3000
+    // Repeticoes: 4
+    configurar_exercicio_forca(ex1, 3000, 4)
+
+    // Tempo maximo de 5 segundos por repeticao
+    configurar_exercicio_tempo(ex1, 5000)
+
+    // Opcional: faixa de força detalhada por dedo
+    configurar_forca_alvo(ex1, 1, 2500, 3500)   // polegar
+    configurar_forca_alvo(ex1, 2, 2500, 3500)   // indicador
+
+    // 3. Execucao do exercicio 1
+    mostrar "Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"
+    executar_exercicio(ex1)
+    mostrar "EX1 concluido."
+
+    mostrar "Sessao finalizada para o paciente Carlos."
+
+} FINALIZA_SESSAO
+```
+
+Durante a chamada de `executar_exercicio(ex1)`, a implementação pode:
+
+* mostrar logs como:
+
+  * `"EX1 - Repeticao 1/4: forca media 3100 (SUCESSO)"`
+  * `"EX1 - Repeticao 2/4: forca media 2200 (ABAIXO DO ALVO)"`
+
+* e a IDE apenas lê essas mensagens de saída e salva no banco de dados para relatórios.
+
+---
+
+### 5.5. Execução Manual de Exercício (Modo Livre)
+
+Aqui o terapeuta prefere não usar `executar_exercicio`, e monta sua própria lógica usando `repita`, `ler_forca` e `mostrar`.
+
+```to
+INICIA_SESSAO "Marina" {
+
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Nao foi possivel conectar a luva."
+        retorna
+    }
+
+    adicionar_luva("luva_direita", "direita")
+    calibrar_luva()
+
+    numero repeticao = 1
+
+    mostrar "Exercicio personalizado: Pinca leve, 4 repeticoes"
+    repita (4) {
+
+        mostrar "Repeticao "
+        mostrar repeticao
+
+        numero f1 = ler_forca(1)   // polegar
+        numero f2 = ler_forca(2)   // indicador
+        numero media = (f1 + f2) / 2
+
+        mostrar "Forca média lida: "
+        mostrar media
+
+        // Faixa alvo: entre 2500 e 3500
+        se (media >= 2500 E media <= 3500) {
+            mostrar "Resultado: SUCESSO"
+        } senao {
+            mostrar "Resultado: FORA DA FAIXA"
+        }
+
+        repeticao = repeticao + 1
+        esperar(1000)
+    }
+
+    mostrar "Sessao de Marina concluida."
+
+} FINALIZA_SESSAO
+```
+
+Esse exemplo mostra como a linguagem continua flexível: a IDE pode sugerir padrões com SHAP, mas o terapeuta pode criar algo totalmente próprio quando desejar.
+
+---
+## 6. Gramática da Linguagem
+A gramática da linguagem TOYA está descrita a seguir. Por conveniência, introduzimos a notação **[α]** que é equivalente a **α|ε**, ou seja, indica que a cadeia é opcional. Os símbolos não-terminais da gramática são nomes entre os símbolos **< e >**. Já os símbolos terminais aparecem em letras maiúsculas representando o tipo do token conforme a tabela de tokens da linguagem (INICIA_SESSAO, FINALIZA_SESSAO, SE, SENAO, REPITA, T_IDENTIFICADOR, RECEBA, MAIS, MENOS, ABRE_CHAVES, FECHA_CHAVES, etc).
+
+A gramática define a estrutura sintática completa da linguagem, incluindo:
+- Estrutura obrigatória de sessão terapêutica
+- Declaração de variáveis com tipagem estática explícita obrigatória
+- Estruturas de controle (condicionais e repetição)
+- Expressões aritméticas, relacionais e lógicas com precedência de operadores
+- Chamadas a funções nativas para controle de sessão, luva e exercícios
+
+Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delimitado por INICIA_SESSAO e FINALIZA_SESSAO.
+
+```
+<programa> ::= <sessao>
+
+<sessao> ::= INICIA_SESSAO T_STRING_LITERAL ABRE_CHAVES <statement_list> FECHA_CHAVES FINALIZA_SESSAO
+
+<statement_list> ::= <statement> <statement_list> 
+                   | ε
+
+<statement> ::= <variable_declaration>
+              | <assignment_statement>
+              | <if_statement>
+              | <repeat_statement>
+              | <return_statement>
+              | <function_call_statement>
+
+<variable_declaration> ::= <type> T_IDENTIFICADOR RECEBA <expression>
+
+<type> ::= TIPO_NUMERO 
+         | TIPO_TEXTO 
+         | TIPO_LOGICO
+         | TIPO_DEDO
+
+<assignment_statement> ::= T_IDENTIFICADOR RECEBA <expression>
+
+<if_statement> ::= SE ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES [<else_part>]
+
+<else_part> ::= SENAO ABRE_CHAVES <statement_list> FECHA_CHAVES
+
+<repeat_statement> ::= REPITA ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES
+
+<return_statement> ::= RETORNA [<expression>]
+
+<function_call_statement> ::= <function_call>
+
+<function_call> ::= <core_function>
+                  | <session_function>
+                  | <exercise_function>
+
+<core_function> ::= FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+                  | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+
+<session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
+                     | FUNC_ADICIONAR_LUVA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                     | FUNC_CALIBRAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
+
+<exercise_function> ::= FUNC_CRIAR_EXERCICIO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_CONFIG_EX_FORCA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_CONFIG_EX_TEMPO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_CONFIG_FORCA_ALVO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
+                      | FUNC_LER_FORCA ABRE_PARENTESES <expression> FECHA_PARENTESES
+                      | FUNC_EXECUTAR_EXERCICIO ABRE_PARENTESES <expression> FECHA_PARENTESES
+
+<argument_list> ::= <expression> <argument_list_tail>
+
+<argument_list_tail> ::= , <expression> <argument_list_tail>
+                       | ε
+
+<expression> ::= <sum_expression>
+
+<sum_expression> ::= <mult_expression> <sum_tail>
+
+<sum_tail> ::= OP_SUM <mult_expression> <sum_tail>
+             | ε
+
+<mult_expression> ::= <relational_expression> <mult_tail>
+
+<mult_tail> ::= OP_MULT <relational_expression> <mult_tail>
+              | ε
+
+<relational_expression> ::= <unary_expression> [<relational_operator> <unary_expression>]
+
+<relational_operator> ::= IGUAL 
+                        | DIFERENTE 
+                        | MAIOR 
+                        | MENOR
+
+<unary_expression> ::= OP_SUM <primary_expression>
+                     | <primary_expression>
+
+<primary_expression> ::= T_IDENTIFICADOR
+                       | T_INT_LITERAL
+                       | T_FLOAT_LITERAL
+                       | T_STRING_LITERAL
+                       | LOGICO_LITERAL
+                       | DEDO_LITERAL
+                       | <function_call>
+                       | ABRE_PARENTESES <expression> FECHA_PARENTESES
+```
+
+## 7. Conclusão
+
+A linguagem TOYA oferece uma sintaxe clara, em português, com palavras-chave simples, um bloco explícito de sessão (`INICIA_SESSAO` / `FINALIZA_SESSAO`) e funções nativas específicas para uso da luva e configuração de exercícios.
+
+Sua combinação de:
+
+* tipagem estática simples (`numero`, `texto`, `logico`),
+* estruturas de controle reduzidas (`se`, `senao`, `repita`, `retorna`),
+* e uma biblioteca de funções voltadas para conectar e calibrar a luva, criar exercícios, configurar força/tempo, ler sensores e mostrar logs,
+
+permite que terapeutas ocupacionais descrevam rotinas clínicas de forma legível e altamente personalizável, conectando diretamente o raciocínio terapêutico ao comportamento do dispositivo IoT (a luva).
+
+A IDE pode ser orientada por SHAP (sugestão de exercícios padrão), mas a linguagem TOYA permanece orientada à liberdade do terapeuta, permitindo criar, combinar e adaptar exercícios para cada paciente, enquanto os logs gerados são aproveitados para registro e relatório clínico.

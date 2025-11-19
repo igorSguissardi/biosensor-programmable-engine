@@ -1,0 +1,24 @@
+INICIA_SESSAO "Exemplo 1: Encontrar o menor entre três números" {
+    mostrar "=== Encontrar o Menor de Três Números ==="
+    mostrar "Digite o primeiro valor:"
+    numero a = 10
+    
+    mostrar "Digite o segundo valor:"
+    numero b = 5
+    
+    mostrar "Digite o terceiro valor:"
+    numero c = 8
+    
+    numero menor = a
+    
+    se (b < menor) {
+        menor = b
+    }
+    
+    se (c < menor) {
+        menor = c
+    }
+    
+    mostrar "O menor valor é:"
+    mostrar menor
+} FINALIZA_SESSAO

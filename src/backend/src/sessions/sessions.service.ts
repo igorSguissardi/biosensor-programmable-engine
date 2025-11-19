@@ -314,7 +314,15 @@ export class SessionsService {
     const therapist = await this.assertUser(userId);
     await this.assertSession(sessionId, therapist.id);
 
-    await this.prisma.sessionReading.createMany({
+    // Prisma client bundle in the container misses the SessionReading delegate,
+    // so we temporarily cast to access the runtime API without blocking builds.
+    const prismaAny = this.prisma as unknown as {
+      sessionReading: {
+        createMany: typeof this.prisma.sessionExercise.createMany;
+      };
+    };
+
+    await prismaAny.sessionReading.createMany({
       data: dto.readings.map((r) => ({
         sessionId,
         timestamp: new Date(r.timestamp),

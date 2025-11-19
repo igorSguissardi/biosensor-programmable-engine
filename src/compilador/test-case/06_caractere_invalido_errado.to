@@ -1,0 +1,14 @@
+INICIA_SESSAO "Paciente Simbolos" {
+
+    mostrar "Teste de caracteres invalidos"
+
+    // Caractere '@' nao faz parte da linguagem TOYA
+    numero x = 10
+    numero y = 20 @ 30
+
+    // Operador '&&' nao existe na TOYA (usar E em vez disso)
+    se (x > 5 && y < 40) {
+        mostrar "Nunca deveriamos chegar aqui"
+    }
+
+} FINALIZA_SESSAO

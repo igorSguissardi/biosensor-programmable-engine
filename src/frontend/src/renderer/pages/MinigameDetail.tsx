@@ -1,0 +1,262 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import Chip from "@mui/material/Chip";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import { useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { minigamesCatalog } from "../data/minigames";
+
+const ArrowLeftIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const TargetIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="8" stroke="#1A535C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="12" r="4" stroke="#1A535C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="12" r="1" fill="#1A535C" />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+    <path d="M20 6L9 17L4 12" stroke="#4ECDC4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const PlayIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+    <path d="M8 5V19L19 12L8 5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export default function MinigameDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const minigame = useMemo(() => minigamesCatalog.find((item) => item.id === id), [id]);
+
+  if (!minigame) {
+    return (
+      <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+        <Button
+          variant="text"
+          startIcon={<ArrowLeftIcon />}
+          onClick={() => navigate("/minigames")}
+          sx={{ color: "#1A535C", textTransform: "none", fontWeight: 700 }}
+        >
+          Voltar para minigames
+        </Button>
+        <Paper
+          elevation={0}
+          sx={{
+            marginTop: "16px",
+            padding: "24px",
+            borderRadius: "12px",
+            border: "1px solid #E8E8E8",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+          }}
+        >
+          <Typography variant="h6" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700 }}>
+            Minigame não encontrado
+          </Typography>
+          <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#7F8C8D" }}>
+            Selecione novamente um minigame na lista para visualizar os detalhes.
+          </Typography>
+        </Paper>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+      {/* Header */}
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "flex-start", md: "center" }, justifyContent: "space-between", gap: "12px", marginBottom: "20px" }}>
+        <Button
+          variant="text"
+          startIcon={<ArrowLeftIcon />}
+          onClick={() => navigate("/minigames")}
+          sx={{ color: "#1A535C", textTransform: "none", fontWeight: 700 }}
+        >
+          Voltar para minigames
+        </Button>
+      </Box>
+
+      <Paper
+        elevation={0}
+        sx={{
+          padding: "24px",
+          borderRadius: "12px",
+          border: "1px solid #E8E8E8",
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+          marginBottom: "24px",
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <Box
+            sx={{
+              width: 52,
+              height: 52,
+              borderRadius: "12px",
+              backgroundColor: "#E8F5F4",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <TargetIcon />
+          </Box>
+          <Box>
+            <Typography variant="h5" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700 }}>
+              {minigame.name}
+            </Typography>
+            <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#7F8C8D" }}>
+              Ritmo curto para treinar coordenação.
+            </Typography>
+          </Box>
+        </Box>
+
+        <Stack direction="row" spacing={1} flexWrap="wrap">
+          <Chip label={minigame.difficulty} sx={{ backgroundColor: "#E8F5F4", color: "#1A535C", fontWeight: 700, fontFamily: "Roboto, sans-serif" }} />
+          <Chip label={minigame.status} sx={{ backgroundColor: "#FFFFFF", border: "1px solid #1A535C", color: "#1A535C", fontWeight: 700, fontFamily: "Roboto, sans-serif" }} />
+        </Stack>
+
+        <Typography variant="body1" sx={{ fontFamily: "Roboto, sans-serif", color: "#2C3E50", marginTop: "10px" }}>
+          {minigame.description}
+        </Typography>
+      </Paper>
+
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.6fr 1fr" }, gap: "20px" }}>
+        {/* Área principal do jogo */}
+        <Paper
+          elevation={0}
+          sx={{
+            padding: "20px",
+            borderRadius: "12px",
+            border: "1px solid #E8E8E8",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+            background: "linear-gradient(135deg, #E8F5F4 0%, #F7F9FC 100%)",
+            minHeight: "260px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+            justifyContent: "space-between",
+          }}
+        >
+          <Box>
+            <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#1A535C", fontWeight: 700 }}>
+              Área do minigame
+            </Typography>
+            <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#2C3E50", marginTop: "6px" }}>
+              O jogo estilo Guitar Hero aparecerá aqui com notas e feedback da luva.
+            </Typography>
+          </Box>
+
+          <Paper
+            elevation={0}
+            sx={{
+              border: "1px dashed #1A535C",
+              backgroundColor: "#FFFFFF",
+              borderRadius: "12px",
+              padding: "16px",
+              minHeight: "140px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#1A535C",
+              fontFamily: "Montserrat, sans-serif",
+              fontWeight: 700,
+            }}
+          >
+            Pré-visualização do minigame
+          </Paper>
+
+          <Button
+            variant="contained"
+            startIcon={<PlayIcon />}
+            sx={{
+              backgroundColor: "#1A535C",
+              color: "#FFFFFF",
+              textTransform: "none",
+              fontWeight: 700,
+              alignSelf: "flex-end",
+              "&:hover": {
+                backgroundColor: "#215761",
+              },
+            }}
+          >
+            Iniciar minigame
+          </Button>
+        </Paper>
+
+        {/* Checklist e passo a passo compacto */}
+        <Stack spacing={2}>
+          <Paper
+            elevation={0}
+            sx={{
+              padding: "16px",
+              borderRadius: "12px",
+              border: "1px solid #E8E8E8",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+            }}
+          >
+            <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
+              Antes de começar
+            </Typography>
+            <Stack spacing={1.2}>
+              {[
+                "Bluetooth e sensores calibrados",
+                "Bateria acima de 50%",
+                "Paciente confortável e posicionado",
+              ].map((item) => (
+                <Box key={item} sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <CheckIcon />
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#2C3E50" }}>
+                    {item}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+            <Button
+              variant="text"
+              size="small"
+              onClick={() => navigate("/configuracoes-luva")}
+              sx={{ marginTop: "10px", color: "#1A535C", textTransform: "none", fontWeight: 700 }}
+            >
+              Ajustar conexão da luva
+            </Button>
+          </Paper>
+
+          <Paper
+            elevation={0}
+            sx={{
+              padding: "16px",
+              borderRadius: "12px",
+              border: "1px solid #E8E8E8",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+            }}
+          >
+            <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
+              Como jogar
+            </Typography>
+            <Stack spacing={1.2}>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                1. Siga as notas que descem na tela e feche o dedo correspondente.
+              </Typography>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                2. Mantenha o ritmo; o tempo da rodada aparece no topo.
+              </Typography>
+              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                3. Feedback de acertos e erros aparece na hora para ajustar o movimento.
+              </Typography>
+            </Stack>
+          </Paper>
+        </Stack>
+      </Box>
+    </Box>
+  );
+}

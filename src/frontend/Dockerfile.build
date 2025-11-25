@@ -29,7 +29,6 @@ RUN apt-get update && apt-get install -y \
     xvfb \
     x11-utils \
     xauth \
-    procps \
     dbus-x11 \
     --no-install-recommends \
     && apt-get clean \

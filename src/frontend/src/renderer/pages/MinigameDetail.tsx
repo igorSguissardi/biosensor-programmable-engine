@@ -4,9 +4,12 @@ import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { useMemo } from "react";
+import Slider from "@mui/material/Slider";
+import Switch from "@mui/material/Switch";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { minigamesCatalog } from "../data/minigames";
+import WhackAMoleGame from "../components/WhackAMoleGame";
 
 const ArrowLeftIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -39,6 +42,24 @@ export default function MinigameDetail() {
   const navigate = useNavigate();
 
   const minigame = useMemo(() => minigamesCatalog.find((item) => item.id === id), [id]);
+  const isMoleGame = minigame?.id === "toupeira-luva";
+  const [difficultyPreset, setDifficultyPreset] = useState<"Iniciante" | "Intermediário" | "Avançado">("Iniciante");
+  const [speedMultiplier, setSpeedMultiplier] = useState(1);
+  const [allowDoubleMole, setAllowDoubleMole] = useState(true);
+
+  const applyPreset = (preset: "Iniciante" | "Intermediário" | "Avançado") => {
+    setDifficultyPreset(preset);
+    if (preset === "Iniciante") {
+      setSpeedMultiplier(0.9);
+      setAllowDoubleMole(false);
+    } else if (preset === "Intermediário") {
+      setSpeedMultiplier(1.1);
+      setAllowDoubleMole(true);
+    } else {
+      setSpeedMultiplier(1.35);
+      setAllowDoubleMole(true);
+    }
+  };
 
   if (!minigame) {
     return (
@@ -130,7 +151,7 @@ export default function MinigameDetail() {
         </Typography>
       </Paper>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.6fr 1fr" }, gap: "20px" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "20px" }}>
         {/* Área principal do jogo */}
         <Paper
           elevation={0}
@@ -145,6 +166,8 @@ export default function MinigameDetail() {
             flexDirection: "column",
             gap: "16px",
             justifyContent: "space-between",
+            width: "100%",
+            maxWidth: "1100px",
           }}
         >
           <Box>
@@ -152,28 +175,38 @@ export default function MinigameDetail() {
               Área do minigame
             </Typography>
             <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#2C3E50", marginTop: "6px" }}>
-              O jogo estilo Guitar Hero aparecerá aqui com notas e feedback da luva.
+              {isMoleGame
+                ? "Cinco túneis (dedos). As toupeiras sobem e você acerta com o dedo correspondente."
+                : "O jogo aparecerá aqui com o feedback da luva."}
             </Typography>
           </Box>
 
-          <Paper
-            elevation={0}
-            sx={{
-              border: "1px dashed #1A535C",
-              backgroundColor: "#FFFFFF",
-              borderRadius: "12px",
-              padding: "16px",
-              minHeight: "140px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#1A535C",
-              fontFamily: "Montserrat, sans-serif",
-              fontWeight: 700,
-            }}
-          >
-            Pré-visualização do minigame
-          </Paper>
+          {isMoleGame ? (
+            <WhackAMoleGame
+              fingerLabels={["Polegar", "Indicador", "Médio", "Anular", "Mínimo"]}
+              speedMultiplier={speedMultiplier}
+              allowDoubleMole={allowDoubleMole}
+            />
+          ) : (
+            <Paper
+              elevation={0}
+              sx={{
+                border: "1px dashed #1A535C",
+                backgroundColor: "#FFFFFF",
+                borderRadius: "12px",
+                padding: "16px",
+                minHeight: "140px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#1A535C",
+                fontFamily: "Montserrat, sans-serif",
+                fontWeight: 700,
+              }}
+            >
+              Pré-visualização do minigame
+            </Paper>
+          )}
 
           <Button
             variant="contained"
@@ -193,8 +226,16 @@ export default function MinigameDetail() {
           </Button>
         </Paper>
 
-        {/* Checklist e passo a passo compacto */}
-        <Stack spacing={2}>
+        {/* Cards abaixo do jogo */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+            gap: "16px",
+            width: "100%",
+            maxWidth: "1100px",
+          }}
+        >
           <Paper
             elevation={0}
             sx={{
@@ -231,6 +272,69 @@ export default function MinigameDetail() {
             </Button>
           </Paper>
 
+          {isMoleGame && (
+            <Paper
+              elevation={0}
+              sx={{
+                padding: "16px",
+                borderRadius: "12px",
+                border: "1px solid #E8E8E8",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+              }}
+            >
+              <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
+                Configurar dificuldade
+              </Typography>
+              <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ marginBottom: "10px" }}>
+                {(["Iniciante", "Intermediário", "Avançado"] as const).map((preset) => (
+                  <Button
+                    key={preset}
+                    variant={difficultyPreset === preset ? "contained" : "outlined"}
+                    size="small"
+                    onClick={() => applyPreset(preset)}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: 700,
+                      backgroundColor: difficultyPreset === preset ? "#1A535C" : undefined,
+                      color: difficultyPreset === preset ? "#FFFFFF" : "#1A535C",
+                      borderColor: "#1A535C",
+                    }}
+                  >
+                    {preset}
+                  </Button>
+                ))}
+              </Stack>
+
+              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A", marginBottom: "6px" }}>
+                Velocidade das toupeiras
+              </Typography>
+              <Slider
+                min={0.7}
+                max={1.6}
+                step={0.05}
+                value={speedMultiplier}
+                onChange={(_, value) => setSpeedMultiplier(value as number)}
+                valueLabelDisplay="auto"
+                sx={{ color: "#1A535C", marginBottom: "8px" }}
+              />
+              <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                Mais alto = mais rápido. Preset atual: {difficultyPreset}
+              </Typography>
+
+              <Box sx={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "12px" }}>
+                <Switch
+                  checked={allowDoubleMole}
+                  onChange={(e) => setAllowDoubleMole(e.target.checked)}
+                  color="primary"
+                  inputProps={{ "aria-label": "Permitir duas toupeiras simultâneas" }}
+                />
+                <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                  Permitir duas toupeiras ao mesmo tempo (treinar pinça)
+                </Typography>
+              </Box>
+            </Paper>
+          )}
+
           <Paper
             elevation={0}
             sx={{
@@ -238,6 +342,7 @@ export default function MinigameDetail() {
               borderRadius: "12px",
               border: "1px solid #E8E8E8",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+              gridColumn: { xs: "span 1", md: "span 2" },
             }}
           >
             <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
@@ -245,17 +350,17 @@ export default function MinigameDetail() {
             </Typography>
             <Stack spacing={1.2}>
               <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                1. Siga as notas que descem na tela e feche o dedo correspondente.
+                1. Cada túnel = um dedo. Use tecla 1-5 ou aperte o sensor correspondente.
               </Typography>
               <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                2. Mantenha o ritmo; o tempo da rodada aparece no topo.
+                2. Podem surgir duas toupeiras ao mesmo tempo para treinar pinça (ex.: indicador + polegar).
               </Typography>
               <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                3. Feedback de acertos e erros aparece na hora para ajustar o movimento.
+                3. Acerte rápido para pontuar; erros tiram alguns pontos.
               </Typography>
             </Stack>
           </Paper>
-        </Stack>
+        </Box>
       </Box>
     </Box>
   );

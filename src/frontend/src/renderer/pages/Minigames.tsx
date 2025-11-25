@@ -34,10 +34,7 @@ const statusColor: Record<Minigame["status"], string> = {
 };
 
 const accentByGame: Record<string, string> = {
-  "pegada-precisa": "#E8F5F4",
-  "alvo-rapido": "#E3F2FD",
-  "sequencia-memoria": "#FDF2E9",
-  "movimento-suave": "#F1F5FD",
+  "toupeira-luva": "#FFF6E5",
 };
 
 export default function Minigames() {

@@ -314,7 +314,18 @@ class AnalisadorSintatico:
             )
 
         elif self.tokenCorrente.tipo == "FUNC_LER_TEXTO":
-            func_token = 
+            func_token = self.comparar("FUNC_LER_TEXTO")
+
+            #Obrigatório ter parênteses e uma mensagem dentro
+            self.comparar("ABRE_PARENTESES")
+            arg = self.expression() # A mensagem a ser exibida "prompt"
+            self.comparar("FECHA_PARENTESES")
+
+            return NoInterno(
+                op="coreFunction"
+                argumentList=NoInterno(op="ArgumentList", expression=arg, prox=None)
+            )
+
     def sessionFunction(self):
         """
         <session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
@@ -329,7 +340,7 @@ class AnalisadorSintatico:
             return NoInterno(
                 op="sessionFunction",
                 funcao=NoFolha(op="FUNC_CONECTAR_LUVA", valor=func_token.valor, linha=func_token.linha),
-                argumentList=None
+                argumentList=NoInterno(ops="ArgumentList", expression=arg, prox=None)
             )
         
         elif self.tokenCorrente.tipo == "FUNC_ADICIONAR_LUVA":

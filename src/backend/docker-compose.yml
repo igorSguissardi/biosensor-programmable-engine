@@ -21,8 +21,8 @@ services:
 
   backend:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: src/backend/Dockerfile
       target: production
     container_name: rehabsense-backend
     restart: unless-stopped

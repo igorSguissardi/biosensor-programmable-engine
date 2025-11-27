@@ -199,10 +199,10 @@ IMPORTANT RULES:
 
     try {
       // Caminho relativo da documentação a partir do backend
+      // Em produção (Docker): __dirname = /app/dist/agent
+      // Em dev: __dirname = /workspace/.../src/backend/src/agent ou dist/agent
       const docPath = path.join(
         __dirname,
-        '..',
-        '..',
         '..',
         '..',
         'artefatos',

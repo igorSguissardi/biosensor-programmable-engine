@@ -1,7 +1,7 @@
 ====================================================================================================
                 ANÁLISE SINTÁTICA - LINGUAGEM TOYA
-                Data/Hora: 2025-11-18 11:14:11
-                Total de exemplos: 6
+                Data/Hora: 2025-11-27 19:05:45
+                Total de exemplos: 7
                 ====================================================================================================
                 
 
@@ -460,5 +460,23 @@ Token  68: (T_EOF EOF 25)
 
 
 ====================================================================================================
-Processamento concluído em 2025-11-18 11:14:11
+Teste de Input (Minha nova função)
+Arquivo: test_input.to
+====================================================================================================
+Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
+Token   2: (T_STRING_LITERAL "testando_input" 1)
+Token   3: (ABRE_CHAVES { 1)
+Token   4: (TIPO_TEXTO texto 2)
+Token   5: (T_IDENTIFICADOR nome 2)
+Token   6: (RECEBA = 2)
+Token   7: (ABRE_PARENTESES ( 2)
+Token   8: (T_STRING_LITERAL "Digite seu nome:" 2)
+Token   9: (FECHA_PARENTESES ) 2)
+Token  10: (FECHA_CHAVES } 3)
+Token  11: (FINALIZA_SESSAO FINALIZA_SESSAO 3)
+Token  12: (T_EOF EOF 3)
+
+
+====================================================================================================
+Processamento concluído em 2025-11-27 19:05:45
 ====================================================================================================

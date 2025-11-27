@@ -314,17 +314,18 @@ class AnalisadorSintatico:
             )
 
         elif self.tokenCorrente.tipo == "FUNC_LER_TEXTO":
-            func_token = self.comparar("FUNC_LER_TEXTO")
-
-            #Obrigatório ter parênteses e uma mensagem dentro
-            self.comparar("ABRE_PARENTESES")
-            arg = self.expression() # A mensagem a ser exibida "prompt"
-            self.comparar("FECHA_PARENTESES")
-
-            return NoInterno(
-                op="coreFunction"
-                argumentList=NoInterno(op="ArgumentList", expression=arg, prox=None)
-            )
+                func_token = self.comparar("FUNC_LER_TEXTO")
+                
+                # Obrigatório ter parênteses e uma mensagem dentro
+                self.comparar("ABRE_PARENTESES")
+                arg = self.expression() # A mensagem a ser exibida (prompt)
+                self.comparar("FECHA_PARENTESES")
+                
+                return NoInterno(
+                    op="coreFunction",
+                    funcao=NoFolha(op="FUNC_LER_TEXTO", valor=func_token.valor, linha=func_token.linha),
+                    argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
+                )
 
     def sessionFunction(self):
         """

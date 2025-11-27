@@ -79,7 +79,7 @@ class AnalisadorSintatico:
         
         return NoInterno(op="sessao", nome=NoFolha(op="T_STRING_LITERAL", valor=token_nome_sessao.valor, linha=token_nome_sessao.linha), statementList=statement_list)
 
-
+     #Analisa se as variáveis do sistema estão em ordem correta
     def statementList(self):
         """
         <statement_list> ::= <statement> <statement_list> | ε

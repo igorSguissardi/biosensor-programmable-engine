@@ -263,7 +263,8 @@ class AnalisadorSintatico:
                           | <session_function>
                           | <exercise_function>
         """
-        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR"]:
+        
+        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_LER_TEXTO"]:
             return self.coreFunction()
         elif self.tokenCorrente.tipo in ["FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA"]:
             return self.sessionFunction()
@@ -312,7 +313,8 @@ class AnalisadorSintatico:
                 argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
             )
 
-
+        elif self.tokenCorrente.tipo == "FUNC_LER_TEXTO":
+            func_token = 
     def sessionFunction(self):
         """
         <session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
@@ -589,7 +591,7 @@ class AnalisadorSintatico:
         elif self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", 
                                           "FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
                                           "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA", "FUNC_CONFIG_EX_TEMPO",
-                                          "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO"]:
+                                          "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO", "FUNC_LER_TEXTO"]:
             return self.functionCall()
         
         elif self.tokenCorrente.tipo == "ABRE_PARENTESES":

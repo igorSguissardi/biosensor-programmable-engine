@@ -52,6 +52,7 @@ export const API_ENDPOINTS = {
   },
   AGENT: {
     GENERATE_CODE: "/agent/generate-code",
+    FIX_CODE: "/agent/fix-code",
   },
 };
 

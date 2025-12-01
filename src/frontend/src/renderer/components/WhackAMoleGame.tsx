@@ -1,10 +1,15 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
+import { bluetoothService, SensorData } from "../services/bluetooth";
 
 type WhackAMoleGameProps = {
   fingerLabels?: string[];
   speedMultiplier?: number; // Acelera ou desacelera o surgimento e saída das toupeiras (1 = padrão)
   allowDoubleMole?: boolean; // Permite duas toupeiras simultâneas
+  runKey?: number | string; // Força recriação do jogo (reset)
+  gloveThreshold?: number; // Percentual mínimo (0-100) para considerar que o dedo foi pressionado
+  onScoreChange?: (score: number) => void;
+  onStatsUpdate?: (stats: { score: number; hits: number; misses: number }) => void;
 };
 
 const defaultLabels = ["Polegar", "Indicador", "Médio", "Anular", "Mínimo"];
@@ -18,8 +23,13 @@ export default function WhackAMoleGame({
   fingerLabels = defaultLabels,
   speedMultiplier = 1,
   allowDoubleMole = true,
+  runKey,
+  gloveThreshold = 65,
+  onScoreChange,
+  onStatsUpdate,
 }: WhackAMoleGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const glovePressRef = useRef<boolean[]>(new Array(fingerLabels.length).fill(false));
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -33,6 +43,8 @@ export default function WhackAMoleGame({
       activeMoles = new Set<number>();
       moleSprites: Record<number, Phaser.GameObjects.Container> = {};
       score = 0;
+      hits = 0;
+      misses = 0;
       scoreText!: Phaser.GameObjects.Text;
 
       constructor() {
@@ -70,6 +82,9 @@ export default function WhackAMoleGame({
           color: "#1A535C",
           fontStyle: "bold",
         });
+
+        onScoreChange?.(0);
+        onStatsUpdate?.({ score: 0, hits: 0, misses: 0 });
 
         // Spawn periódico: 1 ou 2 toupeiras
         const spawnDelay = Math.max(350, 1100 / speedMultiplier);
@@ -159,15 +174,27 @@ export default function WhackAMoleGame({
         this.activeMoles.delete(index);
       }
 
+      emitStats() {
+        onStatsUpdate?.({
+          score: this.score,
+          hits: this.hits,
+          misses: this.misses,
+        });
+      }
+
       handleHit(index: number | undefined) {
         if (index === undefined) return;
         if (this.activeMoles.has(index)) {
           this.score += 10;
+          this.hits += 1;
           this.hideMole(index);
         } else {
+          this.misses += 1;
           this.score = Math.max(0, this.score - 2);
         }
         this.scoreText.setText(`Pontos: ${this.score}`);
+        onScoreChange?.(this.score);
+        this.emitStats();
       }
     }
 
@@ -180,6 +207,8 @@ export default function WhackAMoleGame({
       physics: { default: "arcade" },
     });
 
+    glovePressRef.current = new Array(fingerLabels.length).fill(false);
+
     // Integração opcional com luva via evento customizado
     const fingerHandler = (event: Event) => {
       const finger = (event as CustomEvent).detail?.finger;
@@ -189,11 +218,33 @@ export default function WhackAMoleGame({
     };
     window.addEventListener("glove-finger", fingerHandler);
 
+    const gloveSensorHandler = (data: SensorData) => {
+      const releaseThreshold = Math.max(10, gloveThreshold - 15);
+      const values = [data.polegar, data.indicador, data.medio, data.anular, data.mindinho];
+
+      values.slice(0, fingerLabels.length).forEach((value, index) => {
+        const pressed = value >= gloveThreshold;
+        const wasPressed = glovePressRef.current[index];
+
+        if (pressed && !wasPressed) {
+          sceneRef?.handleHit(index);
+          glovePressRef.current[index] = true;
+        } else if (!pressed && wasPressed && value <= releaseThreshold) {
+          glovePressRef.current[index] = false;
+        } else if (!pressed && !wasPressed && value <= releaseThreshold) {
+          glovePressRef.current[index] = false;
+        }
+      });
+    };
+
+    bluetoothService.onSensorUpdate(gloveSensorHandler);
+
     return () => {
       window.removeEventListener("glove-finger", fingerHandler);
+      bluetoothService.offSensorUpdate(gloveSensorHandler);
       game.destroy(true);
     };
-  }, [fingerLabels, speedMultiplier, allowDoubleMole]);
+  }, [fingerLabels, speedMultiplier, allowDoubleMole, runKey, gloveThreshold, onScoreChange, onStatsUpdate]);
 
   return <div ref={containerRef} style={{ width: "100%", minHeight: 420 }} />;
 }

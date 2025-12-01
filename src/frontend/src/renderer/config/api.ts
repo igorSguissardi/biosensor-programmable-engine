@@ -53,6 +53,11 @@ export const API_ENDPOINTS = {
   AGENT: {
     GENERATE_CODE: "/agent/generate-code",
   },
+  MINIGAMES: {
+    LIST: "/minigames",
+    CREATE: "/minigames",
+    RESULTS: "/minigames/results",
+  },
 };
 
 let isRefreshing = false;

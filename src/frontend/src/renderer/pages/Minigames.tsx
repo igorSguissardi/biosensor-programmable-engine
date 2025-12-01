@@ -1,10 +1,15 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Paper from "@mui/material/Paper";
 import Chip from "@mui/material/Chip";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
 import { minigamesCatalog, Minigame } from "../data/minigames";
+import { minigamesService } from "../services/minigamesService";
+import { mapBackendMinigames } from "../data/minigameMapper";
 
 const GamepadIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -39,6 +44,33 @@ const accentByGame: Record<string, string> = {
 
 export default function Minigames() {
   const navigate = useNavigate();
+  const [catalog, setCatalog] = useState<Minigame[]>(minigamesCatalog);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadFromApi = async () => {
+      setLoading(true);
+      try {
+        const apiMinigames = await minigamesService.listMinigames();
+        if (!isMounted) return;
+        setCatalog(mapBackendMinigames(apiMinigames, minigamesCatalog));
+        setError(null);
+      } catch (err) {
+        console.error("Erro ao buscar minigames no backend", err);
+        if (!isMounted) return;
+        setError(err instanceof Error ? err.message : "Não foi possível carregar os minigames do servidor.");
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadFromApi();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
@@ -87,6 +119,12 @@ export default function Minigames() {
         </Button>
       </Box>
 
+      {error && (
+        <Alert severity="warning" sx={{ marginBottom: "16px", borderRadius: "10px" }}>
+          {error}
+        </Alert>
+      )}
+
       {/* Cards de minigames */}
       <Box
         sx={{
@@ -95,7 +133,7 @@ export default function Minigames() {
           gap: "18px",
         }}
       >
-        {minigamesCatalog.map((minigame) => (
+        {catalog.map((minigame) => (
           <Paper
             key={minigame.id}
             elevation={0}
@@ -202,6 +240,15 @@ export default function Minigames() {
           </Paper>
         ))}
       </Box>
+
+      {loading && (
+        <Box sx={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "16px", color: "#1A535C" }}>
+          <CircularProgress size={18} sx={{ color: "#1A535C" }} />
+          <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#1A535C" }}>
+            Sincronizando catálogo de minigames com o servidor...
+          </Typography>
+        </Box>
+      )}
     </Box>
   );
 }

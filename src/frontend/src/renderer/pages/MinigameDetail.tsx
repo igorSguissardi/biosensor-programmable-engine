@@ -6,10 +6,19 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Slider from "@mui/material/Slider";
 import Switch from "@mui/material/Switch";
-import { useMemo, useState } from "react";
+import Autocomplete from "@mui/material/Autocomplete";
+import TextField from "@mui/material/TextField";
+import CircularProgress from "@mui/material/CircularProgress";
+import Alert from "@mui/material/Alert";
+import Divider from "@mui/material/Divider";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { minigamesCatalog } from "../data/minigames";
+import { minigamesCatalog, Minigame } from "../data/minigames";
+import { mapBackendMinigames } from "../data/minigameMapper";
 import WhackAMoleGame from "../components/WhackAMoleGame";
+import { minigamesService, MinigameResult } from "../services/minigamesService";
+import { patientsService, Patient } from "../services/patientsService";
+import { bluetoothService, SensorData } from "../services/bluetooth";
 
 const ArrowLeftIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -41,11 +50,128 @@ export default function MinigameDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const minigame = useMemo(() => minigamesCatalog.find((item) => item.id === id), [id]);
+  const [catalog, setCatalog] = useState<Minigame[]>(minigamesCatalog);
+  const minigame = useMemo(() => catalog.find((item) => item.id === id), [catalog, id]);
   const isMoleGame = minigame?.id === "toupeira-luva";
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [selectedPatientId, setSelectedPatientId] = useState<string>("");
+  const [loadingPatients, setLoadingPatients] = useState(false);
+  const [patientError, setPatientError] = useState<string | null>(null);
+  const [history, setHistory] = useState<MinigameResult[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
   const [difficultyPreset, setDifficultyPreset] = useState<"Iniciante" | "Intermediário" | "Avançado">("Iniciante");
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [allowDoubleMole, setAllowDoubleMole] = useState(true);
+  const [gloveThreshold, setGloveThreshold] = useState(65);
+  const [gloveConnected, setGloveConnected] = useState(bluetoothService.isConnected());
+  const [lastGloveSample, setLastGloveSample] = useState<{ finger: string; value: number }[]>([]);
+  const [runKey, setRunKey] = useState(0);
+  const [currentScore, setCurrentScore] = useState(0);
+  const [moleStats, setMoleStats] = useState<{ hits: number; misses: number }>({ hits: 0, misses: 0 });
+  const [runStartTs, setRunStartTs] = useState<number | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadCatalog = async () => {
+      setLoadingCatalog(true);
+      try {
+        const apiMinigames = await minigamesService.listMinigames();
+        if (!mounted) return;
+        setCatalog(mapBackendMinigames(apiMinigames, minigamesCatalog));
+        setCatalogError(null);
+      } catch (err) {
+        console.error("Erro ao sincronizar minigames com backend", err);
+        if (!mounted) return;
+        setCatalogError(err instanceof Error ? err.message : "Não foi possível carregar os minigames do servidor.");
+      } finally {
+        if (mounted) setLoadingCatalog(false);
+      }
+    };
+
+    loadCatalog();
+    return () => {
+      mounted = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadPatients = async () => {
+      setLoadingPatients(true);
+      try {
+        const items = await patientsService.listPatients();
+        if (!mounted) return;
+        setPatients(items);
+        if (!selectedPatientId && items.length > 0) {
+          setSelectedPatientId(items[0].id);
+        }
+        setPatientError(null);
+      } catch (err) {
+        console.error("Erro ao buscar pacientes", err);
+        if (!mounted) return;
+        setPatientError(err instanceof Error ? err.message : "Não foi possível carregar pacientes.");
+      } finally {
+        if (mounted) setLoadingPatients(false);
+      }
+    };
+    loadPatients();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const loadHistory = useCallback(async () => {
+    if (!selectedPatientId || !minigame?.backendId) {
+      setHistory([]);
+      return;
+    }
+    setHistoryLoading(true);
+    try {
+      const response = await minigamesService.getResults({
+        patientId: selectedPatientId,
+        minigameId: minigame.backendId,
+        pageSize: 5,
+      });
+      setHistory(response.items);
+      setHistoryError(null);
+    } catch (err) {
+      console.error("Erro ao buscar histórico do minigame", err);
+      setHistoryError(err instanceof Error ? err.message : "Não foi possível carregar o histórico deste minigame.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [selectedPatientId, minigame?.backendId]);
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
+
+  useEffect(() => {
+    const gloveWatcher = (data: SensorData) => {
+      setGloveConnected(true);
+      setLastGloveSample([
+        { finger: "Polegar", value: data.polegar },
+        { finger: "Indicador", value: data.indicador },
+        { finger: "Médio", value: data.medio },
+        { finger: "Anular", value: data.anular },
+        { finger: "Mínimo", value: data.mindinho },
+      ]);
+    };
+
+    bluetoothService.onSensorUpdate(gloveWatcher);
+    const connectionPoll = setInterval(() => setGloveConnected(bluetoothService.isConnected()), 4000);
+
+    return () => {
+      bluetoothService.offSensorUpdate(gloveWatcher);
+      clearInterval(connectionPoll);
+    };
+  }, []);
 
   const applyPreset = (preset: "Iniciante" | "Intermediário" | "Avançado") => {
     setDifficultyPreset(preset);
@@ -58,6 +184,69 @@ export default function MinigameDetail() {
     } else {
       setSpeedMultiplier(1.35);
       setAllowDoubleMole(true);
+    }
+  };
+
+  const handleScoreChange = useCallback((score: number) => {
+    setCurrentScore(score);
+  }, []);
+
+  const handleStatsUpdate = useCallback((stats: { score: number; hits: number; misses: number }) => {
+    setMoleStats({ hits: stats.hits, misses: stats.misses });
+  }, []);
+
+  const attempts = moleStats.hits + moleStats.misses;
+  const accuracyPct = attempts > 0 ? Math.round((moleStats.hits / attempts) * 100) : 0;
+  const saveSeverity: "success" | "error" | "info" = saveMessage && saveMessage.toLowerCase().includes("erro") ? "error" : "success";
+
+  const startGame = () => {
+    setRunKey((prev) => Number(prev) + 1);
+    setCurrentScore(0);
+    setMoleStats({ hits: 0, misses: 0 });
+    setRunStartTs(Date.now());
+    setIsPlaying(true);
+    setSaveMessage(null);
+  };
+
+  const finishGame = async () => {
+    if (!minigame?.backendId) {
+      setSaveMessage("Sincronize este minigame com o servidor para salvar o resultado.");
+      return;
+    }
+    if (!selectedPatientId) {
+      setSaveMessage("Selecione um paciente para registrar o resultado.");
+      return;
+    }
+
+    const attempts = moleStats.hits + moleStats.misses;
+    const accuracyPct = attempts > 0 ? Math.round((moleStats.hits / attempts) * 100) : undefined;
+    const durationSec = runStartTs ? Math.max(1, Math.round((Date.now() - runStartTs) / 1000)) : undefined;
+
+    setIsSaving(true);
+    try {
+      await minigamesService.recordResult({
+        patientId: selectedPatientId,
+        minigameId: minigame.backendId,
+        score: currentScore,
+        accuracyPct,
+        durationSec,
+        level: difficultyPreset,
+        playedAt: new Date().toISOString(),
+        metadata: {
+          hits: moleStats.hits,
+          misses: moleStats.misses,
+          speedMultiplier,
+          allowDoubleMole,
+          gloveThreshold,
+        },
+      });
+      setSaveMessage("Resultado registrado no histórico do paciente.");
+      setIsPlaying(false);
+      loadHistory();
+    } catch (err) {
+      setSaveMessage(err instanceof Error ? err.message : "Erro ao registrar resultado.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -107,6 +296,24 @@ export default function MinigameDetail() {
         </Button>
       </Box>
 
+      {catalogError && (
+        <Alert severity="warning" sx={{ marginBottom: "12px", borderRadius: "10px" }}>
+          {catalogError}
+        </Alert>
+      )}
+
+      {patientError && (
+        <Alert severity="warning" sx={{ marginBottom: "12px", borderRadius: "10px" }}>
+          {patientError}
+        </Alert>
+      )}
+
+      {saveMessage && (
+        <Alert severity={saveSeverity} sx={{ marginBottom: "12px", borderRadius: "10px" }}>
+          {saveMessage}
+        </Alert>
+      )}
+
       <Paper
         elevation={0}
         sx={{
@@ -144,6 +351,15 @@ export default function MinigameDetail() {
         <Stack direction="row" spacing={1} flexWrap="wrap">
           <Chip label={minigame.difficulty} sx={{ backgroundColor: "#E8F5F4", color: "#1A535C", fontWeight: 700, fontFamily: "Roboto, sans-serif" }} />
           <Chip label={minigame.status} sx={{ backgroundColor: "#FFFFFF", border: "1px solid #1A535C", color: "#1A535C", fontWeight: 700, fontFamily: "Roboto, sans-serif" }} />
+          <Chip
+            label={minigame.backendId ? "Histórico ativo" : "Somente demonstração"}
+            sx={{
+              backgroundColor: minigame.backendId ? "#E8F5F4" : "#FFE8E0",
+              color: minigame.backendId ? "#1A535C" : "#C23400",
+              fontWeight: 700,
+              fontFamily: "Roboto, sans-serif",
+            }}
+          />
         </Stack>
 
         <Typography variant="body1" sx={{ fontFamily: "Roboto, sans-serif", color: "#2C3E50", marginTop: "10px" }}>
@@ -170,6 +386,138 @@ export default function MinigameDetail() {
             maxWidth: "1100px",
           }}
         >
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+            <Autocomplete
+              size="small"
+              options={patients}
+              loading={loadingPatients}
+              getOptionLabel={(option) => option.fullName}
+              value={patients.find((p) => p.id === selectedPatientId) ?? null}
+              noOptionsText={loadingPatients ? "Carregando..." : "Nenhum paciente encontrado"}
+              onChange={(_, value) => setSelectedPatientId(value?.id ?? "")}
+              sx={{ minWidth: 260 }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Paciente"
+                  placeholder="Selecione o paciente"
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: (
+                      <>
+                        {loadingPatients ? <CircularProgress color="inherit" size={16} /> : null}
+                        {params.InputProps.endAdornment}
+                      </>
+                    ),
+                  }}
+                />
+              )}
+            />
+
+            <Chip
+              label={gloveConnected ? "Luva conectada" : "Luva não conectada"}
+              sx={{
+                backgroundColor: gloveConnected ? "#E8F5F4" : "#FFE8E0",
+                color: gloveConnected ? "#1A535C" : "#C23400",
+                fontWeight: 700,
+                fontFamily: "Roboto, sans-serif",
+              }}
+            />
+
+            <Chip
+              label={`Precisão: ${accuracyPct}%`}
+              sx={{
+                backgroundColor: "#FFFFFF",
+                border: "1px solid #1A535C",
+                color: "#1A535C",
+                fontWeight: 700,
+                fontFamily: "Roboto, sans-serif",
+              }}
+            />
+
+            {loadingCatalog && <CircularProgress size={18} sx={{ color: "#1A535C" }} />}
+          </Box>
+
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+              gap: "12px",
+            }}
+          >
+            <Box
+              sx={{
+                padding: "12px",
+                borderRadius: "10px",
+                border: "1px solid #D7E4E8",
+                backgroundColor: "#FFFFFF",
+              }}
+            >
+              <Typography variant="subtitle2" sx={{ fontFamily: "Montserrat, sans-serif", color: "#1A535C", fontWeight: 700, marginBottom: "8px" }}>
+                Placar da rodada
+              </Typography>
+              <Stack direction="row" spacing={2} flexWrap="wrap">
+                {[
+                  { label: "Pontos", value: currentScore },
+                  { label: "Acertos", value: moleStats.hits },
+                  { label: "Erros", value: moleStats.misses },
+                  { label: "Precisão", value: `${accuracyPct}%` },
+                ].map((item) => (
+                  <Box key={item.label} sx={{ padding: "8px 10px", borderRadius: "8px", backgroundColor: "#F2F8FA" }}>
+                    <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                      {item.label}
+                    </Typography>
+                    <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#1A535C", fontWeight: 700 }}>
+                      {item.value}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+            </Box>
+
+            <Box
+              sx={{
+                padding: "12px",
+                borderRadius: "10px",
+                border: "1px solid #D7E4E8",
+                backgroundColor: "#FFFFFF",
+              }}
+            >
+              <Typography variant="subtitle2" sx={{ fontFamily: "Montserrat, sans-serif", color: "#1A535C", fontWeight: 700, marginBottom: "6px" }}>
+                Luva - sensibilidade e última leitura
+              </Typography>
+              <Slider
+                min={40}
+                max={90}
+                step={1}
+                value={gloveThreshold}
+                onChange={(_, value) => setGloveThreshold(value as number)}
+                valueLabelDisplay="auto"
+                sx={{ color: "#1A535C", marginTop: "4px" }}
+              />
+              <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                Acima de {gloveThreshold}% conta como toque no dedo.
+              </Typography>
+              <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ marginTop: "8px" }}>
+                {lastGloveSample.length === 0 ? (
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    Aguarde leituras da luva ou conecte-se em "Configurações da Luva".
+                  </Typography>
+                ) : (
+                  lastGloveSample.map((sample) => (
+                    <Chip
+                      key={sample.finger}
+                      label={`${sample.finger}: ${sample.value}%`}
+                      sx={{ backgroundColor: "#F2F8FA", color: "#1A535C", fontWeight: 700, fontFamily: "Roboto, sans-serif" }}
+                    />
+                  ))
+                )}
+              </Stack>
+            </Box>
+          </Box>
+
+          <Divider />
+
           <Box>
             <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#1A535C", fontWeight: 700 }}>
               Área do minigame
@@ -186,6 +534,10 @@ export default function MinigameDetail() {
               fingerLabels={["Polegar", "Indicador", "Médio", "Anular", "Mínimo"]}
               speedMultiplier={speedMultiplier}
               allowDoubleMole={allowDoubleMole}
+              gloveThreshold={gloveThreshold}
+              runKey={runKey}
+              onScoreChange={handleScoreChange}
+              onStatsUpdate={handleStatsUpdate}
             />
           ) : (
             <Paper
@@ -208,29 +560,50 @@ export default function MinigameDetail() {
             </Paper>
           )}
 
-          <Button
-            variant="contained"
-            startIcon={<PlayIcon />}
-            sx={{
-              backgroundColor: "#1A535C",
-              color: "#FFFFFF",
-              textTransform: "none",
-              fontWeight: 700,
-              alignSelf: "flex-end",
-              "&:hover": {
-                backgroundColor: "#215761",
-              },
-            }}
-          >
-            Iniciar minigame
-          </Button>
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+            <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+              Pontuação atual: {currentScore} | Acertos {moleStats.hits} | Erros {moleStats.misses}
+            </Typography>
+            <Box sx={{ display: "flex", gap: "10px" }}>
+              <Button
+                variant="outlined"
+                startIcon={<PlayIcon />}
+                onClick={startGame}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  color: "#1A535C",
+                  borderColor: "#1A535C",
+                  "&:hover": { borderColor: "#1A535C" },
+                }}
+              >
+                Iniciar nova rodada
+              </Button>
+              <Button
+                variant="contained"
+                onClick={finishGame}
+                disabled={!selectedPatientId || !minigame.backendId || isSaving}
+                sx={{
+                  backgroundColor: "#1A535C",
+                  color: "#FFFFFF",
+                  textTransform: "none",
+                  fontWeight: 700,
+                  "&:hover": {
+                    backgroundColor: "#215761",
+                  },
+                }}
+              >
+                {isSaving ? "Salvando..." : "Salvar resultado"}
+              </Button>
+            </Box>
+          </Box>
         </Paper>
 
         {/* Cards abaixo do jogo */}
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
             gap: "16px",
             width: "100%",
             maxWidth: "1100px",
@@ -342,7 +715,60 @@ export default function MinigameDetail() {
               borderRadius: "12px",
               border: "1px solid #E8E8E8",
               boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-              gridColumn: { xs: "span 1", md: "span 2" },
+              gridColumn: { xs: "span 1", md: isMoleGame ? "span 1" : "span 2" },
+            }}
+          >
+            <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
+              Histórico do paciente
+            </Typography>
+            {historyError && (
+              <Alert severity="warning" sx={{ marginBottom: "8px", borderRadius: "8px" }}>
+                {historyError}
+              </Alert>
+            )}
+            {historyLoading ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: "8px", color: "#1A535C" }}>
+                <CircularProgress size={18} sx={{ color: "#1A535C" }} />
+                <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif" }}>
+                  Buscando resultados...
+                </Typography>
+              </Box>
+            ) : history.length === 0 ? (
+              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                Nenhum registro deste minigame para este paciente.
+              </Typography>
+            ) : (
+              <Stack spacing={1.2}>
+                {history.map((result) => (
+                  <Box
+                    key={result.id}
+                    sx={{
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      border: "1px solid #E8E8E8",
+                      backgroundColor: "#FFFFFF",
+                    }}
+                  >
+                    <Typography variant="subtitle2" sx={{ fontFamily: "Montserrat, sans-serif", color: "#1A535C", fontWeight: 700 }}>
+                      Pontos: {result.score} {result.accuracyPct !== null && result.accuracyPct !== undefined ? `• Precisão ${result.accuracyPct}%` : ""}
+                    </Typography>
+                    <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                      {new Date(result.playedAt).toLocaleString("pt-BR")} {result.durationSec ? `• ${result.durationSec}s` : ""}
+                    </Typography>
+                  </Box>
+                ))}
+              </Stack>
+            )}
+          </Paper>
+
+          <Paper
+            elevation={0}
+            sx={{
+              padding: "16px",
+              borderRadius: "12px",
+              border: "1px solid #E8E8E8",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+              gridColumn: { xs: "span 1", md: "span 3" },
             }}
           >
             <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>

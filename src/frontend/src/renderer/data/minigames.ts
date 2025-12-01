@@ -2,6 +2,10 @@ export type MinigameDifficulty = "Iniciante" | "Intermediário" | "Avançado";
 
 export interface Minigame {
   id: string;
+  /**
+   * ID real armazenado no backend (UUID). Opcional para fallback local.
+   */
+  backendId?: string;
   name: string;
   description: string;
   goal: string;

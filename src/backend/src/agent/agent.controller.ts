@@ -9,6 +9,8 @@ import {
 import { AgentService } from './agent.service';
 import { GenerateCodeDto } from './dto/generate-code.dto';
 import { GenerateCodeResponseDto } from './dto/generate-code-response.dto';
+import { FixCodeDto } from './dto/fix-code.dto';
+import { FixCodeResponseDto } from './dto/fix-code-response.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
@@ -47,5 +49,63 @@ export class AgentController {
   @ApiOkResponse({ type: GenerateCodeResponseDto })
   generateCode(@Body() dto: GenerateCodeDto): Promise<GenerateCodeResponseDto> {
     return this.agentService.generateCode(dto);
+  }
+
+  @Post('fix-code')
+  @Roles('THERAPIST', 'ADMIN')
+  @ApiOperation({
+    summary: 'Corrige código TOYA identificando e corrigindo bugs',
+    description:
+      'Analisa código TOYA com erros, identifica bugs e retorna código corrigido com explicações detalhadas.',
+  })
+  @ApiBody({
+    type: FixCodeDto,
+    description: 'Código com erros e contexto para correção',
+    examples: {
+      basicError: {
+        summary: 'Erro de tipo faltando',
+        value: {
+          code: `INICIA_SESSAO "João" {
+  x = 5
+  mostrar x
+} FINALIZA_SESSAO`,
+          errors: [
+            {
+              error: 'Erro Sintático',
+              message: 'Tipo não declarado',
+              linha: 2,
+            },
+          ],
+          context: 'Esqueci de declarar o tipo da variável',
+        },
+      },
+      multipleErrors: {
+        summary: 'Múltiplos erros',
+        value: {
+          code: `INICIA_SESSAO "Maria" {
+  numero forca = ler_forca(polegar
+  se (forca >= 3000) {
+    mostrar "Força alta"
+  }
+} FINALIZA_SESSAO`,
+          errors: [
+            {
+              error: 'Erro Sintático',
+              message: 'Esperado FECHA_PARENTESES',
+              linha: 2,
+            },
+            {
+              error: 'Erro Sintático',
+              message: 'Operador >= não existe em TOYA',
+              linha: 3,
+            },
+          ],
+        },
+      },
+    },
+  })
+  @ApiOkResponse({ type: FixCodeResponseDto })
+  fixCode(@Body() dto: FixCodeDto): Promise<FixCodeResponseDto> {
+    return this.agentService.fixCode(dto);
   }
 }

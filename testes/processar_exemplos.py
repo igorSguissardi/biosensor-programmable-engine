@@ -92,8 +92,13 @@ def processar_arquivo(caminho_arquivo):
             sys.path = original_path
             return tokens, ast, tabela, None
         except Exception as sem_error:
+            # Mesmo com erro, tenta recuperar a tabela parcial
+            try:
+                tabela_parcial = semantic_analyzer.getTabela() if 'semantic_analyzer' in locals() else None
+            except:
+                tabela_parcial = None
             sys.path = original_path
-            return tokens, ast, None, f"ERRO SEMÂNTICO: {sem_error}"
+            return tokens, ast, tabela_parcial, f"ERRO SEMÂNTICO: {sem_error}"
             
     except Exception as e:
         sys.path = original_path
@@ -238,6 +243,12 @@ def main():
         if erro:
             print(f"  ✗ {erro}")
             salvar_erros(erro, arquivo_nome, arquivo_erros)
+            
+            # Salva tabela parcial se houver (para erros semânticos)
+            if tabela:
+                print(f"    - Tabela parcial salva: {len(tabela)} símbolos")
+                salvar_tabela_simbolos(tabela, arquivo_nome, arquivo_tabela)
+            
             resultados['erro'] += 1
         else:
             print(f"  ✓ Análise concluída com sucesso!")

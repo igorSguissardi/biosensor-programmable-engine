@@ -8,6 +8,7 @@ import importlib.util
 # Diretórios dos analisadores
 LEXICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-lexico')
 SINTATICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-sintatico')
+SEMANTICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-semantico')
 
 # Importa classes auxiliares do analisador léxico
 spec_aux_lexico = importlib.util.spec_from_file_location(
@@ -47,6 +48,29 @@ analisador_sintatico_module = importlib.util.module_from_spec(spec_sintatico)
 sys.modules['ClassesAuxiliares'] = classes_aux_sintatico  # Garante que use as classes certas
 spec_sintatico.loader.exec_module(analisador_sintatico_module)
 AnalisadorSintatico = analisador_sintatico_module.AnalisadorSintatico
+sys.path.pop(0)
+
+
+# Importa classes auxiliares do analisador semântico
+spec_aux_semantico = importlib.util.spec_from_file_location(
+    "ClassesAuxiliaresSemantico",
+    os.path.join(SEMANTICO_DIR, 'ClassesAuxiliares.py')
+)
+classes_aux_semantico = importlib.util.module_from_spec(spec_aux_semantico)
+spec_aux_semantico.loader.exec_module(classes_aux_semantico)
+SemanticException = classes_aux_semantico.SemanticException
+NoTabela = classes_aux_semantico.NoTabela
+
+# Importa o analisador semântico
+sys.path.insert(0, SEMANTICO_DIR)
+spec_semantico = importlib.util.spec_from_file_location(
+    "AnalisadorSemanticoModule",
+    os.path.join(SEMANTICO_DIR, 'AnalisadorSemantico.py')
+)
+analisador_semantico_module = importlib.util.module_from_spec(spec_semantico)
+sys.modules['ClassesAuxiliares'] = classes_aux_semantico
+spec_semantico.loader.exec_module(analisador_semantico_module)
+AnalisadorSemantico = analisador_semantico_module.AnalisadorSemantico
 sys.path.pop(0)
 
 app = FastAPI(

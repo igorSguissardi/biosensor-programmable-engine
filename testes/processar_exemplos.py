@@ -209,6 +209,8 @@ def main():
         'exemplo3_contem_digito.to',
         'exemplo3_contem_digito_erro.to',
         'exemplo4_entrada_while.to',
+        'exemplo5_erro_semantico_tipo.to',
+        'exemplo6_erro_semantico_variaveis.to',
     ]
     
     print("="*100)

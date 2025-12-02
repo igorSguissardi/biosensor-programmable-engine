@@ -238,25 +238,25 @@ class AnalisadorSemantico:
 
     def visitarRepeatStatement(self, noRepeat):
         """
-        Processa estrutura de repetição REPITA com contagem.
+        Processa estrutura de repetição REPITA com contagem ou condição.
         
         Nó esperado: NoInterno(op="repeatStatement", expression=..., statementList=...)
         
         Verificações:
-        1. A expressão de contagem deve ser do tipo número
+        1. A expressão pode ser do tipo número (para contagem) ou lógico (para condição)
         2. Visita o bloco de repetição
         """
         count_expr = noRepeat.get("expression")
         body = noRepeat.get("statementList")
 
-        # Avalia a expressão de contagem
+        # Avalia a expressão de contagem/condição
         count_result = self.visitarExpression(count_expr)
 
-        # Verifica se é do tipo número
-        if count_result and count_result.tipo != "numero":
+        # Verifica se é do tipo número ou lógico
+        if count_result and count_result.tipo not in ["numero", "logico"]:
             linha = self._obterLinhaExpression(count_expr)
             raise SemanticException(
-                f'A contagem do "repita" deve ser do tipo "numero", mas recebeu "{count_result.tipo}"',
+                f'A expressão do "repita" deve ser do tipo "numero" ou "logico", mas recebeu "{count_result.tipo}"',
                 linha=linha
             )
 

@@ -1,18 +1,8 @@
 ====================================================================================================
-                ANÁLISE SINTÁTICA - LINGUAGEM TOYA
-                Data/Hora: 2025-12-02 10:59:06
-                Total de exemplos: 7
-                ====================================================================================================
-                
-
-TOKENS GERADOS POR EXEMPLO
+TOKENS GERADOS PELO ANALISADOR LÉXICO - exemplo1_menor_tres.to
+Data/Hora: 2025-12-02 15:17:36
 ====================================================================================================
 
-
-====================================================================================================
-Exemplo 1: Menor de Três Números (CORRETO)
-Arquivo: exemplo1_menor_tres.to
-====================================================================================================
 Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
 Token   2: (T_STRING_LITERAL "Exemplo 1: Encontrar o menor entre três números" 1)
 Token   3: (ABRE_CHAVES { 1)
@@ -70,11 +60,15 @@ Token  54: (FECHA_CHAVES } 24)
 Token  55: (FINALIZA_SESSAO FINALIZA_SESSAO 24)
 Token  56: (T_EOF EOF 24)
 
+====================================================================================================
+Total de tokens: 56
+====================================================================================================
 
 ====================================================================================================
-Exemplo 2: Soma de PA (CORRETO)
-Arquivo: exemplo2_pa.to
+TOKENS GERADOS PELO ANALISADOR LÉXICO - exemplo2_pa.to
+Data/Hora: 2025-12-02 15:17:36
 ====================================================================================================
+
 Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
 Token   2: (T_STRING_LITERAL "Exemplo 2: Soma de Progressão Aritmética" 1)
 Token   3: (ABRE_CHAVES { 1)
@@ -141,11 +135,15 @@ Token  63: (FECHA_CHAVES } 24)
 Token  64: (FINALIZA_SESSAO FINALIZA_SESSAO 24)
 Token  65: (T_EOF EOF 25)
 
+====================================================================================================
+Total de tokens: 65
+====================================================================================================
 
 ====================================================================================================
-Exemplo 3: Contém Dígito (CORRETO)
-Arquivo: exemplo3_contem_digito.to
+TOKENS GERADOS PELO ANALISADOR LÉXICO - exemplo3_contem_digito.to
+Data/Hora: 2025-12-02 15:17:36
 ====================================================================================================
+
 Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
 Token   2: (T_STRING_LITERAL "Exemplo 3: Verificar se número contém dígito" 1)
 Token   3: (ABRE_CHAVES { 1)
@@ -269,11 +267,15 @@ Token 120: (FECHA_CHAVES } 41)
 Token 121: (FINALIZA_SESSAO FINALIZA_SESSAO 41)
 Token 122: (T_EOF EOF 42)
 
+====================================================================================================
+Total de tokens: 122
+====================================================================================================
 
 ====================================================================================================
-Exemplo 4: Entrada e Repita Enquanto (CORRETO)
-Arquivo: exemplo4_entrada_while.to
+TOKENS GERADOS PELO ANALISADOR LÉXICO - exemplo4_entrada_while.to
+Data/Hora: 2025-12-02 15:17:36
 ====================================================================================================
+
 Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
 Token   2: (T_STRING_LITERAL "Treino com Feedback" 1)
 Token   3: (ABRE_CHAVES { 1)
@@ -431,196 +433,7 @@ Token 154: (FECHA_CHAVES } 49)
 Token 155: (FINALIZA_SESSAO FINALIZA_SESSAO 49)
 Token 156: (T_EOF EOF 50)
 
+====================================================================================================
+Total de tokens: 156
+====================================================================================================
 
-====================================================================================================
-Exemplo 1: Menor de Três Números (ERRO - falta fechar chaves)
-Arquivo: exemplo1_menor_tres_erro.to
-====================================================================================================
-Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
-Token   2: (T_STRING_LITERAL "Exemplo 1 com ERRO: falta fechar chaves do SE" 1)
-Token   3: (ABRE_CHAVES { 1)
-Token   4: (FUNC_MOSTRAR mostrar 2)
-Token   5: (T_STRING_LITERAL "=== Encontrar o Menor de Três Números ===" 2)
-Token   6: (TIPO_NUMERO numero 3)
-Token   7: (T_IDENTIFICADOR a 3)
-Token   8: (RECEBA = 3)
-Token   9: (T_INT_LITERAL 10 3)
-Token  10: (TIPO_NUMERO numero 4)
-Token  11: (T_IDENTIFICADOR b 4)
-Token  12: (RECEBA = 4)
-Token  13: (T_INT_LITERAL 5 4)
-Token  14: (TIPO_NUMERO numero 5)
-Token  15: (T_IDENTIFICADOR c 5)
-Token  16: (RECEBA = 5)
-Token  17: (T_INT_LITERAL 8 5)
-Token  18: (TIPO_NUMERO numero 7)
-Token  19: (T_IDENTIFICADOR menor 7)
-Token  20: (RECEBA = 7)
-Token  21: (T_IDENTIFICADOR a 7)
-Token  22: (SE se 9)
-Token  23: (ABRE_PARENTESES ( 9)
-Token  24: (T_IDENTIFICADOR b 9)
-Token  25: (MENOR < 9)
-Token  26: (T_IDENTIFICADOR menor 9)
-Token  27: (FECHA_PARENTESES ) 9)
-Token  28: (ABRE_CHAVES { 9)
-Token  29: (T_IDENTIFICADOR menor 10)
-Token  30: (RECEBA = 10)
-Token  31: (T_IDENTIFICADOR b 10)
-Token  32: (SE se 12)
-Token  33: (ABRE_PARENTESES ( 12)
-Token  34: (T_IDENTIFICADOR c 12)
-Token  35: (MENOR < 12)
-Token  36: (T_IDENTIFICADOR menor 12)
-Token  37: (FECHA_PARENTESES ) 12)
-Token  38: (ABRE_CHAVES { 12)
-Token  39: (T_IDENTIFICADOR menor 13)
-Token  40: (RECEBA = 13)
-Token  41: (T_IDENTIFICADOR c 13)
-Token  42: (FECHA_CHAVES } 14)
-Token  43: (FUNC_MOSTRAR mostrar 16)
-Token  44: (T_IDENTIFICADOR menor 16)
-Token  45: (FECHA_CHAVES } 17)
-Token  46: (FINALIZA_SESSAO FINALIZA_SESSAO 17)
-Token  47: (T_EOF EOF 18)
-
-
-====================================================================================================
-Exemplo 2: Soma de PA (ERRO - operador faltante)
-Arquivo: exemplo2_pa_erro.to
-====================================================================================================
-Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
-Token   2: (T_STRING_LITERAL "Exemplo 2 com ERRO: operador faltante" 1)
-Token   3: (ABRE_CHAVES { 1)
-Token   4: (FUNC_MOSTRAR mostrar 2)
-Token   5: (T_STRING_LITERAL "=== Cálculo da Soma de PA ===" 2)
-Token   6: (TIPO_NUMERO numero 3)
-Token   7: (T_IDENTIFICADOR a1 3)
-Token   8: (RECEBA = 3)
-Token   9: (T_INT_LITERAL 2 3)
-Token  10: (TIPO_NUMERO numero 4)
-Token  11: (T_IDENTIFICADOR r 4)
-Token  12: (RECEBA = 4)
-Token  13: (T_INT_LITERAL 3 4)
-Token  14: (TIPO_NUMERO numero 5)
-Token  15: (T_IDENTIFICADOR n 5)
-Token  16: (RECEBA = 5)
-Token  17: (T_INT_LITERAL 5 5)
-Token  18: (TIPO_NUMERO numero 7)
-Token  19: (T_IDENTIFICADOR soma 7)
-Token  20: (RECEBA = 7)
-Token  21: (T_INT_LITERAL 0 7)
-Token  22: (TIPO_NUMERO numero 8)
-Token  23: (T_IDENTIFICADOR termo_atual 8)
-Token  24: (RECEBA = 8)
-Token  25: (T_IDENTIFICADOR a1 8)
-Token  26: (TIPO_NUMERO numero 9)
-Token  27: (T_IDENTIFICADOR contador 9)
-Token  28: (RECEBA = 9)
-Token  29: (T_INT_LITERAL 0 9)
-Token  30: (REPITA repita 11)
-Token  31: (ABRE_PARENTESES ( 11)
-Token  32: (T_IDENTIFICADOR contador 11)
-Token  33: (MENOR < 11)
-Token  34: (T_IDENTIFICADOR n 11)
-Token  35: (FECHA_PARENTESES ) 11)
-Token  36: (ABRE_CHAVES { 11)
-Token  37: (T_IDENTIFICADOR soma 12)
-Token  38: (RECEBA = 12)
-Token  39: (T_IDENTIFICADOR soma 12)
-Token  40: (T_IDENTIFICADOR termo_atual 12)
-Token  41: (T_IDENTIFICADOR termo_atual 13)
-Token  42: (RECEBA = 13)
-Token  43: (T_IDENTIFICADOR termo_atual 13)
-Token  44: (OP_SUM + 13)
-Token  45: (T_IDENTIFICADOR r 13)
-Token  46: (T_IDENTIFICADOR contador 14)
-Token  47: (RECEBA = 14)
-Token  48: (T_IDENTIFICADOR contador 14)
-Token  49: (OP_SUM + 14)
-Token  50: (T_INT_LITERAL 1 14)
-Token  51: (FECHA_CHAVES } 15)
-Token  52: (FUNC_MOSTRAR mostrar 17)
-Token  53: (T_IDENTIFICADOR soma 17)
-Token  54: (FECHA_CHAVES } 18)
-Token  55: (FINALIZA_SESSAO FINALIZA_SESSAO 18)
-Token  56: (T_EOF EOF 19)
-
-
-====================================================================================================
-Exemplo 3: Contém Dígito (ERRO - parêntese não fechado)
-Arquivo: exemplo3_contem_digito_erro.to
-====================================================================================================
-Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
-Token   2: (T_STRING_LITERAL "Exemplo 3 com ERRO: parêntese não fechado" 1)
-Token   3: (ABRE_CHAVES { 1)
-Token   4: (FUNC_MOSTRAR mostrar 2)
-Token   5: (T_STRING_LITERAL "=== Verificar Dígito em Número ===" 2)
-Token   6: (TIPO_NUMERO numero 3)
-Token   7: (T_IDENTIFICADOR x 3)
-Token   8: (RECEBA = 3)
-Token   9: (T_INT_LITERAL 12345 3)
-Token  10: (TIPO_NUMERO numero 4)
-Token  11: (T_IDENTIFICADOR y 4)
-Token  12: (RECEBA = 4)
-Token  13: (T_INT_LITERAL 3 4)
-Token  14: (SE se 6)
-Token  15: (ABRE_PARENTESES ( 6)
-Token  16: (T_IDENTIFICADOR y 6)
-Token  17: (MENOR < 6)
-Token  18: (T_INT_LITERAL 0 6)
-Token  19: (OP_SUM ou 6)
-Token  20: (T_IDENTIFICADOR y 6)
-Token  21: (MAIOR > 6)
-Token  22: (T_INT_LITERAL 9 6)
-Token  23: (FECHA_PARENTESES ) 6)
-Token  24: (ABRE_CHAVES { 6)
-Token  25: (FUNC_MOSTRAR mostrar 7)
-Token  26: (T_STRING_LITERAL "Erro: y deve estar entre 0 e 9" 7)
-Token  27: (RETORNA retorna 8)
-Token  28: (FECHA_CHAVES } 9)
-Token  29: (TIPO_LOGICO logico 11)
-Token  30: (T_IDENTIFICADOR encontrado 11)
-Token  31: (RECEBA = 11)
-Token  32: (LOGICO_LITERAL falso 11)
-Token  33: (TIPO_NUMERO numero 12)
-Token  34: (T_IDENTIFICADOR x_abs 12)
-Token  35: (RECEBA = 12)
-Token  36: (T_IDENTIFICADOR x 12)
-Token  37: (REPITA repita 14)
-Token  38: (ABRE_PARENTESES ( 14)
-Token  39: (T_IDENTIFICADOR x_abs 14)
-Token  40: (MAIOR > 14)
-Token  41: (T_INT_LITERAL 0 14)
-Token  42: (ABRE_CHAVES { 14)
-Token  43: (TIPO_NUMERO numero 15)
-Token  44: (T_IDENTIFICADOR digito_atual 15)
-Token  45: (RECEBA = 15)
-Token  46: (T_IDENTIFICADOR x_abs 15)
-Token  47: (OP_MULT % 15)
-Token  48: (T_INT_LITERAL 10 15)
-Token  49: (SE se 17)
-Token  50: (ABRE_PARENTESES ( 17)
-Token  51: (T_IDENTIFICADOR digito_atual 17)
-Token  52: (IGUAL == 17)
-Token  53: (T_IDENTIFICADOR y 17)
-Token  54: (FECHA_PARENTESES ) 17)
-Token  55: (ABRE_CHAVES { 17)
-Token  56: (T_IDENTIFICADOR encontrado 18)
-Token  57: (RECEBA = 18)
-Token  58: (LOGICO_LITERAL verdadeiro 18)
-Token  59: (T_IDENTIFICADOR x_abs 19)
-Token  60: (RECEBA = 19)
-Token  61: (T_INT_LITERAL 0 19)
-Token  62: (FECHA_CHAVES } 20)
-Token  63: (FECHA_CHAVES } 21)
-Token  64: (FUNC_MOSTRAR mostrar 23)
-Token  65: (T_IDENTIFICADOR encontrado 23)
-Token  66: (FECHA_CHAVES } 24)
-Token  67: (FINALIZA_SESSAO FINALIZA_SESSAO 24)
-Token  68: (T_EOF EOF 25)
-
-
-====================================================================================================
-Processamento concluído em 2025-12-02 10:59:06
-====================================================================================================

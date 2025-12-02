@@ -1,0 +1,74 @@
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo1_menor_tres.to
+Data/Hora: 2025-12-02 15:17:36
+====================================================================================================
+
+Total de símbolos: 5
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Exemplo 1: Encontrar o menor entre três números" sessao          "Exemplo 1: Encontrar o men...
+a                    numero          a                             
+b                    numero          b                             
+c                    numero          c                             
+menor                numero          menor                         
+
+====================================================================================================
+
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo2_pa.to
+Data/Hora: 2025-12-02 15:17:36
+====================================================================================================
+
+Total de símbolos: 7
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Exemplo 2: Soma de Progressão Aritmética" sessao          "Exemplo 2: Soma de Progres...
+a1                   numero          a1                            
+contador             numero          contador                      
+n                    numero          n                             
+r                    numero          r                             
+soma                 numero          soma                          
+termo_atual          numero          termo_atual                   
+
+====================================================================================================
+
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo3_contem_digito.to
+Data/Hora: 2025-12-02 15:17:36
+====================================================================================================
+
+Total de símbolos: 6
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Exemplo 3: Verificar se número contém dígito" sessao          "Exemplo 3: Verificar se nú...
+digito_atual         numero          digito_atual                  
+encontrado           logico          encontrado                    
+x                    numero          x                             
+x_abs                numero          x_abs                         
+y                    numero          y                             
+
+====================================================================================================
+
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo4_entrada_while.to
+Data/Hora: 2025-12-02 15:17:36
+====================================================================================================
+
+Total de símbolos: 8
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Treino com Feedback" sessao          "Treino com Feedback"         
+conectado            logico          conectado                     
+forca_alvo           numero          forca_alvo                    
+forca_polegar        numero          forca_polegar                 
+max_tentativas       numero          max_tentativas                
+objetivo_atingido    logico          objetivo_atingido             
+resposta             texto           resposta                      
+tentativas           numero          tentativas                    
+
+====================================================================================================
+

@@ -63,6 +63,8 @@ class AnalisadorLexico:
         # (mantidos como antes; se mudar a gramática para OP_REL, trocar aqui)
         '==': 'IGUAL',
         '!=': 'DIFERENTE',
+        '>=': 'MAIOR_IGUAL',
+        '<=': 'MENOR_IGUAL',
         '>': 'MAIOR',
         '<': 'MENOR',
 

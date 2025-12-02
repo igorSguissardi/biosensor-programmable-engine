@@ -11,7 +11,7 @@ import TextField from "@mui/material/TextField";
 import CircularProgress from "@mui/material/CircularProgress";
 import Alert from "@mui/material/Alert";
 import Divider from "@mui/material/Divider";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { minigamesCatalog, Minigame } from "../data/minigames";
 import { mapBackendMinigames } from "../data/minigameMapper";
@@ -75,6 +75,9 @@ export default function MinigameDetail() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [targetScore, setTargetScore] = useState<number>(150);
+  const [maxDurationSec, setMaxDurationSec] = useState<number>(90);
+  const runEndReasonRef = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -187,9 +190,92 @@ export default function MinigameDetail() {
     }
   };
 
-  const handleScoreChange = useCallback((score: number) => {
-    setCurrentScore(score);
-  }, []);
+  const finishGame = useCallback(
+    async (options?: { reason?: "manual" | "targetScore" | "timeLimit" }) => {
+      if (isSaving) return;
+
+      runEndReasonRef.current = options?.reason ?? "manual";
+      setIsPlaying(false);
+
+      if (!minigame?.backendId) {
+        setSaveMessage("Sincronize este minigame com o servidor para salvar o resultado.");
+        runEndReasonRef.current = null;
+        return;
+      }
+      if (!selectedPatientId) {
+        setSaveMessage("Selecione um paciente para registrar o resultado.");
+        runEndReasonRef.current = null;
+        return;
+      }
+
+      const attempts = moleStats.hits + moleStats.misses;
+      const accuracyPct = attempts > 0 ? Math.round((moleStats.hits / attempts) * 100) : undefined;
+      const durationSec = runStartTs ? Math.max(1, Math.round((Date.now() - runStartTs) / 1000)) : undefined;
+
+      setIsSaving(true);
+      try {
+        await minigamesService.recordResult({
+          patientId: selectedPatientId,
+          minigameId: minigame.backendId,
+          score: currentScore,
+          maxScore: targetScore || undefined,
+          accuracyPct,
+          durationSec,
+          level: difficultyPreset,
+          playedAt: new Date().toISOString(),
+          metadata: {
+            endReason: runEndReasonRef.current,
+            hits: moleStats.hits,
+            misses: moleStats.misses,
+            speedMultiplier,
+            allowDoubleMole,
+            gloveThreshold,
+            gloveConnected,
+            targetScore,
+            maxDurationSec,
+          },
+        });
+        setSaveMessage("Resultado registrado no histórico do paciente.");
+        setIsPlaying(false);
+        setRunStartTs(null);
+        setRunKey((prev) => Number(prev) + 1);
+        loadHistory();
+      } catch (err) {
+        runEndReasonRef.current = null;
+        setSaveMessage(err instanceof Error ? err.message : "Erro ao registrar resultado.");
+      } finally {
+        setIsSaving(false);
+        runEndReasonRef.current = null;
+      }
+    },
+    [
+      allowDoubleMole,
+      currentScore,
+      difficultyPreset,
+      gloveConnected,
+      gloveThreshold,
+      isSaving,
+      loadHistory,
+      maxDurationSec,
+      minigame?.backendId,
+      moleStats.hits,
+      moleStats.misses,
+      runStartTs,
+      selectedPatientId,
+      speedMultiplier,
+      targetScore,
+    ]
+  );
+
+  const handleScoreChange = useCallback(
+    (score: number) => {
+      setCurrentScore(score);
+      if (isPlaying && targetScore > 0 && score >= targetScore) {
+        finishGame({ reason: "targetScore" });
+      }
+    },
+    [finishGame, isPlaying, targetScore]
+  );
 
   const handleStatsUpdate = useCallback((stats: { score: number; hits: number; misses: number }) => {
     setMoleStats({ hits: stats.hits, misses: stats.misses });
@@ -200,6 +286,7 @@ export default function MinigameDetail() {
   const saveSeverity: "success" | "error" | "info" = saveMessage && saveMessage.toLowerCase().includes("erro") ? "error" : "success";
 
   const startGame = () => {
+    runEndReasonRef.current = null;
     setRunKey((prev) => Number(prev) + 1);
     setCurrentScore(0);
     setMoleStats({ hits: 0, misses: 0 });
@@ -208,47 +295,17 @@ export default function MinigameDetail() {
     setSaveMessage(null);
   };
 
-  const finishGame = async () => {
-    if (!minigame?.backendId) {
-      setSaveMessage("Sincronize este minigame com o servidor para salvar o resultado.");
-      return;
-    }
-    if (!selectedPatientId) {
-      setSaveMessage("Selecione um paciente para registrar o resultado.");
-      return;
-    }
+  useEffect(() => {
+    if (!isPlaying || !runStartTs || !maxDurationSec) return;
+    const timeout = setTimeout(() => {
+      finishGame({ reason: "timeLimit" });
+    }, maxDurationSec * 1000);
+    return () => clearTimeout(timeout);
+  }, [finishGame, isPlaying, maxDurationSec, runStartTs]);
 
-    const attempts = moleStats.hits + moleStats.misses;
-    const accuracyPct = attempts > 0 ? Math.round((moleStats.hits / attempts) * 100) : undefined;
-    const durationSec = runStartTs ? Math.max(1, Math.round((Date.now() - runStartTs) / 1000)) : undefined;
+  const finishManually = () => finishGame({ reason: "manual" });
 
-    setIsSaving(true);
-    try {
-      await minigamesService.recordResult({
-        patientId: selectedPatientId,
-        minigameId: minigame.backendId,
-        score: currentScore,
-        accuracyPct,
-        durationSec,
-        level: difficultyPreset,
-        playedAt: new Date().toISOString(),
-        metadata: {
-          hits: moleStats.hits,
-          misses: moleStats.misses,
-          speedMultiplier,
-          allowDoubleMole,
-          gloveThreshold,
-        },
-      });
-      setSaveMessage("Resultado registrado no histórico do paciente.");
-      setIsPlaying(false);
-      loadHistory();
-    } catch (err) {
-      setSaveMessage(err instanceof Error ? err.message : "Erro ao registrar resultado.");
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const saveDisabled = !selectedPatientId || !minigame?.backendId || isSaving;
 
   if (!minigame) {
     return (
@@ -581,8 +638,7 @@ export default function MinigameDetail() {
               </Button>
               <Button
                 variant="contained"
-                onClick={finishGame}
-                disabled={!selectedPatientId || !minigame.backendId || isSaving}
+                onClick={finishManually}
                 sx={{
                   backgroundColor: "#1A535C",
                   color: "#FFFFFF",
@@ -705,6 +761,28 @@ export default function MinigameDetail() {
                   Permitir duas toupeiras ao mesmo tempo (treinar pinça)
                 </Typography>
               </Box>
+
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ marginTop: "14px" }}>
+                <TextField
+                  label="Meta de pontos"
+                  type="number"
+                  size="small"
+                  value={targetScore}
+                  onChange={(e) => setTargetScore(Math.max(10, Number(e.target.value) || 0))}
+                  inputProps={{ min: 10, step: 10 }}
+                />
+                <TextField
+                  label="Tempo da rodada (s)"
+                  type="number"
+                  size="small"
+                  value={maxDurationSec}
+                  onChange={(e) => setMaxDurationSec(Math.max(15, Number(e.target.value) || 0))}
+                  inputProps={{ min: 15, step: 5 }}
+                />
+              </Stack>
+              <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A", display: "block", marginTop: "4px" }}>
+                A rodada termina ao atingir a meta de pontos ou o tempo configurado.
+              </Typography>
             </Paper>
           )}
 

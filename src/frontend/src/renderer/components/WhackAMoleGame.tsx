@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { bluetoothService, SensorData } from "../services/bluetooth";
 import backgroundImage from "../assets/fundogametoupeira.png";
 import moleImage from "../assets/toupeira.png";
+import hammerImage from "../assets/martelo.png";
 
 type WhackAMoleGameProps = {
   fingerLabels?: string[];
@@ -48,11 +49,11 @@ export default function WhackAMoleGame({
     let sceneRef: MoleScene | null = null;
     const labelsForRun = [...fingerLabels];
     const manualHoles = [
-      { x: 0.16, y: 0.78 },
-      { x: 0.4, y: 0.61 },
-      { x: 0.59, y: 0.61 },
-      { x: 0.81, y: 0.78 },
-      { x: 0.94, y: 0.78 },
+      { x: 0.16, y: 0.90 },
+      { x: 0.4, y: 0.73 },
+      { x: 0.59, y: 0.73 },
+      { x: 0.81, y: 0.90 },
+      { x: 0.94, y: 0.90 },
     ];
 
     const detectHoles = (
@@ -134,6 +135,9 @@ export default function WhackAMoleGame({
         if (!this.textures.exists("mole-sprite")) {
           this.load.image("mole-sprite", moleImage);
         }
+        if (!this.textures.exists("mole-hammer")) {
+          this.load.image("mole-hammer", hammerImage);
+        }
       }
 
       create() {
@@ -167,7 +171,7 @@ export default function WhackAMoleGame({
 
         this.holes.forEach((hole) => {
           this.add
-            .text(hole.x, hole.y + 36, hole.label, {
+            .text(hole.x, hole.y - 15 , hole.label, {
               fontFamily: "Montserrat, sans-serif",
               fontSize: "13px",
               color: "#ffffff",
@@ -304,6 +308,7 @@ export default function WhackAMoleGame({
         if (this.activeMoles.has(index)) {
           this.score += 10;
           this.hits += 1;
+          this.spawnHammer(index);
           this.hideMole(index);
         } else {
           this.misses += 1;
@@ -312,6 +317,24 @@ export default function WhackAMoleGame({
         this.scoreText.setText(`Pontos: ${this.score}`);
         scoreCallbackRef.current?.(this.score);
         this.emitStats();
+      }
+
+      spawnHammer(index: number) {
+        const hole = this.holes[index];
+        if (!hole) return;
+        const hammer = this.add.image(hole.x + 10, hole.y - 36, "mole-hammer").setOrigin(0.28, 0.92);
+        hammer.setScale(0.32);
+        hammer.setAngle(-25);
+        hammer.setDepth(10);
+
+        this.tweens.add({
+          targets: hammer,
+          angle: 22,
+          duration: 120,
+          yoyo: true,
+          ease: "Cubic.InOut",
+          onComplete: () => hammer.destroy(),
+        });
       }
     }
 

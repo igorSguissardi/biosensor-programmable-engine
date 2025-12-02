@@ -138,6 +138,7 @@ async def root():
             "GET /health": "Verifica saúde do serviço",
             "POST /analyze": "Análise léxica de arquivo .to",
             "POST /parse": "Análise sintática de arquivo .to",
+            "POST /semantic": "Análise semântica de arquivo .to",
             "POST /compile": "Análise léxica e sintática completa"
         }
     }
@@ -314,6 +315,97 @@ async def parse_file(file: UploadFile = File(...)):
             }
         )
 
+@app.post("/semantic")
+async def semantic_file(file: UploadFile = File(...)):
+    """
+    Realiza análise semântica de um arquivo .to
+
+    - **file**: Arquivo com extensão .to
+
+    Retorna os erros semânticos encontrados no código fonte.
+    """
+    if not file.filename.endswith('.to'):
+        raise HTTPException(
+            status_code=415,
+            detail={
+                "error": "Tipo de arquivo não suportado",
+                "message": "O arquivo deve ter extensão .to",
+                "filename": file.filename
+            }
+        )
+
+    try:
+        conteudo = await file.read()
+        codigo_fonte = conteudo.decode('utf-8')
+
+        # Análise léxica
+        analisador_lexico = AnalisadorLexico(codigo_fonte, file.filename)
+        tokens = analisador_lexico.getTokens()
+
+        # Análise sintática
+        analisador_sintatico = AnalisadorSintatico(tokens)
+        ast = analisador_sintatico.programa()
+
+        # Análise semântica
+        analisador_semantico = AnalisadorSemantico(ast)
+        analisador_semantico.analisar()
+
+        return JSONResponse(
+            content={
+                "success": True,
+                "filename": file.filename,
+                "message": "Análise semântica concluída sem erros.",
+                "tabela_simbolos": analisador_semantico.tabela_simbolos.to_dict()
+            }
+        )
+
+    except LexicalException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Léxico",
+                "message": e.message,
+                "linha": e.linha,
+                "coluna": e.coluna,
+                "caractere": e.caractere,
+                "arquivo": e.arquivo,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SyntaxException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Sintático",
+                "message": e.message,
+                "linha": e.linha,
+                "token": e.token,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SemanticException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Semântico",
+                "message": e.message,
+                "linha": e.linha,
+                "full_message": e.format_message()
+            }
+        )
+
+    except UnicodeDecodeError:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro de Codificação",
+                "message": "O arquivo não está em UTF-8 ou contém caracteres inválidos",
+                "arquivo": file.filename
+            }
+        )
+    
 
 @app.post("/compile")
 async def compile_file(file: UploadFile = File(...)):
@@ -346,6 +438,10 @@ async def compile_file(file: UploadFile = File(...)):
         analisador_sintatico = AnalisadorSintatico(tokens)
         ast = analisador_sintatico.programa()
 
+        # Análise semântica
+        analisador_semantico = AnalisadorSemantico(ast)
+        analisador_semantico.analisar()
+
         return JSONResponse(
             content={
                 "success": True,
@@ -356,6 +452,9 @@ async def compile_file(file: UploadFile = File(...)):
                 },
                 "syntactic_analysis": {
                     "ast": ast_para_json(ast)
+                },
+                "semantic_analysis": {
+                    "tabela_simbolos": analisador_semantico.tabela_simbolos.to_dict()
                 }
             }
         )
@@ -386,6 +485,17 @@ async def compile_file(file: UploadFile = File(...)):
             }
         )
 
+    except SemanticException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Semântico",
+                "message": e.message,
+                "linha": e.linha,
+                "full_message": e.format_message()
+            }
+        )
+    
     except UnicodeDecodeError:
         raise HTTPException(
             status_code=400,

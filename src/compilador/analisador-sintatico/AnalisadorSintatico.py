@@ -503,7 +503,7 @@ class AnalisadorSintatico:
         """
         left = self.unaryExpression()
         
-        if self.tokenCorrente.tipo in ["IGUAL", "DIFERENTE", "MAIOR", "MENOR"]:
+        if self.tokenCorrente.tipo in ["IGUAL", "DIFERENTE", "MAIOR", "MENOR", "MAIOR_IGUAL", "MENOR_IGUAL"]:
             op_token = self.relationalOperator()
             right = self.unaryExpression()
             
@@ -519,12 +519,16 @@ class AnalisadorSintatico:
 
     def relationalOperator(self):
         """
-        <relational_operator> ::= IGUAL | DIFERENTE | MAIOR | MENOR
+        <relational_operator> ::= IGUAL | DIFERENTE | MAIOR | MENOR | MAIOR_IGUAL | MENOR_IGUAL
         """
         if self.tokenCorrente.tipo == "IGUAL":
             return self.comparar("IGUAL")
         elif self.tokenCorrente.tipo == "DIFERENTE":
             return self.comparar("DIFERENTE")
+        elif self.tokenCorrente.tipo == "MAIOR_IGUAL":
+            return self.comparar("MAIOR_IGUAL")
+        elif self.tokenCorrente.tipo == "MENOR_IGUAL":
+            return self.comparar("MENOR_IGUAL")
         elif self.tokenCorrente.tipo == "MAIOR":
             return self.comparar("MAIOR")
         else:

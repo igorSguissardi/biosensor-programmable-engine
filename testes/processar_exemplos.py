@@ -243,12 +243,6 @@ def main():
         if erro:
             print(f"  ✗ {erro}")
             salvar_erros(erro, arquivo_nome, arquivo_erros)
-            
-            # Salva tabela parcial se houver (para erros semânticos)
-            if tabela:
-                print(f"    - Tabela parcial salva: {len(tabela)} símbolos")
-                salvar_tabela_simbolos(tabela, arquivo_nome, arquivo_tabela)
-            
             resultados['erro'] += 1
         else:
             print(f"  ✓ Análise concluída com sucesso!")

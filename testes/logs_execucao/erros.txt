@@ -1,6 +1,6 @@
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo1_menor_tres_erro.to
-Data/Hora: 2025-12-02 15:26:08
+Data/Hora: 2025-12-02 17:39:00
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 17 - token 'FINALIZA_SESSAO': Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
@@ -9,7 +9,7 @@ ERRO SINTÁTICO: linha 17 - token 'FINALIZA_SESSAO': Token inesperado "FINALIZA_
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo2_pa_erro.to
-Data/Hora: 2025-12-02 15:26:08
+Data/Hora: 2025-12-02 17:39:00
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 13 - token 'termo_atual': Token inesperado "T_IDENTIFICADOR" na linha 13, tipo esperado: "RECEBA"
@@ -18,7 +18,7 @@ ERRO SINTÁTICO: linha 13 - token 'termo_atual': Token inesperado "T_IDENTIFICAD
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo3_contem_digito_erro.to
-Data/Hora: 2025-12-02 15:26:08
+Data/Hora: 2025-12-02 17:39:00
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 14 - token '{': Token inesperado "ABRE_CHAVES" na linha 14, tipo esperado: "FECHA_PARENTESES"
@@ -27,7 +27,7 @@ ERRO SINTÁTICO: linha 14 - token '{': Token inesperado "ABRE_CHAVES" na linha 1
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo5_erro_semantico_tipo.to
-Data/Hora: 2025-12-02 15:26:08
+Data/Hora: 2025-12-02 17:39:00
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 8: Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
@@ -36,7 +36,7 @@ ERRO SEMÂNTICO: linha 8: Operador "+" requer operandos do tipo "numero", mas re
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo6_erro_semantico_variaveis.to
-Data/Hora: 2025-12-02 15:26:08
+Data/Hora: 2025-12-02 17:39:00
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 6 - token 'valor_nao_declarado': O identificador "valor_nao_declarado" na linha 6 não foi declarado

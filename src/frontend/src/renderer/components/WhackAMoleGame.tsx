@@ -1,6 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Phaser from "phaser";
 import { bluetoothService, SensorData } from "../services/bluetooth";
+import backgroundImage from "../assets/fundogametoupeira.png";
+import moleImage from "../assets/toupeira.png";
 
 type WhackAMoleGameProps = {
   fingerLabels?: string[];
@@ -30,6 +32,13 @@ export default function WhackAMoleGame({
 }: WhackAMoleGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const glovePressRef = useRef<boolean[]>(new Array(fingerLabels.length).fill(false));
+  const scoreCallbackRef = useRef<typeof onScoreChange>();
+  const statsCallbackRef = useRef<typeof onStatsUpdate>();
+
+  scoreCallbackRef.current = onScoreChange;
+  statsCallbackRef.current = onStatsUpdate;
+
+  const labelsKey = useMemo(() => fingerLabels.join("|"), [fingerLabels]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -37,11 +46,78 @@ export default function WhackAMoleGame({
     const width = containerRef.current.clientWidth || 720;
     const height = 420;
     let sceneRef: MoleScene | null = null;
+    const labelsForRun = [...fingerLabels];
+    const manualHoles = [
+      { x: 0.16, y: 0.78 },
+      { x: 0.4, y: 0.61 },
+      { x: 0.59, y: 0.61 },
+      { x: 0.81, y: 0.78 },
+      { x: 0.94, y: 0.78 },
+    ];
+
+    const detectHoles = (
+      texture: Phaser.Textures.Texture,
+      desiredCount: number
+    ): { x: number; y: number }[] => {
+      const source = texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement | undefined;
+      if (!source) return [];
+
+      const imgWidth = (source as HTMLImageElement).naturalWidth || source.width;
+      const imgHeight = (source as HTMLImageElement).naturalHeight || source.height;
+      const canvas = document.createElement("canvas");
+      canvas.width = imgWidth;
+      canvas.height = imgHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return [];
+
+      ctx.drawImage(source, 0, 0);
+      const { data } = ctx.getImageData(0, 0, imgWidth, imgHeight);
+
+      const yStart = Math.floor(imgHeight * 0.55);
+      const yEnd = Math.floor(imgHeight * 0.82);
+      const step = 6;
+      const candidates: { x: number; y: number; brightness: number }[] = [];
+
+      for (let y = yStart; y < yEnd; y += step) {
+        for (let x = 0; x < imgWidth; x += step) {
+          const idx = (y * imgWidth + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const brightness = (r + g + b) / 3;
+          candidates.push({ x, y, brightness });
+        }
+      }
+
+      candidates.sort((a, b) => a.brightness - b.brightness);
+
+      const minDistance = imgWidth * 0.12;
+      const centers: { x: number; y: number }[] = [];
+
+      for (const candidate of candidates) {
+        const farEnough = centers.every((center) => {
+          const dx = center.x - candidate.x;
+          const dy = center.y - candidate.y;
+          return Math.hypot(dx, dy) > minDistance;
+        });
+        if (farEnough) {
+          centers.push(candidate);
+        }
+        if (centers.length >= desiredCount) break;
+      }
+
+      centers.sort((a, b) => a.x - b.x);
+
+      return centers.map((center) => ({
+        x: center.x / imgWidth,
+        y: center.y / imgHeight,
+      }));
+    };
 
     class MoleScene extends Phaser.Scene {
       holes: { x: number; y: number; label: string }[] = [];
       activeMoles = new Set<number>();
-      moleSprites: Record<number, Phaser.GameObjects.Container> = {};
+      moleSprites: Record<number, Phaser.GameObjects.Image> = {};
       score = 0;
       hits = 0;
       misses = 0;
@@ -51,43 +127,83 @@ export default function WhackAMoleGame({
         super("MoleScene");
       }
 
+      preload() {
+        if (!this.textures.exists("mole-background")) {
+          this.load.image("mole-background", backgroundImage);
+        }
+        if (!this.textures.exists("mole-sprite")) {
+          this.load.image("mole-sprite", moleImage);
+        }
+      }
+
       create() {
         sceneRef = this;
-        this.cameras.main.setBackgroundColor("#E8F5F4");
+        this.cameras.main.setBackgroundColor("#000000");
 
-        const padding = 60;
-        const gap = (width - padding * 2) / (fingerLabels.length - 1);
-        this.holes = fingerLabels.map((label, index) => ({
-          x: padding + gap * index,
-          y: height - 100,
-          label,
-        }));
+        const background = this.add
+          .image(width / 2, height / 2, "mole-background")
+          .setDisplaySize(width, height);
 
-        // Chão visual
-        this.add.rectangle(width / 2, height - 40, width, 120, 0xdfe8ed).setOrigin(0.5, 1);
+        const normalizedHoles =
+          manualHoles.length === labelsForRun.length
+            ? manualHoles
+            : detectHoles(this.textures.get("mole-background"), labelsForRun.length);
 
-        // Túneis
+        if (normalizedHoles.length) {
+          this.holes = normalizedHoles.map((pos, index) => ({
+            x: pos.x * width,
+            y: pos.y * height,
+            label: labelsForRun[index] ?? `Dedo ${index + 1}`,
+          }));
+        } else {
+          const padding = 60;
+          const gap = (width - padding * 2) / (labelsForRun.length - 1);
+          this.holes = labelsForRun.map((label, index) => ({
+            x: padding + gap * index,
+            y: height * 0.7,
+            label,
+          }));
+        }
+
         this.holes.forEach((hole) => {
-          this.add.ellipse(hole.x, hole.y + 10, 110, 45, 0xc8dbe0).setStrokeStyle(2, 0x8ab1bc);
-          this.add.text(hole.x, hole.y + 36, hole.label, {
-            fontFamily: "Roboto, sans-serif",
-            fontSize: "13px",
-            color: "#1A535C",
-          }).setOrigin(0.5, 0);
+          this.add
+            .text(hole.x, hole.y + 36, hole.label, {
+              fontFamily: "Montserrat, sans-serif",
+              fontSize: "13px",
+              color: "#ffffff",
+              stroke: "#1a1a1a",
+              strokeThickness: 3,
+            })
+            .setOrigin(0.5, 0);
         });
 
         this.scoreText = this.add.text(16, 12, "Pontos: 0", {
           fontFamily: "Montserrat, sans-serif",
           fontSize: "18px",
-          color: "#1A535C",
+          color: "#ffffff",
+          stroke: "#1a1a1a",
+          strokeThickness: 4,
           fontStyle: "bold",
         });
 
-        onScoreChange?.(0);
-        onStatsUpdate?.({ score: 0, hits: 0, misses: 0 });
+        if (!bluetoothService.isConnected()) {
+          this.add
+            .text(width - 14, 12, "Use as teclas 1-5 (luva desconectada)", {
+              fontFamily: "Montserrat, sans-serif",
+              fontSize: "12px",
+              color: "#ffffff",
+              align: "right",
+              stroke: "#1a1a1a",
+              strokeThickness: 3,
+            })
+            .setOrigin(1, 0);
+        }
+
+        scoreCallbackRef.current?.(0);
+        statsCallbackRef.current?.({ score: 0, hits: 0, misses: 0 });
 
         // Spawn periódico: 1 ou 2 toupeiras
-        const spawnDelay = Math.max(350, 1100 / speedMultiplier);
+        const spawnDelay = Math.max(700, 1600 / speedMultiplier);
         this.time.addEvent({
           delay: spawnDelay,
           loop: true,
@@ -134,25 +250,24 @@ export default function WhackAMoleGame({
       spawnMole(index: number) {
         if (this.activeMoles.has(index)) return;
         const hole = this.holes[index];
-        const body = this.add.circle(0, 0, 26, 0xffc48c);
-        const eyeLeft = this.add.circle(-8, -4, 4, 0x1a535c);
-        const eyeRight = this.add.circle(8, -4, 4, 0x1a535c);
-        const nose = this.add.triangle(0, 6, -6, 10, 6, 10, 0, 18, 0xee3f00);
-
-        const mole = this.add.container(hole.x, hole.y + 20, [body, eyeLeft, eyeRight, nose]);
-        mole.setScale(0);
+        const mole = this.add.image(hole.x, hole.y, "mole-sprite").setOrigin(0.5, 1);
+        mole.setScale(0.05);
         this.moleSprites[index] = mole;
         this.activeMoles.add(index);
 
+        const targetScale = 0.38;
+        const popHeight = 24;
+
         this.tweens.add({
           targets: mole,
-          scale: 1,
+          y: hole.y - popHeight,
+          scale: targetScale,
           duration: 140,
           ease: "Back.Out",
         });
 
         // Sai sozinho após tempo
-        const lifetime = Math.max(500, 1200 / speedMultiplier);
+        const lifetime = Math.max(900, 1800 / speedMultiplier);
         this.time.delayedCall(lifetime, () => {
           if (this.activeMoles.has(index)) {
             this.hideMole(index);
@@ -163,9 +278,11 @@ export default function WhackAMoleGame({
       hideMole(index: number) {
         const mole = this.moleSprites[index];
         if (!mole) return;
+        const hole = this.holes[index];
         this.tweens.add({
           targets: mole,
-          scale: 0,
+          y: hole.y,
+          scale: 0.05,
           duration: 140,
           ease: "Back.In",
           onComplete: () => mole.destroy(),
@@ -193,7 +310,7 @@ export default function WhackAMoleGame({
           this.score = Math.max(0, this.score - 2);
         }
         this.scoreText.setText(`Pontos: ${this.score}`);
-        onScoreChange?.(this.score);
+        scoreCallbackRef.current?.(this.score);
         this.emitStats();
       }
     }
@@ -244,7 +361,7 @@ export default function WhackAMoleGame({
       bluetoothService.offSensorUpdate(gloveSensorHandler);
       game.destroy(true);
     };
-  }, [fingerLabels, speedMultiplier, allowDoubleMole, runKey, gloveThreshold, onScoreChange, onStatsUpdate]);
+  }, [allowDoubleMole, fingerLabels.length, gloveThreshold, labelsKey, runKey, speedMultiplier]);
 
   return <div ref={containerRef} style={{ width: "100%", minHeight: 420 }} />;
 }

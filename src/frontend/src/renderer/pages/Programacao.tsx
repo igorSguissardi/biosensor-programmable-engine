@@ -431,13 +431,9 @@ export default function ExerciseProgramming() {
         orderOffset = existingPlans.items[0].items?.length || 0;
 
         // Perguntar se deseja adicionar ao plano existente ou criar novo
-        const confirmUpdate = window.confirm(
-          "Já existe um plano ativo para este paciente. Deseja adicionar esses exercícios ao plano existente?\n\n" +
-            "OK = Adicionar ao plano existente\n" +
-            "Cancelar = Criar novo plano (desativará o anterior)"
-        );
+        const confirmUpdate = window.confirm("Este paciente já possui um plano ativo. Deseja substituí-lo por um novo plano?");
 
-        if (!confirmUpdate) {
+        if (confirmUpdate) {
           // Criar novo plano (backend desativa o anterior automaticamente)
           planId = await createNewPlanWithExercises(id, exercises);
 
@@ -447,6 +443,8 @@ export default function ExerciseProgramming() {
           setSnackbarSeverity("success");
           setSnackbarOpen(true);
           setTimeout(() => navigate(`/pacientes/${id}`), 1500);
+          return;
+        } else {
           return;
         }
       } else {
@@ -459,51 +457,6 @@ export default function ExerciseProgramming() {
         setTimeout(() => navigate(`/pacientes/${id}`), 1500);
         return;
       }
-
-      // 2. Adicionar exercícios ao plano existente
-      for (let i = 0; i < exercises.length; i++) {
-        const exercise = exercises[i];
-
-        // 2a. Buscar ou criar exercício na biblioteca
-        const exerciseList = await exercisesService.listExercises({
-          search: exercise.pattern.name,
-          active: "true",
-        });
-
-        let exerciseDefId: string;
-
-        if (exerciseList.items.length > 0) {
-          exerciseDefId = exerciseList.items[0].id;
-        } else {
-          const newExercise = await exercisesService.createExercise({
-            name: exercise.pattern.name,
-            grip: exercise.pattern.name,
-            description: exercise.pattern.description,
-            defaultForcePct: exercise.force,
-            defaultDurationSec: exercise.duration,
-            defaultRepetitions: exercise.repetitions,
-            isActive: true,
-          });
-          exerciseDefId = newExercise.id;
-        }
-
-        // 2b. Adicionar exercício ao plano
-        await plansService.addPlanItem(planId, {
-          order: orderOffset + i + 1,
-          exerciseDefId: exerciseDefId,
-          targetForcePercent: exercise.force,
-          durationSec: exercise.duration,
-          weightKg: exercise.weightKg,
-          description: exercise.description,
-          repetitions: exercise.repetitions,
-          notes: `${exercise.pattern.name} - ${exercise.repetitions}x de ${exercise.duration}s @ ${exercise.force}%`,
-        });
-      }
-
-      setSnackbarMessage("Exercícios adicionados ao plano com sucesso!");
-      setSnackbarSeverity("success");
-      setSnackbarOpen(true);
-      setTimeout(() => navigate(`/pacientes/${id}`), 1500);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Erro ao salvar plano";

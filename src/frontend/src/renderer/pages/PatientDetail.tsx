@@ -503,7 +503,7 @@ export default function PatientDetail() {
             <Button
               variant="contained"
               onClick={() => navigate(`/pacientes/${id}/programacao`)}
-              startIcon={<PlusIcon />}
+              startIcon={patient.id ? <EditIcon /> : <PlusIcon />}
               sx={{
                 backgroundColor: "#4ECDC4",
                 color: "#FFFFFF",
@@ -520,7 +520,7 @@ export default function PatientDetail() {
                 },
               }}
             >
-              Nova Programação
+              {patient.id ? "Editar programação" : "Nova Programação"}
             </Button>
           </Box>
         </Box>

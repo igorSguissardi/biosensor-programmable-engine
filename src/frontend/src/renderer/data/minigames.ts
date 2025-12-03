@@ -2,6 +2,7 @@ export type MinigameDifficulty = "Iniciante" | "Intermediário" | "Avançado";
 
 export interface Minigame {
   id: string;
+  backendId?: string;
   name: string;
   description: string;
   goal: string;

@@ -14,6 +14,7 @@ import { FilesModule } from './files/files.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
 import { AgentModule } from './agent/agent.module';
+import { MinigamesModule } from './minigames/minigames.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { AgentModule } from './agent/agent.module';
     PrismaModule,
     HealthModule,
     AgentModule,
+    MinigamesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

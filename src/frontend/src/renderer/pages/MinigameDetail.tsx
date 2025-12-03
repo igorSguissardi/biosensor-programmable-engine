@@ -78,6 +78,8 @@ export default function MinigameDetail() {
   const [targetScore, setTargetScore] = useState<number>(150);
   const [maxDurationSec, setMaxDurationSec] = useState<number>(90);
   const runEndReasonRef = useRef<string | null>(null);
+  const triedRegisterRef = useRef<string | null>(null);
+  const [syncingMinigame, setSyncingMinigame] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -102,6 +104,49 @@ export default function MinigameDetail() {
       mounted = false;
     };
   }, [id]);
+
+  // Se o minigame ainda não tem backendId, tenta registrá-lo no servidor (para evitar 404 ao salvar resultado)
+  useEffect(() => {
+    const needsSync = minigame && !minigame.backendId;
+    if (!needsSync) return;
+    if (triedRegisterRef.current === minigame.id) return;
+
+    let active = true;
+    triedRegisterRef.current = minigame.id;
+    setSyncingMinigame(true);
+
+    const syncMinigame = async () => {
+      try {
+        const created = await minigamesService.createMinigame({
+          name: minigame.name,
+          description: minigame.description,
+          isActive: true,
+        });
+        if (!active) return;
+        setCatalog((prev) =>
+          prev.map((item) =>
+            item.id === minigame.id ? { ...item, backendId: created.id } : item
+          )
+        );
+        setSaveMessage((prev) => prev ?? "Minigame registrado no servidor.");
+      } catch (err) {
+        if (!active) return;
+        console.error("Erro ao registrar minigame no backend", err);
+        setSaveMessage(
+          err instanceof Error
+            ? `Erro ao registrar minigame: ${err.message}`
+            : "Erro ao registrar minigame no servidor."
+        );
+      } finally {
+        if (active) setSyncingMinigame(false);
+      }
+    };
+
+    syncMinigame();
+    return () => {
+      active = false;
+    };
+  }, [minigame, setCatalog]);
 
   useEffect(() => {
     let mounted = true;
@@ -197,8 +242,9 @@ export default function MinigameDetail() {
       runEndReasonRef.current = options?.reason ?? "manual";
       setIsPlaying(false);
 
-      if (!minigame?.backendId) {
-        setSaveMessage("Sincronize este minigame com o servidor para salvar o resultado.");
+      const minigameId = minigame?.backendId || minigame?.id;
+      if (!minigameId) {
+        setSaveMessage("Minigame sem ID válido. Sincronize com o servidor.");
         runEndReasonRef.current = null;
         return;
       }
@@ -210,13 +256,14 @@ export default function MinigameDetail() {
 
       const attempts = moleStats.hits + moleStats.misses;
       const accuracyPct = attempts > 0 ? Math.round((moleStats.hits / attempts) * 100) : undefined;
-      const durationSec = runStartTs ? Math.max(1, Math.round((Date.now() - runStartTs) / 1000)) : undefined;
+      const startedAt = runStartTs ?? Date.now();
+      const durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
 
       setIsSaving(true);
       try {
         await minigamesService.recordResult({
           patientId: selectedPatientId,
-          minigameId: minigame.backendId,
+          minigameId,
           score: currentScore,
           maxScore: targetScore || undefined,
           accuracyPct,
@@ -241,6 +288,7 @@ export default function MinigameDetail() {
         setRunKey((prev) => Number(prev) + 1);
         loadHistory();
       } catch (err) {
+        console.error("Erro ao registrar minigame", err);
         runEndReasonRef.current = null;
         setSaveMessage(err instanceof Error ? err.message : "Erro ao registrar resultado.");
       } finally {

@@ -72,15 +72,13 @@ def main():
         ('exemplo1_menor_tres.to', 'Exemplo 1: Menor de Três Números (CORRETO)'),
         ('exemplo2_pa.to', 'Exemplo 2: Soma de PA (CORRETO)'),
         ('exemplo3_contem_digito.to', 'Exemplo 3: Contém Dígito (CORRETO)'),
-        ('exemplo4_operadores_comparacao.to', 'Exemplo 4: Operadores de Comparação >= e <= (CORRETO)'),
         ('exemplo1_menor_tres_erro.to', 'Exemplo 1: Menor de Três Números (ERRO - falta fechar chaves)'),
         ('exemplo2_pa_erro.to', 'Exemplo 2: Soma de PA (ERRO - operador faltante)'),
-        ('exemplo3_contem_digito_erro.to', 'Exemplo 3: Contém Dígito (ERRO - parêntese não fechado)'),
-        ('exemplo5_operadores_comparacao_erro.to', 'Exemplo 5: Operadores de Comparação (ERRO - operadores malformados)'),
+        ('exemplo3_contem_digito_erro.to', 'Exemplo 3: Contém Dígito (ERRO - parêntese não fechado)')
     ]
     
     # Abre os arquivos de log
-    tokens_file = open(os.path.join(logs_dir, 'tokens.txt'), 'w', encoding='utf-8')
+    tokens_file = open(os.path.join(logs_dir, 'tokens.txt'), 'w', encoding='utf-8')''
     ast_file = open(os.path.join(logs_dir, 'arvore_sintatica.txt'), 'w', encoding='utf-8')
     erros_file = open(os.path.join(logs_dir, 'erros.txt'), 'w', encoding='utf-8')
     

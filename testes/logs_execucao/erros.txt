@@ -1,7 +1,7 @@
 ====================================================================================================
                 ANÁLISE SINTÁTICA - LINGUAGEM TOYA
-                Data/Hora: 2025-11-18 11:14:11
-                Total de exemplos: 6
+                Data/Hora: 2025-12-03 19:19:44
+                Total de exemplos: 8
                 ====================================================================================================
                 
 
@@ -31,5 +31,19 @@ ERRO SINTÁTICO: linha 14 - token '{': Token inesperado "ABRE_CHAVES" na linha 1
 
 
 ====================================================================================================
-Processamento concluído em 2025-11-18 11:14:11
+Exemplo 4: Operadores de Comparação >= e <= (CORRETO)
+Arquivo: exemplo4_operadores_comparacao.to
+====================================================================================================
+ERRO SINTÁTICO: linha 54 - token 'minimo': Token inesperado "DEDO_LITERAL" na linha 54, tipo esperado: "T_IDENTIFICADOR"
+
+
+====================================================================================================
+Exemplo 5: Operadores de Comparação (ERRO - operadores malformados)
+Arquivo: exemplo5_operadores_comparacao_erro.to
+====================================================================================================
+ERRO SINTÁTICO: linha 9 - token '=': Token inesperado "RECEBA" na linha 9, tipo esperado: "FECHA_PARENTESES"
+
+
+====================================================================================================
+Processamento concluído em 2025-12-03 19:19:45
 ====================================================================================================

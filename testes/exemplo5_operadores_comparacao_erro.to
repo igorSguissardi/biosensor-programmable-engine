@@ -1,0 +1,19 @@
+INICIA_SESSAO "Exemplo 5 com ERRO: operadores relacionais malformados" {
+    mostrar "=== Teste de Erro em Operadores Relacionais ==="
+    
+    numero x = 10
+    numero y = 5
+    numero z = 10
+    
+    mostrar "Testando operador >= incorreto (faltando '=' )"
+    se (x > = y) {  // ERRO: espaço entre > e = quebra o operador
+        mostrar "x > = y"
+    }
+    
+    mostrar "Testando operador <= incorreto (faltando '<')"
+    se (y = < x) {  // ERRO: espaço entre = e < quebra o operador
+        mostrar "y = < x"
+    }
+    
+    mostrar "Teste não deveria chegar aqui"
+} FINALIZA_SESSAO

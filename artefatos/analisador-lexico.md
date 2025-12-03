@@ -37,8 +37,8 @@ O funcionamento se dá em **4 etapas principais**:
 
 A função `removeComentarios()` trata:
 
-* `// comentário de linha` → substituído por `\n`
-* `/* comentário de bloco */` → removido, preservando quebras de linha internas
+- `// comentário de linha` → substituído por `\n`
+- `/* comentário de bloco */` → removido, preservando quebras de linha internas
 
 Isso garante que a contagem de linhas usada nos erros continua correta.
 
@@ -46,13 +46,12 @@ Isso garante que a contagem de linhas usada nos erros continua correta.
 
 O método `getTokens()` percorre o código inteiro com:
 
-* posição global do caractere
-* número da linha
-* coluna atual
-* início da linha para calcular coluna real
+- posição global do caractere
+- número da linha
+- coluna atual
+- início da linha para calcular coluna real
 
 Cada categoria de token é reconhecida em blocos distintos.
-
 
 ### **2.3 Reconhecimento de Tokens**
 
@@ -60,8 +59,8 @@ Cada categoria de token é reconhecida em blocos distintos.
 
 Aceita:
 
-* `"texto"`
-* `'texto'`
+- `"texto"`
+- `'texto'`
 
 > Não há suporte a F-string (as removemos do léxico real).
 
@@ -71,24 +70,66 @@ Aceita:
 
 Suporta:
 
-* inteiros (`T_INT_LITERAL`)
-* floats (`T_FLOAT_LITERAL`)
+- inteiros (`T_INT_LITERAL`)
+- floats (`T_FLOAT_LITERAL`)
 
 Erros tratados:
 
-* múltiplos pontos decimais: `123.45.67`
-* float que termina em ponto: `123.`
+- múltiplos pontos decimais: `123.45.67`
+- float que termina em ponto: `123.`
+
+### **Operadores Relacionais**
+
+Os operadores relacionais são usados para comparar valores. Suportados:
+
+- `==` (igualdade): verifica se dois valores são iguais
+- `!=` (desigualdade): verifica se dois valores são diferentes
+- `>` (maior que): verifica se o primeiro valor é maior que o segundo
+- `<` (menor que): verifica se o primeiro valor é menor que o segundo
+- `>=` (maior ou igual): verifica se o primeiro valor é maior ou igual ao segundo
+- `<=` (menor ou igual): verifica se o primeiro valor é menor ou igual ao segundo
+
+**Exemplo de uso:**
+
+```to
+numero x = 10
+numero y = 5
+
+se (x > y) {
+    mostrar "x é maior que y"
+}
+
+se (x >= y) {
+    mostrar "x é maior ou igual a y"
+}
+
+se (y < x) {
+    mostrar "y é menor que x"
+}
+
+se (y <= x) {
+    mostrar "y é menor ou igual a x"
+}
+
+se (x == 10) {
+    mostrar "x é igual a 10"
+}
+
+se (x != y) {
+    mostrar "x é diferente de y"
+}
+```
 
 ### **Identificadores e Palavras-chave**
 
 Reconhecimento automático de:
 
-* `INICIA_SESSAO`
-* `FINALIZA_SESSAO`
-* controle de fluxo (`se`, `senao`, `repita`, `retorna`)
-* tipos (`numero`, `texto`, `logico`)
-* funções nativas (`mostrar`, `conectar_luva`, `criar_exercicio`, etc.)
-* operadores lógicos (`E`, `OU`)
+- `INICIA_SESSAO`
+- `FINALIZA_SESSAO`
+- controle de fluxo (`se`, `senao`, `repita`, `retorna`)
+- tipos (`numero`, `texto`, `logico`)
+- funções nativas (`mostrar`, `conectar_luva`, `criar_exercicio`, etc.)
+- operadores lógicos (`E`, `OU`)
 
 > Se não for palavra reservada → vira `T_IDENTIFICADOR`.
 
@@ -100,7 +141,7 @@ De acordo com a Tabela da TOYA:
 `+`, `-`, `*`, `/`, `//`, `%`
 
 **Relacionais:**
-`==`, `!=`, `>`, `<`
+`==`, `!=`, `>`, `<`, `>=`, `<=`
 
 **Lógicos:**
 `E` e `OU` (não aceita `&&` ou `||`)
@@ -110,7 +151,6 @@ De acordo com a Tabela da TOYA:
 
 **Delimitadores:**
 `(`, `)`, `{`, `}`, **`,` (recém adicionado)**
-
 
 ### **Token Final**
 
@@ -153,10 +193,10 @@ python3 test_all_cases.py
 
 O script:
 
-* procura **todos os .to** em `/testes`
-* roda o analisador em cada arquivo
-* gera logs em `/testes/logs/*.log`
-* imprime a saída no terminal
+- procura **todos os .to** em `/testes`
+- roda o analisador em cada arquivo
+- gera logs em `/testes/logs/*.log`
+- imprime a saída no terminal
 
 ### **3.2 Execução via API FastAPI**
 
@@ -167,9 +207,9 @@ uvicorn main:app --reload
 
 **POST /analyze**
 
-* recebe `.to`
-* gera a lista de tokens
-* retorna erro estruturado em caso de `LexicalException`
+- recebe `.to`
+- gera a lista de tokens
+- retorna erro estruturado em caso de `LexicalException`
 
 ---
 
@@ -189,25 +229,25 @@ Logs gerados automaticamente ficam em `/testes/logs`.
 
 Esses 6 casos cobrem:
 
-* sesssões simples
-* criação e execução de exercícios
-* leitura de força
-* operadores lógicos
-* vírgulas (importante para funções variádicas)
-* strings malformadas
-* números inválidos
-* caracteres proibidos
+- sesssões simples
+- criação e execução de exercícios
+- leitura de força
+- operadores lógicos
+- vírgulas (importante para funções variádicas)
+- strings malformadas
+- números inválidos
+- caracteres proibidos
 
 ---
 
 ## 5. Evidências e Próximos Passos
 
-* **Código fonte:** `src/compilador/analisador-lexico/AnalisadorLexico.py`
+- **Código fonte:** `src/compilador/analisador-lexico/AnalisadorLexico.py`
 
-* **Documentação da linguagem:** `documentacao-linguagem.md`
+- **Documentação da linguagem:** `documentacao-linguagem.md`
 
-* **Testes e logs oficiais:** `testes/` e `testes/logs/`
+- **Testes e logs oficiais:** `testes/` e `testes/logs/`
 
-* **Vídeo de demonstração:** Vídeo gravado mostrando execução dos 3 válidos e 3 inválidos.
+- **Vídeo de demonstração:** Vídeo gravado mostrando execução dos 3 válidos e 3 inválidos.
 
-* **Próxima Etapa:** Implementar o Analisador Sintático (parser) com base nos tokens gerados.
+- **Próxima Etapa:** Implementar o Analisador Sintático (parser) com base nos tokens gerados.

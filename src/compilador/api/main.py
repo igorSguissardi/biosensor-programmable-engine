@@ -355,7 +355,9 @@ async def semantic_file(file: UploadFile = File(...)):
                 "success": True,
                 "filename": file.filename,
                 "message": "Análise semântica concluída sem erros.",
-                "tabela_simbolos": analisador_semantico.tabela_simbolos.to_dict()
+                "tabela_simbolos": {
+                    k: v.to_dict() for k, v in analisador_semantico.tabela.items()
+                }
             }
         )
 
@@ -441,6 +443,7 @@ async def compile_file(file: UploadFile = File(...)):
         # Análise semântica
         analisador_semantico = AnalisadorSemantico(ast)
         analisador_semantico.analisar()
+        
 
         return JSONResponse(
             content={
@@ -454,7 +457,10 @@ async def compile_file(file: UploadFile = File(...)):
                     "ast": ast_para_json(ast)
                 },
                 "semantic_analysis": {
-                    "tabela_simbolos": analisador_semantico.tabela_simbolos.to_dict()
+                    "tabela_simbolos": {
+                        nome: entry.to_dict()
+                        for nome, entry in analisador_semantico.tabela.items()
+                    }
                 }
             }
         )

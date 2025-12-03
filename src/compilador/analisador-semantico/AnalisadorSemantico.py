@@ -490,7 +490,7 @@ class AnalisadorSemantico:
                         f'Divisão por zero na linha {op_linha}',
                         linha=op_linha
                     )
-            
+
             return NoTabela(None, "numero")
         
         # Operadores lógicos (E, OU / ou)

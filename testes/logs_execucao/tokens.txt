@@ -1,6 +1,6 @@
 ====================================================================================================
                 ANÁLISE SINTÁTICA - LINGUAGEM TOYA
-                Data/Hora: 2025-12-03 19:19:44
+                Data/Hora: 2025-12-03 19:23:57
                 Total de exemplos: 8
                 ====================================================================================================
                 
@@ -592,7 +592,7 @@ Token 126: (T_IDENTIFICADOR nota 53)
 Token 127: (RECEBA = 53)
 Token 128: (T_INT_LITERAL 7 53)
 Token 129: (TIPO_NUMERO numero 54)
-Token 130: (DEDO_LITERAL minimo 54)
+Token 130: (T_IDENTIFICADOR maximo_negativo 54)
 Token 131: (RECEBA = 54)
 Token 132: (T_INT_LITERAL 6 54)
 Token 133: (TIPO_NUMERO numero 55)
@@ -605,7 +605,7 @@ Token 139: (SE se 59)
 Token 140: (ABRE_PARENTESES ( 59)
 Token 141: (T_IDENTIFICADOR nota 59)
 Token 142: (MAIOR_IGUAL >= 59)
-Token 143: (DEDO_LITERAL minimo 59)
+Token 143: (T_IDENTIFICADOR maximo_negativo 59)
 Token 144: (FECHA_PARENTESES ) 59)
 Token 145: (ABRE_CHAVES { 59)
 Token 146: (FUNC_MOSTRAR mostrar 60)
@@ -683,5 +683,5 @@ Token  48: (T_EOF EOF 20)
 
 
 ====================================================================================================
-Processamento concluído em 2025-12-03 19:19:45
+Processamento concluído em 2025-12-03 19:23:57
 ====================================================================================================

@@ -51,12 +51,12 @@ INICIA_SESSAO "Exemplo 4: Operadores de Comparação (>= e <=)" {
     
     mostrar "--- Testando Expressões Combinadas ---"
     numero nota = 7
-    numero minimo = 6
+    numero maximo_negativo = 6
     numero maximo = 10
     
     mostrar "nota = 7, minimo = 6, maximo = 10"
     
-    se (nota >= minimo) {
+    se (nota >= maximo_negativo) {
         mostrar "Nota >= minimo (7 >= 6) - Passou no mínimo"
     }
     

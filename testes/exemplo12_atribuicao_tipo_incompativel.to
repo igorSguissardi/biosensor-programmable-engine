@@ -1,0 +1,11 @@
+INICIA_SESSAO "Teste: Atribuicao de Tipo Incompativel" {
+    mostrar("=== Teste de Erro Semantico: Atribuicao de Tipo Incompativel ===")
+    
+    numero idade = 25
+    logico ativo = verdadeiro
+    
+    idade = ativo
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

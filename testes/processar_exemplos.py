@@ -207,15 +207,34 @@ def main():
     
     # Lista de exemplos para processar (corretos e com erros)
     exemplos = [
+        # Exemplos corretos
         'exemplo1_menor_tres.to',
-        'exemplo1_menor_tres_erro.to',
         'exemplo2_pa.to',
-        'exemplo2_pa_erro.to',
         'exemplo3_contem_digito.to',
-        'exemplo3_contem_digito_erro.to',
         'exemplo4_entrada_while.to',
-        'exemplo5_erro_semantico_tipo.to',
-        'exemplo6_erro_semantico_variaveis.to',
+        
+        # Erros sintáticos
+        'exemplo1_menor_tres_erro.to',
+        'exemplo2_pa_erro.to',
+        'exemplo3_contem_digito_erro.to',
+        
+        # Erros semânticos - Requisito (a): Declarações
+        'exemplo6_erro_semantico_variaveis.to',  # Variável não declarada
+        'exemplo8_declaracao_duplicada.to',       # Declaração duplicada
+        
+        # Erros semânticos - Requisito (b): Variáveis não inicializadas
+        'exemplo9_variavel_nao_inicializada.to',  # Uso de variável não inicializada
+        
+        # Erros semânticos - Requisito (c): Tipos e coerência
+        'exemplo5_erro_semantico_tipo.to',        # Tipos incompatíveis (múltiplos erros)
+        'exemplo10_tipos_incompativeis_aritmetica.to',  # Operação aritmética com tipos incompatíveis
+        'exemplo11_tipos_incompativeis_logica.to',      # Operação lógica com tipos incompatíveis
+        'exemplo12_atribuicao_tipo_incompativel.to',    # Atribuição de tipo incompatível
+        'exemplo13_comparacao_tipos_diferentes.to',     # Comparação de tipos diferentes
+        
+        # Erros semânticos - Requisito (d): Divisão por zero
+        'exemplo7_divisao_por_zero.to',           # Divisão por zero simples
+        'exemplo14_divisao_zero_expressao.to',    # Divisão por zero em expressão
     ]
     
     print("="*100)

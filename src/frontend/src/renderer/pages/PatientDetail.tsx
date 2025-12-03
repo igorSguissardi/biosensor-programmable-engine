@@ -1047,6 +1047,31 @@ export default function PatientDetail() {
                 </Typography>
               </Box>
             )}
+            {patient.medicalConditions && (
+              <Box>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: "Roboto",
+                    color: "#7F8C8D",
+                    fontSize: "12px",
+                    marginBottom: "4px",
+                  }}
+                >
+                  Condições Médicas
+                </Typography>
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontFamily: "Roboto",
+                    color: "#2C3E50",
+                    fontSize: "14px",
+                  }}
+                >
+                  {patient.medicalConditions}
+                </Typography>
+              </Box>
+            )}  
 
             {patient.phone && (
               <Box>

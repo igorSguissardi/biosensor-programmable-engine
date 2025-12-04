@@ -1,6 +1,6 @@
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo1_menor_tres.to
-Data/Hora: 2025-12-03 14:33:58
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -212,7 +212,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo2_pa.to
-Data/Hora: 2025-12-03 14:33:58
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -345,14 +345,7 @@ statementList=
                                             statement=
                                                 NoInterno(op="repeatStatement", 
                                                 expression=
-                                                    NoInterno(op="binaryOp", 
-                                                    operador=
-                                                        NoFolha(op="MENOR", valor="<", linha=16),
-                                                    esquerda=
-                                                        NoFolha(op="T_IDENTIFICADOR", valor="contador", linha=16),
-                                                    direita=
-                                                        NoFolha(op="T_IDENTIFICADOR", valor="n", linha=16)
-                                                    ),
+                                                    NoFolha(op="T_INT_LITERAL", valor="5", linha=16),
                                                 statementList=
                                                     NoInterno(op="statementList", 
                                                     statement=
@@ -457,394 +450,10 @@ FIM DA ÁRVORE SINTÁTICA
 ====================================================================================================
 
 ====================================================================================================
-ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo3_contem_digito.to
-Data/Hora: 2025-12-03 14:33:58
+ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo4_operadores_comparacao.to
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
-NoInterno(op="sessao", 
-nome=
-    NoFolha(op="T_STRING_LITERAL", valor=""Exemplo 3: Verificar se número contém dígito"", linha=1),
-statementList=
-    NoInterno(op="statementList", 
-    statement=
-        NoInterno(op="coreFunction", 
-        funcao=
-            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=2),
-        argumentList=
-            NoInterno(op="argumentList", 
-            expression=
-                NoFolha(op="T_STRING_LITERAL", valor=""=== Verificar Dígito em Número ==="", linha=2),
-            prox=
-                None
-            )
-        ),
-    prox=
-        NoInterno(op="statementList", 
-        statement=
-            NoInterno(op="coreFunction", 
-            funcao=
-                NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=3),
-            argumentList=
-                NoInterno(op="argumentList", 
-                expression=
-                    NoFolha(op="T_STRING_LITERAL", valor=""Digite o número x:"", linha=3),
-                prox=
-                    None
-                )
-            ),
-        prox=
-            NoInterno(op="statementList", 
-            statement=
-                NoInterno(op="variableDeclaration", 
-                tipo=
-                    NoFolha(op="TIPO_NUMERO", valor="numero", linha=4),
-                id=
-                    NoFolha(op="T_IDENTIFICADOR", valor="x", linha=4),
-                expressao=
-                    NoFolha(op="T_INT_LITERAL", valor="12345", linha=4)
-                ),
-            prox=
-                NoInterno(op="statementList", 
-                statement=
-                    NoInterno(op="coreFunction", 
-                    funcao=
-                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=6),
-                    argumentList=
-                        NoInterno(op="argumentList", 
-                        expression=
-                            NoFolha(op="T_STRING_LITERAL", valor=""Digite o dígito y (0-9):"", linha=6),
-                        prox=
-                            None
-                        )
-                    ),
-                prox=
-                    NoInterno(op="statementList", 
-                    statement=
-                        NoInterno(op="variableDeclaration", 
-                        tipo=
-                            NoFolha(op="TIPO_NUMERO", valor="numero", linha=7),
-                        id=
-                            NoFolha(op="T_IDENTIFICADOR", valor="y", linha=7),
-                        expressao=
-                            NoFolha(op="T_INT_LITERAL", valor="3", linha=7)
-                        ),
-                    prox=
-                        NoInterno(op="statementList", 
-                        statement=
-                            NoInterno(op="ifStatement", 
-                            expression=
-                                NoInterno(op="binaryOp", 
-                                operador=
-                                    NoFolha(op="OP_SUM", valor="ou", linha=9),
-                                esquerda=
-                                    NoInterno(op="binaryOp", 
-                                    operador=
-                                        NoFolha(op="MENOR", valor="<", linha=9),
-                                    esquerda=
-                                        NoFolha(op="T_IDENTIFICADOR", valor="y", linha=9),
-                                    direita=
-                                        NoFolha(op="T_INT_LITERAL", valor="0", linha=9)
-                                    ),
-                                direita=
-                                    NoInterno(op="binaryOp", 
-                                    operador=
-                                        NoFolha(op="MAIOR", valor=">", linha=9),
-                                    esquerda=
-                                        NoFolha(op="T_IDENTIFICADOR", valor="y", linha=9),
-                                    direita=
-                                        NoFolha(op="T_INT_LITERAL", valor="9", linha=9)
-                                    )
-                                ),
-                            statementList=
-                                NoInterno(op="statementList", 
-                                statement=
-                                    NoInterno(op="coreFunction", 
-                                    funcao=
-                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=10),
-                                    argumentList=
-                                        NoInterno(op="argumentList", 
-                                        expression=
-                                            NoFolha(op="T_STRING_LITERAL", valor=""Erro: y deve ser um dígito entre 0 e 9"", linha=10),
-                                        prox=
-                                            None
-                                        )
-                                    ),
-                                prox=
-                                    NoInterno(op="statementList", 
-                                    statement=
-                                        NoInterno(op="returnStatement", 
-                                        expressao=
-                                            None
-                                        ),
-                                    prox=
-                                        None
-                                    )
-                                ),
-                            elsePart=
-                                None
-                            ),
-                        prox=
-                            NoInterno(op="statementList", 
-                            statement=
-                                NoInterno(op="variableDeclaration", 
-                                tipo=
-                                    NoFolha(op="TIPO_LOGICO", valor="logico", linha=14),
-                                id=
-                                    NoFolha(op="T_IDENTIFICADOR", valor="encontrado", linha=14),
-                                expressao=
-                                    NoFolha(op="LOGICO_LITERAL", valor="falso", linha=14)
-                                ),
-                            prox=
-                                NoInterno(op="statementList", 
-                                statement=
-                                    NoInterno(op="variableDeclaration", 
-                                    tipo=
-                                        NoFolha(op="TIPO_NUMERO", valor="numero", linha=15),
-                                    id=
-                                        NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=15),
-                                    expressao=
-                                        NoFolha(op="T_IDENTIFICADOR", valor="x", linha=15)
-                                    ),
-                                prox=
-                                    NoInterno(op="statementList", 
-                                    statement=
-                                        NoInterno(op="ifStatement", 
-                                        expression=
-                                            NoInterno(op="binaryOp", 
-                                            operador=
-                                                NoFolha(op="MENOR", valor="<", linha=17),
-                                            esquerda=
-                                                NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=17),
-                                            direita=
-                                                NoFolha(op="T_INT_LITERAL", valor="0", linha=17)
-                                            ),
-                                        statementList=
-                                            NoInterno(op="statementList", 
-                                            statement=
-                                                NoInterno(op="assignmentStatement", 
-                                                id=
-                                                    NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=18),
-                                                expressao=
-                                                    NoInterno(op="binaryOp", 
-                                                    operador=
-                                                        NoFolha(op="OP_SUM", valor="-", linha=18),
-                                                    esquerda=
-                                                        NoFolha(op="T_INT_LITERAL", valor="0", linha=18),
-                                                    direita=
-                                                        NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=18)
-                                                    )
-                                                ),
-                                            prox=
-                                                None
-                                            ),
-                                        elsePart=
-                                            None
-                                        ),
-                                    prox=
-                                        NoInterno(op="statementList", 
-                                        statement=
-                                            NoInterno(op="repeatStatement", 
-                                            expression=
-                                                NoInterno(op="binaryOp", 
-                                                operador=
-                                                    NoFolha(op="MAIOR", valor=">", linha=21),
-                                                esquerda=
-                                                    NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=21),
-                                                direita=
-                                                    NoFolha(op="T_INT_LITERAL", valor="0", linha=21)
-                                                ),
-                                            statementList=
-                                                NoInterno(op="statementList", 
-                                                statement=
-                                                    NoInterno(op="variableDeclaration", 
-                                                    tipo=
-                                                        NoFolha(op="TIPO_NUMERO", valor="numero", linha=22),
-                                                    id=
-                                                        NoFolha(op="T_IDENTIFICADOR", valor="digito_atual", linha=22),
-                                                    expressao=
-                                                        NoInterno(op="binaryOp", 
-                                                        operador=
-                                                            NoFolha(op="OP_MULT", valor="%", linha=22),
-                                                        esquerda=
-                                                            NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=22),
-                                                        direita=
-                                                            NoFolha(op="T_INT_LITERAL", valor="10", linha=22)
-                                                        )
-                                                    ),
-                                                prox=
-                                                    NoInterno(op="statementList", 
-                                                    statement=
-                                                        NoInterno(op="ifStatement", 
-                                                        expression=
-                                                            NoInterno(op="binaryOp", 
-                                                            operador=
-                                                                NoFolha(op="IGUAL", valor="==", linha=24),
-                                                            esquerda=
-                                                                NoFolha(op="T_IDENTIFICADOR", valor="digito_atual", linha=24),
-                                                            direita=
-                                                                NoFolha(op="T_IDENTIFICADOR", valor="y", linha=24)
-                                                            ),
-                                                        statementList=
-                                                            NoInterno(op="statementList", 
-                                                            statement=
-                                                                NoInterno(op="assignmentStatement", 
-                                                                id=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="encontrado", linha=25),
-                                                                expressao=
-                                                                    NoFolha(op="LOGICO_LITERAL", valor="verdadeiro", linha=25)
-                                                                ),
-                                                            prox=
-                                                                NoInterno(op="statementList", 
-                                                                statement=
-                                                                    NoInterno(op="assignmentStatement", 
-                                                                    id=
-                                                                        NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=26),
-                                                                    expressao=
-                                                                        NoFolha(op="T_INT_LITERAL", valor="0", linha=26)
-                                                                    ),
-                                                                prox=
-                                                                    None
-                                                                )
-                                                            ),
-                                                        elsePart=
-                                                            NoInterno(op="statementList", 
-                                                            statement=
-                                                                NoInterno(op="assignmentStatement", 
-                                                                id=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=28),
-                                                                expressao=
-                                                                    NoInterno(op="binaryOp", 
-                                                                    operador=
-                                                                        NoFolha(op="OP_MULT", valor="/", linha=28),
-                                                                    esquerda=
-                                                                        NoFolha(op="T_IDENTIFICADOR", valor="x_abs", linha=28),
-                                                                    direita=
-                                                                        NoFolha(op="T_INT_LITERAL", valor="10", linha=28)
-                                                                    )
-                                                                ),
-                                                            prox=
-                                                                None
-                                                            )
-                                                        ),
-                                                    prox=
-                                                        None
-                                                    )
-                                                )
-                                            ),
-                                        prox=
-                                            NoInterno(op="statementList", 
-                                            statement=
-                                                NoInterno(op="ifStatement", 
-                                                expression=
-                                                    NoInterno(op="binaryOp", 
-                                                    operador=
-                                                        NoFolha(op="OP_MULT", valor="E", linha=32),
-                                                    esquerda=
-                                                        NoInterno(op="binaryOp", 
-                                                        operador=
-                                                            NoFolha(op="IGUAL", valor="==", linha=32),
-                                                        esquerda=
-                                                            NoFolha(op="T_IDENTIFICADOR", valor="x", linha=32),
-                                                        direita=
-                                                            NoFolha(op="T_INT_LITERAL", valor="0", linha=32)
-                                                        ),
-                                                    direita=
-                                                        NoInterno(op="binaryOp", 
-                                                        operador=
-                                                            NoFolha(op="IGUAL", valor="==", linha=32),
-                                                        esquerda=
-                                                            NoFolha(op="T_IDENTIFICADOR", valor="y", linha=32),
-                                                        direita=
-                                                            NoFolha(op="T_INT_LITERAL", valor="0", linha=32)
-                                                        )
-                                                    ),
-                                                statementList=
-                                                    NoInterno(op="statementList", 
-                                                    statement=
-                                                        NoInterno(op="assignmentStatement", 
-                                                        id=
-                                                            NoFolha(op="T_IDENTIFICADOR", valor="encontrado", linha=33),
-                                                        expressao=
-                                                            NoFolha(op="LOGICO_LITERAL", valor="verdadeiro", linha=33)
-                                                        ),
-                                                    prox=
-                                                        None
-                                                    ),
-                                                elsePart=
-                                                    None
-                                                ),
-                                            prox=
-                                                NoInterno(op="statementList", 
-                                                statement=
-                                                    NoInterno(op="ifStatement", 
-                                                    expression=
-                                                        NoInterno(op="binaryOp", 
-                                                        operador=
-                                                            NoFolha(op="IGUAL", valor="==", linha=36),
-                                                        esquerda=
-                                                            NoFolha(op="T_IDENTIFICADOR", valor="encontrado", linha=36),
-                                                        direita=
-                                                            NoFolha(op="LOGICO_LITERAL", valor="verdadeiro", linha=36)
-                                                        ),
-                                                    statementList=
-                                                        NoInterno(op="statementList", 
-                                                        statement=
-                                                            NoInterno(op="coreFunction", 
-                                                            funcao=
-                                                                NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=37),
-                                                            argumentList=
-                                                                NoInterno(op="argumentList", 
-                                                                expression=
-                                                                    NoFolha(op="T_STRING_LITERAL", valor=""O número contém o dígito"", linha=37),
-                                                                prox=
-                                                                    None
-                                                                )
-                                                            ),
-                                                        prox=
-                                                            None
-                                                        ),
-                                                    elsePart=
-                                                        NoInterno(op="statementList", 
-                                                        statement=
-                                                            NoInterno(op="coreFunction", 
-                                                            funcao=
-                                                                NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=39),
-                                                            argumentList=
-                                                                NoInterno(op="argumentList", 
-                                                                expression=
-                                                                    NoFolha(op="T_STRING_LITERAL", valor=""O número NÃO contém o dígito"", linha=39),
-                                                                prox=
-                                                                    None
-                                                                )
-                                                            ),
-                                                        prox=
-                                                            None
-                                                        )
-                                                    ),
-                                                prox=
-                                                    None
-                                                )
-                                            )
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                    )
-                )
-            )
-        )
-    )
-)
-
-====================================================================================================
-FIM DA ÁRVORE SINTÁTICA
-====================================================================================================
-
-====================================================================================================
-Exemplo 4: Operadores de Comparação >= e <= (CORRETO)
-Arquivo: exemplo4_operadores_comparacao.to
-====================================================================================================
 NoInterno(op="sessao", 
 nome=
     NoFolha(op="T_STRING_LITERAL", valor=""Exemplo 4: Operadores de Comparação (>= e <=)"", linha=1),
@@ -1448,111 +1057,87 @@ statementList=
     )
 )
 
+====================================================================================================
+FIM DA ÁRVORE SINTÁTICA
+====================================================================================================
 
 ====================================================================================================
-Processamento concluído em 2025-12-03 19:23:57
+ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo17_teste_operadores_sucesso.to
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
 NoInterno(op="sessao", 
 nome=
-    NoFolha(op="T_STRING_LITERAL", valor=""Treino com Feedback"", linha=1),
+    NoFolha(op="T_STRING_LITERAL", valor=""Teste Novos Operadores"", linha=1),
 statementList=
     NoInterno(op="statementList", 
     statement=
         NoInterno(op="variableDeclaration", 
         tipo=
-            NoFolha(op="TIPO_LOGICO", valor="logico", linha=3),
+            NoFolha(op="TIPO_NUMERO", valor="numero", linha=2),
         id=
-            NoFolha(op="T_IDENTIFICADOR", valor="conectado", linha=3),
+            NoFolha(op="T_IDENTIFICADOR", valor="a", linha=2),
         expressao=
-            NoInterno(op="sessionFunction", 
-            funcao=
-                NoFolha(op="FUNC_CONECTAR_LUVA", valor="conectar_luva", linha=3),
-            argumentList=
-                None
-            )
+            NoFolha(op="T_INT_LITERAL", valor="10", linha=2)
         ),
     prox=
         NoInterno(op="statementList", 
         statement=
-            NoInterno(op="ifStatement", 
-            expression=
-                NoInterno(op="binaryOp", 
-                operador=
-                    NoFolha(op="IGUAL", valor="==", linha=5),
-                esquerda=
-                    NoFolha(op="T_IDENTIFICADOR", valor="conectado", linha=5),
-                direita=
-                    NoFolha(op="LOGICO_LITERAL", valor="falso", linha=5)
-                ),
-            statementList=
-                NoInterno(op="statementList", 
-                statement=
-                    NoInterno(op="coreFunction", 
-                    funcao=
-                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=6),
-                    argumentList=
-                        NoInterno(op="argumentList", 
-                        expression=
-                            NoFolha(op="T_STRING_LITERAL", valor=""Erro: luva nao conectada"", linha=6),
-                        prox=
-                            None
-                        )
-                    ),
-                prox=
-                    NoInterno(op="statementList", 
-                    statement=
-                        NoInterno(op="returnStatement", 
-                        expressao=
-                            None
-                        ),
-                    prox=
-                        None
-                    )
-                ),
-            elsePart=
-                None
+            NoInterno(op="variableDeclaration", 
+            tipo=
+                NoFolha(op="TIPO_NUMERO", valor="numero", linha=3),
+            id=
+                NoFolha(op="T_IDENTIFICADOR", valor="b", linha=3),
+            expressao=
+                NoFolha(op="T_INT_LITERAL", valor="20", linha=3)
             ),
         prox=
             NoInterno(op="statementList", 
             statement=
-                NoInterno(op="sessionFunction", 
-                funcao=
-                    NoFolha(op="FUNC_CALIBRAR_LUVA", valor="calibrar_luva", linha=10),
-                argumentList=
-                    None
-                ),
-            prox=
-                NoInterno(op="statementList", 
-                statement=
-                    NoInterno(op="variableDeclaration", 
-                    tipo=
-                        NoFolha(op="TIPO_TEXTO", valor="texto", linha=12),
-                    id=
-                        NoFolha(op="T_IDENTIFICADOR", valor="resposta", linha=12),
-                    expressao=
-                        NoInterno(op="coreFunction", 
-                        funcao=
-                            NoFolha(op="FUNC_ENTRADA", valor="entrada", linha=12),
-                        argumentList=
-                            None
-                        )
+                NoInterno(op="ifStatement", 
+                expression=
+                    NoInterno(op="binaryOp", 
+                    operador=
+                        NoFolha(op="MAIOR_IGUAL", valor=">=", linha=7),
+                    esquerda=
+                        NoFolha(op="T_IDENTIFICADOR", valor="b", linha=7),
+                    direita=
+                        NoFolha(op="T_IDENTIFICADOR", valor="a", linha=7)
                     ),
-                prox=
+                statementList=
                     NoInterno(op="statementList", 
                     statement=
                         NoInterno(op="coreFunction", 
                         funcao=
-                            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=13),
+                            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=8),
                         argumentList=
                             NoInterno(op="argumentList", 
                             expression=
-                                NoFolha(op="T_STRING_LITERAL", valor=""Usuario respondeu: "", linha=13),
+                                NoFolha(op="T_STRING_LITERAL", valor=""B é maior ou igual a A"", linha=8),
                             prox=
                                 None
                             )
                         ),
                     prox=
+                        None
+                    ),
+                elsePart=
+                    None
+                ),
+            prox=
+                NoInterno(op="statementList", 
+                statement=
+                    NoInterno(op="ifStatement", 
+                    expression=
+                        NoInterno(op="binaryOp", 
+                        operador=
+                            NoFolha(op="MENOR_IGUAL", valor="<=", linha=13),
+                        esquerda=
+                            NoFolha(op="T_IDENTIFICADOR", valor="a", linha=13),
+                        direita=
+                            NoFolha(op="T_INT_LITERAL", valor="15", linha=13)
+                        ),
+                    statementList=
                         NoInterno(op="statementList", 
                         statement=
                             NoInterno(op="coreFunction", 
@@ -1561,346 +1146,19 @@ statementList=
                             argumentList=
                                 NoInterno(op="argumentList", 
                                 expression=
-                                    NoFolha(op="T_IDENTIFICADOR", valor="resposta", linha=14),
+                                    NoFolha(op="T_STRING_LITERAL", valor=""A é menor ou igual a 15"", linha=14),
                                 prox=
                                     None
                                 )
                             ),
                         prox=
-                            NoInterno(op="statementList", 
-                            statement=
-                                NoInterno(op="variableDeclaration", 
-                                tipo=
-                                    NoFolha(op="TIPO_NUMERO", valor="numero", linha=16),
-                                id=
-                                    NoFolha(op="T_IDENTIFICADOR", valor="forca_alvo", linha=16),
-                                expressao=
-                                    NoFolha(op="T_INT_LITERAL", valor="3000", linha=16)
-                                ),
-                            prox=
-                                NoInterno(op="statementList", 
-                                statement=
-                                    NoInterno(op="variableDeclaration", 
-                                    tipo=
-                                        NoFolha(op="TIPO_NUMERO", valor="numero", linha=17),
-                                    id=
-                                        NoFolha(op="T_IDENTIFICADOR", valor="tentativas", linha=17),
-                                    expressao=
-                                        NoFolha(op="T_INT_LITERAL", valor="0", linha=17)
-                                    ),
-                                prox=
-                                    NoInterno(op="statementList", 
-                                    statement=
-                                        NoInterno(op="variableDeclaration", 
-                                        tipo=
-                                            NoFolha(op="TIPO_NUMERO", valor="numero", linha=18),
-                                        id=
-                                            NoFolha(op="T_IDENTIFICADOR", valor="max_tentativas", linha=18),
-                                        expressao=
-                                            NoFolha(op="T_INT_LITERAL", valor="5", linha=18)
-                                        ),
-                                    prox=
-                                        NoInterno(op="statementList", 
-                                        statement=
-                                            NoInterno(op="variableDeclaration", 
-                                            tipo=
-                                                NoFolha(op="TIPO_LOGICO", valor="logico", linha=19),
-                                            id=
-                                                NoFolha(op="T_IDENTIFICADOR", valor="objetivo_atingido", linha=19),
-                                            expressao=
-                                                NoFolha(op="LOGICO_LITERAL", valor="falso", linha=19)
-                                            ),
-                                        prox=
-                                            NoInterno(op="statementList", 
-                                            statement=
-                                                NoInterno(op="coreFunction", 
-                                                funcao=
-                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=21),
-                                                argumentList=
-                                                    NoInterno(op="argumentList", 
-                                                    expression=
-                                                        NoFolha(op="T_STRING_LITERAL", valor=""Iniciando treinamento de forca"", linha=21),
-                                                    prox=
-                                                        None
-                                                    )
-                                                ),
-                                            prox=
-                                                NoInterno(op="statementList", 
-                                                statement=
-                                                    NoInterno(op="coreFunction", 
-                                                    funcao=
-                                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=22),
-                                                    argumentList=
-                                                        NoInterno(op="argumentList", 
-                                                        expression=
-                                                            NoFolha(op="T_STRING_LITERAL", valor=""Meta: manter forca acima de 3000 mN"", linha=22),
-                                                        prox=
-                                                            None
-                                                        )
-                                                    ),
-                                                prox=
-                                                    NoInterno(op="statementList", 
-                                                    statement=
-                                                        NoInterno(op="whileStatement", 
-                                                        expression=
-                                                            NoInterno(op="binaryOp", 
-                                                            operador=
-                                                                NoFolha(op="OP_MULT", valor="E", linha=24),
-                                                            esquerda=
-                                                                NoInterno(op="binaryOp", 
-                                                                operador=
-                                                                    NoFolha(op="IGUAL", valor="==", linha=24),
-                                                                esquerda=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="objetivo_atingido", linha=24),
-                                                                direita=
-                                                                    NoFolha(op="LOGICO_LITERAL", valor="falso", linha=24)
-                                                                ),
-                                                            direita=
-                                                                NoInterno(op="binaryOp", 
-                                                                operador=
-                                                                    NoFolha(op="MENOR", valor="<", linha=24),
-                                                                esquerda=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="tentativas", linha=24),
-                                                                direita=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="max_tentativas", linha=24)
-                                                                )
-                                                            ),
-                                                        statementList=
-                                                            NoInterno(op="statementList", 
-                                                            statement=
-                                                                NoInterno(op="assignmentStatement", 
-                                                                id=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="tentativas", linha=25),
-                                                                expressao=
-                                                                    NoInterno(op="binaryOp", 
-                                                                    operador=
-                                                                        NoFolha(op="OP_SUM", valor="+", linha=25),
-                                                                    esquerda=
-                                                                        NoFolha(op="T_IDENTIFICADOR", valor="tentativas", linha=25),
-                                                                    direita=
-                                                                        NoFolha(op="T_INT_LITERAL", valor="1", linha=25)
-                                                                    )
-                                                                ),
-                                                            prox=
-                                                                NoInterno(op="statementList", 
-                                                                statement=
-                                                                    NoInterno(op="coreFunction", 
-                                                                    funcao=
-                                                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=27),
-                                                                    argumentList=
-                                                                        NoInterno(op="argumentList", 
-                                                                        expression=
-                                                                            NoFolha(op="T_STRING_LITERAL", valor=""Tentativa: "", linha=27),
-                                                                        prox=
-                                                                            None
-                                                                        )
-                                                                    ),
-                                                                prox=
-                                                                    NoInterno(op="statementList", 
-                                                                    statement=
-                                                                        NoInterno(op="coreFunction", 
-                                                                        funcao=
-                                                                            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=28),
-                                                                        argumentList=
-                                                                            NoInterno(op="argumentList", 
-                                                                            expression=
-                                                                                NoFolha(op="T_IDENTIFICADOR", valor="tentativas", linha=28),
-                                                                            prox=
-                                                                                None
-                                                                            )
-                                                                        ),
-                                                                    prox=
-                                                                        NoInterno(op="statementList", 
-                                                                        statement=
-                                                                            NoInterno(op="variableDeclaration", 
-                                                                            tipo=
-                                                                                NoFolha(op="TIPO_NUMERO", valor="numero", linha=30),
-                                                                            id=
-                                                                                NoFolha(op="T_IDENTIFICADOR", valor="forca_polegar", linha=30),
-                                                                            expressao=
-                                                                                NoInterno(op="exerciseFunction", 
-                                                                                funcao=
-                                                                                    NoFolha(op="FUNC_LER_FORCA", valor="ler_forca", linha=30),
-                                                                                argumentList=
-                                                                                    NoInterno(op="argumentList", 
-                                                                                    expression=
-                                                                                        NoFolha(op="DEDO_LITERAL", valor="polegar", linha=30),
-                                                                                    prox=
-                                                                                        None
-                                                                                    )
-                                                                                )
-                                                                            ),
-                                                                        prox=
-                                                                            NoInterno(op="statementList", 
-                                                                            statement=
-                                                                                NoInterno(op="coreFunction", 
-                                                                                funcao=
-                                                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=31),
-                                                                                argumentList=
-                                                                                    NoInterno(op="argumentList", 
-                                                                                    expression=
-                                                                                        NoFolha(op="T_STRING_LITERAL", valor=""Forca medida: "", linha=31),
-                                                                                    prox=
-                                                                                        None
-                                                                                    )
-                                                                                ),
-                                                                            prox=
-                                                                                NoInterno(op="statementList", 
-                                                                                statement=
-                                                                                    NoInterno(op="coreFunction", 
-                                                                                    funcao=
-                                                                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=32),
-                                                                                    argumentList=
-                                                                                        NoInterno(op="argumentList", 
-                                                                                        expression=
-                                                                                            NoFolha(op="T_IDENTIFICADOR", valor="forca_polegar", linha=32),
-                                                                                        prox=
-                                                                                            None
-                                                                                        )
-                                                                                    ),
-                                                                                prox=
-                                                                                    NoInterno(op="statementList", 
-                                                                                    statement=
-                                                                                        NoInterno(op="ifStatement", 
-                                                                                        expression=
-                                                                                            NoInterno(op="binaryOp", 
-                                                                                            operador=
-                                                                                                NoFolha(op="MAIOR", valor=">", linha=34),
-                                                                                            esquerda=
-                                                                                                NoFolha(op="T_IDENTIFICADOR", valor="forca_polegar", linha=34),
-                                                                                            direita=
-                                                                                                NoFolha(op="T_IDENTIFICADOR", valor="forca_alvo", linha=34)
-                                                                                            ),
-                                                                                        statementList=
-                                                                                            NoInterno(op="statementList", 
-                                                                                            statement=
-                                                                                                NoInterno(op="coreFunction", 
-                                                                                                funcao=
-                                                                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=35),
-                                                                                                argumentList=
-                                                                                                    NoInterno(op="argumentList", 
-                                                                                                    expression=
-                                                                                                        NoFolha(op="T_STRING_LITERAL", valor=""Parabens! Objetivo atingido!"", linha=35),
-                                                                                                    prox=
-                                                                                                        None
-                                                                                                    )
-                                                                                                ),
-                                                                                            prox=
-                                                                                                NoInterno(op="statementList", 
-                                                                                                statement=
-                                                                                                    NoInterno(op="assignmentStatement", 
-                                                                                                    id=
-                                                                                                        NoFolha(op="T_IDENTIFICADOR", valor="objetivo_atingido", linha=36),
-                                                                                                    expressao=
-                                                                                                        NoFolha(op="LOGICO_LITERAL", valor="verdadeiro", linha=36)
-                                                                                                    ),
-                                                                                                prox=
-                                                                                                    None
-                                                                                                )
-                                                                                            ),
-                                                                                        elsePart=
-                                                                                            NoInterno(op="statementList", 
-                                                                                            statement=
-                                                                                                NoInterno(op="coreFunction", 
-                                                                                                funcao=
-                                                                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=38),
-                                                                                                argumentList=
-                                                                                                    NoInterno(op="argumentList", 
-                                                                                                    expression=
-                                                                                                        NoFolha(op="T_STRING_LITERAL", valor=""Continue tentando..."", linha=38),
-                                                                                                    prox=
-                                                                                                        None
-                                                                                                    )
-                                                                                                ),
-                                                                                            prox=
-                                                                                                NoInterno(op="statementList", 
-                                                                                                statement=
-                                                                                                    NoInterno(op="coreFunction", 
-                                                                                                    funcao=
-                                                                                                        NoFolha(op="FUNC_ESPERAR", valor="esperar", linha=39),
-                                                                                                    argumentList=
-                                                                                                        NoInterno(op="argumentList", 
-                                                                                                        expression=
-                                                                                                            NoFolha(op="T_INT_LITERAL", valor="2000", linha=39),
-                                                                                                        prox=
-                                                                                                            None
-                                                                                                        )
-                                                                                                    ),
-                                                                                                prox=
-                                                                                                    None
-                                                                                                )
-                                                                                            )
-                                                                                        ),
-                                                                                    prox=
-                                                                                        None
-                                                                                    )
-                                                                                )
-                                                                            )
-                                                                        )
-                                                                    )
-                                                                )
-                                                            )
-                                                        ),
-                                                    prox=
-                                                        NoInterno(op="statementList", 
-                                                        statement=
-                                                            NoInterno(op="ifStatement", 
-                                                            expression=
-                                                                NoInterno(op="binaryOp", 
-                                                                operador=
-                                                                    NoFolha(op="IGUAL", valor="==", linha=43),
-                                                                esquerda=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="objetivo_atingido", linha=43),
-                                                                direita=
-                                                                    NoFolha(op="LOGICO_LITERAL", valor="verdadeiro", linha=43)
-                                                                ),
-                                                            statementList=
-                                                                NoInterno(op="statementList", 
-                                                                statement=
-                                                                    NoInterno(op="coreFunction", 
-                                                                    funcao=
-                                                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=44),
-                                                                    argumentList=
-                                                                        NoInterno(op="argumentList", 
-                                                                        expression=
-                                                                            NoFolha(op="T_STRING_LITERAL", valor=""Sessao concluida com sucesso!"", linha=44),
-                                                                        prox=
-                                                                            None
-                                                                        )
-                                                                    ),
-                                                                prox=
-                                                                    None
-                                                                ),
-                                                            elsePart=
-                                                                NoInterno(op="statementList", 
-                                                                statement=
-                                                                    NoInterno(op="coreFunction", 
-                                                                    funcao=
-                                                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=46),
-                                                                    argumentList=
-                                                                        NoInterno(op="argumentList", 
-                                                                        expression=
-                                                                            NoFolha(op="T_STRING_LITERAL", valor=""Limite de tentativas atingido"", linha=46),
-                                                                        prox=
-                                                                            None
-                                                                        )
-                                                                    ),
-                                                                prox=
-                                                                    None
-                                                                )
-                                                            ),
-                                                        prox=
-                                                            None
-                                                        )
-                                                    )
-                                                )
-                                            )
-                                        )
-                                    )
-                                )
-                            )
-                        )
-                    )
+                            None
+                        ),
+                    elsePart=
+                        None
+                    ),
+                prox=
+                    None
                 )
             )
         )

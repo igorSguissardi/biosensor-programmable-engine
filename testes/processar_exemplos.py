@@ -212,13 +212,14 @@ def main():
         'exemplo2_pa.to',
         'exemplo3_contem_digito.to',
         'exemplo4_entrada_while.to',
-        'exemplo4_operadores_comparacao.to', 'Exemplo 4: Operadores de Comparação >= e <= (CORRETO)',
+        'exemplo4_operadores_comparacao.to', 
+        'exemplo17_teste_operadores_sucesso.to',
         
         # Erros sintáticos
         'exemplo1_menor_tres_erro.to',
         'exemplo2_pa_erro.to',
         'exemplo3_contem_digito_erro.to',
-        'exemplo5_operadores_comparacao_erro.to', 'Exemplo 5: Operadores de Comparação (ERRO - operadores malformados)',
+        'exemplo5_operadores_comparacao_erro.to', 
 
         
         # Erros semânticos - Requisito (a): Declarações

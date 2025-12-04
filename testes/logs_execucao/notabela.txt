@@ -1,6 +1,6 @@
 ====================================================================================================
 TABELA DE SÍMBOLOS - exemplo1_menor_tres.to
-Data/Hora: 2025-12-03 14:33:58
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
 Total de símbolos: 5
@@ -17,7 +17,7 @@ menor                numero          menor
 
 ====================================================================================================
 TABELA DE SÍMBOLOS - exemplo2_pa.to
-Data/Hora: 2025-12-03 14:33:58
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
 Total de símbolos: 7
@@ -35,40 +35,41 @@ termo_atual          numero          termo_atual
 ====================================================================================================
 
 ====================================================================================================
-TABELA DE SÍMBOLOS - exemplo3_contem_digito.to
-Data/Hora: 2025-12-03 14:33:58
+TABELA DE SÍMBOLOS - exemplo4_operadores_comparacao.to
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
-Total de símbolos: 6
+Total de símbolos: 12
 
 Identificador        Tipo            Valor                         
 ----------------------------------------------------------------------------------------------------
-"Exemplo 3: Verificar se número contém dígito" sessao          "Exemplo 3: Verificar se nú...
-digito_atual         numero          digito_atual                  
-encontrado           logico          encontrado                    
+"Exemplo 4: Operadores de Comparação (>= e <=)" sessao          "Exemplo 4: Operadores de C...
+a                    numero          a                             
+b                    numero          b                             
+c                    numero          c                             
+contador             numero          contador                      
+limite               numero          limite                        
+maximo               numero          maximo                        
+maximo_negativo      numero          maximo_negativo               
+nota                 numero          nota                          
 x                    numero          x                             
-x_abs                numero          x_abs                         
 y                    numero          y                             
+z                    numero          z                             
 
 ====================================================================================================
 
 ====================================================================================================
-TABELA DE SÍMBOLOS - exemplo4_entrada_while.to
-Data/Hora: 2025-12-03 14:33:58
+TABELA DE SÍMBOLOS - exemplo17_teste_operadores_sucesso.to
+Data/Hora: 2025-12-04 19:48:17
 ====================================================================================================
 
-Total de símbolos: 8
+Total de símbolos: 3
 
 Identificador        Tipo            Valor                         
 ----------------------------------------------------------------------------------------------------
-"Treino com Feedback" sessao          "Treino com Feedback"         
-conectado            logico          conectado                     
-forca_alvo           numero          forca_alvo                    
-forca_polegar        numero          forca_polegar                 
-max_tentativas       numero          max_tentativas                
-objetivo_atingido    logico          objetivo_atingido             
-resposta             texto           resposta                      
-tentativas           numero          tentativas                    
+"Teste Novos Operadores" sessao          "Teste Novos Operadores"      
+a                    numero          a                             
+b                    numero          b                             
 
 ====================================================================================================
 

@@ -283,7 +283,7 @@ class AnalisadorSintatico:
                           | <exercise_function>
         """
         
-        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_LER_TEXTO", "FUNC_ENTRADA"]:
+        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA"]:
             return self.coreFunction()
         elif self.tokenCorrente.tipo in ["FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA"]:
             return self.sessionFunction()
@@ -333,19 +333,6 @@ class AnalisadorSintatico:
                 argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
             )
 
-        elif self.tokenCorrente.tipo == "FUNC_LER_TEXTO":
-                func_token = self.comparar("FUNC_LER_TEXTO")
-                
-                # Obrigatório ter parênteses e uma mensagem dentro
-                self.comparar("ABRE_PARENTESES")
-                arg = self.expression() # A mensagem a ser exibida (prompt)
-                self.comparar("FECHA_PARENTESES")
-                
-                return NoInterno(
-                    op="coreFunction",
-                    funcao=NoFolha(op="FUNC_LER_TEXTO", valor=func_token.valor, linha=func_token.linha),
-                    argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
-                )
         elif self.tokenCorrente.tipo == "FUNC_ENTRADA":
             func_token = self.comparar("FUNC_ENTRADA")
             self.comparar("ABRE_PARENTESES")
@@ -634,7 +621,7 @@ class AnalisadorSintatico:
         elif self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA",
                                           "FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
                                           "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA", "FUNC_CONFIG_EX_TEMPO",
-                                          "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO", "FUNC_LER_TEXTO"]:
+                                          "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO"]:
             return self.functionCall()
         
         elif self.tokenCorrente.tipo == "ABRE_PARENTESES":

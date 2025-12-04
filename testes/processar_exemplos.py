@@ -75,7 +75,6 @@ def main():
         ('exemplo1_menor_tres_erro.to', 'Exemplo 1: Menor de Três Números (ERRO - falta fechar chaves)'),
         ('exemplo2_pa_erro.to', 'Exemplo 2: Soma de PA (ERRO - operador faltante)'),
         ('exemplo3_contem_digito_erro.to', 'Exemplo 3: Contém Dígito (ERRO - parêntese não fechado)'),
-        ('test_input.to', 'Teste de Input (Minha nova função)'),
 
     ]
     

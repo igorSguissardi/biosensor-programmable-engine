@@ -486,7 +486,7 @@ class AnalisadorSemantico:
         tipo_dir = val_dir.tipo
         
         # Operadores aritméticos (+, -, *, /, //, %)
-        if op_valor in ["+", "-", "*", "/", "//", "%"]:
+        if op_valor in ["+", "-", "*", "/", "//", "%", ">=", "<="]:
             if tipo_esq != "numero" or tipo_dir != "numero":
                 raise SemanticException(
                     f'Operador "{op_valor}" requer operandos do tipo "numero", mas recebeu "{tipo_esq}" e "{tipo_dir}"',
@@ -520,7 +520,7 @@ class AnalisadorSemantico:
                     f'Operador "{op_valor}" requer operandos do mesmo tipo, mas recebeu "{tipo_esq}" e "{tipo_dir}"',
                     linha=op_linha
                 )
-            return NoTabela(None, "logico")
+            return NoTabela (None, "logico")
         
         elif op_valor in [">", "<"]:
             # Comparação: apenas números

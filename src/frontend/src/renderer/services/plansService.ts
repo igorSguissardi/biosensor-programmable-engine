@@ -18,6 +18,7 @@ async function getErrorMessage(response: Response, defaultMessage: string): Prom
 export interface CreatePlanData {
   patientId: string;
   title: string;
+  generatedJsCode?: string;
 }
 
 export interface UpdatePlanData {
@@ -48,6 +49,7 @@ export interface Plan {
   patientId: string;
   therapistId: string;
   title: string;
+  generatedJsCode?: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

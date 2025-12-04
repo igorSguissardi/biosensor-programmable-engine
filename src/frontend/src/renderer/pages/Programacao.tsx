@@ -40,6 +40,7 @@ import { authService } from "../services/authService";
 import { exercisesService } from "../services/exercisesService";
 import { plansService } from "../services/plansService";
 import { agentService } from "../services/agentService";
+import { compilerService } from "../services/compilerService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -230,6 +231,8 @@ export default function ExerciseProgramming() {
   const [fixedCodeExplanation, setFixedCodeExplanation] = useState<string | null>(null);
   const [originalCode, setOriginalCode] = useState<string | null>(null);
   const [proposedFixedCode, setProposedFixedCode] = useState<string | null>(null);
+  const [generatedJSCode, setGeneratedJSCode] = useState<string | null>(null);
+  const [isGeneratingJS, setIsGeneratingJS] = useState(false);
 
   /**
    * HOOK: Converter AST para formato de árvore
@@ -527,6 +530,7 @@ export default function ExerciseProgramming() {
     const plan = await plansService.createPlanWithItems({
       patientId: patientId,
       title: "Plano de Reabilitação Manual",
+      generatedJsCode: generatedJSCode || undefined,
       items: items,
     });
 
@@ -845,6 +849,51 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
       setSnackbarOpen(true);
     } finally {
       setIsCompiling(false);
+    }
+  };
+
+  /**
+   * FUNÇÃO: Executar Código Customizado
+   *
+   * Envia o código TOYA para o gerador de código JavaScript e executa o resultado.
+   *
+   * VALIDAÇÕES:
+   * - Código não pode estar vazio
+   *
+   * FLUXO:
+   * 1. Valida código
+   * 2. Chama API /generate para gerar JavaScript
+   * 3. Armazena JS gerado para execução no ToyaExecutor
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao gerar
+   * - Mensagem de erro se falhar
+   */
+  const executeCode = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva o código antes de executar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsGeneratingJS(true);
+    try {
+      const jsCode = await compilerService.generateCode(customCode);
+      setGeneratedJSCode(jsCode);
+      setSnackbarMessage("Código gerado e pronto para executar!");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Erro ao gerar código JavaScript";
+      setSnackbarMessage(errorMessage);
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsGeneratingJS(false);
     }
   };
 
@@ -1580,6 +1629,36 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                   {isCompiling ? "Compilando..." : "Criar Exercício"}
                 </Button>
 
+                {/* Execute Code Button */}
+                <Button
+                  variant="contained"
+                  startIcon={<BuildIcon />}
+                  onClick={executeCode}
+                  disabled={isGeneratingJS || !customCode.trim()}
+                  fullWidth
+                  sx={{
+                    backgroundColor: "#1A535C",
+                    color: "#FFF",
+                    fontFamily: "Roboto, sans-serif",
+                    fontSize: "15px",
+                    fontWeight: 500,
+                    textTransform: "none",
+                    padding: "12px 24px",
+                    borderRadius: "8px",
+                    boxShadow: "0 2px 4px rgba(26, 83, 92, 0.2)",
+                    "&:hover": {
+                      backgroundColor: "#215761",
+                      boxShadow: "0 4px 8px rgba(26, 83, 92, 0.3)",
+                    },
+                    "&:disabled": {
+                      backgroundColor: "#CCC",
+                      color: "#999",
+                    },
+                  }}
+                >
+                  {isGeneratingJS ? "Gerando..." : "▶️ Executar Código"}
+                </Button>
+
                 {/* Fix Code Button - Aparece quando há erros */}
                 {compileError && (
                   <Button
@@ -1933,6 +2012,39 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                         Aceitar Correção
                       </Button>
                     </Box>
+                  </Box>
+                )}
+
+                {/* Display Generated JavaScript Code */}
+                {generatedJSCode && (
+                  <Box
+                    sx={{
+                      p: 2,
+                      backgroundColor: "#E8F4F5",
+                      borderRadius: "8px",
+                      border: "1px solid #4ECDC4",
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: "#1A535C",
+                        mb: 1,
+                      }}
+                    >
+                      ✅ Código JavaScript Gerado
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "12px",
+                        color: "#1A1A1A",
+                      }}
+                    >
+                      O código foi gerado com sucesso e será salvo junto com o plano quando você clicar em "Salvar Programa".
+                    </Typography>
                   </Box>
                 )}
 

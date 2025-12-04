@@ -49,6 +49,7 @@ export const API_ENDPOINTS = {
   },
   COMPILER: {
     COMPILE: "/compile",
+    GENERATE: "/generate",
   },
   AGENT: {
     GENERATE_CODE: "/agent/generate-code",

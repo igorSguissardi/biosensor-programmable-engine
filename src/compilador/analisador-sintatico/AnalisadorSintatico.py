@@ -79,7 +79,7 @@ class AnalisadorSintatico:
         
         return NoInterno(op="sessao", nome=NoFolha(op="T_STRING_LITERAL", valor=token_nome_sessao.valor, linha=token_nome_sessao.linha), statementList=statement_list)
 
-
+     #Analisa se as variáveis do sistema estão em ordem correta
     def statementList(self):
         """
         <statement_list> ::= <statement> <statement_list> | ε
@@ -282,6 +282,7 @@ class AnalisadorSintatico:
                           | <session_function>
                           | <exercise_function>
         """
+        
         if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA"]:
             return self.coreFunction()
         elif self.tokenCorrente.tipo in ["FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA"]:
@@ -347,7 +348,7 @@ class AnalisadorSintatico:
             func_token = self.comparar("FUNC_CONECTAR_LUVA")
             self.comparar("ABRE_PARENTESES")
             self.comparar("FECHA_PARENTESES")
-            
+
             return NoInterno(
                 op="sessionFunction",
                 funcao=NoFolha(op="FUNC_CONECTAR_LUVA", valor=func_token.valor, linha=func_token.linha),

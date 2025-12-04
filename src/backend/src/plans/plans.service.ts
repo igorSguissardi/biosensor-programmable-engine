@@ -85,15 +85,14 @@ export class PlansService {
     await this.assertPatient(dto.patientId);
 
     try {
-      await this.pg.therapyPlan.update({
+      await this.pg.therapyPlan.delete({
         where: {
           one_active_plan_per_patient_per_therapist: {
             therapistId: therapist.id,
             patientId: dto.patientId,
             isActive: true,
           },
-        },
-        data: { isActive: false },
+        }
       });
     } catch (error: any) {
       // verifica se é erro de "not found" (nenhum plano ativo para desativar)

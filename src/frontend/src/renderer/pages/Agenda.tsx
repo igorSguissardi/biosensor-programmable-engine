@@ -490,6 +490,10 @@ export default function Agenda() {
     }
   };
 
+  const minutesTolerance = 30;
+  const startTolerance = new Date().getTime() + minutesTolerance * 60000;
+  // const finishTolerance = new Date().getTime() + minutesTolerance * 60000;
+
   return (
     <Box
       sx={{
@@ -1651,6 +1655,30 @@ export default function Agenda() {
                   },
                 }}
                 variant="contained"
+                disabled={(() => {
+                  if (!selectedAppointment) return true;
+
+                  const [day, month, year] = selectedAppointment.date.split("/");
+                  const [startHour, startMin] = selectedAppointment.startTime.split(":").map(Number);
+
+                  const appointmentStart = new Date(
+                    Number(year),
+                    Number(month) - 1,
+                    Number(day),
+                    startHour,
+                    startMin
+                  );
+
+                  const appointmentEnd = new Date(
+                    appointmentStart.getTime() + selectedAppointment.durationMin * 60000
+                  );
+
+                  const now = new Date();
+                  const earliestStart = new Date(appointmentStart.getTime() - minutesTolerance * 60000);
+                  const latestEnd = new Date(appointmentEnd.getTime());
+
+                  return now < earliestStart || now > latestEnd;
+                })()}
               >
                 Iniciar Sessão
               </Button>

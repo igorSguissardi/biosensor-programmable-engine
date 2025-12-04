@@ -23,6 +23,9 @@ Resumo das principais entregas da sprint (bullet ponto curto e objetivo).
 
 # **2. Testes de Usabilidade com Profissionais da Saúde**
 
+A planilha de testes de usabilidade pode ser encontrada no link abaixo:
+[Planilha dos Testes de Usabilidade](./assets/resultados_teste_usabilidade.xlsx)
+
 ## **2.1. Metodologia**
 
 * Descrição do protocolo usado (com referência ao template sugerido).

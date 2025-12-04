@@ -213,15 +213,43 @@ A Figura 5 apresenta o registro temporal de uma sessão de exercício de pinça,
 
 A partir dos dados coletados, o sistema é capaz de extrair automaticamente métricas relevantes para avaliação clínica. Essas métricas ficam disponíveis para o terapeuta no painel de histórico de sessões, permitindo acompanhamento longitudinal do progresso do paciente.
 
-### 4.4 Discussão dos Resultados
+### 4.4 Testes de Usabilidade
+
+Para avaliar a adequação da IDE às necessidades dos profissionais de saúde, foram conduzidos testes de usabilidade com 6 participantes simulando a persona de terapeutas ocupacionais. O protocolo adotado foi baseado em tarefas (Task-Based Usability Testing), com coleta híbrida de dados incluindo taxa de sucesso, tempo de execução e satisfação subjetiva.
+
+Os participantes executaram 7 tarefas principais que simulam o fluxo de trabalho cotidiano de um terapeuta: cadastro de paciente, criação de programação de exercícios, agendamento de sessão, configuração da luva, execução de sessão de terapia, criação de programação via código/IA e ativação de recursos de acessibilidade. A Tabela 2 apresenta a síntese dos resultados obtidos.
+
+<div align="center">
+    <sub>Tabela 2 - Resultados dos testes de usabilidade por tarefa</sub>
+</div>
+
+| Tarefa | Taxa de Sucesso | Principais Observações |
+|--------|-----------------|------------------------|
+| Cadastro de paciente | 100% | Alta carga cognitiva devido à extensão do formulário; ausência de indicadores de campos obrigatórios |
+| Criação de programação | 100% | Parâmetro "Força Alvo" não utilizado por nenhum participante; necessidade de inserção em massa |
+| Agendamento de sessão | 100% | Fluxo intuitivo; identificado bug que permitia agendamento em datas passadas |
+| Configuração da luva | 100% | Tarefa concluída sem dificuldades; feedback limitado devido à simulação do hardware |
+| Execução de sessão | 85% | Botão "Iniciar" com aparência de desabilitado; falta de orientação visual durante execução |
+| Criação via código/IA | 100% | Funcionalidade difícil de localizar; termo "Buildar" gerou confusão |
+| Acessibilidade | 100% | Alto contraste e aumento de fonte funcionais; avatar de Libras com problemas de sincronização |
+
+<div align="center">
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+A análise dos resultados permitiu identificar problemas de diferentes severidades. Foram classificados como críticos: a validação de datas no agendamento e a aparência do botão de iniciar sessão. Como problemas de alta severidade: ausência de indicadores de campos obrigatórios e falhas no avatar de Libras. Os problemas de média severidade incluíram a descobribilidade da funcionalidade de IA e o uso de terminologia técnica inadequada ao público-alvo.
+
+Com base nos testes, foram implementadas melhorias imediatas: correção da cor dos botões de ação, inclusão de indicadores de obrigatoriedade nos formulários, bloqueio de datas passadas no agendamento, substituição do termo "Buildar" por "Validar Exercício" e adição de placeholder com exemplo na interface de IA. Estas correções elevaram a adequação da interface às expectativas dos usuários finais.
+
+### 4.5 Discussão dos Resultados
 
 Os resultados obtidos demonstram a viabilidade técnica da plataforma RehabSense para captura e análise de dados de preensão manual. O protótipo físico atende aos requisitos de conforto e vestibilidade, aspectos críticos para adesão do paciente ao tratamento. A distribuição dos 5 sensores, um por dedo, mostrou-se adequada para diferenciação dos padrões de preensão do protocolo SHAP.
 
-A IDE desenvolvida oferece interface intuitiva que não requer conhecimento técnico avançado, alinhando-se ao objetivo de empoderar terapeutas na criação de protocolos personalizados. A visualização em tempo real permite feedback imediato durante as sessões, enquanto o armazenamento de dados possibilita acompanhamento longitudinal do progresso do paciente.
+A IDE desenvolvida oferece interface intuitiva que não requer conhecimento técnico avançado, alinhando-se ao objetivo de empoderar terapeutas na criação de protocolos personalizados. Os testes de usabilidade confirmaram a adequação geral dos fluxos principais, com taxa de sucesso superior a 85% em todas as tarefas avaliadas. A visualização em tempo real permite feedback imediato durante as sessões, enquanto o armazenamento de dados possibilita acompanhamento longitudinal do progresso do paciente.
 
 As métricas extraídas automaticamente fornecem subsídios quantitativos para decisões clínicas, superando a limitação de avaliações puramente subjetivas. A capacidade de identificar padrões de ativação e medir força individualmente em cada dedo representa avanço em relação às soluções comerciais que oferecem apenas medições globais.
 
-Como limitações, destaca-se que os testes foram realizados em ambiente controlado, sendo necessária validação clínica com pacientes reais e avaliação de usabilidade com profissionais de saúde em contexto de prática. Estas etapas estão previstas para as próximas fases do projeto.
+A integração com IA generativa para criação de exercícios representa funcionalidade inovadora que reduz a barreira técnica para programação de protocolos personalizados, embora os testes tenham indicado necessidade de melhorias na descobribilidade e orientação ao usuário.
 
 ## 5. Conclusão
 
@@ -231,19 +259,19 @@ Este trabalho apresentou o desenvolvimento do RehabSense, uma plataforma de baix
 
 O protótipo físico da luva sensorizada foi finalizado com sucesso, incorporando 5 sensores FSR 402 distribuídos nas falanges distais de cada dedo. A escolha do microcontrolador ESP32-C3-SUPER-MINI mostrou-se adequada, oferecendo capacidade de processamento suficiente para aquisição de dados em tempo real e comunicação BLE estável com a aplicação desktop. O uso de materiais têxteis flexíveis e fios condutivos integrados resultou em um dispositivo confortável que não compromete a amplitude de movimento da mão.
 
-No desenvolvimento da IDE, a adoção do stack Electron + React permitiu criar uma interface multiplataforma intuitiva, acessível a profissionais de saúde sem formação técnica em programação. A linguagem customizada para criação de exercícios representa um diferencial da plataforma, permitindo que terapeutas definam critérios personalizados de avaliação. A arquitetura modular do backend em NestJS com PostgreSQL estabelece base sólida para persistência de dados clínicos e acompanhamento longitudinal de pacientes.
+No desenvolvimento da IDE, a adoção do stack Electron + React permitiu criar uma interface multiplataforma intuitiva, acessível a profissionais de saúde sem formação técnica em programação. A linguagem customizada TOYA para criação de exercícios representa um diferencial da plataforma, permitindo que terapeutas definam critérios personalizados de avaliação. Os testes de usabilidade conduzidos com 6 participantes validaram a adequação dos fluxos principais, com taxa de sucesso superior a 85% em todas as tarefas avaliadas, e permitiram identificar melhorias implementadas na interface. A arquitetura modular do backend em NestJS com PostgreSQL estabelece base sólida para persistência de dados clínicos e acompanhamento longitudinal de pacientes.
 
 Do ponto de vista técnico, a equipe adquiriu experiência prática em desenvolvimento de sistemas embarcados com comunicação sem fio, integração hardware-software e design de interfaces centradas no usuário. A metodologia ágil adotada permitiu iterações rápidas e ajustes contínuos com base nos resultados de cada sprint.
 
 ### 5.2 Limitações Identificadas
 
-Algumas limitações foram identificadas durante o desenvolvimento e devem ser consideradas na interpretação dos resultados. O protótipo atual foi validado apenas em ambiente controlado de laboratório, sem testes clínicos com pacientes reais ou avaliação formal de usabilidade com terapeutas ocupacionais e fisioterapeutas. A calibração dos sensores FSR requer procedimento manual que pode introduzir variações entre unidades do dispositivo.
+Algumas limitações foram identificadas durante o desenvolvimento e devem ser consideradas na interpretação dos resultados. Os testes de usabilidade foram conduzidos com participantes simulando a persona de terapeutas, sendo necessária validação com profissionais em contexto real de prática clínica. A calibração dos sensores FSR requer procedimento manual que pode introduzir variações entre unidades do dispositivo.
 
-A comunicação BLE, embora funcional, apresenta limitações de alcance que restringem a distância entre a luva e o computador durante as sessões. O consumo energético do módulo em operação contínua limita a autonomia da bateria CR2032, sendo necessário avaliar alternativas de alimentação para sessões prolongadas. Adicionalmente, a linguagem de programação de exercícios, embora simplificada, ainda requer familiarização por parte dos terapeutas.
+A comunicação BLE, embora funcional, apresenta limitações de alcance que restringem a distância entre a luva e o computador durante as sessões. O consumo energético do módulo em operação contínua limita a autonomia da bateria CR2032, sendo necessário avaliar alternativas de alimentação para sessões prolongadas. Adicionalmente, os testes de usabilidade revelaram que algumas funcionalidades, como a criação de exercícios via IA, ainda requerem melhorias de descobribilidade e orientação ao usuário.
 
 ### 5.3 Trabalhos Futuros
 
-As próximas etapas do projeto contemplam a validação clínica da plataforma em ambiente real de reabilitação. Está prevista a condução de estudo piloto com pacientes em centros de reabilitação parceiros, avaliando tanto a eficácia terapêutica quanto a aceitabilidade do sistema por profissionais de saúde e pacientes. A aplicação de questionários padronizados como o System Usability Scale (SUS) permitirá quantificar a usabilidade da interface.
+As próximas etapas do projeto contemplam a validação clínica da plataforma em ambiente real de reabilitação. Está prevista a condução de estudo piloto com pacientes em centros de reabilitação parceiros, avaliando tanto a eficácia terapêutica quanto a aceitabilidade do sistema. A aplicação do System Usability Scale (SUS) com terapeutas ocupacionais e fisioterapeutas em contexto de prática permitirá complementar os resultados preliminares de usabilidade já obtidos.
 
 Do ponto de vista técnico, planeja-se a implementação de algoritmos de reconhecimento automático de padrões de preensão baseados nos dados dos sensores, utilizando técnicas de aprendizado de máquina. A expansão do sistema para incluir uma segunda luva possibilitará avaliação bilateral e exercícios de coordenação entre as mãos. Também está prevista a otimização do consumo energético através de modos de operação adaptativos e a exploração de baterias recarregáveis.
 

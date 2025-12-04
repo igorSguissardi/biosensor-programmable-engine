@@ -1,0 +1,49 @@
+INICIA_SESSAO "Treino com Feedback" {
+    
+    logico conectado = conectar_luva()
+    
+    se (conectado == falso) {
+        mostrar("Erro: luva nao conectada")
+        retorna
+    }
+    
+    calibrar_luva()
+    
+    texto resposta = entrada()
+    mostrar("Usuario respondeu: ")
+    mostrar(resposta)
+    
+    numero forca_alvo = 3000
+    numero tentativas = 0
+    numero max_tentativas = 5
+    logico objetivo_atingido = falso
+    
+    mostrar("Iniciando treinamento de forca")
+    mostrar("Meta: manter forca acima de 3000 mN")
+    
+    repita enquanto ((objetivo_atingido == falso) E (tentativas < max_tentativas)) {
+        tentativas = tentativas + 1
+        
+        mostrar("Tentativa: ")
+        mostrar(tentativas)
+        
+        numero forca_polegar = ler_forca(polegar)
+        mostrar("Forca medida: ")
+        mostrar(forca_polegar)
+        
+        se (forca_polegar > forca_alvo) {
+            mostrar("Parabens! Objetivo atingido!")
+            objetivo_atingido = verdadeiro
+        } senao {
+            mostrar("Continue tentando...")
+            esperar(2000)
+        }
+    }
+    
+    se (objetivo_atingido == verdadeiro) {
+        mostrar("Sessao concluida com sucesso!")
+    } senao {
+        mostrar("Limite de tentativas atingido")
+    }
+    
+} FINALIZA_SESSAO

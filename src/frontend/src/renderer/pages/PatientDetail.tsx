@@ -503,7 +503,7 @@ export default function PatientDetail() {
             <Button
               variant="contained"
               onClick={() => navigate(`/pacientes/${id}/programacao`)}
-              startIcon={<PlusIcon />}
+              startIcon={patient.id ? <EditIcon /> : <PlusIcon />}
               sx={{
                 backgroundColor: "#4ECDC4",
                 color: "#FFFFFF",
@@ -520,7 +520,7 @@ export default function PatientDetail() {
                 },
               }}
             >
-              Nova Programação
+              {patient.id ? "Editar programação" : "Nova Programação"}
             </Button>
           </Box>
         </Box>
@@ -1047,6 +1047,31 @@ export default function PatientDetail() {
                 </Typography>
               </Box>
             )}
+            {patient.medicalConditions && (
+              <Box>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: "Roboto",
+                    color: "#7F8C8D",
+                    fontSize: "12px",
+                    marginBottom: "4px",
+                  }}
+                >
+                  Condições Médicas
+                </Typography>
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontFamily: "Roboto",
+                    color: "#2C3E50",
+                    fontSize: "14px",
+                  }}
+                >
+                  {patient.medicalConditions}
+                </Typography>
+              </Box>
+            )}  
 
             {patient.phone && (
               <Box>

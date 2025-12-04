@@ -41,6 +41,48 @@ export interface GenerateCodeResponse {
   usage?: Record<string, unknown>;
 }
 
+/**
+ * Interface para erro de compilador
+ */
+export interface CompilerError {
+  error: string;
+  message: string;
+  linha?: number;
+  coluna?: number;
+}
+
+/**
+ * Interface para requisição de correção de código
+ */
+export interface FixCodeRequest {
+  code: string;
+  errors?: CompilerError[];
+  context?: string;
+  temperature?: number;
+}
+
+/**
+ * Interface para bug encontrado
+ */
+export interface BugFound {
+  line: number;
+  type: 'lexical' | 'syntactic' | 'semantic';
+  description: string;
+  suggestion: string;
+}
+
+/**
+ * Interface para resposta de correção de código
+ */
+export interface FixCodeResponse {
+  provider: string;
+  model: string;
+  bugsFound: BugFound[];
+  fixedCode: string;
+  explanation: string;
+  usage?: Record<string, unknown>;
+}
+
 class AgentService {
   private api = getApiInstance();
 
@@ -58,6 +100,25 @@ class AgentService {
       const errorMessage = await getErrorMessage(
         error,
         "Erro ao gerar código com IA"
+      );
+      throw new Error(errorMessage);
+    }
+  }
+
+  /**
+   * Solicita à IA a correção de código TOYA com erros
+   */
+  async fixCode(data: FixCodeRequest): Promise<FixCodeResponse> {
+    try {
+      const response = await this.api.post(
+        API_ENDPOINTS.AGENT.FIX_CODE,
+        data
+      );
+      return response.data;
+    } catch (error: unknown) {
+      const errorMessage = await getErrorMessage(
+        error,
+        "Erro ao corrigir código com IA"
       );
       throw new Error(errorMessage);
     }

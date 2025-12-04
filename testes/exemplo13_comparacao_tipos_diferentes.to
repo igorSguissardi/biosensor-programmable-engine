@@ -1,0 +1,13 @@
+INICIA_SESSAO "Teste: Comparacao de Tipos Diferentes" {
+    mostrar("=== Teste de Erro Semantico: Comparacao de Tipos Diferentes ===")
+    
+    numero idade = 30
+    texto nome = "Jose"
+    
+    se (idade == nome) {
+        mostrar("Tipos diferentes")
+    }
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

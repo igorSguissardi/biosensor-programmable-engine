@@ -154,6 +154,64 @@ A arquitetura modular e aberta do RehabSense facilita escalabilidade progressiva
 
 ## 4. Resultados e Discussão
 
+Esta seção apresenta os resultados obtidos no desenvolvimento do RehabSense, organizados em três frentes: o protótipo físico do hardware, a aplicação desktop (IDE) e a validação funcional integrada do sistema.
+
+### 4.1 Protótipo do Hardware
+
+O protótipo da luva sensorizada foi desenvolvido utilizando uma base têxtil de lycra, material escolhido por sua elasticidade e conforto durante uso prolongado. A estrutura física integra 12 sensores de força resistivos (FSR 402) distribuídos estrategicamente para capturar os padrões de preensão manual definidos pelo protocolo SHAP.
+
+A disposição dos sensores segue a anatomia funcional da mão: um sensor na falange distal de cada dedo (polegar, indicador, médio, anelar e mínimo), totalizando 5 sensores por luva. Essa configuração permite identificar diferentes tipos de preensão, incluindo pinça fina, preensão cilíndrica, preensão esférica e preensão lateral, através do padrão de ativação e intensidade de força registrada em cada dedo.
+
+O módulo eletrônico, baseado no microcontrolador ESP32-C3-SUPER-MINI, foi acoplado à região dorsal da luva através de um compartimento removível. A conexão entre os sensores e o microcontrolador é realizada por fios condutivos integrados ao tecido, minimizando interferência nos movimentos e mantendo a flexibilidade do dispositivo. A alimentação é fornecida por bateria CR2032, posicionada junto ao módulo de controle. A Figura 2 apresenta o protótipo finalizado.
+
+<div align="center">
+    <sub>Figura 2 - Protótipo da luva sensorizada RehabSense</sub>
+    <br>
+    <img src="./assets/resultados/prototipo-luva.png" width="80%" alt="Protótipo da luva sensorizada">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+### 4.2 Aplicação Desktop (IDE RehabSense)
+
+A IDE RehabSense foi desenvolvida como aplicação desktop multiplataforma utilizando Electron e React. A interface foi projetada para atender às necessidades de terapeutas ocupacionais e fisioterapeutas, priorizando usabilidade e clareza na apresentação das informações.
+
+A tela principal da aplicação apresenta a visualização em tempo real dos 12 canais de sensores, exibindo os valores de pressão através de gráficos dinâmicos e indicadores visuais por dedo. O painel lateral permite acesso rápido às funcionalidades de gerenciamento de pacientes, histórico de sessões e configuração de exercícios. A Figura 3 apresenta a interface principal durante uma sessão de monitoramento.
+
+<div align="center">
+    <sub>Figura 3 - Interface principal da IDE RehabSense com visualização em tempo real</sub>
+    <br>
+    <img src="./assets/resultados/ide-tela-principal.png" width="100%" alt="Interface principal da IDE">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+O módulo de criação de exercícios permite que terapeutas programem atividades personalizadas utilizando a linguagem customizada desenvolvida pela equipe. A interface oferece um editor visual com sugestões de comandos, permitindo definir critérios de sucesso baseados em força mínima, tempo de sustentação, sequência de ativação dos dedos e padrões de preensão específicos. A Figura 4 ilustra a interface de programação de exercícios.
+
+<div align="center">
+    <sub>Figura 4 - Interface de criação e programação de exercícios</sub>
+    <br>
+    <img src="./assets/resultados/ide-criacao-exercicios.png" width="100%" alt="Interface de criação de exercícios">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+### 4.3 Validação Funcional Integrada
+
+A validação funcional foi conduzida através de testes de integração entre hardware e software, simulando cenários reais de uso clínico. Foram executados exercícios baseados nos padrões de preensão do protocolo SHAP, com coleta simultânea de dados dos 5 sensores.
+
+A Figura 5 apresenta o registro temporal de uma sessão de exercício de preensão cilíndrica, demonstrando a resposta dos sensores durante a execução do movimento. O gráfico evidencia a ativação coordenada dos cinco dedos, com picos de força distribuídos conforme o padrão biomecânico esperado para este tipo de preensão.
+
+<div align="center">
+    <sub>Figura 5 - Registro temporal dos 5 sensores durante exercício de preensão cilíndrica</sub>
+    <br>
+    <img src="./assets/resultados/grafico-sessao-preensao.png" width="100%" alt="Gráfico temporal de sessão">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+A partir dos dados coletados, o sistema é capaz de extrair automaticamente métricas relevantes para avaliação clínica, incluindo força máxima registrada por dedo, tempo até atingir o pico de força e média de força durante a sustentação do movimento. Essas métricas ficam disponíveis para o terapeuta no painel de histórico de sessões, permitindo acompanhamento longitudinal do progresso do paciente.
+
 ## 5. Conclusão (Seção Futura)
 
 Esta seção será escrita na Sprint final, resumindo as contribuições do trabalho e apontando trabalhos futuros.

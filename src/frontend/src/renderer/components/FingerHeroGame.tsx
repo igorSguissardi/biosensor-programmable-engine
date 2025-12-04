@@ -5,6 +5,10 @@ import { bluetoothService, SensorData } from "../services/bluetooth";
 type FingerHeroGameProps = {
   difficulty?: "easy" | "medium" | "hard";
   speedMultiplier?: number;
+  runKey?: number;
+  gloveThreshold?: number;
+  onScoreChange?: (score: number) => void;
+  onStatsUpdate?: (stats: { score: number; hits: number; misses: number }) => void;
 };
 
 // Configurações do jogo
@@ -73,6 +77,10 @@ interface GameStats {
 export default function FingerHeroGame({
   difficulty = "medium",
   speedMultiplier = 1,
+  runKey = 0,
+  gloveThreshold = 40,
+  onScoreChange,
+  onStatsUpdate,
 }: FingerHeroGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -110,8 +118,9 @@ export default function FingerHeroGame({
       private targetLines: Phaser.GameObjects.Rectangle[] = [];
       private fingerLabels: Phaser.GameObjects.Text[] = [];
       private pressIndicators: Phaser.GameObjects.Rectangle[] = [];
+      private clickAreas: Phaser.GameObjects.Rectangle[] = [];
       private sensorData: SensorData | null = null;
-      private pressThreshold: number = 40;
+      private pressThreshold: number = gloveThreshold;
       private lastPressedFingers: Set<string> = new Set();
       private noteSpawnTimer: number = 0;
       private gameTime: number = 0;
@@ -129,6 +138,13 @@ export default function FingerHeroGame({
           fontSize: "32px",
           color: "#fff",
           fontStyle: "bold",
+        }).setOrigin(0.5);
+
+        // Instruções de controle
+        this.add.text(GAME_WIDTH / 2, 65, "🖱️ Mouse | ⌨️ Teclas 1-5 | 🧤 Luva Bluetooth", {
+          fontSize: "14px",
+          color: "#FFE66D",
+          fontStyle: "italic",
         }).setOrigin(0.5);
 
         // Desenhar as 5 pistas (lanes) para cada dedo
@@ -158,6 +174,41 @@ export default function FingerHeroGame({
             color: "#fff",
           }).setOrigin(0.5);
           this.fingerLabels.push(label);
+
+          // Área clicável para mouse (cobre toda a lane)
+          const clickArea = this.add.rectangle(x, GAME_HEIGHT / 2, 110, GAME_HEIGHT, 0xffffff, 0);
+          clickArea.setInteractive({ useHandCursor: true });
+          clickArea.setData("finger", finger);
+          clickArea.setData("laneIndex", i);
+
+          // Efeito hover
+          clickArea.on("pointerover", () => {
+            pressIndicator.setStrokeStyle(4, color, 0.4);
+          });
+
+          clickArea.on("pointerout", () => {
+            // Só remove o stroke se não estiver sendo pressionado
+            if (pressIndicator.alpha < 0.1) {
+              pressIndicator.setStrokeStyle(4, color, 0);
+            }
+          });
+
+          // Clique do mouse
+          clickArea.on("pointerdown", () => {
+            this.handleFingerPress(finger);
+
+            // Feedback visual de clique
+            pressIndicator.setAlpha(0.5);
+            pressIndicator.setStrokeStyle(4, color, 0.8);
+
+            // Remove o feedback após um tempo
+            this.time.delayedCall(150, () => {
+              pressIndicator.setAlpha(0);
+              pressIndicator.setStrokeStyle(4, color, 0);
+            });
+          });
+
+          this.clickAreas.push(clickArea);
         });
 
         // UI - Score e Combo
@@ -355,6 +406,18 @@ export default function FingerHeroGame({
           this.comboText.setText(`Combo: ${this.combo}x`);
         }
 
+        // Notificar componente pai
+        if (onScoreChange) {
+          onScoreChange(Math.round(this.score));
+        }
+        if (onStatsUpdate) {
+          onStatsUpdate({
+            score: Math.round(this.score),
+            hits: this.hits,
+            misses: this.misses,
+          });
+        }
+
         // Remover nota
         note.destroy();
         const index = this.notes.indexOf(note);
@@ -371,6 +434,15 @@ export default function FingerHeroGame({
 
         if (this.comboText) {
           this.comboText.setText("Combo: 0x");
+        }
+
+        // Notificar componente pai sobre o miss
+        if (onStatsUpdate) {
+          onStatsUpdate({
+            score: Math.round(this.score),
+            hits: this.hits,
+            misses: this.misses,
+          });
         }
       }
 
@@ -464,7 +536,7 @@ export default function FingerHeroGame({
     return () => {
       game.destroy(true);
     };
-  }, [difficulty, speedMultiplier]);
+  }, [difficulty, speedMultiplier, runKey, gloveThreshold]);
 
   return (
     <div

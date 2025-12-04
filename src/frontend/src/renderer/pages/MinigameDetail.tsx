@@ -655,6 +655,10 @@ export default function MinigameDetail() {
             <FingerHeroGame
               difficulty={difficultyPreset === "Iniciante" ? "easy" : difficultyPreset === "Intermediário" ? "medium" : "hard"}
               speedMultiplier={speedMultiplier}
+              runKey={runKey}
+              gloveThreshold={gloveThreshold}
+              onScoreChange={handleScoreChange}
+              onStatsUpdate={handleStatsUpdate}
             />
           ) : (
             <Paper
@@ -677,22 +681,43 @@ export default function MinigameDetail() {
             </Paper>
           )}
 
-          <Button
-            variant="contained"
-            startIcon={<PlayIcon />}
-            sx={{
-              backgroundColor: "#1A535C",
-              color: "#FFFFFF",
-              textTransform: "none",
-              fontWeight: 700,
-              alignSelf: "flex-end",
-              "&:hover": {
-                backgroundColor: "#215761",
-              },
-            }}
-          >
-            Iniciar minigame
-          </Button>
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+            <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+              Pontuação atual: {currentScore} | Acertos {moleStats.hits} | Erros {moleStats.misses}
+            </Typography>
+            <Box sx={{ display: "flex", gap: "10px" }}>
+              <Button
+                variant="outlined"
+                startIcon={<PlayIcon />}
+                onClick={startGame}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: 700,
+                  color: "#1A535C",
+                  borderColor: "#1A535C",
+                  "&:hover": { borderColor: "#1A535C" },
+                }}
+              >
+                Iniciar nova rodada
+              </Button>
+              <Button
+                variant="contained"
+                onClick={finishManually}
+                disabled={saveDisabled}
+                sx={{
+                  backgroundColor: "#1A535C",
+                  color: "#FFFFFF",
+                  textTransform: "none",
+                  fontWeight: 700,
+                  "&:hover": {
+                    backgroundColor: "#215761",
+                  },
+                }}
+              >
+                {isSaving ? "Salvando..." : "Salvar resultado"}
+              </Button>
+            </Box>
+          </Box>
         </Paper>
 
         {/* Cards abaixo do jogo */}
@@ -803,6 +828,28 @@ export default function MinigameDetail() {
                   Permitir duas toupeiras ao mesmo tempo (treinar pinça)
                 </Typography>
               </Box>
+
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ marginTop: "14px" }}>
+                <TextField
+                  label="Meta de pontos"
+                  type="number"
+                  size="small"
+                  value={targetScore}
+                  onChange={(e) => setTargetScore(Math.max(10, Number(e.target.value) || 0))}
+                  inputProps={{ min: 10, step: 10 }}
+                />
+                <TextField
+                  label="Tempo da rodada (s)"
+                  type="number"
+                  size="small"
+                  value={maxDurationSec}
+                  onChange={(e) => setMaxDurationSec(Math.max(15, Number(e.target.value) || 0))}
+                  inputProps={{ min: 15, step: 5 }}
+                />
+              </Stack>
+              <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A", display: "block", marginTop: "4px" }}>
+                A rodada termina ao atingir a meta de pontos ou o tempo configurado.
+              </Typography>
               </>
             ) : null}
           </Paper>
@@ -892,10 +939,13 @@ export default function MinigameDetail() {
                     1. Toque as notas que aparecem no ritmo da música para ganhar pontos.
                   </Typography>
                   <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                    2. Use os dedos (1-5) ou sensores da luva para acertar as notas corretamente.
+                    2. Use o mouse (clique nas pistas), teclas 1-5 ou sensores da luva para acertar as notas.
                   </Typography>
                   <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                    3. Acompanhe o ritmo e mantenha a precisão para melhorar sua pontuação.
+                    3. Acerte no momento certo: "PERFECT!" (perto da zona alvo) ou "GOOD!" (acerto normal).
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    4. Mantenha o combo alto para multiplicar sua pontuação!
                   </Typography>
                 </>
               )}

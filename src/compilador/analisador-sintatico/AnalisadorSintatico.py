@@ -301,19 +301,12 @@ class AnalisadorSintatico:
         """
         if self.tokenCorrente.tipo == "FUNC_MOSTRAR":
             func_token = self.comparar("FUNC_MOSTRAR")
-
-            # Aceita tanto com quanto sem parênteses
-            if self.tokenCorrente.tipo == "ABRE_PARENTESES":
-                self.comparar("ABRE_PARENTESES")
-                arg = self.expression()
-                self.comparar("FECHA_PARENTESES")
-            else:
-                arg = self.expression()
+            arg = self.expression()
 
             return NoInterno(
-                op="coreFunction",
-                funcao=NoFolha(op="FUNC_MOSTRAR", valor=func_token.valor, linha=func_token.linha),
-                argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
+            op="coreFunction",
+            funcao=NoFolha(op="FUNC_MOSTRAR", valor=func_token.valor, linha=func_token.linha),
+            argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
             )
 
         elif self.tokenCorrente.tipo == "FUNC_ESPERAR":

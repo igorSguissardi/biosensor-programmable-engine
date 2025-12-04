@@ -3,6 +3,10 @@ class GeradorCodigo:
         self.saida = ""
         self.arvore = arvoreSintatica
         self.indentacao = 0
+        # Contador para geração de variáveis temporárias (TAC)
+        self.temp_counter = 0
+        # Lista para armazenar declarações de variáveis temporárias
+        self.temp_declarations = []
         
     # -------------------------------------------------------------------------
     # MÉTODOS AUXILIARES
@@ -11,6 +15,12 @@ class GeradorCodigo:
     def indent(self):
         """Retorna a string de indentação atual"""
         return "  " * self.indentacao
+    
+    def gerar_temp(self):
+        """Gera um novo nome de variável temporária para TAC"""
+        temp_name = f"_toya_t{self.temp_counter}"
+        self.temp_counter += 1
+        return temp_name
     
     def aumentar_indentacao(self):
         """Aumenta o nível de indentação"""
@@ -127,26 +137,39 @@ class GeradorCodigo:
         Processa declaração de variável.
         TOYA: numero x = 5
         JavaScript: let x = 5;
+        
+        Se a expressão for complexa, quebra em código de três endereços (TAC)
         """
         id_node = no_var_declaration.get("id")
         expr_node = no_var_declaration.get("expressao")
+        tipo = no_var_declaration.get("tipo")
         
         id_name = id_node.valor
-        expr_code = self.visitar_expression(expr_node)
         
-        self.adicionar_linha(f"let {id_name} = {expr_code};")
+        # Se não há expressão de inicialização, usa valor padrão baseado no tipo
+        if expr_node is None:
+            valor_padrao = self.obter_valor_padrao(tipo)
+            self.adicionar_linha(f"let {id_name} = {valor_padrao}; // Inicialização padrão")
+        else:
+            # Gera código TAC para a expressão
+            expr_code = self.visitar_expression_tac(expr_node)
+            self.adicionar_linha(f"let {id_name} = {expr_code};")
     
     def visitar_assignment_statement(self, no_assignment):
         """
         Processa atribuição a variável existente.
         TOYA: x = 10
         JavaScript: x = 10;
+        
+        Se a expressão for complexa, quebra em código de três endereços (TAC)
         """
         id_node = no_assignment.get("id")
         expr_node = no_assignment.get("expressao")
         
         id_name = id_node.valor
-        expr_code = self.visitar_expression(expr_node)
+        
+        # Gera código TAC para a expressão
+        expr_code = self.visitar_expression_tac(expr_node)
         
         self.adicionar_linha(f"{id_name} = {expr_code};")
     
@@ -155,13 +178,15 @@ class GeradorCodigo:
         Processa estrutura condicional SE/SENAO.
         TOYA: se (x > 5) { ... } senao { ... }
         JavaScript: if (x > 5) { ... } else { ... }
+        
+        A condição é processada com TAC se for complexa.
         """
         condition = no_if.get("expression")
         then_block = no_if.get("statementList")
         else_block = no_if.get("elsePart")
         
-        # Avalia a condição
-        cond_code = self.visitar_expression(condition)
+        # Avalia a condição usando TAC
+        cond_code = self.visitar_expression_tac(condition)
         
         # if
         self.adicionar_linha(f"if ({cond_code}) {{")
@@ -186,14 +211,20 @@ class GeradorCodigo:
         Processa estrutura de repetição REPITA com contagem.
         TOYA: repita (5) { ... }
         JavaScript: for (let _i = 0; _i < 5; _i++) { ... }
+        
+        A expressão de contagem é processada com TAC se for complexa.
         """
         count_expr = no_repeat.get("expression")
         body = no_repeat.get("statementList")
         
-        count_code = self.visitar_expression(count_expr)
+        # Processa a expressão de contagem com TAC
+        count_code = self.visitar_expression_tac(count_expr)
         
         # Gera um for loop em JavaScript
-        self.adicionar_linha(f"for (let _i = 0; _i < {count_code}; _i++) {{")
+        loop_var = f"_i{self.temp_counter}"
+        self.temp_counter += 1
+        
+        self.adicionar_linha(f"for (let {loop_var} = 0; {loop_var} < {count_code}; {loop_var}++) {{")
         self.aumentar_indentacao()
         
         if body:
@@ -207,11 +238,14 @@ class GeradorCodigo:
         Processa estrutura de repetição REPITA ENQUANTO.
         TOYA: repita enquanto (x < 10) { ... }
         JavaScript: while (x < 10) { ... }
+        
+        A condição é processada com TAC se for complexa.
         """
         condition = no_while.get("expression")
         body = no_while.get("statementList")
         
-        cond_code = self.visitar_expression(condition)
+        # Processa a condição com TAC
+        cond_code = self.visitar_expression_tac(condition)
         
         self.adicionar_linha(f"while ({cond_code}) {{")
         self.aumentar_indentacao()
@@ -227,11 +261,13 @@ class GeradorCodigo:
         Processa o comando RETORNA.
         TOYA: retorna x
         JavaScript: return x;
+        
+        A expressão de retorno é processada com TAC se for complexa.
         """
         expr = no_return.get("expressao")
         
         if expr is not None:
-            expr_code = self.visitar_expression(expr)
+            expr_code = self.visitar_expression_tac(expr)
             self.adicionar_linha(f"return {expr_code};")
         else:
             self.adicionar_linha("return;")
@@ -239,6 +275,217 @@ class GeradorCodigo:
     # -------------------------------------------------------------------------
     # EXPRESSÕES
     # -------------------------------------------------------------------------
+    
+    def obter_valor_padrao(self, tipo_node):
+        """
+        Retorna o valor padrão para inicialização de variáveis baseado no tipo.
+        Conforme requisito (e): variáveis devem ser inicializadas com valores padrão.
+        
+        Tipos TOYA -> Valores padrão JavaScript:
+        - numero (int/float) -> 0
+        - texto (string) -> ""
+        - logico (boolean) -> false
+        - dedo -> "polegar"
+        """
+        if tipo_node is None:
+            return "null"
+        
+        tipo = tipo_node.valor if hasattr(tipo_node, 'valor') else str(tipo_node)
+        
+        if tipo in ["numero", "inteiro", "decimal"]:
+            return "0"
+        elif tipo in ["texto", "string"]:
+            return '""'
+        elif tipo in ["logico", "booleano"]:
+            return "false"
+        elif tipo == "dedo":
+            return '"polegar"'
+        else:
+            return "null"
+    
+    def visitar_expression_tac(self, no_expression):
+        """
+        Visita uma expressão e gera código de três endereços (TAC).
+        
+        Operações complexas são quebradas em instruções simples:
+        Exemplo: x = a + b * c
+        Vira:
+          let _t0 = b * c; 
+          let _t1 = a + _t0;
+          let x = _t1;
+        
+        Retorna o nome da variável (temporária ou não) que contém o resultado.
+        """
+        if no_expression is None:
+            return "null"
+        
+        op = no_expression.op
+        
+        # Folhas (literais e identificadores) - não precisam de TAC
+        if op == "T_INT_LITERAL":
+            return no_expression.valor
+        elif op == "T_FLOAT_LITERAL":
+            return no_expression.valor
+        elif op == "T_STRING_LITERAL":
+            return no_expression.valor
+        elif op == "LOGICO_LITERAL":
+            return "true" if no_expression.valor == "verdadeiro" else "false"
+        elif op == "DEDO_LITERAL":
+            return f'"{no_expression.valor}"'
+        elif op == "T_IDENTIFICADOR":
+            return no_expression.valor
+        
+        # Operações binárias - USAR TAC
+        elif op == "binaryOp" or op in ["OP_SUM", "OP_MULT", "+", "-", "*", "/", "//", "%"]:
+            return self.gerar_tac_binary_op(no_expression)
+        
+        # Operações relacionais - USAR TAC
+        elif op in ["IGUAL", "DIFERENTE", "MAIOR", "MENOR", "==", "!=", ">", "<"]:
+            return self.gerar_tac_binary_op(no_expression)
+        
+        # Operações lógicas - USAR TAC
+        elif op in ["E", "e", "OU", "ou", "&&", "||"]:
+            return self.gerar_tac_binary_op(no_expression)
+        
+        # Operação unária - USAR TAC
+        elif op == "unaryOp":
+            return self.gerar_tac_unary_op(no_expression)
+        
+        # Chamadas de função
+        elif op in ["coreFunction", "sessionFunction", "exerciseFunction"]:
+            return self.visitar_function_call(no_expression)
+        
+        # Nós intermediários da gramática
+        elif op in ["expression", "sumExpression", "multExpression", "relationalExpression", "unaryExpression", "primaryExpression"]:
+            # Tenta obter o campo padrão
+            expr = no_expression.get("expression")
+            if expr:
+                return self.visitar_expression_tac(expr)
+            
+            # Senão, tenta processar como operação binária
+            left = no_expression.get("esquerda")
+            right = no_expression.get("direita")
+            if left and right:
+                return self.gerar_tac_binary_op(no_expression)
+            
+            # Se só tem esquerda, retorna ela
+            if left:
+                return self.visitar_expression_tac(left)
+                
+            # Tenta outros campos comuns
+            operando = no_expression.get("operando")
+            if operando:
+                return self.visitar_expression_tac(operando)
+            
+            return "null"
+        
+        else:
+            # Caso genérico para nós com filhos esquerdo/direito
+            left = no_expression.get("esquerda")
+            right = no_expression.get("direita")
+            
+            if left and right:
+                return self.gerar_tac_binary_op(no_expression)
+            elif left:
+                return self.visitar_expression_tac(left)
+            
+            return "null"
+    
+    def gerar_tac_binary_op(self, no_binary_op):
+        """
+        Gera código de três endereços para operação binária.
+        
+        Exemplo:
+        Para a expressão: a + b * c
+        Gera:
+          let _t0 = b * c;
+          let _t1 = a + _t0;
+        E retorna "_t1"
+        """
+        left = no_binary_op.get("esquerda")
+        right = no_binary_op.get("direita")
+        op_token = no_binary_op.get("operador")
+        
+        if not (left and right):
+            return "null"
+        
+        # Processa recursivamente os operandos (gera TAC para eles também)
+        left_code = self.visitar_expression_tac(left)
+        right_code = self.visitar_expression_tac(right)
+        
+        # Determina o operador
+        if op_token:
+            op = op_token.valor
+        else:
+            op = no_binary_op.op
+        
+        # Mapeia operadores TOYA para JavaScript
+        js_op = self.mapear_operador(op)
+        
+        # Operação especial para divisão inteira
+        if op == "//":
+            temp = self.gerar_temp()
+            self.adicionar_linha(f"let {temp} = Math.floor({left_code} / {right_code});")
+            return temp
+        
+        # Cria variável temporária e gera código TAC
+        temp = self.gerar_temp()
+        self.adicionar_linha(f"let {temp} = {left_code} {js_op} {right_code};")
+        
+        return temp
+    
+    def gerar_tac_unary_op(self, no_unary_op):
+        """
+        Gera código de três endereços para operação unária.
+        
+        Exemplo:
+        Para a expressão: -x
+        Gera:
+          let _t0 = -x;
+        E retorna "_t0"
+        """
+        operador = no_unary_op.get("operador")
+        operando = no_unary_op.get("operando")
+        
+        if not (operador and operando):
+            return "null"
+        
+        op = operador.valor
+        operando_code = self.visitar_expression_tac(operando)
+        
+        # Cria variável temporária
+        temp = self.gerar_temp()
+        
+        if op == "-":
+            self.adicionar_linha(f"let {temp} = -{operando_code};")
+        elif op == "+":
+            self.adicionar_linha(f"let {temp} = +{operando_code};")
+        
+        return temp
+    
+    def mapear_operador(self, op):
+        """
+        Mapeia operadores TOYA para operadores JavaScript.
+        """
+        mapa = {
+            "+": "+",
+            "-": "-",
+            "*": "*",
+            "/": "/",
+            "//": "/",  # Divisão inteira (tratada separadamente)
+            "%": "%",
+            "ou": "||",
+            "OU": "||",
+            "E": "&&",
+            "e": "&&",
+            "==": "===",
+            "!=": "!==",
+            ">": ">",
+            "<": "<",
+            ">=": ">=",
+            "<=": "<="
+        }
+        return mapa.get(op, op)
     
     def visitar_expression(self, no_expression):
         """
@@ -459,14 +706,16 @@ class GeradorCodigo:
     
     def coletar_argumentos(self, no_argument_list):
         """
-        Coleta os argumentos de uma chamada de função e retorna uma lista de strings
+        Coleta os argumentos de uma chamada de função e retorna uma lista de strings.
+        Usa TAC para processar expressões complexas nos argumentos.
         """
         args = []
         
         while no_argument_list is not None:
             expr = no_argument_list.get("expression")
             if expr:
-                arg_code = self.visitar_expression(expr)
+                # Usa TAC para processar o argumento
+                arg_code = self.visitar_expression_tac(expr)
                 args.append(arg_code)
             
             no_argument_list = no_argument_list.get("prox")
@@ -475,6 +724,18 @@ class GeradorCodigo:
     
     # -------------------------------------------------------------------------
     # 4.1 FUNÇÕES DE NÚCLEO (CORE)
+    # -------------------------------------------------------------------------
+    # FUNÇÕES NATIVAS IMPLEMENTADAS (cumprindo requisito mínimo):
+    # 1. mostrar() - Saída de dados (equivalente a print())
+    # 2. entrada() - Entrada de dados do teclado (equivalente a input())
+    # 3. ler_forca() - Leitura de dados do sensor (força dos dedos)
+    # 4. esperar() - Função de delay/pausa
+    # 5. conectar_luva() - Conexão Bluetooth com dispositivo de sensores
+    # 6. adicionar_luva() - Registro de luva no sistema
+    # 7. calibrar_luva() - Calibração de sensores
+    # 8. criar_exercicio() - Criação de exercícios de fisioterapia
+    # 9. configurar_exercicio_forca() - Configuração de parâmetros
+    # 10. executar_exercicio() - Execução de rotinas de exercício
     # -------------------------------------------------------------------------
     
     def gerar_mostrar(self, argumentos):

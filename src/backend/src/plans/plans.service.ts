@@ -72,6 +72,7 @@ export class PlansService {
         patientId: dto.patientId,
         therapistId: therapist.id,
         title: dto.title,
+        generatedJsCode: dto.generatedJsCode,
         isActive: true,
       },
     });
@@ -112,6 +113,7 @@ export class PlansService {
           patientId: dto.patientId,
           therapistId: therapist.id,
           title: dto.title,
+          generatedJsCode: dto.generatedJsCode,
           isActive: true,
         },
       });

@@ -111,13 +111,14 @@ model ExerciseDef {
 }
 
 model TherapyPlan {
-  id          String   @id @default(uuid())
-  patientId   String
-  therapistId String
-  title       String
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(uuid())
+  patientId       String
+  therapistId     String
+  title           String
+  generatedJsCode String?  @db.Text
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   patient   Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
   therapist User              @relation(fields: [therapistId], references: [id], onDelete: SetNull)

@@ -188,8 +188,9 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | *Diferença*   | `!=`   | `DIFERENTE`          |
 | *Maior que*   | `>`    | `MAIOR`              |
 | *Menor que*   | `<`    | `MENOR`              |
+| *maior ou igual*   | `>=`    | `MAIOR_IGUAL`              |
+| *menor ou igual*   | `<=`    | `MENOR_IGUAL`              |
 
-> **Nota:** Os operadores relacionais são utilizados para comparações em expressões condicionais (como em estruturas `se`). A linguagem TOYA atualmente não suporta os operadores `>=` (maior ou igual) e `<=` (menor ou igual). Para implementar essas comparações, use operadores lógicos: `(x > y) OU (x == y)` para "maior ou igual".
 
 ---
 
@@ -689,6 +690,8 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
                         | DIFERENTE 
                         | MAIOR 
                         | MENOR
+                        | MAIOR_IGUAL
+                        | MENOR_IGUAL
 
 <unary_expression> ::= OP_SUM <primary_expression>
                      | <primary_expression>

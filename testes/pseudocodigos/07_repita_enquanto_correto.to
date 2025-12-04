@@ -15,7 +15,6 @@ INICIA_SESSAO "Teste While Loop" {
 
     numero forca_atual = 0
 
-    // Loop continua enquanto a forca for menor que 4000
     repita enquanto (forca_atual < 4000) {
         forca_atual = ler_forca(polegar)
 
@@ -28,7 +27,7 @@ INICIA_SESSAO "Teste While Loop" {
     mostrar "Meta atingida! Forca final: "
     mostrar forca_atual
 
-    // Teste com condicao logica composta
+
     numero tentativas = 0
     logico meta_atingida = falso
 

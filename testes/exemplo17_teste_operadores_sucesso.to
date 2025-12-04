@@ -2,14 +2,12 @@ INICIA_SESSAO "Teste Novos Operadores" {
     numero a = 10
     numero b = 20
     
-    // Teste do Operador >= (Maior ou Igual)
-    // O semântico deve aceitar pois 'a' e 'b' são numeros
+
     se (b >= a) {
         mostrar "B é maior ou igual a A"
     }
 
-    // Teste do Operador <= (Menor ou Igual)
-    // O semântico deve aceitar pois 'a' e '15' são numeros
+
     se (a <= 15) {
         mostrar "A é menor ou igual a 15"
     }

@@ -22,6 +22,8 @@ COPY analisador-sintatico/ ./analisador-sintatico/
 # Copiar o analisador semântico
 COPY analisador-semantico/ ./analisador-semantico/
 
+COPY gerador-codigo/ ./gerador-codigo/
+
 
 # Copiar a API
 COPY api/ ./api/

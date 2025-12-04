@@ -16,9 +16,10 @@ Hand function rehabilitation faces a lack of accessible, customizable tools for 
 
 ## Resumo
 
-A reabilitação da função manual enfrenta a falta de ferramentas acessíveis e personalizáveis para o monitoramento objetivo de pacientes. As soluções existentes são frequentemente caras, rígidas e limitam os terapeutas a atividades predefinidas, sem fornecer métricas detalhadas como a força de preensão. Este artigo apresenta o RehabSense, uma plataforma que integra dispositivos sensoriais vestíveis a um Ambiente de Desenvolvimento Integrado (IDE) programável. Ao capturar dados em tempo real de força e pressão, o sistema fornece feedback quantitativo e baseado em evidências, possibilitando terapia personalizada e avaliação objetiva do progresso. A solução visa oferecer uma alternativa de baixo custo, flexível e centrada no usuário.
+A reabilitação da função manual é essencial para a autonomia de pacientes com déficits motores decorrentes de condições neurológicas, ortopédicas ou traumáticas. No entanto, o acesso a ferramentas de monitoramento objetivo permanece limitado, especialmente em contextos de saúde pública. Este artigo apresenta o RehabSense, uma plataforma que integra luvas sensoriais vestíveis a um Ambiente de Desenvolvimento Integrado (IDE) programável para reabilitação de padrões de preensão manual. O sistema foi desenvolvido utilizando microcontrolador ESP32-C3, sensores de força FSR 402 e comunicação Bluetooth Low Energy, com aplicação desktop em Electron/React e backend em NestJS. Os resultados demonstram a viabilidade técnica do protótipo, com captura em tempo real de dados de força por dedo e interface que permite a terapeutas criar exercícios personalizados sem conhecimento técnico avançado. A solução representa uma alternativa de baixo custo e código aberto às tecnologias comerciais existentes, com potencial para ampliar o acesso à reabilitação baseada em evidências no contexto brasileiro.
 
 **Palavras-chave:** Reabilitação Manual, IDE Programável, Dispositivos Sensoriais, Padrões de Preensão Manual, Terapia Ocupacional.
+
 
 ---
 
@@ -167,7 +168,7 @@ O módulo eletrônico, baseado no microcontrolador ESP32-C3-SUPER-MINI, foi acop
 <div align="center">
     <sub>Figura 2 - Protótipo da luva sensorizada RehabSense</sub>
     <br>
-    <img src="./assets/prototipo.jpg" width="80%" alt="Protótipo da luva sensorizada">
+    <img src="./assets/prototipo.jpg" width="40%" height="40%" alt="Protótipo da luva sensorizada">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -176,12 +177,12 @@ O módulo eletrônico, baseado no microcontrolador ESP32-C3-SUPER-MINI, foi acop
 
 A IDE RehabSense foi desenvolvida como aplicação desktop multiplataforma utilizando Electron e React. A interface foi projetada para atender às necessidades de terapeutas ocupacionais e fisioterapeutas, priorizando usabilidade e clareza na apresentação das informações.
 
-A tela principal da aplicação apresenta a visualização em tempo real dos 12 canais de sensores, exibindo os valores de pressão através de gráficos dinâmicos e indicadores visuais por dedo. O painel lateral permite acesso rápido às funcionalidades de gerenciamento de pacientes, histórico de sessões e configuração de exercícios. A Figura 3 apresenta a interface principal durante uma sessão de monitoramento.
+A tela principal da aplicação apresenta a visualização em tempo real dos 10 canais de sensores, exibindo os valores de pressão através de gráficos dinâmicos e indicadores visuais por dedo. O painel lateral permite acesso rápido às funcionalidades de gerenciamento de pacientes, histórico de sessões e configuração de exercícios. A Figura 3 apresenta a interface principal durante uma sessão de monitoramento.
 
 <div align="center">
     <sub>Figura 3 - Interface principal da IDE RehabSense com visualização em tempo real</sub>
     <br>
-    <img src="./assets/proto.png" width="100%" alt="Interface principal da IDE">
+    <img src="./assets/tela-sensores.png" width="100%" alt="Interface principal da IDE">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -222,9 +223,31 @@ As métricas extraídas automaticamente fornecem subsídios quantitativos para d
 
 Como limitações, destaca-se que os testes foram realizados em ambiente controlado, sendo necessária validação clínica com pacientes reais e avaliação de usabilidade com profissionais de saúde em contexto de prática. Estas etapas estão previstas para as próximas fases do projeto.
 
-## 5. Conclusão (Seção Futura)
+## 5. Conclusão
 
-Esta seção será escrita na Sprint final, resumindo as contribuições do trabalho e apontando trabalhos futuros.
+Este trabalho apresentou o desenvolvimento do RehabSense, uma plataforma de baixo custo para reabilitação personalizada da preensão manual que integra dispositivos sensoriais vestíveis a um ambiente de desenvolvimento integrado programável. Os resultados obtidos até esta etapa demonstram avanços significativos nas três frentes do projeto: hardware, software e integração funcional.
+
+### 5.1 Principais Avanços e Aprendizados
+
+O protótipo físico da luva sensorizada foi finalizado com sucesso, incorporando 5 sensores FSR 402 distribuídos nas falanges distais de cada dedo. A escolha do microcontrolador ESP32-C3-SUPER-MINI mostrou-se adequada, oferecendo capacidade de processamento suficiente para aquisição de dados em tempo real e comunicação BLE estável com a aplicação desktop. O uso de materiais têxteis flexíveis e fios condutivos integrados resultou em um dispositivo confortável que não compromete a amplitude de movimento da mão.
+
+No desenvolvimento da IDE, a adoção do stack Electron + React permitiu criar uma interface multiplataforma intuitiva, acessível a profissionais de saúde sem formação técnica em programação. A linguagem customizada para criação de exercícios representa um diferencial da plataforma, permitindo que terapeutas definam critérios personalizados de avaliação. A arquitetura modular do backend em NestJS com PostgreSQL estabelece base sólida para persistência de dados clínicos e acompanhamento longitudinal de pacientes.
+
+Do ponto de vista técnico, a equipe adquiriu experiência prática em desenvolvimento de sistemas embarcados com comunicação sem fio, integração hardware-software e design de interfaces centradas no usuário. A metodologia ágil adotada permitiu iterações rápidas e ajustes contínuos com base nos resultados de cada sprint.
+
+### 5.2 Limitações Identificadas
+
+Algumas limitações foram identificadas durante o desenvolvimento e devem ser consideradas na interpretação dos resultados. O protótipo atual foi validado apenas em ambiente controlado de laboratório, sem testes clínicos com pacientes reais ou avaliação formal de usabilidade com terapeutas ocupacionais e fisioterapeutas. A calibração dos sensores FSR requer procedimento manual que pode introduzir variações entre unidades do dispositivo.
+
+A comunicação BLE, embora funcional, apresenta limitações de alcance que restringem a distância entre a luva e o computador durante as sessões. O consumo energético do módulo em operação contínua limita a autonomia da bateria CR2032, sendo necessário avaliar alternativas de alimentação para sessões prolongadas. Adicionalmente, a linguagem de programação de exercícios, embora simplificada, ainda requer familiarização por parte dos terapeutas.
+
+### 5.3 Trabalhos Futuros
+
+As próximas etapas do projeto contemplam a validação clínica da plataforma em ambiente real de reabilitação. Está prevista a condução de estudo piloto com pacientes em centros de reabilitação parceiros, avaliando tanto a eficácia terapêutica quanto a aceitabilidade do sistema por profissionais de saúde e pacientes. A aplicação de questionários padronizados como o System Usability Scale (SUS) permitirá quantificar a usabilidade da interface.
+
+Do ponto de vista técnico, planeja-se a implementação de algoritmos de reconhecimento automático de padrões de preensão baseados nos dados dos sensores, utilizando técnicas de aprendizado de máquina. A expansão do sistema para incluir uma segunda luva possibilitará avaliação bilateral e exercícios de coordenação entre as mãos. Também está prevista a otimização do consumo energético através de modos de operação adaptativos e a exploração de baterias recarregáveis.
+
+Por fim, a disponibilização do projeto como código aberto visa fomentar a replicação e adaptação da solução por outras instituições, contribuindo para a democratização do acesso a tecnologias de reabilitação no contexto brasileiro e em outros países de renda média e baixa.
 
 ## 6. Anexos Técnicos
 

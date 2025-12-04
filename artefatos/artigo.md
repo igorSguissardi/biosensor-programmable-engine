@@ -167,7 +167,7 @@ O módulo eletrônico, baseado no microcontrolador ESP32-C3-SUPER-MINI, foi acop
 <div align="center">
     <sub>Figura 2 - Protótipo da luva sensorizada RehabSense</sub>
     <br>
-    <img src="./assets/resultados/prototipo-luva.png" width="80%" alt="Protótipo da luva sensorizada">
+    <img src="./assets/prototipo.jpg" width="80%" alt="Protótipo da luva sensorizada">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -181,7 +181,7 @@ A tela principal da aplicação apresenta a visualização em tempo real dos 12 
 <div align="center">
     <sub>Figura 3 - Interface principal da IDE RehabSense com visualização em tempo real</sub>
     <br>
-    <img src="./assets/resultados/ide-tela-principal.png" width="100%" alt="Interface principal da IDE">
+    <img src="./assets/proto.png" width="100%" alt="Interface principal da IDE">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -191,7 +191,7 @@ O módulo de criação de exercícios permite que terapeutas programem atividade
 <div align="center">
     <sub>Figura 4 - Interface de criação e programação de exercícios</sub>
     <br>
-    <img src="./assets/resultados/ide-criacao-exercicios.png" width="100%" alt="Interface de criação de exercícios">
+    <img src="./assets/ide.png" alt="Interface de criação de exercícios">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -200,17 +200,17 @@ O módulo de criação de exercícios permite que terapeutas programem atividade
 
 A validação funcional foi conduzida através de testes de integração entre hardware e software, simulando cenários reais de uso clínico. Foram executados exercícios baseados nos padrões de preensão do protocolo SHAP, com coleta simultânea de dados dos 5 sensores.
 
-A Figura 5 apresenta o registro temporal de uma sessão de exercício de preensão cilíndrica, demonstrando a resposta dos sensores durante a execução do movimento. O gráfico evidencia a ativação coordenada dos cinco dedos, com picos de força distribuídos conforme o padrão biomecânico esperado para este tipo de preensão.
+A Figura 5 apresenta o registro temporal de uma sessão de exercício de pinça, demonstrando a resposta dos sensores durante a execução do movimento. A interface exibida na tela evidencia a ativação coordenada dos dedos indicador e polegar, com picos de força distribuídos conforme o padrão biomecânico esperado para este tipo de exercício.
 
 <div align="center">
     <sub>Figura 5 - Registro temporal dos 5 sensores durante exercício de preensão cilíndrica</sub>
     <br>
-    <img src="./assets/resultados/grafico-sessao-preensao.png" width="100%" alt="Gráfico temporal de sessão">
+    <img src="./assets/prototipo-uso.png" width="100%" alt="Gráfico temporal de sessão">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-A partir dos dados coletados, o sistema é capaz de extrair automaticamente métricas relevantes para avaliação clínica, incluindo força máxima registrada por dedo, tempo até atingir o pico de força e média de força durante a sustentação do movimento. Essas métricas ficam disponíveis para o terapeuta no painel de histórico de sessões, permitindo acompanhamento longitudinal do progresso do paciente.
+A partir dos dados coletados, o sistema é capaz de extrair automaticamente métricas relevantes para avaliação clínica. Essas métricas ficam disponíveis para o terapeuta no painel de histórico de sessões, permitindo acompanhamento longitudinal do progresso do paciente.
 
 ### 4.4 Discussão dos Resultados
 

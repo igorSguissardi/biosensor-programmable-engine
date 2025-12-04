@@ -197,8 +197,11 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 
 | Categoria | Lexema | Token Correspondente |
 | :-------- | :----- | :------------------- |
-| *Lógicos* | `E`   | `E`                  |
-|           | `OU` | `OU`                 |
+| *Lógicos* | `E`   | `OP_MULT`                  |
+|           | `OU` | `OP_SUM`                 |
+
+> **Nota:** Ambos lexemas "OU" e "E" podem também ser escritos em suas versões minúsculas, ou seja, pode ser escritos como "ou" e "e" que o analisador sintático irá reconhecer.
+
 
 ### 3.10 Delimitadores / Pontuação
 

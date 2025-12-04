@@ -1,0 +1,3 @@
+INICIA_SESSAO "testando_input" {
+    texto nome = ler_texto("Digite seu nome:")
+}FINALIZA_SESSAO

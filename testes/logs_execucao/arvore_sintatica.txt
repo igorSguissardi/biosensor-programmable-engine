@@ -1,7 +1,7 @@
 ====================================================================================================
                 ANÁLISE SINTÁTICA - LINGUAGEM TOYA
-                Data/Hora: 2025-11-18 11:14:11
-                Total de exemplos: 6
+                Data/Hora: 2025-12-02 17:10:33
+                Total de exemplos: 7
                 ====================================================================================================
                 
 
@@ -841,5 +841,39 @@ statementList=
 
 
 ====================================================================================================
-Processamento concluído em 2025-11-18 11:14:11
+Teste de Input (Minha nova função)
+Arquivo: test_input.to
+====================================================================================================
+NoInterno(op="sessao", 
+nome=
+    NoFolha(op="T_STRING_LITERAL", valor=""testando_input"", linha=1),
+statementList=
+    NoInterno(op="statementList", 
+    statement=
+        NoInterno(op="variableDeclaration", 
+        tipo=
+            NoFolha(op="TIPO_TEXTO", valor="texto", linha=2),
+        id=
+            NoFolha(op="T_IDENTIFICADOR", valor="nome", linha=2),
+        expressao=
+            NoInterno(op="coreFunction", 
+            funcao=
+                NoFolha(op="FUNC_LER_TEXTO", valor="ler_texto", linha=2),
+            argumentList=
+                NoInterno(op="argumentList", 
+                expression=
+                    NoFolha(op="T_STRING_LITERAL", valor=""Digite seu nome:"", linha=2),
+                prox=
+                    None
+                )
+            )
+        ),
+    prox=
+        None
+    )
+)
+
+
+====================================================================================================
+Processamento concluído em 2025-12-02 17:10:33
 ====================================================================================================

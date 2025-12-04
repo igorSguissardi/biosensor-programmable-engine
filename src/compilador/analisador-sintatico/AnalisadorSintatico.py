@@ -79,7 +79,7 @@ class AnalisadorSintatico:
         
         return NoInterno(op="sessao", nome=NoFolha(op="T_STRING_LITERAL", valor=token_nome_sessao.valor, linha=token_nome_sessao.linha), statementList=statement_list)
 
-
+     #Analisa se as variáveis do sistema estão em ordem correta
     def statementList(self):
         """
         <statement_list> ::= <statement> <statement_list> | ε
@@ -282,7 +282,8 @@ class AnalisadorSintatico:
                           | <session_function>
                           | <exercise_function>
         """
-        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA"]:
+        
+        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_LER_TEXTO", "FUNC_ENTRADA"]:
             return self.coreFunction()
         elif self.tokenCorrente.tipo in ["FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA"]:
             return self.sessionFunction()
@@ -332,6 +333,19 @@ class AnalisadorSintatico:
                 argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
             )
 
+        elif self.tokenCorrente.tipo == "FUNC_LER_TEXTO":
+                func_token = self.comparar("FUNC_LER_TEXTO")
+                
+                # Obrigatório ter parênteses e uma mensagem dentro
+                self.comparar("ABRE_PARENTESES")
+                arg = self.expression() # A mensagem a ser exibida (prompt)
+                self.comparar("FECHA_PARENTESES")
+                
+                return NoInterno(
+                    op="coreFunction",
+                    funcao=NoFolha(op="FUNC_LER_TEXTO", valor=func_token.valor, linha=func_token.linha),
+                    argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
+                )
         elif self.tokenCorrente.tipo == "FUNC_ENTRADA":
             func_token = self.comparar("FUNC_ENTRADA")
             self.comparar("ABRE_PARENTESES")
@@ -358,7 +372,7 @@ class AnalisadorSintatico:
             return NoInterno(
                 op="sessionFunction",
                 funcao=NoFolha(op="FUNC_CONECTAR_LUVA", valor=func_token.valor, linha=func_token.linha),
-                argumentList=None
+                argumentList=NoInterno(ops="ArgumentList", expression=arg, prox=None)
             )
         
         elif self.tokenCorrente.tipo == "FUNC_ADICIONAR_LUVA":
@@ -620,7 +634,7 @@ class AnalisadorSintatico:
         elif self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA",
                                           "FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
                                           "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA", "FUNC_CONFIG_EX_TEMPO",
-                                          "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO"]:
+                                          "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO", "FUNC_LER_TEXTO"]:
             return self.functionCall()
         
         elif self.tokenCorrente.tipo == "ABRE_PARENTESES":

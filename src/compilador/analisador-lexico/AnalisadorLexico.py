@@ -35,6 +35,7 @@ class AnalisadorLexico:
         'configurar_forca_alvo': 'FUNC_CONFIG_FORCA_ALVO',
         'ler_forca': 'FUNC_LER_FORCA',
         'executar_exercicio': 'FUNC_EXECUTAR_EXERCICIO',
+        'ler_texto': 'FUNC_LER_TEXTO',
 
         # Literais lógicos por palavra
         'verdadeiro': 'LOGICO_LITERAL',

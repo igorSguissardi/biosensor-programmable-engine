@@ -84,27 +84,33 @@ export class PlansService {
     const therapist = await this.assertUser(userId);
     await this.assertPatient(dto.patientId);
 
-    try {
-      await this.pg.therapyPlan.update({
-        where: {
-          one_active_plan_per_patient_per_therapist: {
-            therapistId: therapist.id,
-            patientId: dto.patientId,
-            isActive: true,
-          },
+    // Busca plano ativo existente e deleta seus itens primeiro
+    const existingPlan = await this.pg.therapyPlan.findUnique({
+      where: {
+        one_active_plan_per_patient_per_therapist: {
+          therapistId: therapist.id,
+          patientId: dto.patientId,
+          isActive: true,
         },
-        data: { isActive: false },
+      },
+      select: { id: true, items: { select: { id: true } } },
+    });
+
+    if (existingPlan) {
+      const itemIds = existingPlan.items.map((i) => i.id);
+
+      // Deleta registros que referenciam os itens (ajuste o nome do modelo conforme seu schema)
+      await this.pg.sessionExercise.deleteMany({
+        where: { therapyPlanItemId: { in: itemIds } },
       });
-    } catch (error: any) {
-      // verifica se é erro de "not found" (nenhum plano ativo para desativar)
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2025'
-      ) {
-        // nenhum plano ativo encontrado, ignora
-      } else {
-        throw error;
-      }
+
+      // Deleta itens primeiro, depois o plano
+      await this.pg.therapyPlanItem.deleteMany({
+        where: { planId: existingPlan.id },
+      });
+      await this.pg.therapyPlan.delete({
+        where: { id: existingPlan.id },
+      });
     }
 
     return this.pg.$transaction(async (tx) => {

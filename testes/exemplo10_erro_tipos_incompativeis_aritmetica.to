@@ -1,0 +1,11 @@
+INICIA_SESSAO "Teste: Tipos Incompativeis em Operacoes Aritmeticas" {
+    mostrar("=== Teste de Erro Semantico: Tipos Incompativeis ===")
+    
+    numero x = 10
+    texto mensagem = "total"
+    
+    numero resultado = x * mensagem
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

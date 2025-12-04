@@ -52,6 +52,7 @@ export class PlansController {
     @CurrentUser() user: CurrentUserPayload,
     @Body() dto: CreatePlanDto & { items: CreatePlanItemDto[] },
   ) {
+    console.log(user.id, dto)
     return this.plansService.createWithItems(user.id, dto);
   }
 

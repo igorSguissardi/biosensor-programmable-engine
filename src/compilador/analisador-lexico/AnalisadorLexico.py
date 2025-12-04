@@ -13,6 +13,7 @@ class AnalisadorLexico:
         'se': 'SE',
         'senao': 'SENAO',
         'repita': 'REPITA',
+        'enquanto': 'ENQUANTO',
         'retorna': 'RETORNA',
 
         # Palavras-chave (Tipos)
@@ -24,6 +25,7 @@ class AnalisadorLexico:
         # Funções Nativas (Sessão, Luva e Exercícios)
         'mostrar': 'FUNC_MOSTRAR',
         'esperar': 'FUNC_ESPERAR',
+        'entrada': 'FUNC_ENTRADA',
         'conectar_luva': 'FUNC_CONECTAR_LUVA',
         'adicionar_luva': 'FUNC_ADICIONAR_LUVA',
         'calibrar_luva': 'FUNC_CALIBRAR_LUVA',

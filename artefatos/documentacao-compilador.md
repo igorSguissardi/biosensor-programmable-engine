@@ -196,6 +196,9 @@ Reconhecimento automático de:
 * `!=` → `DIFERENTE`
 * `>` → `MAIOR`
 * `<` → `MENOR`
+* `<=` → `MENOR_IGUAL`
+* `>=` → `MAIOR_IGUAL`
+
 
 **Lógicos:**
 * `E` → `OP_MULT` (conjunção tem alta precedência)

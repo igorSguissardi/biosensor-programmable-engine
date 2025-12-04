@@ -355,11 +355,11 @@ class AnalisadorSintatico:
             func_token = self.comparar("FUNC_CONECTAR_LUVA")
             self.comparar("ABRE_PARENTESES")
             self.comparar("FECHA_PARENTESES")
-            
+
             return NoInterno(
                 op="sessionFunction",
                 funcao=NoFolha(op="FUNC_CONECTAR_LUVA", valor=func_token.valor, linha=func_token.linha),
-                argumentList=NoInterno(ops="ArgumentList", expression=arg, prox=None)
+                argumentList=None
             )
         
         elif self.tokenCorrente.tipo == "FUNC_ADICIONAR_LUVA":

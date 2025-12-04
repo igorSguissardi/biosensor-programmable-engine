@@ -212,6 +212,16 @@ A Figura 5 apresenta o registro temporal de uma sessão de exercício de preens�
 
 A partir dos dados coletados, o sistema é capaz de extrair automaticamente métricas relevantes para avaliação clínica, incluindo força máxima registrada por dedo, tempo até atingir o pico de força e média de força durante a sustentação do movimento. Essas métricas ficam disponíveis para o terapeuta no painel de histórico de sessões, permitindo acompanhamento longitudinal do progresso do paciente.
 
+### 4.4 Discussão dos Resultados
+
+Os resultados obtidos demonstram a viabilidade técnica da plataforma RehabSense para captura e análise de dados de preensão manual. O protótipo físico atende aos requisitos de conforto e vestibilidade, aspectos críticos para adesão do paciente ao tratamento. A distribuição dos 5 sensores, um por dedo, mostrou-se adequada para diferenciação dos padrões de preensão do protocolo SHAP.
+
+A IDE desenvolvida oferece interface intuitiva que não requer conhecimento técnico avançado, alinhando-se ao objetivo de empoderar terapeutas na criação de protocolos personalizados. A visualização em tempo real permite feedback imediato durante as sessões, enquanto o armazenamento de dados possibilita acompanhamento longitudinal do progresso do paciente.
+
+As métricas extraídas automaticamente fornecem subsídios quantitativos para decisões clínicas, superando a limitação de avaliações puramente subjetivas. A capacidade de identificar padrões de ativação e medir força individualmente em cada dedo representa avanço em relação às soluções comerciais que oferecem apenas medições globais.
+
+Como limitações, destaca-se que os testes foram realizados em ambiente controlado, sendo necessária validação clínica com pacientes reais e avaliação de usabilidade com profissionais de saúde em contexto de prática. Estas etapas estão previstas para as próximas fases do projeto.
+
 ## 5. Conclusão (Seção Futura)
 
 Esta seção será escrita na Sprint final, resumindo as contribuições do trabalho e apontando trabalhos futuros.

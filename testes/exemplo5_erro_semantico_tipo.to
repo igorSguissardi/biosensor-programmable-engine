@@ -1,0 +1,20 @@
+INICIA_SESSAO "Exemplo 5: Erro de Tipo - Operacao Invalida" {
+    mostrar("=== Teste de Erro Semantico: Incompatibilidade de Tipos ===")
+    
+    numero idade = 25
+    texto nome = "Maria"
+    logico ativo = verdadeiro
+    
+    numero resultado = idade + nome
+    
+    se (nome > idade) {
+        mostrar("Erro: comparacao invalida")
+    }
+    
+    logico teste = idade E nome
+    
+    idade = "trinta"
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

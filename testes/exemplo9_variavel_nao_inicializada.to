@@ -1,0 +1,11 @@
+INICIA_SESSAO "Teste: Variavel Nao Inicializada" {
+    mostrar("=== Teste de Erro Semantico: Variavel Nao Inicializada ===")
+    
+    numero contador = 0
+    numero soma = 5
+    
+    contador = soma + resultado
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

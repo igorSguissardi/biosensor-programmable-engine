@@ -1,0 +1,10 @@
+INICIA_SESSAO "Exemplo 6: Erro de Variavel Nao Declarada" {
+    mostrar("=== Teste de Erro Semantico: Variaveis Nao Declaradas ===")
+    
+    numero contador = 0
+    
+    numero total = contador + valor_nao_declarado
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

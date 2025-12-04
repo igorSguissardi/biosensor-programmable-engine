@@ -1,0 +1,11 @@
+INICIA_SESSAO "Teste: Declaracao Duplicada" {
+    mostrar("=== Teste de Erro Semantico: Declaracao Duplicada ===")
+    
+    numero idade = 25
+    texto nome = "Carlos"
+    
+    numero idade = 30
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

@@ -55,6 +55,7 @@ export default function MinigameDetail() {
   const isMoleGame = minigame?.id === "toupeira-luva";
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedPatientId, setSelectedPatientId] = useState<string>("");
   const [loadingPatients, setLoadingPatients] = useState(false);
@@ -83,6 +84,7 @@ export default function MinigameDetail() {
 
   useEffect(() => {
     let mounted = true;
+    setCatalogLoaded(false);
     const loadCatalog = async () => {
       setLoadingCatalog(true);
       try {
@@ -95,7 +97,10 @@ export default function MinigameDetail() {
         if (!mounted) return;
         setCatalogError(err instanceof Error ? err.message : "Não foi possível carregar os minigames do servidor.");
       } finally {
-        if (mounted) setLoadingCatalog(false);
+        if (mounted) {
+          setLoadingCatalog(false);
+          setCatalogLoaded(true);
+        }
       }
     };
 
@@ -109,6 +114,7 @@ export default function MinigameDetail() {
   useEffect(() => {
     const needsSync = minigame && !minigame.backendId;
     if (!needsSync) return;
+    if (!catalogLoaded || loadingCatalog) return;
     if (triedRegisterRef.current === minigame.id) return;
 
     let active = true;
@@ -146,7 +152,7 @@ export default function MinigameDetail() {
     return () => {
       active = false;
     };
-  }, [minigame, setCatalog]);
+  }, [catalogLoaded, loadingCatalog, minigame, setCatalog]);
 
   useEffect(() => {
     let mounted = true;

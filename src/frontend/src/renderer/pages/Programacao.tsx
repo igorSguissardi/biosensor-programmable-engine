@@ -29,6 +29,9 @@ import BuildIcon from "@mui/icons-material/Build";
 import CodeIcon from "@mui/icons-material/Code";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import BugReportIcon from "@mui/icons-material/BugReport";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CancelIcon from "@mui/icons-material/Cancel";
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import Switch from "@mui/material/Switch";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Tree from "react-d3-tree";
@@ -217,12 +220,16 @@ export default function ExerciseProgramming() {
   > | null>(null);
   const [isCompiling, setIsCompiling] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isFixing, setIsFixing] = useState(false);
   const [mode, setMode] = useState<"blocks" | "code">("blocks");
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingPlan, setIsLoadingPlan] = useState(false);
   const [isDebugMode, setIsDebugMode] = useState(false);
   const [tokens, setTokens] = useState<Token[]>([]);
   const [ast, setAst] = useState<ASTNode | null>(null);
+  const [fixedCodeExplanation, setFixedCodeExplanation] = useState<string | null>(null);
+  const [originalCode, setOriginalCode] = useState<string | null>(null);
+  const [proposedFixedCode, setProposedFixedCode] = useState<string | null>(null);
 
   /**
    * HOOK: Converter AST para formato de árvore
@@ -650,7 +657,7 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
       // Atualizar o campo de código com o código gerado
       setCustomCode(response.code);
       setSnackbarMessage(
-        "Código gerado com sucesso! Você pode editá-lo antes de buildar."
+        "Código gerado com sucesso! Você pode editá-lo antes de criar exercício."
       );
       setSnackbarSeverity("success");
       setSnackbarOpen(true);
@@ -663,6 +670,122 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  /**
+   * FUNÇÃO: Corrigir Código com IA
+   *
+   * Envia o código com erros para o agente de IA corrigir.
+   *
+   * VALIDAÇÕES:
+   * - Código não pode estar vazio
+   * - Deve haver erros de compilação
+   *
+   * RETORNO:
+   * - Sucesso: código corrigido é colocado no editor customCode
+   * - Erro: exibe mensagem de erro
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao corrigir
+   * - Mensagem de erro se falhar
+   */
+  const fixCodeWithAI = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva o código antes de corrigir");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    if (!compileError) {
+      setSnackbarMessage("Não há erros para corrigir");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsFixing(true);
+    setFixedCodeExplanation(null);
+
+    try {
+      // Preparar lista de erros para enviar ao agente
+      const errors = [];
+
+      // Se o erro tiver a propriedade full_message, é um erro completo do compilador
+      if (compileError.full_message) {
+        errors.push({
+          error: String(compileError.error || "Erro"),
+          message: String(compileError.full_message),
+          linha: compileError.linha ? Number(compileError.linha) : undefined,
+          coluna: compileError.coluna ? Number(compileError.coluna) : undefined,
+        });
+      } else {
+        // Erro individual
+        errors.push({
+          error: String(compileError.error || "Erro"),
+          message: String(compileError.message || ""),
+          linha: compileError.linha ? Number(compileError.linha) : undefined,
+          coluna: compileError.coluna ? Number(compileError.coluna) : undefined,
+        });
+      }
+
+      const response = await agentService.fixCode({
+        code: customCode,
+        errors: errors,
+        context: "Código TOYA para exercícios de reabilitação manual",
+        temperature: 0.2,
+      });
+
+      // Armazenar código original e proposta de correção para comparação
+      setOriginalCode(customCode);
+      setProposedFixedCode(response.fixedCode);
+      setFixedCodeExplanation(response.explanation);
+
+      setSnackbarMessage(
+        "Código corrigido! Revise as mudanças e aceite ou rejeite a correção."
+      );
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Erro ao corrigir código com IA";
+      setSnackbarMessage(errorMessage);
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsFixing(false);
+    }
+  };
+
+  /**
+   * FUNÇÃO: Aceitar Correção da IA
+   *
+   * Substitui o código atual pelo código corrigido proposto pela IA
+   */
+  const acceptFixedCode = () => {
+    if (proposedFixedCode) {
+      setCustomCode(proposedFixedCode);
+      setCompileError(null);
+      setOriginalCode(null);
+      setProposedFixedCode(null);
+      setSnackbarMessage("Correção aceita! Código atualizado.");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    }
+  };
+
+  /**
+   * FUNÇÃO: Rejeitar Correção da IA
+   *
+   * Descarta a proposta de correção e mantém o código original
+   */
+  const rejectFixedCode = () => {
+    setOriginalCode(null);
+    setProposedFixedCode(null);
+    setFixedCodeExplanation(null);
+    setSnackbarMessage("Correção rejeitada. Código mantido como estava.");
+    setSnackbarSeverity("warning");
+    setSnackbarOpen(true);
   };
 
   /**
@@ -1345,14 +1468,14 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                 Editor para escrever exercícios em linguagem customizada:
                 1. EDITOR: Campo de texto multilinha para descrição/código
                 2. BOTÃO GERAR COM IA: Envia descrição para IA gerar código
-                3. BOTÃO BUILDAR: Compila o código e mostra resultado/erro
+                3. BOTÃO CRIAR EXERCÍCIO: Compila o código e mostra resultado/erro
                 4. ÁREA DE RESULTADO: Mostra o código compilado ou mensagens de erro
 
                 FLUXO:
                 - Usuário escreve descrição do exercício em linguagem natural
                 - Clica "Gerar com IA" → código gerado aparece no editor
                 - Pode editar o código manualmente
-                - Clica "Buildar" → compila o código
+                - Clica "Criar Exercício" → compila o código
                 ============================================ */
             <Card
               sx={{
@@ -1501,8 +1624,40 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                     },
                   }}
                 >
-                  {isCompiling ? "Compilando..." : "Buildar"}
+                  {isCompiling ? "Compilando..." : "Criar Exercício"}
                 </Button>
+
+                {/* Fix Code Button - Aparece quando há erros */}
+                {compileError && (
+                  <Button
+                    variant="contained"
+                    startIcon={<AutoAwesomeIcon />}
+                    onClick={fixCodeWithAI}
+                    disabled={isFixing}
+                    fullWidth
+                    sx={{
+                      backgroundColor: "#FF9800",
+                      color: "#FFF",
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "15px",
+                      fontWeight: 500,
+                      textTransform: "none",
+                      padding: "12px 24px",
+                      borderRadius: "8px",
+                      boxShadow: "0 2px 4px rgba(255, 152, 0, 0.2)",
+                      "&:hover": {
+                        backgroundColor: "#FB8C00",
+                        boxShadow: "0 4px 8px rgba(255, 152, 0, 0.3)",
+                      },
+                      "&:disabled": {
+                        backgroundColor: "#CCC",
+                        color: "#999",
+                      },
+                    }}
+                  >
+                    {isFixing ? "Corrigindo..." : "🔧 Consertar Erro com IA"}
+                  </Button>
+                )}
 
                 {/* Compile Result or Error Display */}
                 {compileResult && (
@@ -1602,6 +1757,229 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                         )}
                       </>
                     )}
+                  </Box>
+                )}
+
+                {/* Code Comparison - Aparece quando a IA propõe uma correção */}
+                {originalCode && proposedFixedCode && (
+                  <Box
+                    sx={{
+                      border: "2px solid #4CAF50",
+                      borderRadius: "12px",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {/* Header com título e ícone */}
+                    <Box
+                      sx={{
+                        backgroundColor: "#4CAF50",
+                        p: 2,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                      }}
+                    >
+                      <CompareArrowsIcon sx={{ color: "#FFF", fontSize: "24px" }} />
+                      <Typography
+                        sx={{
+                          fontFamily: "Roboto, sans-serif",
+                          fontSize: "16px",
+                          fontWeight: 700,
+                          color: "#FFF",
+                        }}
+                      >
+                        Comparação: Código Original vs Código Corrigido
+                      </Typography>
+                    </Box>
+
+                    {/* Explicação da IA */}
+                    {fixedCodeExplanation && (
+                      <Box
+                        sx={{
+                          p: 2,
+                          backgroundColor: "#E8F5E9",
+                          borderBottom: "1px solid #C8E6C9",
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontFamily: "Roboto, sans-serif",
+                            fontSize: "13px",
+                            fontWeight: 600,
+                            color: "#2E7D32",
+                            mb: 1,
+                          }}
+                        >
+                          Explicação das Correções:
+                        </Typography>
+                        <Typography
+                          sx={{
+                            fontFamily: "Roboto, sans-serif",
+                            fontSize: "12px",
+                            color: "#1A1A1A",
+                            whiteSpace: "pre-wrap",
+                          }}
+                        >
+                          {fixedCodeExplanation}
+                        </Typography>
+                      </Box>
+                    )}
+
+                    {/* Comparação lado a lado */}
+                    <Box
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        backgroundColor: "#FAFAFA",
+                      }}
+                    >
+                      {/* Código Original */}
+                      <Box sx={{ borderRight: "1px solid #E0E0E0" }}>
+                        <Box
+                          sx={{
+                            p: 2,
+                            backgroundColor: "#FFEBEE",
+                            borderBottom: "2px solid #EF5350",
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "12px",
+                              fontWeight: 700,
+                              color: "#C62828",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                            }}
+                          >
+                            CÓDIGO ORIGINAL (Com Erros)
+                          </Typography>
+                        </Box>
+                        <Box
+                          sx={{
+                            p: 2,
+                            backgroundColor: "#FFF",
+                            minHeight: "200px",
+                            maxHeight: "400px",
+                            overflowY: "auto",
+                          }}
+                        >
+                          <Typography
+                            component="pre"
+                            sx={{
+                              fontFamily: "monospace",
+                              fontSize: "12px",
+                              color: "#1A1A1A",
+                              margin: 0,
+                              whiteSpace: "pre-wrap",
+                              wordBreak: "break-word",
+                            }}
+                          >
+                            {originalCode}
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      {/* Código Corrigido */}
+                      <Box>
+                        <Box
+                          sx={{
+                            p: 2,
+                            backgroundColor: "#E8F5E9",
+                            borderBottom: "2px solid #66BB6A",
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "12px",
+                              fontWeight: 700,
+                              color: "#2E7D32",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                            }}
+                          >
+                            CÓDIGO CORRIGIDO (Proposto pela IA)
+                          </Typography>
+                        </Box>
+                        <Box
+                          sx={{
+                            p: 2,
+                            backgroundColor: "#FFF",
+                            minHeight: "200px",
+                            maxHeight: "400px",
+                            overflowY: "auto",
+                          }}
+                        >
+                          <Typography
+                            component="pre"
+                            sx={{
+                              fontFamily: "monospace",
+                              fontSize: "12px",
+                              color: "#1A1A1A",
+                              margin: 0,
+                              whiteSpace: "pre-wrap",
+                              wordBreak: "break-word",
+                            }}
+                          >
+                            {proposedFixedCode}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    </Box>
+
+                    {/* Botões de Ação */}
+                    <Box
+                      sx={{
+                        p: 2,
+                        backgroundColor: "#F5F5F5",
+                        display: "flex",
+                        gap: 2,
+                        justifyContent: "flex-end",
+                      }}
+                    >
+                      <Button
+                        variant="outlined"
+                        startIcon={<CancelIcon />}
+                        onClick={rejectFixedCode}
+                        sx={{
+                          color: "#D32F2F",
+                          borderColor: "#D32F2F",
+                          fontFamily: "Roboto, sans-serif",
+                          fontSize: "14px",
+                          fontWeight: 500,
+                          textTransform: "none",
+                          padding: "8px 20px",
+                          "&:hover": {
+                            backgroundColor: "#FFEBEE",
+                            borderColor: "#C62828",
+                          },
+                        }}
+                      >
+                        Rejeitar Correção
+                      </Button>
+                      <Button
+                        variant="contained"
+                        startIcon={<CheckCircleIcon />}
+                        onClick={acceptFixedCode}
+                        sx={{
+                          backgroundColor: "#4CAF50",
+                          color: "#FFF",
+                          fontFamily: "Roboto, sans-serif",
+                          fontSize: "14px",
+                          fontWeight: 500,
+                          textTransform: "none",
+                          padding: "8px 20px",
+                          "&:hover": {
+                            backgroundColor: "#45A049",
+                          },
+                        }}
+                      >
+                        Aceitar Correção
+                      </Button>
+                    </Box>
                   </Box>
                 )}
 

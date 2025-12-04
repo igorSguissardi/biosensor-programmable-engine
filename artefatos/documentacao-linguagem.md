@@ -70,11 +70,12 @@ Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
 * **Estruturas de Controle (núcleo):**
   A linguagem inclui:
 
-  * `se` / `senao` — para decisões condicionais
-  * `repita`       — para repetição simples
-  * `retorna`      — para encerrar a rotina ou devolver um resultado intermediário dentro da sessão
+  * `se` / `senao`      — para decisões condicionais
+  * `repita`            — para repetição com contagem fixa
+  * `repita enquanto`   — para repetição condicional (loop while)
+  * `retorna`           — para encerrar a rotina ou devolver um resultado intermediário dentro da sessão
 
-  Essas construções são suficientes para expressar fluxos clínicos como “se mantiver força X por Y segundos, então reforço positivo; senão, repetir”.
+  Essas construções são suficientes para expressar fluxos clínicos como "se mantiver força X por Y segundos, então reforço positivo; senão, repetir".
 
 ---
 ## 2. Tipos de Dados
@@ -107,6 +108,7 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | *Estrutura de controle* | `se`              | `SE`                 |
 |                         | `senao`           | `SENAO`              |
 |                         | `repita`          | `REPITA`             |
+|                         | `enquanto`        | `ENQUANTO`           |
 |                         | `retorna`         | `RETORNA`            |
 
 ### 3.2 Palavras-chave (Tipos)
@@ -124,6 +126,7 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | :--------------- | :--------------------------- | :------------------------ |
 | *Saída de texto* | `mostrar`                    | `FUNC_MOSTRAR`            |
 | *Tempo*          | `esperar`                    | `FUNC_ESPERAR`            |
+| *Entrada*        | `entrada`                    | `FUNC_ENTRADA`            |
 | *Sessão / Luva*  | `conectar_luva`              | `FUNC_CONECTAR_LUVA`      |
 |                  | `adicionar_luva`             | `FUNC_ADICIONAR_LUVA`     |
 |                  | `calibrar_luva`              | `FUNC_CALIBRAR_LUVA`      |
@@ -244,6 +247,7 @@ Esses índices são usados nas funções que recebem `dedo` como parâmetro.
 | :-------- | :---------------------------------------- | :---------------------------------------------------------------------------------------- |
 | `mostrar` | `mostrar(valorOuTexto)` <br> *Retorno:* — | Mostra um texto ou valor (ex.: força atual, nome do exercício) na saída da sessão (logs). |
 | `esperar` | `esperar(ms)` <br> *Retorno:* —           | Pausa a execução da rotina por `ms` milissegundos.                                        |
+| `entrada` | `entrada()` <br> *Retorno:* `texto`       | Lê uma entrada de texto do usuário e retorna como tipo `texto`.                           |
 
 > **Importante:** tudo que é exibido via `mostrar` pode ser capturado pela IDE como **log da sessão**. A linguagem TOYA apenas exibe; quem salva em banco e gera relatórios é a aplicação.
 
@@ -490,6 +494,112 @@ INICIA_SESSAO "Marina" {
 Esse exemplo mostra como a linguagem continua flexível: a IDE pode sugerir padrões com SHAP, mas o terapeuta pode criar algo totalmente próprio quando desejar.
 
 ---
+
+### 5.6. Uso da Função entrada() para Leitura de Dados
+
+A função `entrada()` permite capturar informações do usuário (terapeuta) durante a execução da sessão.
+
+```to
+INICIA_SESSAO "Coleta de Dados" {
+
+    mostrar "Digite o nome do paciente:"
+    texto nome_paciente = entrada()
+
+    mostrar "Paciente registrado: "
+    mostrar nome_paciente
+
+    mostrar "Digite a forca alvo desejada (em mN):"
+    texto entrada_forca = entrada()
+
+    mostrar "Forca alvo configurada: "
+    mostrar entrada_forca
+
+} FINALIZA_SESSAO
+```
+
+---
+
+### 5.7. Uso do Loop "repita enquanto" (While Loop)
+
+O loop `repita enquanto` permite repetir um bloco de código enquanto uma condição for verdadeira, ao contrário do `repita` simples que executa um número fixo de vezes.
+
+```to
+INICIA_SESSAO "Treinamento Continuo" {
+
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Erro ao conectar luva"
+        retorna
+    }
+
+    adicionar_luva("luva_direita", "direita")
+    calibrar_luva()
+
+    mostrar "Iniciando exercicio continuo"
+    mostrar "Aperte o polegar ate atingir 4000 mN"
+
+    numero forca_atual = 0
+
+    // Loop continua enquanto a forca for menor que 4000
+    repita enquanto (forca_atual < 4000) {
+        forca_atual = ler_forca(polegar)
+
+        mostrar "Forca atual: "
+        mostrar forca_atual
+
+        esperar(500)  // Aguarda 500ms entre leituras
+    }
+
+    mostrar "Meta atingida! Forca final: "
+    mostrar forca_atual
+
+} FINALIZA_SESSAO
+```
+
+**Outro exemplo com condição lógica composta:**
+
+```to
+INICIA_SESSAO "Exercicio com Limite de Tempo" {
+
+    logico conectado = conectar_luva()
+
+    se (conectado) {
+        calibrar_luva()
+
+        numero tentativas = 0
+        numero forca_meta = 3000
+        logico meta_atingida = falso
+
+        // Repete enquanto nao atingir a meta E ainda tiver tentativas
+        repita enquanto (meta_atingida == falso E tentativas < 5) {
+            tentativas = tentativas + 1
+
+            mostrar "Tentativa "
+            mostrar tentativas
+            mostrar " de 5"
+
+            numero forca = ler_forca(indicador)
+
+            se (forca > forca_meta OU forca == forca_meta) {
+                meta_atingida = verdadeiro
+                mostrar "Parabens! Meta atingida!"
+            } senao {
+                mostrar "Continue tentando..."
+            }
+
+            esperar(2000)
+        }
+
+        se (meta_atingida == falso) {
+            mostrar "Sessao encerrada. Tente novamente na proxima vez."
+        }
+    }
+
+} FINALIZA_SESSAO
+```
+
+---
 ## 6. Gramática da Linguagem
 A gramática da linguagem TOYA está descrita a seguir. Por conveniência, introduzimos a notação **[α]** que é equivalente a **α|ε**, ou seja, indica que a cadeia é opcional. Os símbolos não-terminais da gramática são nomes entre os símbolos **< e >**. Já os símbolos terminais aparecem em letras maiúsculas representando o tipo do token conforme a tabela de tokens da linguagem (INICIA_SESSAO, FINALIZA_SESSAO, SE, SENAO, REPITA, T_IDENTIFICADOR, RECEBA, MAIS, MENOS, ABRE_CHAVES, FECHA_CHAVES, etc).
 
@@ -531,6 +641,7 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
 <else_part> ::= SENAO ABRE_CHAVES <statement_list> FECHA_CHAVES
 
 <repeat_statement> ::= REPITA ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES
+                     | REPITA ENQUANTO ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES
 
 <return_statement> ::= RETORNA [<expression>]
 
@@ -542,6 +653,7 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
 
 <core_function> ::= FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
                   | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+                  | FUNC_ENTRADA ABRE_PARENTESES FECHA_PARENTESES
 
 <session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
                      | FUNC_ADICIONAR_LUVA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
@@ -621,11 +733,11 @@ Você vai me ajudar a programar em TOYA (linguagem para terapia ocupacional).
 REGRAS:
 - Estrutura obrigatória: INICIA_SESSAO "nome" { ... } FINALIZA_SESSAO
 - Tipos: numero, texto, logico, dedo (tipagem obrigatória na declaração)
-- Controle: se/senao, repita, retorna
+- Controle: se/senao, repita, repita enquanto, retorna
 - Operadores: +, -, *, /, //, %, ==, !=, >, <, E, OU (sem >=, <=, &&, ||, for, while)
 - Literais: verdadeiro/falso, polegar/indicador/medio/anelar/minimo
 - Funções: conectar_luva(), calibrar_luva(), ler_forca(dedo), criar_exercicio(),
-  configurar_exercicio_forca(), executar_exercicio(), mostrar(), esperar()
+  configurar_exercicio_forca(), executar_exercicio(), mostrar(), esperar(), entrada()
 
 TAREFA: [descreva sua tarefa]
 ```

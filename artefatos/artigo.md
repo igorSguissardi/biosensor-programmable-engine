@@ -173,7 +173,45 @@ O módulo eletrônico, baseado no microcontrolador ESP32-C3-SUPER-MINI, foi acop
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-### 4.2 Aplicação Desktop (IDE RehabSense)
+### 4.2 Linguagem TOYA e Compilador
+
+Um dos componentes mais inovadores do RehabSense é a criação da linguagem de programação TOYA (Therapeutic Ocupational hYper Automate), desenvolvida especificamente para o contexto de terapia ocupacional. A linguagem foi projetada com sintaxe em português brasileiro, utilizando palavras-chave simples e intuitivas que refletem o vocabulário clínico dos terapeutas.
+
+A TOYA implementa tipagem estática com quatro tipos básicos (`numero`, `texto`, `logico` e `dedo`), estruturas de controle essenciais (`se`, `senao`, `repita`, `repita enquanto`) e um conjunto de funções nativas específicas para manipulação da luva sensorial e criação de exercícios. Todo código TOYA é estruturado dentro de um bloco obrigatório de sessão terapêutica delimitado por `INICIA_SESSAO` e `FINALIZA_SESSAO`, reforçando o paradigma de organização em sessões clínicas.
+
+O compilador desenvolvido para a linguagem TOYA implementa todas as fases clássicas de compilação: análise léxica, análise sintática, análise semântica e geração de código. O analisador léxico foi implementado em Python utilizando expressões regulares para reconhecimento de tokens, identificando palavras-chave, identificadores, literais e operadores conforme a especificação da linguagem. O analisador sintático utiliza técnica de análise descendente recursiva (Recursive Descent Parsing) para validar a estrutura hierárquica do código segundo a gramática formal da TOYA.
+
+A análise semântica realiza verificações críticas de tipo, incluindo compatibilidade em operações aritméticas, lógicas e relacionais, validação de declaração e inicialização de variáveis, e verificação de assinaturas de funções nativas. Esta fase garante que apenas programas semanticamente corretos sejam aceitos para geração de código, prevenindo erros em tempo de execução.
+
+A fase de geração de código produz JavaScript válido e otimizado a partir do código TOYA. O compilador realiza transpilação direta, mapeando construções da linguagem para seus equivalentes em JavaScript: tipos TOYA são convertidos para tipos JavaScript nativos, estruturas de controle são traduzidas preservando a semântica, e funções nativas TOYA são mapeadas para chamadas de API correspondentes no runtime do RehabSense.
+
+A Tabela 3 apresenta exemplos de mapeamento entre código TOYA e JavaScript gerado:
+
+<div align="center">
+    <sub>Tabela 3 - Exemplos de transpilação TOYA → JavaScript</sub>
+</div>
+
+| Código TOYA | JavaScript Gerado |
+|-------------|-------------------|
+| `numero forca = 3.5` | `let forca = 3.5;` |
+| `texto nome = "Ana"` | `let nome = "Ana";` |
+| `logico ok = verdadeiro` | `let ok = true;` |
+| `se (forca > 3000) { ... }` | `if (forca > 3000) { ... }` |
+| `repita (5) { ... }` | `for (let _i = 0; _i < 5; _i++) { ... }` |
+| `repita enquanto (condicao) { ... }` | `while (condicao) { ... }` |
+| `ler_forca(polegar)` | `await lerForca(1)` |
+| `mostrar("Texto")` | `console.log("Texto")` |
+| `conectar_luva()` | `await conectarLuva()` |
+
+<div align="center">
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+A validação do compilador foi realizada através de uma suíte de 14 casos de teste abrangendo cenários corretos e errados. Os testes incluem programas com estruturas de controle aninhadas, operações aritméticas e lógicas complexas, uso de todas as funções nativas e diversos tipos de erros semânticos (tipos incompatíveis, variáveis não declaradas, divisão por zero). O compilador demonstrou precisão de 100% na identificação de erros léxicos, sintáticos e semânticos, gerando código JavaScript executável para todos os casos válidos.
+
+A implementação da linguagem TOYA e seu compilador representam contribuição significativa ao democratizar a programação de exercícios terapêuticos. Terapeutas podem criar protocolos personalizados utilizando sintaxe familiar em português, sem necessidade de conhecimento prévio de JavaScript ou conceitos complexos de programação. O compilador garante correção e segurança do código executado, enquanto a geração de JavaScript permite integração nativa com o ecossistema da IDE RehabSense.
+
+### 4.3 Aplicação Desktop (IDE RehabSense)
 
 A IDE RehabSense foi desenvolvida como aplicação desktop multiplataforma utilizando Electron e React. A interface foi projetada para atender às necessidades de terapeutas ocupacionais e fisioterapeutas, priorizando usabilidade e clareza na apresentação das informações.
 
@@ -187,7 +225,7 @@ A tela principal da aplicação apresenta a visualização em tempo real dos 10 
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-O módulo de criação de exercícios permite que terapeutas programem atividades personalizadas utilizando a linguagem customizada desenvolvida pela equipe. A interface oferece um editor visual com sugestões de comandos, permitindo definir critérios de sucesso baseados em força mínima, tempo de sustentação, sequência de ativação dos dedos e padrões de preensão específicos. A Figura 4 ilustra a interface de programação de exercícios.
+O módulo de criação de exercícios permite que terapeutas programem atividades personalizadas utilizando a linguagem TOYA desenvolvida pela equipe. A interface oferece um editor visual com sugestões de comandos, permitindo definir critérios de sucesso baseados em força mínima, tempo de sustentação, sequência de ativação dos dedos e padrões de preensão específicos. A Figura 4 ilustra a interface de programação de exercícios.
 
 <div align="center">
     <sub>Figura 4 - Interface de criação e programação de exercícios</sub>
@@ -197,7 +235,7 @@ O módulo de criação de exercícios permite que terapeutas programem atividade
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-### 4.3 Validação Funcional Integrada
+### 4.4 Validação Funcional Integrada
 
 A validação funcional foi conduzida através de testes de integração entre hardware e software, simulando cenários reais de uso clínico. Foram executados exercícios baseados nos padrões de preensão do protocolo SHAP, com coleta simultânea de dados dos 5 sensores.
 
@@ -213,7 +251,7 @@ A Figura 5 apresenta o registro temporal de uma sessão de exercício de pinça,
 
 A partir dos dados coletados, o sistema é capaz de extrair automaticamente métricas relevantes para avaliação clínica. Essas métricas ficam disponíveis para o terapeuta no painel de histórico de sessões, permitindo acompanhamento longitudinal do progresso do paciente.
 
-### 4.4 Testes de Usabilidade
+### 4.5 Testes de Usabilidade
 
 Para avaliar a adequação da IDE às necessidades dos profissionais de saúde, foram conduzidos testes de usabilidade com 6 participantes simulando a persona de terapeutas ocupacionais. O protocolo adotado foi baseado em tarefas (Task-Based Usability Testing), com coleta híbrida de dados incluindo taxa de sucesso, tempo de execução e satisfação subjetiva.
 
@@ -241,13 +279,15 @@ A análise dos resultados permitiu identificar problemas de diferentes severidad
 
 Com base nos testes, foram implementadas melhorias imediatas: correção da cor dos botões de ação, inclusão de indicadores de obrigatoriedade nos formulários, bloqueio de datas passadas no agendamento, substituição do termo "Buildar" por "Validar Exercício" e adição de placeholder com exemplo na interface de IA. Estas correções elevaram a adequação da interface às expectativas dos usuários finais.
 
-### 4.5 Discussão dos Resultados
+### 4.6 Discussão dos Resultados
 
 Os resultados obtidos demonstram a viabilidade técnica da plataforma RehabSense para captura e análise de dados de preensão manual. O protótipo físico atende aos requisitos de conforto e vestibilidade, aspectos críticos para adesão do paciente ao tratamento. A distribuição dos 5 sensores, um por dedo, mostrou-se adequada para diferenciação dos padrões de preensão do protocolo SHAP.
 
 A IDE desenvolvida oferece interface intuitiva que não requer conhecimento técnico avançado, alinhando-se ao objetivo de empoderar terapeutas na criação de protocolos personalizados. Os testes de usabilidade confirmaram a adequação geral dos fluxos principais, com taxa de sucesso superior a 85% em todas as tarefas avaliadas. A visualização em tempo real permite feedback imediato durante as sessões, enquanto o armazenamento de dados possibilita acompanhamento longitudinal do progresso do paciente.
 
 As métricas extraídas automaticamente fornecem subsídios quantitativos para decisões clínicas, superando a limitação de avaliações puramente subjetivas. A capacidade de identificar padrões de ativação e medir força individualmente em cada dedo representa avanço em relação às soluções comerciais que oferecem apenas medições globais.
+
+A criação da linguagem TOYA e seu compilador representa uma contribuição ao campo das tecnologias assistivas. A decisão de desenvolver uma linguagem específica de domínio (DSL) em português brasileiro, ao invés de adaptar linguagens de programação existentes, reduz drasticamente a barreira de entrada para profissionais de saúde. O compilador implementado garante segurança de tipos e detecção precoce de erros, enquanto a geração de JavaScript permite integração nativa com o ecossistema web moderno. Os 14 casos de teste validaram a correção da implementação do compilador, demonstrando robustez tanto em cenários válidos quanto na identificação precisa de erros léxicos, sintáticos e semânticos.
 
 A integração com IA generativa para criação de exercícios representa funcionalidade inovadora que reduz a barreira técnica para programação de protocolos personalizados, embora os testes tenham indicado necessidade de melhorias na descobribilidade e orientação ao usuário.
 
@@ -259,7 +299,7 @@ Este trabalho apresentou o desenvolvimento do RehabSense, uma plataforma de baix
 
 O protótipo físico da luva sensorizada foi finalizado com sucesso, incorporando 5 sensores FSR 402 distribuídos nas falanges distais de cada dedo. A escolha do microcontrolador ESP32-C3-SUPER-MINI mostrou-se adequada, oferecendo capacidade de processamento suficiente para aquisição de dados em tempo real e comunicação BLE estável com a aplicação desktop. O uso de materiais têxteis flexíveis e fios condutivos integrados resultou em um dispositivo confortável que não compromete a amplitude de movimento da mão.
 
-No desenvolvimento da IDE, a adoção do stack Electron + React permitiu criar uma interface multiplataforma intuitiva, acessível a profissionais de saúde sem formação técnica em programação. A linguagem customizada TOYA para criação de exercícios representa um diferencial da plataforma, permitindo que terapeutas definam critérios personalizados de avaliação. Os testes de usabilidade conduzidos com 6 participantes validaram a adequação dos fluxos principais, com taxa de sucesso superior a 85% em todas as tarefas avaliadas, e permitiram identificar melhorias implementadas na interface. A arquitetura modular do backend em NestJS com PostgreSQL estabelece base sólida para persistência de dados clínicos e acompanhamento longitudinal de pacientes.
+No desenvolvimento da IDE, a adoção do stack Electron + React permitiu criar uma interface multiplataforma intuitiva, acessível a profissionais de saúde sem formação técnica em programação. A linguagem TOYA (Therapeutic Ocupational hYper Automate) representa um avanço significativo como linguagem específica de domínio em português brasileiro, com sintaxe projetada para refletir o vocabulário clínico de terapeutas. O compilador desenvolvido implementa todas as fases clássicas de compilação (análise léxica, sintática, semântica e geração de código), produzindo JavaScript otimizado com precisão de 100% na detecção de erros através de 14 casos de teste abrangentes. Esta infraestrutura permite que terapeutas criem protocolos personalizados complexos sem conhecimento prévio de programação, democratizando o acesso à customização terapêutica. Os testes de usabilidade conduzidos com 6 participantes validaram a adequação dos fluxos principais, com taxa de sucesso superior a 85% em todas as tarefas avaliadas, e permitiram identificar melhorias implementadas na interface. A arquitetura modular do backend em NestJS com PostgreSQL estabelece base sólida para persistência de dados clínicos e acompanhamento longitudinal de pacientes.
 
 Do ponto de vista técnico, a equipe adquiriu experiência prática em desenvolvimento de sistemas embarcados com comunicação sem fio, integração hardware-software e design de interfaces centradas no usuário. A metodologia ágil adotada permitiu iterações rápidas e ajustes contínuos com base nos resultados de cada sprint.
 

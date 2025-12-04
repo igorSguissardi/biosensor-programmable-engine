@@ -213,20 +213,39 @@ class AnalisadorSintatico:
     def repeatStatement(self):
         """
         <repeat_statement> ::= REPITA ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES
+                             | REPITA ENQUANTO ABRE_PARENTESES <expression> FECHA_PARENTESES ABRE_CHAVES <statement_list> FECHA_CHAVES
         """
         self.comparar("REPITA")
-        self.comparar("ABRE_PARENTESES")
-        count_expr = self.expression()
-        self.comparar("FECHA_PARENTESES")
-        self.comparar("ABRE_CHAVES")
-        body = self.statementList()
-        self.comparar("FECHA_CHAVES")
-        
-        return NoInterno(
-            op="repeatStatement",
-            expression=count_expr,
-            statementList=body
-        )
+
+        # Verifica se é "repita enquanto" (while loop) ou apenas "repita" (for loop)
+        if self.tokenCorrente.tipo == "ENQUANTO":
+            self.comparar("ENQUANTO")
+            self.comparar("ABRE_PARENTESES")
+            condition_expr = self.expression()
+            self.comparar("FECHA_PARENTESES")
+            self.comparar("ABRE_CHAVES")
+            body = self.statementList()
+            self.comparar("FECHA_CHAVES")
+
+            return NoInterno(
+                op="whileStatement",
+                expression=condition_expr,
+                statementList=body
+            )
+        else:
+            # Repita com contagem (loop tradicional)
+            self.comparar("ABRE_PARENTESES")
+            count_expr = self.expression()
+            self.comparar("FECHA_PARENTESES")
+            self.comparar("ABRE_CHAVES")
+            body = self.statementList()
+            self.comparar("FECHA_CHAVES")
+
+            return NoInterno(
+                op="repeatStatement",
+                expression=count_expr,
+                statementList=body
+            )
 
 
     def returnStatement(self):
@@ -237,10 +256,10 @@ class AnalisadorSintatico:
         
         expr = None
         if self.tokenCorrente.tipo in [
-            "T_IDENTIFICADOR", "T_INT_LITERAL", "T_FLOAT_LITERAL", 
+            "T_IDENTIFICADOR", "T_INT_LITERAL", "T_FLOAT_LITERAL",
             "T_STRING_LITERAL", "LOGICO_LITERAL", "DEDO_LITERAL",
             "OP_SUM", "ABRE_PARENTESES",
-            "FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_CONECTAR_LUVA",
+            "FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA", "FUNC_CONECTAR_LUVA",
             "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
             "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA",
             "FUNC_CONFIG_EX_TEMPO", "FUNC_CONFIG_FORCA_ALVO",
@@ -263,7 +282,7 @@ class AnalisadorSintatico:
                           | <session_function>
                           | <exercise_function>
         """
-        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR"]:
+        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA"]:
             return self.coreFunction()
         elif self.tokenCorrente.tipo in ["FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA"]:
             return self.sessionFunction()
@@ -277,10 +296,11 @@ class AnalisadorSintatico:
                           | FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
                           | FUNC_ESPERAR <expression>
                           | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
+                          | FUNC_ENTRADA ABRE_PARENTESES FECHA_PARENTESES
         """
         if self.tokenCorrente.tipo == "FUNC_MOSTRAR":
             func_token = self.comparar("FUNC_MOSTRAR")
-            
+
             # Aceita tanto com quanto sem parênteses
             if self.tokenCorrente.tipo == "ABRE_PARENTESES":
                 self.comparar("ABRE_PARENTESES")
@@ -288,16 +308,16 @@ class AnalisadorSintatico:
                 self.comparar("FECHA_PARENTESES")
             else:
                 arg = self.expression()
-            
+
             return NoInterno(
                 op="coreFunction",
                 funcao=NoFolha(op="FUNC_MOSTRAR", valor=func_token.valor, linha=func_token.linha),
                 argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
             )
-        
+
         elif self.tokenCorrente.tipo == "FUNC_ESPERAR":
             func_token = self.comparar("FUNC_ESPERAR")
-            
+
             # Aceita tanto com quanto sem parênteses
             if self.tokenCorrente.tipo == "ABRE_PARENTESES":
                 self.comparar("ABRE_PARENTESES")
@@ -305,11 +325,22 @@ class AnalisadorSintatico:
                 self.comparar("FECHA_PARENTESES")
             else:
                 arg = self.expression()
-            
+
             return NoInterno(
                 op="coreFunction",
                 funcao=NoFolha(op="FUNC_ESPERAR", valor=func_token.valor, linha=func_token.linha),
                 argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
+            )
+
+        elif self.tokenCorrente.tipo == "FUNC_ENTRADA":
+            func_token = self.comparar("FUNC_ENTRADA")
+            self.comparar("ABRE_PARENTESES")
+            self.comparar("FECHA_PARENTESES")
+
+            return NoInterno(
+                op="coreFunction",
+                funcao=NoFolha(op="FUNC_ENTRADA", valor=func_token.valor, linha=func_token.linha),
+                argumentList=None
             )
 
 
@@ -586,7 +617,7 @@ class AnalisadorSintatico:
             token = self.comparar("DEDO_LITERAL")
             return NoFolha(op="DEDO_LITERAL", valor=token.valor, linha=token.linha)
         
-        elif self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", 
+        elif self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA",
                                           "FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
                                           "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA", "FUNC_CONFIG_EX_TEMPO",
                                           "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO"]:

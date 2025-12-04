@@ -9,6 +9,7 @@ import importlib.util
 LEXICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-lexico')
 SINTATICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-sintatico')
 SEMANTICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-semantico')
+GERADOR_DIR = os.path.join(os.path.dirname(__file__), '..', 'gerador-codigo')
 
 # Importa classes auxiliares do analisador léxico
 spec_aux_lexico = importlib.util.spec_from_file_location(
@@ -71,6 +72,17 @@ analisador_semantico_module = importlib.util.module_from_spec(spec_semantico)
 sys.modules['ClassesAuxiliares'] = classes_aux_semantico
 spec_semantico.loader.exec_module(analisador_semantico_module)
 AnalisadorSemantico = analisador_semantico_module.AnalisadorSemantico
+sys.path.pop(0)
+
+# Importa o Gerador de Código
+sys.path.insert(0, GERADOR_DIR)
+spec_gerador = importlib.util.spec_from_file_location(
+    "GeradorCodigoModule",
+    os.path.join(GERADOR_DIR, 'GeradorCodigo.py')
+)
+gerador_codigo_module = importlib.util.module_from_spec(spec_gerador)
+spec_gerador.loader.exec_module(gerador_codigo_module)
+GeradorCodigo = gerador_codigo_module.GeradorCodigo
 sys.path.pop(0)
 
 app = FastAPI(
@@ -407,12 +419,96 @@ async def semantic_file(file: UploadFile = File(...)):
                 "arquivo": file.filename
             }
         )
-    
+
+@app.post("/generate")
+async def generate_code(file: UploadFile = File(...)):
+    """
+    Gera código JavaScript a partir de um arquivo .to
+
+    - **file**: Arquivo com extensão .to
+
+    Retorna o código JavaScript gerado.
+    """
+    if not file.filename.endswith('.to'):
+        raise HTTPException(
+            status_code=415,
+            detail={
+                "error": "Tipo de arquivo não suportado",
+                "message": "O arquivo deve ter extensão .to",
+                "filename": file.filename
+            }
+        )
+
+    try:
+        conteudo = await file.read()
+        codigo_fonte = conteudo.decode('utf-8')
+
+        # Análise léxica
+        analisador_lexico = AnalisadorLexico(codigo_fonte, file.filename)
+        tokens = analisador_lexico.getTokens()
+
+        # Análise sintática
+        analisador_sintatico = AnalisadorSintatico(tokens)
+        ast = analisador_sintatico.programa()
+
+        # Análise semântica
+        analisador_semantico = AnalisadorSemantico(ast)
+        analisador_semantico.analisar()
+
+        # Geração de código
+        gerador = GeradorCodigo(ast)
+        codigo_js = gerador.gerar()
+
+        return Response(
+            content=codigo_js,
+            media_type="application/javascript",
+            headers={
+                "Content-Disposition": f"attachment; filename={file.filename.replace('.to', '.js')}"
+            }
+        )
+
+    except LexicalException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Léxico",
+                "message": e.message,
+                "linha": e.linha,
+                "coluna": e.coluna,
+                "caractere": e.caractere,
+                "arquivo": e.arquivo,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SyntaxException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Sintático",
+                "message": e.message,
+                "linha": e.linha,
+                "token": e.token,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SemanticException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Semântico",
+                "message": e.message,
+                "linha": e.linha,
+                "full_message": e.format_message()
+            }
+        )
+
 
 @app.post("/compile")
 async def compile_file(file: UploadFile = File(...)):
     """
-    Realiza análise léxica e sintática completa de um arquivo .to
+    Realiza análise léxica, sintática e semântica completa de um arquivo .to
 
     - **file**: Arquivo com extensão .to
 

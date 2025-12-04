@@ -238,31 +238,41 @@ class AnalisadorSemantico:
 
     def visitarRepeatStatement(self, noRepeat):
         """
-        Processa estrutura de repetição REPITA com contagem ou condição.
+        Processa estrutura de repetição REPITA com contagem.
         
         Nó esperado: NoInterno(op="repeatStatement", expression=..., statementList=...)
         
         Verificações:
-        1. A expressão pode ser do tipo número (para contagem) ou lógico (para condição)
-        2. Visita o bloco de repetição
+        1. A expressão deve ser do tipo número (literal)
+        2. O valor deve ser maior que 0
+        3. Visita o bloco de repetição
         """
         count_expr = noRepeat.get("expression")
         body = noRepeat.get("statementList")
 
-        # Avalia a expressão de contagem/condição
+        # Avalia a expressão de contagem
         count_result = self.visitarExpression(count_expr)
 
-        # Verifica se é do tipo número ou lógico
-        if count_result and count_result.tipo not in ["numero", "logico"]:
+        # Verifica se é do tipo número
+        if count_result and count_result.tipo != "numero":
             linha = self._obterLinhaExpression(count_expr)
             raise SemanticException(
-                f'A expressão do "repita" deve ser do tipo "numero" ou "logico", mas recebeu "{count_result.tipo}"',
+                f'A expressão do "repita" deve ser do tipo "numero", mas recebeu "{count_result.tipo}"',
                 linha=linha
             )
 
+        # Verifica se o valor é maior que 0 (apenas para literais)
+        if count_expr.op in ["T_INT_LITERAL", "T_FLOAT_LITERAL"]:
+            valor = float(count_expr.valor)
+            if valor <= 0:
+                raise SemanticException(
+                    f'O valor do "repita" deve ser maior que 0, mas recebeu "{count_expr.valor}"',
+                    linha=count_expr.linha
+                )
+
         # Visita o corpo do loop
         self.visitarStatementList(body)
-
+        
     def visitarWhileStatement(self, noWhile):
         """
         Processa estrutura de repetição REPITA ENQUANTO.

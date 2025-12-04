@@ -1,0 +1,39 @@
+INICIA_SESSAO "Carlos" {
+
+    // 1. Conexao e preparacao da luva
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Erro: nao foi possivel conectar a luva."
+        retorna
+    }
+
+    numero luva_direita = adicionar_luva("luva_direita", "direita")
+
+    mostrar "Luva conectada. Iniciando calibracao..."
+    calibrar_luva()
+    mostrar "Calibracao concluida para o paciente Carlos."
+
+    // 2. Criacao do EX1 - Pinca palmar
+    // Dedos 1 = polegar, 2 = indicador
+    numero ex1 = criar_exercicio("Pinca palmar", 1, 2)
+
+    // Forca alvo global: 3000
+    // Repeticoes: 4
+    configurar_exercicio_forca(ex1, 3000, 4)
+
+    // Tempo maximo de 5 segundos por repeticao
+    configurar_exercicio_tempo(ex1, 5000)
+
+    // Opcional: faixa de força detalhada por dedo
+    configurar_forca_alvo(ex1, 1, 2500, 3500)   // polegar
+    configurar_forca_alvo(ex1, 2, 2500, 3500)   // indicador
+
+    // 3. Execucao do exercicio 1
+    mostrar "Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"
+    executar_exercicio(ex1)
+    mostrar "EX1 concluido."
+
+    mostrar "Sessao finalizada para o paciente Carlos."
+
+} FINALIZA_SESSAO

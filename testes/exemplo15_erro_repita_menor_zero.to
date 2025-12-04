@@ -1,0 +1,11 @@
+INICIA_SESSAO "Teste: Divisao por Zero com Expressao" {
+    mostrar("=== Teste de Erro Semantico: Divisao por Zero ===")
+    
+    numero x = 100
+    numero y = 20
+    
+    repita(-5) {
+        mostrar("Vai Corinthians!")
+    }
+}
+FINALIZA_SESSAO

@@ -235,7 +235,14 @@ class AnalisadorSintatico:
         else:
             # Repita com contagem (loop tradicional)
             self.comparar("ABRE_PARENTESES")
-            count_expr = self.expression()
+            if self.tokenCorrente.tipo == "T_INT_LITERAL":
+                count_token = self.comparar("T_INT_LITERAL")
+                count_expr = NoFolha(op="T_INT_LITERAL", valor=count_token.valor, linha=count_token.linha)
+            elif self.tokenCorrente.tipo == "T_FLOAT_LITERAL":
+                count_token = self.comparar("T_FLOAT_LITERAL")
+                count_expr = NoFolha(op="T_FLOAT_LITERAL", valor=count_token.valor, linha=count_token.linha)
+            else:
+                self.lancarErro("T_INT_LITERAL ou T_FLOAT_LITERAL")
             self.comparar("FECHA_PARENTESES")
             self.comparar("ABRE_CHAVES")
             body = self.statementList()

@@ -43,7 +43,7 @@ O mercado de tecnologias assistivas para reabilitação manual ainda apresenta l
 
 No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente [[9]](#ref-9).
 
-Este trabalho tem como objetivo desenvolver o RehabSense com os seguintes objetivos específicos: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 12 sensores FSR para captura de dados em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE); (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados para registro da evolução clínica e geração de relatórios de progresso.
+Este trabalho tem como objetivo desenvolver o RehabSense com os seguintes objetivos específicos: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 10 sensores FSR para captura de dados em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE); (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados para registro da evolução clínica e geração de relatórios de progresso.
 
 Este artigo está estruturado da seguinte forma: a Seção 2 apresenta os materiais e métodos empregados; a Seção 3 discute trabalhos relacionados e soluções comerciais existentes; a Seção 4 apresentará os resultados obtidos; e a Seção 5 sintetizará as conclusões e perspectivas futuras.
 
@@ -87,7 +87,7 @@ Esta seção descreve a metodologia do RehabSense, abrangendo o protótipo de ha
 
 O protótipo compreende três frentes integradas. No firmware do ESP32-C3-SUPER-MINI-PLUS, foram implementados módulos para aquisição de dados sensoriais, calibração dos sensores e comunicação sem fio com a aplicação desktop. Na aplicação desktop (Electron + React), o cliente realiza varredura/pareamento, apresenta visualização em tempo real dos 12 canais e fornece configuração de exercícios. No backend (NestJS), foram disponibilizadas APIs para gestão de usuários, pacientes, planos e sessões.
 
-O fluxo de coleta inicia-se nos 12 sensores FSR 402 nas luvas, cujos sinais são transmitidos ao microcontrolador e posteriormente ao cliente da IDE via comunicação sem fio. No backend, os dados brutos são pré-processados com extração de características como pico e média de força, tempo até o pico e taxas de subida/descida. A arquitetura do sistema é apresentada na Figura 1.
+O fluxo de coleta inicia-se nos 10 sensores FSR 402 nas luvas, cujos sinais são transmitidos ao microcontrolador e posteriormente ao cliente da IDE via comunicação sem fio. No backend, os dados brutos são pré-processados com extração de características como pico e média de força, tempo até o pico e taxas de subida/descida. A arquitetura do sistema é apresentada na Figura 1.
 
 <div align="center">
     <sub>Figura 1 - Arquitetura de Hardware</sub>
@@ -115,7 +115,7 @@ Esta seção apresenta uma revisão de trabalhos relevantes na área de reabilit
 
 Kurillo et al. [1,2] desenvolveram um sistema de rastreamento de força de preensão com objeto instrumentado acoplado a tarefa de rastreamento visual. O sistema permite que pacientes apliquem força sobre um dispositivo sensorizado enquanto realizam tarefas de rastreamento de trajetória, recebendo feedback em tempo real. O protocolo foi testado em pacientes com distrofia muscular, demonstrando que o rastreamento senoidal quantifica controle fino de força e destreza manual.
 
-Este trabalho estabelece fundamentos importantes para mensuração objetiva de força de preensão com feedback visual integrado. A principal limitação reside em ser um sistema de laboratório não-vestível, capturando dados de apenas um ponto de aplicação de força. O RehabSense avança ao distribuir 12 sensores FSR em luva vestível, permitindo captura simultânea de força dedo-a-dedo com portabilidade.
+Este trabalho estabelece fundamentos importantes para mensuração objetiva de força de preensão com feedback visual integrado. A principal limitação reside em ser um sistema de laboratório não-vestível, capturando dados de apenas um ponto de aplicação de força. O RehabSense avança ao distribuir 10 sensores FSR em luva vestível, permitindo captura simultânea de força dedo-a-dedo com portabilidade.
 
 ### 3.2 Luvas Robóticas Assistivas para Reabilitação Domiciliar (Radder et al., 2019; Kottink et al., 2022)
 
@@ -159,7 +159,7 @@ Esta seção apresenta os resultados obtidos no desenvolvimento do RehabSense, o
 
 ### 4.1 Protótipo do Hardware
 
-O protótipo da luva sensorizada foi desenvolvido utilizando uma base têxtil de lycra, material escolhido por sua elasticidade e conforto durante uso prolongado. A estrutura física integra 12 sensores de força resistivos (FSR 402) distribuídos estrategicamente para capturar os padrões de preensão manual definidos pelo protocolo SHAP.
+O protótipo da luva sensorizada foi desenvolvido utilizando uma base têxtil de lycra, material escolhido por sua elasticidade e conforto durante uso prolongado. A estrutura física integra 10 sensores de força resistivos (FSR 402) distribuídos estrategicamente para capturar os padrões de preensão manual definidos pelo protocolo SHAP.
 
 A disposição dos sensores segue a anatomia funcional da mão: um sensor na falange distal de cada dedo (polegar, indicador, médio, anelar e mínimo), totalizando 5 sensores por luva. Essa configuração permite identificar diferentes tipos de preensão, incluindo pinça fina, preensão cilíndrica, preensão esférica e preensão lateral, através do padrão de ativação e intensidade de força registrada em cada dedo.
 

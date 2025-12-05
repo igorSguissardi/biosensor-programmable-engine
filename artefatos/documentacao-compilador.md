@@ -2,40 +2,11 @@
 
 ## 1. Introdução
 
-Este documento apresenta a documentação completa do compilador da linguagem TOYA, abrangendo todas as fases do processo de compilação: análise léxica, análise sintática, análise semântica e geração de código. A documentação inclui a análise dos testes realizados para validar tanto casos de sucesso quanto casos de erro, garantindo que o compilador consegue identificar corretamente programas válidos e reportar erros de forma clara e precisa.
+Este documento apresenta a documentação completa do compilador da linguagem TOYA, abrangendo todas as fases do processo de compilação: análise léxica, análise sintática, análise semântica e geração de código.
 
----
+## 2. Processo de Análise
 
-## 2. Metodologia de Testes
-
-### 2.1 Visão Geral
-
-Foram desenvolvidos **19 casos de teste** divididos em:
-- **6 programas corretos**: Validam o funcionamento completo do compilador
-- **13 programas com erros**: Testam detecção de erros léxicos (3), sintáticos (4) e semânticos (9)
-
-### 2.2 Scripts de Teste
-
-1. **`src/compilador/analisador-lexico/test_all_cases.py`**: Testa o analisador léxico isoladamente
-2. **`src/compilador/gerador-codigo/testar_gerador.py`**: Executa o pipeline completo de compilação
-
-### 2.3 Demonstração em Vídeo
-
-Para ver os testes em execução e o funcionamento completo do compilador, assista ao vídeo demonstrativo:
-
-**[Demonstração do Compilador TOYA](https://youtu.be/MOGKi3wSjt0)**
-
-O vídeo apresenta:
-- Execução dos testes de todas as fases do compilador
-- Demonstração de casos de sucesso e casos de erro
-- Visualização do código JavaScript gerado
-- Integração do compilador com a aplicação
-
----
-
-## 3. Processo de Análise
-
-### 3.1 Analisador Léxico
+### 2.1 Analisador Léxico
 
 **Input**: Arquivo de código-fonte em linguagem TOYA (`.to`)
 
@@ -72,21 +43,21 @@ O Analisador Léxico (`src/compilador/analisador-lexico/AnalisadorLexico.py`) é
 - **valor**: Lexema original do código (ex: `"numero"`, `"contador"`, `"+"`)
 - **linha**: Número da linha onde o token foi encontrado
 
-**Exemplo de Saída**:
+**Exemplo de Tokenização**:
+```to
+numero x = 10
 ```
-Token(tipo="INICIA_SESSAO", valor="INICIA_SESSAO", linha=1)
-Token(tipo="T_STRING_LITERAL", valor='"Exemplo 1"', linha=1)
-Token(tipo="ABRE_CHAVES", valor="{", linha=1)
-Token(tipo="TIPO_NUMERO", valor="numero", linha=2)
-Token(tipo="T_IDENTIFICADOR", valor="a", linha=2)
-Token(tipo="RECEBA", valor="=", linha=2)
-Token(tipo="T_INT_LITERAL", valor="10", linha=2)
-...
+Gera os tokens:
+```
+Token(tipo="TIPO_NUMERO", valor="numero", linha=1)
+Token(tipo="T_IDENTIFICADOR", valor="x", linha=1)
+Token(tipo="RECEBA", valor="=", linha=1)
+Token(tipo="T_INT_LITERAL", valor="10", linha=1)
 ```
 
 ---
 
-### 3.2 Analisador Sintático
+### 2.2 Analisador Sintático
 
 **Input**: Lista de tokens gerada pelo Analisador Léxico
 
@@ -131,26 +102,9 @@ A AST é composta por dois tipos de nós:
 - **`NoFolha`**: Representa tokens terminais (literais, identificadores)
 - **`NoInterno`**: Representa estruturas da gramática (expressões, statements)
 
-**Exemplo de Estrutura AST**:
-```
-NoInterno(op="sessao",
-  nome=NoFolha(op="T_STRING_LITERAL", valor='"Exemplo"', linha=1),
-  statementList=
-    NoInterno(op="statementList",
-      statement=
-        NoInterno(op="variableDeclaration",
-          tipo=NoFolha(op="TIPO_NUMERO", ...),
-          id=NoFolha(op="T_IDENTIFICADOR", valor="a", ...),
-          expressao=NoFolha(op="T_INT_LITERAL", valor="10", ...)
-        ),
-      prox=...
-    )
-)
-```
-
 ---
 
-### 3.3 Analisador Semântico
+### 2.3 Analisador Semântico
 
 **Input**: Árvore Sintática Abstrata (AST) gerada pelo Analisador Sintático
 
@@ -203,17 +157,9 @@ A tabela funciona como um dicionário Python onde a chave é o nome do identific
 
 **Output**: Tabela de Símbolos validada e exceções `SemanticException` em caso de erros
 
-**Exemplo de Erros Semânticos**:
-```
-Erro Semântico na linha 5: Variável "contador" já foi declarada anteriormente
-Erro Semântico na linha 12: Variável "resultado" não foi declarada
-Erro Semântico na linha 8: Operação '+' requer operandos do tipo 'numero', encontrado 'texto'
-Erro Semântico na linha 15: Divisão por zero detectada
-```
-
 ---
 
-### 3.4 Gerador de Código
+### 2.4 Gerador de Código
 
 **Input**: Árvore Sintática Abstrata (AST) validada e Tabela de Símbolos
 
@@ -231,18 +177,19 @@ O gerador utiliza o **padrão visitor**, percorrendo a AST de forma recursiva e 
 
 **Código de Três Endereços (TAC)**:
 
-Expressões compostas são decompostas em múltiplas instruções simples:
+Expressões compostas são decompostas em múltiplas instruções simples. As variáveis temporárias utilizam o prefixo `_toya_t` seguido de número sequencial para evitar conflitos.
 
+Exemplo:
+```to
+// TOYA
+resultado = a + b * c
 ```
-// Expressão TOYA: resultado = a + b * c
-
-// Código JavaScript gerado (TAC):
+```javascript
+// JavaScript gerado
 let _toya_t0 = b * c;
 let _toya_t1 = a + _toya_t0;
-let resultado = _toya_t1;
+resultado = _toya_t1;
 ```
-
-As variáveis temporárias utilizam o prefixo `_toya_t` seguido de número sequencial para evitar conflitos.
 
 **Inicialização de Variáveis**:
 
@@ -254,22 +201,7 @@ Todas as variáveis recebem valores padrão baseados em seus tipos:
 
 **Estrutura das Sessões**:
 
-Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)**:
-
-```javascript
-(async function() {
-    // Sistema de eventos
-    const eventTarget = new EventTarget();
-    
-    // Código da sessão...
-    
-    eventTarget.dispatchEvent(new CustomEvent('sessaoIniciada', { detail: { nome: "Nome da Sessão" }}));
-    
-    // Instruções...
-    
-    eventTarget.dispatchEvent(new CustomEvent('sessaoFinalizada'));
-})();
-```
+Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)** com sistema de eventos para comunicação com a aplicação.
 
 **Mapeamento de Estruturas de Controle**:
 
@@ -302,500 +234,9 @@ Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIF
 
 **Output**: Código JavaScript completo e executável
 
-**Exemplo de Código Gerado**:
-
-```javascript
-(async function() {
-    const eventTarget = new EventTarget();
-    eventTarget.dispatchEvent(new CustomEvent('sessaoIniciada', { detail: { nome: "Exemplo: Menor de Três" }}));
-    
-    console.log("=== Encontrar o Menor de Três Números ===");
-    eventTarget.dispatchEvent(new CustomEvent('mostrar', { detail: { mensagem: "=== Encontrar o Menor de Três Números ===" }}));
-    
-    let a = 0;
-    a = 10;
-    let b = 0;
-    b = 5;
-    let c = 0;
-    c = 8;
-    
-    let menor = 0;
-    menor = a;
-    
-    let _toya_t0 = b < menor;
-    if (_toya_t0) {
-        menor = b;
-    }
-    
-    let _toya_t1 = c < menor;
-    if (_toya_t1) {
-        menor = c;
-    }
-    
-    console.log(menor);
-    eventTarget.dispatchEvent(new CustomEvent('mostrar', { detail: { mensagem: menor }}));
-    
-    eventTarget.dispatchEvent(new CustomEvent('sessaoFinalizada'));
-})();
-```
-
 ---
 
-## 4. Casos de Teste - Programas Corretos
-
-### 4.1 Exemplo 1: Encontrar o Menor de Três Números
-
-**Arquivo**: `testes/exemplo1_menor_tres.to`
-
-**Objetivo**: Testar declaração de variáveis, estruturas condicionais (`se`) e atribuições.
-
-**Código**:
-```to
-INICIA_SESSAO "Exemplo 1: Encontrar o menor entre três números" {
-    mostrar "=== Encontrar o Menor de Três Números ==="
-    mostrar "Digite o primeiro valor:"
-    numero a = 10
-    
-    mostrar "Digite o segundo valor:"
-    numero b = 5
-    
-    mostrar "Digite o terceiro valor:"
-    numero c = 8
-    
-    numero menor = a
-    
-    se (b < menor) {
-        menor = b
-    }
-    
-    se (c < menor) {
-        menor = c
-    }
-    
-    mostrar "O menor valor é:"
-    mostrar menor
-} FINALIZA_SESSAO
-```
-
-**Análise Léxica**:
-- Total de tokens gerados: **56 tokens**
-- Tokens principais identificados:
-  - Palavras-chave de estrutura: `INICIA_SESSAO`, `FINALIZA_SESSAO`, `SE`
-  - Tipos: `TIPO_NUMERO`
-  - Funções nativas: `FUNC_MOSTRAR`
-  - Operadores relacionais: `MENOR` (`<`)
-  - Delimitadores: `ABRE_CHAVES`, `FECHA_CHAVES`, `ABRE_PARENTESES`, `FECHA_PARENTESES`
-  - Literais: `T_INT_LITERAL`, `T_STRING_LITERAL`, `T_IDENTIFICADOR`
-  - Operador de atribuição: `RECEBA` (`=`)
-
-**Análise Sintática**:
-- **Árvore sintática gerada com sucesso**
-- Estrutura da AST:
-  - Raiz: `NoInterno(op="sessao")`
-  - Contém 3 declarações de variáveis com inicialização
-  - 2 estruturas condicionais (`ifStatement`) aninhadas
-  - 5 chamadas de função `mostrar`
-  - Validação correta da precedência de operadores
-  - Estrutura de blocos bem delimitada
-
-**Análise Semântica**:
-- **Validação concluída com sucesso**
-- Tabela de Símbolos gerada:
-  - `a`: tipo `numero`, valor `10`
-  - `b`: tipo `numero`, valor `5`
-  - `c`: tipo `numero`, valor `8`
-  - `menor`: tipo `numero`, valor inicial `a`
-- Verificações realizadas:
-  - Todas as variáveis declaradas antes do uso
-  - Operador `<` aplicado corretamente entre valores numéricos
-  - Atribuições compatíveis com os tipos declarados
-
-**Geração de Código**:
-- **Código JavaScript gerado com sucesso**
-- Características do código gerado:
-  - IIFE assíncrona com sistema de eventos
-  - Variáveis inicializadas com valores padrão
-  - Expressões condicionais decompostas em TAC
-  - Chamadas `console.log` com emissão de eventos
-
----
-
-### 4.2 Exemplo 2: Verificar se Número Contém Dígito
-
-**Arquivo**: `testes/exemplo3_contem_digito.to`
-
-**Objetivo**: Testar operadores lógicos, estruturas condicionais aninhadas, múltiplos tipos de dados e operações matemáticas complexas.
-
-**Código**:
-```to
-INICIA_SESSAO "Exemplo 3: Verificar se número contém dígito" {
-    mostrar "=== Verificar Dígito em Número ==="
-    mostrar "Digite o número x:"
-    numero x = 12345
-    
-    mostrar "Digite o dígito y (0-9):"
-    numero y = 3
-    
-    se (y < 0 ou y > 9) {
-        mostrar "Erro: y deve ser um dígito entre 0 e 9"
-        retorna
-    }
-    
-    logico encontrado = falso
-    numero x_abs = x
-    
-    se (x_abs < 0) {
-        x_abs = 0 - x_abs
-    }
-    
-    repita (x_abs > 0) {
-        numero digito_atual = x_abs % 10
-        
-        se (digito_atual == y) {
-            encontrado = verdadeiro
-            x_abs = 0
-        } senao {
-            x_abs = x_abs / 10
-        }
-    }
-    
-    se (x == 0 E y == 0) {
-        encontrado = verdadeiro
-    }
-    
-    se (encontrado == verdadeiro) {
-        mostrar "O número contém o dígito"
-    } senao {
-        mostrar "O número NÃO contém o dígito"
-    }
-} FINALIZA_SESSAO
-```
-
-**Análise Léxica**:
-- Total de tokens gerados: **122 tokens**
-- Tokens principais:
-  - Tipo lógico: `TIPO_LOGICO` com literais `verdadeiro`/`falso`
-  - Operadores lógicos: `OP_SUM` (para `ou`), `OP_MULT` (para `E`)
-  - Operadores relacionais: `MENOR`, `MAIOR`, `IGUAL`, `DIFERENTE`
-  - Operadores aritméticos: `OP_MULT` (`%`, `/`), `OP_SUM` (`-`)
-  - Estruturas de controle: `SE`, `SENAO`, `REPITA`, `RETORNA`
-  - 4 declarações de variáveis de tipos diferentes
-
-**Análise Sintática**:
-- **Árvore sintática gerada com sucesso**
-- Estrutura da AST:
-  - Raiz: `NoInterno(op="sessao")`
-  - 4 declarações de variáveis (2 `numero`, 1 `logico`)
-  - 5 estruturas condicionais, incluindo:
-    - Condição com operador lógico `ou`
-    - `ifStatement` com `elsePart` (se/senao)
-    - Condição com operador lógico `E`
-  - 1 estrutura `repeatStatement` com corpo complexo
-  - 1 comando `returnStatement`
-  - Expressões aritméticas: módulo (`%`), divisão (`/`), subtração unária
-  - Expressões lógicas compostas validadas corretamente
-  - Aninhamento profundo de estruturas validado
-
-**Análise Semântica**:
-- **Validação concluída com sucesso**
-- Tabela de Símbolos gerada:
-  - `x`: tipo `numero`, valor `12345`
-  - `y`: tipo `numero`, valor `3`
-  - `encontrado`: tipo `logico`, valor `falso`
-  - `x_abs`: tipo `numero`, valor inicial `x`
-  - `digito_atual`: tipo `numero` (escopo interno do loop)
-- Verificações realizadas:
-  - Operadores lógicos `ou` e `E` aplicados a expressões lógicas
-  - Operador `%` e `/` aplicados a valores numéricos
-  - Comparações de igualdade entre tipos compatíveis
-  - Condição do `repita enquanto` resulta em tipo lógico
-
-**Geração de Código**:
-- **Código JavaScript gerado com sucesso**
-- Características do código gerado:
-  - Loop `while` para estrutura `repita enquanto`
-  - Operador `%` mantido, `/` convertido para divisão JavaScript
-  - Operadores lógicos convertidos para `||` e `&&`
-  - Comparações com `===` para igualdade estrita
-  - Variáveis temporárias para expressões compostas
-
----
-
-### 4.3 Exemplo 3: Progressão Aritmética
-
-**Arquivo**: `testes/exemplo2_pa.to`
-
-**Objetivo**: Testar estruturas de repetição (`repita`), operações aritméticas e múltiplas variáveis.
-
-**Análise**:
-- Utiliza loop `repita` com número fixo de iterações
-- Realiza cálculos de progressão aritmética
-- Testa operações aritméticas básicas (+, *)
-- Validação de expressões matemáticas complexas
-
----
-
-### 4.4 Exemplo 4: Entrada de Usuário com While
-
-**Arquivo**: `testes/exemplo4_entrada_while.to`
-
-**Objetivo**: Testar estruturas `repita enquanto`, função `entrada` e lógica complexa de validação.
-
-**Análise**:
-- 156 tokens gerados
-- Utiliza `repita enquanto` para loops condicionais
-- Função `entrada` para interação com usuário
-- Múltiplas condições lógicas aninhadas
-- Validação de tipos em expressões lógicas compostas
-
----
-
-### 4.5 Exemplo 5: Sessão de Exercício Completa
-
-**Arquivo**: `testes/exemplo16_exemplo_sessao.to`
-
-**Objetivo**: Testar integração completa com funções nativas de luva e exercícios.
-
-**Análise**:
-- 96 tokens gerados
-- Utiliza funções nativas: `conectar_luva`, `adicionar_luva`, `calibrar_luva`
-- Cria e configura exercícios com `criar_exercicio`, `configurar_exercicio_forca`
-- Demonstra uso prático da linguagem para aplicação de reabilitação
-- Validação de parâmetros de funções nativas
-
----
-
-### 4.6 Resumo dos Programas Corretos
-
-| Arquivo | Tokens | Características Principais |
-|---------|--------|----------------------------|
-| exemplo1_menor_tres.to | 56 | Condicionais simples, comparações |
-| exemplo2_pa.to | 63 | Loop `repita`, aritmética |
-| exemplo3_contem_digito.to | 123 | Operadores lógicos, `repita enquanto` |
-| exemplo4_entrada_while.to | 156 | Função `entrada`, validações complexas |
-| exemplo16_exemplo_sessao.to | 96 | Funções nativas de luva e exercícios |
-
----
-
-## 5. Casos de Teste - Programas com Erros
-
-### 5.1 Erros Léxicos
-
-#### 5.1.1 String Não Fechada
-
-**Arquivo**: `testes/04_string_nao_fechada_errado.to`
-
-**Erro**: String literal sem fechamento de aspas
-
-**Mensagem**: `String não fechada (esperado ")`
-
----
-
-#### 5.1.2 Número Mal Formatado
-
-**Arquivo**: `testes/05_numero_mal_formatado_errado.to`
-
-**Erro**: Número com múltiplos pontos decimais (123.45.)
-
-**Mensagem**: `Número com múltiplos pontos decimais`
-
----
-
-#### 5.1.3 Caractere Inválido
-
-**Arquivo**: `testes/06_caractere_invalido_errado.to`
-
-**Erro**: Uso de caractere '@' não permitido na linguagem
-
-**Mensagem**: `Caractere '@' não é válido na linguagem`
-
----
-
-### 5.2 Erros Sintáticos
-
-#### 5.2.1 Chaves Não Fechada
-
-**Arquivo**: `testes/exemplo1_menor_tres_erro.to`
-
-**Erro**: Falta fechar a chave do primeiro bloco `se`
-
-**Mensagem**: `Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"`
-
----
-
-#### 5.2.2 Parêntese Não Fechado
-
-**Arquivo**: `testes/exemplo3_contem_digito_erro.to`
-
-**Erro**: Falta fechar parêntese na condição do `repita`
-
-**Mensagem**: `Token inesperado "ABRE_CHAVES" na linha 14, tipo esperado: "FECHA_PARENTESES"`
-
----
-
-#### 5.2.3 Erro de Atribuição
-
-**Arquivo**: `testes/exemplo2_pa_erro.to`
-
-**Erro**: Token inesperado em lugar de operador de atribuição
-
-**Mensagem**: `Token inesperado "T_IDENTIFICADOR" na linha 13, tipo esperado: "RECEBA"`
-
----
-
-#### 5.2.4 Erro em Valor Literal do Repita
-
-**Arquivo**: `testes/exemplo15_erro_repita_menor_zero.to`
-
-**Erro**: Valor negativo fornecido para `repita` (espera-se apenas literais positivos)
-
-**Mensagem**: `Token inesperado "OP_SUM" na linha 7, tipo esperado: "T_INT_LITERAL ou T_FLOAT_LITERAL"`
-
----
-
-### 5.3 Erros Semânticos
-
-#### 5.3.1 Variável Não Declarada
-
-**Arquivo**: `testes/exemplo6_erro_semantico_variaveis.to`
-
-**Erro**: Uso de variável sem declaração prévia
-
-**Mensagem**: `O identificador "valor_nao_declarado" na linha 6 não foi declarado`
-
----
-
-**Arquivo**: `testes/exemplo9_erro_variavel_nao_inicializada.to`
-
-**Erro**: Referência a variável não declarada
-
-**Mensagem**: `O identificador "resultado" na linha 7 não foi declarado`
-
----
-
-#### 5.3.2 Declaração Duplicada
-
-**Arquivo**: `testes/exemplo8_erro_declaracao_duplicada.to`
-
-**Erro**: Tentativa de redeclarar variável já existente
-
-**Mensagem**: `O identificador "idade" na linha 7 foi declarado anteriormente`
-
----
-
-#### 5.3.3 Tipos Incompatíveis em Operações Aritméticas
-
-**Arquivo**: `testes/exemplo5_erro_semantico_tipo.to`
-
-**Erro**: Operação aritmética entre `numero` e `texto`
-
-**Mensagem**: `Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"`
-
----
-
-**Arquivo**: `testes/exemplo10_erro_tipos_incompativeis_aritmetica.to`
-
-**Erro**: Multiplicação entre `numero` e `texto`
-
-**Mensagem**: `Operador "*" requer operandos do tipo "numero", mas recebeu "numero" e "texto"`
-
----
-
-#### 5.3.4 Tipos Incompatíveis em Operações Lógicas
-
-**Arquivo**: `testes/exemplo11_erro_tipos_incompativeis_logica.to`
-
-**Erro**: Operador lógico `OU` aplicado a `numero` e `texto`
-
-**Mensagem**: `Operador "OU" requer operandos do tipo "logico", mas recebeu "numero" e "texto"`
-
----
-
-#### 5.3.5 Atribuição de Tipo Incompatível
-
-**Arquivo**: `testes/exemplo12_erro_atribuicao_tipo_incompativel.to`
-
-**Erro**: Atribuição de valor `logico` a variável do tipo `numero`
-
-**Mensagem**: `O identificador "idade" na linha 7 não pode receber uma expressão do tipo "logico"`
-
----
-
-#### 5.3.6 Comparação Entre Tipos Diferentes
-
-**Arquivo**: `testes/exemplo13_erro_comparacao_tipos_diferentes.to`
-
-**Erro**: Comparação de igualdade entre `numero` e `texto`
-
-**Mensagem**: `Operador "==" requer operandos do mesmo tipo, mas recebeu "numero" e "texto"`
-
----
-
-#### 5.3.7 Divisão por Zero
-
-**Arquivo**: `testes/exemplo7_erro_divisao_por_zero.to`
-
-**Erro**: Divisão literal por zero detectada em tempo de compilação
-
-**Mensagem**: `Divisão por zero na linha 4`
-
----
-
-**Arquivo**: `testes/exemplo14_erro_divisao_zero_expressao.to`
-
-**Erro**: Divisão por zero em expressão mais complexa
-
-**Mensagem**: `Divisão por zero na linha 7`
-
----
-
-### 5.4 Resumo dos Erros Testados
-
-| Categoria | Quantidade | Arquivos de Teste |
-|-----------|------------|-------------------|
-| **Erros Léxicos** | 3 | 04, 05, 06 |
-| **Erros Sintáticos** | 4 | exemplo1_erro, exemplo2_pa_erro, exemplo3_erro, exemplo15_erro |
-| **Erros Semânticos** | 9 | exemplo5 a exemplo14 (exceto exemplo15) |
-| **Total de Erros** | **13** | - |
-| **Programas Corretos** | **6** | exemplo1, exemplo2_pa, exemplo3, exemplo4, exemplo16 |
-
-**Código** (exemplo mantido para referência):
-```to
-INICIA_SESSAO "Exemplo 1 com ERRO: falta fechar chaves do SE" {
-    mostrar "=== Encontrar o Menor de Três Números ==="
-    numero a = 10
-    numero b = 5
-    numero c = 8
-    
-    numero menor = a
-    
-    se (b < menor) {
-        menor = b
-    // ERRO: Falta FECHA_CHAVES aqui
-    
-    se (c < menor) {
-        menor = c
-    }
-    
-    mostrar menor
-} FINALIZA_SESSAO
-```
-
-**Análise Léxica**:
-- Total de tokens gerados: **47 tokens**
-- Análise léxica concluída com sucesso (erro é sintático)
-
-**Análise Sintática**:
-- **Erro detectado na linha 17**
-- **Mensagem de erro**: 
-  ```
-  Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
-  ```
-
-
----
-
-## 6. Fluxo de Compilação Completo
+## 3. Fluxo de Compilação Completo
 
 O processo completo de compilação de um programa TOYA integra todas as fases do compilador em um fluxo sequencial. Primeiro, o código-fonte é lido de um arquivo com extensão `.to` e fornecido ao analisador léxico, que produz uma lista de tokens. Esta lista é então passada ao analisador sintático, que constrói a árvore sintática abstrata (AST). A AST é validada pelo analisador semântico, que também constrói a tabela de símbolos. Finalmente, o gerador de código recebe a AST validada e a tabela de símbolos para produzir código JavaScript executável.
 
@@ -809,11 +250,11 @@ O processo completo de compilação de um programa TOYA integra todas as fases d
 
 ---
 
-## 7. Tratamento de Erros
+## 4. Tratamento de Erros
 
 O compilador TOYA implementa três categorias de exceções:
 
-### 7.1 LexicalException
+### 4.1 LexicalException
 
 Captura erros na primeira fase de compilação.
 
@@ -824,13 +265,12 @@ Captura erros na primeira fase de compilação.
 - Nome do arquivo
 - Caractere problemático
 
-**Exemplos**:
+**Exemplo**:
 ```
 Erro Léxico no arquivo "programa.to" linha 5, coluna 12: Caractere inválido '@'
-Erro Léxico no arquivo "programa.to" linha 8: String não fechada
 ```
 
-### 7.2 SyntaxException
+### 4.2 SyntaxException
 
 Captura erros na validação gramatical.
 
@@ -840,13 +280,12 @@ Captura erros na validação gramatical.
 - Token inesperado
 - Token esperado
 
-**Exemplos**:
+**Exemplo**:
 ```
 Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
-Token inesperado "ABRE_CHAVES" na linha 14, tipo esperado: "FECHA_PARENTESES"
 ```
 
-### 7.3 SemanticException
+### 4.3 SemanticException
 
 Captura erros de significado e tipos.
 
@@ -858,122 +297,13 @@ Captura erros de significado e tipos.
 **Exemplos**:
 ```
 Erro Semântico na linha 5: Variável "contador" já foi declarada anteriormente
-Erro Semântico na linha 12: Variável "resultado" não foi declarada
-Erro Semântico na linha 8: Operação '+' requer operandos do tipo 'numero', encontrado 'texto'
-Erro Semântico na linha 15: Divisão por zero detectada
+Erro Semântico na linha 8: Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
 ```
 
 ---
 
-## 8. Execução e Testes
+## 5. Vídeo de Demonstração
 
-### 8.1 Como Executar os Testes
+Para uma demonstração prática do compilador TOYA em funcionamento, assista ao vídeo abaixo:
 
-**Teste do Analisador Léxico:**
-```bash
-python src/compilador/analisador-lexico/test_all_cases.py
-```
-
-**Teste do Pipeline Completo:**
-```bash
-cd src/compilador/gerador-codigo
-python testar_gerador.py
-```
-
-**API HTTP:**
-```bash
-cd src/compilador/api
-uvicorn main:app --reload
-```
-
-### 8.2 Resultados dos Testes
-
-- **Taxa de sucesso**: 100% (19/19 casos de teste)
-- **Programas corretos compilados**: 6 arquivos JavaScript gerados em `testes/build/`
-- **Erros detectados corretamente**: 13 (3 léxicos, 4 sintáticos, 9 semânticos)
-
-### 8.3 Demonstração Completa
-
-Para ver todos os testes em execução, consulte o vídeo demonstrativo na seção 2.3 ou acesse diretamente: [youtu.be/MOGKi3wSjt0](https://youtu.be/MOGKi3wSjt0)
-
----
-
-## 9. Anexos
-
-### 9.1 Arquivos de Teste
-
-**Programas Corretos**:
-- `testes/exemplo1_menor_tres.to` - Condicionais simples
-- `testes/exemplo2_pa.to` - Progressão aritmética
-- `testes/exemplo3_contem_digito.to` - Operadores lógicos e loops
-- `testes/exemplo4_entrada_while.to` - Entrada de usuário e validação
-- `testes/exemplo16_exemplo_sessao.to` - Funções nativas de luva
-
-**Programas com Erros Léxicos**:
-- `testes/04_string_nao_fechada_errado.to`
-- `testes/05_numero_mal_formatado_errado.to`
-- `testes/06_caractere_invalido_errado.to`
-
-**Programas com Erros Sintáticos**:
-- `testes/exemplo1_menor_tres_erro.to`
-- `testes/exemplo2_pa_erro.to`
-- `testes/exemplo3_contem_digito_erro.to`
-- `testes/exemplo15_erro_repita_menor_zero.to`
-
-**Programas com Erros Semânticos**:
-- `testes/exemplo5_erro_semantico_tipo.to` a `testes/exemplo14_erro_divisao_zero_expressao.to`
-
-### 9.2 Arquivos Gerados
-
-- `testes/build/*.js` - Código JavaScript gerado para programas corretos
-
-### 9.3 Estrutura do Compilador
-
-```
-src/compilador/
-├── analisador-lexico/
-│   ├── AnalisadorLexico.py
-│   └── test_all_cases.py
-├── analisador-sintatico/
-│   └── AnalisadorSintatico.py
-├── analisador-semantico/
-│   ├── AnalisadorSemantico.py
-│   └── ClassesAuxiliares.py
-├── gerador-codigo/
-│   └── GeradorCodigo.py
-└── api/
-    └── main.py
-```
-
-### 9.4 Scripts de Teste
-
-- `src/compilador/analisador-lexico/test_all_cases.py` - Testa analisador léxico isoladamente
-- `src/compilador/gerador-codigo/testar_gerador.py` - Testa pipeline completo de compilação
-
----
-
-## 10. Estatísticas de Cobertura de Testes
-
-| Métrica | Valor |
-|---------|-------|
-| **Total de Casos de Teste** | 19 |
-| **Programas Corretos** | 6 (31.6%) |
-| **Programas com Erros** | 13 (68.4%) |
-| **Erros Léxicos Testados** | 3 |
-| **Erros Sintáticos Testados** | 4 |
-| **Erros Semânticos Testados** | 9 |
-| **Taxa de Sucesso nos Testes** | 100% (19/19) |
-| **Linhas de Código JavaScript Geradas** | ~6 arquivos compilados |
-
-**Cobertura de Funcionalidades**:
-- ✅ Declaração de variáveis (todos os tipos)
-- ✅ Operações aritméticas (+, -, *, /, //, %)
-- ✅ Operações lógicas (E, OU)
-- ✅ Comparações (<, >, <=, >=, ==, !=)
-- ✅ Estruturas condicionais (se, senao)
-- ✅ Loops fixos (repita n)
-- ✅ Loops condicionais (repita enquanto)
-- ✅ Funções nativas (mostrar, entrada, esperar)
-- ✅ Funções de luva (conectar_luva, ler_forca, criar_exercicio, etc.)
-- ✅ Detecção de erros em todas as fases de compilação
-- ✅ Geração de código JavaScript otimizado
+**Link do vídeo**: [https://youtu.be/MOGKi3wSjt0](https://youtu.be/MOGKi3wSjt0)

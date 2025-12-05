@@ -110,6 +110,12 @@ export default function RehabilitationSession() {
     if (isRunning && isCompilerMode && !toyaSessionId && activePlan?.generatedJsCode) {
       console.log("🚀 Iniciando execução do código TOYA...");
       try {
+        // Limpar exercícios anteriores para evitar duplicação
+        if ((window as any).exercicios) {
+            delete (window as any).exercicios;
+        }
+        setExercises([]); 
+
         const script = document.createElement("script");
         script.textContent = activePlan.generatedJsCode;
         document.body.appendChild(script);
@@ -127,8 +133,45 @@ export default function RehabilitationSession() {
           }
         }, 100);
 
+        // Polling para carregar exercícios do window.exercicios
+        const checkExercises = setInterval(() => {
+          const globalExercises = (window as any).exercicios;
+          if (globalExercises && Object.keys(globalExercises).length > 0) {
+            console.log("✓ Exercícios encontrados no window.exercicios:", globalExercises);
+            
+            const loadedExercises: Exercise[] = Object.values(globalExercises).map((ex: any) => ({
+              id: ex.id.toString(),
+              name: ex.nome || "Exercício",
+              icon: getExerciseIcon(ex.nome || ""),
+              force: ex.forca_alvo || 0,
+              duration: ex.tempo_execucao || 0,
+              repetitions: ex.repeticoes || 1,
+              exerciseDefId: "", // Não temos ID de definição aqui
+              notes: ""
+            }));
+
+            // Ordenar por ID (assumindo que IDs são sequenciais/crescentes)
+            loadedExercises.sort((a, b) => parseInt(a.id) - parseInt(b.id));
+
+            setExercises(prev => {
+               // Mesclar com existentes ou substituir?
+               // Se já tivermos exercícios (ex: via exercise:created), vamos evitar duplicatas
+               const existingIds = new Set(prev.map(e => e.id));
+               const newExercises = loadedExercises.filter(e => !existingIds.has(e.id));
+               
+               if (newExercises.length > 0) {
+                 return [...prev, ...newExercises];
+               }
+               return prev;
+            });
+          }
+        }, 500);
+
         // Timeout de segurança
-        setTimeout(() => clearInterval(checkSession), 5000);
+        setTimeout(() => {
+            clearInterval(checkSession);
+            clearInterval(checkExercises);
+        }, 10000);
       } catch (e) {
         console.error("Erro ao executar código:", e);
         setError("Erro ao executar código do plano.");
@@ -468,18 +511,103 @@ export default function RehabilitationSession() {
             // Mostrar mensagem na UI
             if (detail.value) {
                 // Adicionar ao log de eventos também se não for duplicado
-                // (já adicionado acima, mas podemos processar especificamente se necessário)
             }
+            break;
+
+          case "exercise:created":
+            console.log("Novo exercício criado pelo TOYA:", detail);
+            setExercises(prev => {
+              // Verificar se já existe para evitar duplicatas
+              if (prev.some(e => e.id === detail.id)) return prev;
+              
+              const newExercise: Exercise = {
+                id: detail.id,
+                name: detail.name || "Exercício",
+                icon: getExerciseIcon(detail.name || ""),
+                force: detail.targetForce || 0,
+                duration: detail.duration || 0,
+                repetitions: detail.repetitions || 1,
+                exerciseDefId: detail.exerciseDefId || "",
+                notes: detail.description
+              };
+              return [...prev, newExercise];
+            });
             break;
             
           case "exercise:start":
             // Atualizar UI para mostrar exercício atual
-            // Se o exercício tiver ID correspondente a um da lista, destacar
+            console.log("Iniciando exercício:", detail.name);
+            
+            // Tentar encontrar o exercício na lista pelo nome ou ID
+            if (detail.name || detail.id) {
+              setExercises(prev => {
+                const index = prev.findIndex(e => e.name === detail.name || e.id === detail.id);
+                
+                if (index !== -1) {
+                  setCurrentExerciseIndex(index);
+                  // Atualizar detalhes se necessário (ex: força pode ter mudado)
+                  if (detail.targetForce !== undefined) {
+                     const newExercises = [...prev];
+                     newExercises[index] = { 
+                       ...newExercises[index], 
+                       force: detail.targetForce,
+                       duration: detail.duration || newExercises[index].duration
+                     };
+                     return newExercises;
+                  }
+                  return prev;
+                } else {
+                  // Se não achou, cria um temporário para exibir agora
+                  const newExercise: Exercise = {
+                    id: detail.id || `temp-${Date.now()}`,
+                    name: detail.name || "Exercício",
+                    icon: getExerciseIcon(detail.name || ""),
+                    force: detail.targetForce || 0,
+                    duration: detail.duration || 0,
+                    repetitions: detail.repetitions || 1,
+                    exerciseDefId: detail.exerciseDefId || "",
+                  };
+                  setCurrentExerciseIndex(prev.length);
+                  return [...prev, newExercise];
+                }
+              });
+            }
+            setIsRunning(true);
             break;
             
           case "exercise:progress":
-            // Atualizar progresso
-            if (detail.averageForce) setCurrentForce(detail.averageForce);
+            // Atualizar progresso e força
+            if (detail.averageForce !== undefined) {
+              setCurrentForce(detail.averageForce);
+            }
+            
+            // Atualizar barra de progresso baseada no tempo
+            // Se tivermos o tempo total do exercício atual
+            if (detail.time !== undefined && currentExerciseRef.current) {
+               // O tempo vem em ms CRESCENTE (elapsed time)
+               const totalTimeMs = currentExerciseRef.current.duration;
+               const timeElapsed = detail.time;
+               const progressPct = Math.min(100, (timeElapsed / totalTimeMs) * 100);
+               setProgress(progressPct);
+            }
+            break;
+
+          case "exercise:repetition:end":
+            console.log("Repetição concluída:", detail.repetition);
+            setCurrentRepetition(detail.repetition + 1); // Próxima repetição
+            setProgress(0);
+            break;
+
+          case "exercise:end":
+             console.log("Exercício finalizado");
+             setIsRunning(false);
+             setProgress(100);
+             break;
+
+          case "session:end":
+            console.log("Sessão TOYA finalizada");
+            setIsRunning(false);
+            handleFinishSession();
             break;
 
           case "exercise:decision_request":
@@ -821,10 +949,18 @@ export default function RehabilitationSession() {
     if (isCompilerMode && toyaSessionId) {
       const emitter = (window as any)[toyaSessionId];
       if (emitter) {
-        // Emitir evento para o código TOYA iniciar
-        console.log("Play/Pause em modo compilador: Enviando sinal de início");
-        const event = new CustomEvent('control:action', { detail: { action: 'start' } });
+        // Emitir evento para o código TOYA iniciar ou pausar
+        const action = isRunning ? 'pause' : 'start'; // Se está rodando, pausa. Se não, inicia/resume.
+        console.log(`Play/Pause em modo compilador: Enviando sinal de ${action}`);
+        const event = new CustomEvent('control:action', { detail: { action } });
         emitter.dispatchEvent(event);
+        
+        // Se for pause, atualizamos o estado local imediatamente
+        // Se for start, esperamos o evento exercise:start ou session:start para confirmar
+        if (action === 'pause') {
+            setIsRunning(false);
+        }
+        return; // Retorna para não executar a lógica padrão abaixo
       }
     }
 

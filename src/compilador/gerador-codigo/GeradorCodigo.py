@@ -73,6 +73,16 @@ class GeradorCodigo:
         # Emitir evento de início de sessão
         self.adicionar_linha(f"emitEvent('session:start', {{ name: '{nome_sessao.valor}' }});")
         self.adicionar_linha("")
+
+        # Variável de controle de pausa
+        self.adicionar_linha("let __sessionPaused = false;")
+        self.adicionar_linha("toyaEventEmitter.addEventListener('control:action', (e) => {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("if (e.detail && e.detail.action === 'pause') __sessionPaused = true;")
+        self.adicionar_linha("if (e.detail && (e.detail.action === 'start' || e.detail.action === 'resume')) __sessionPaused = false;")
+        self.diminuir_indentacao()
+        self.adicionar_linha("});")
+        self.adicionar_linha("")
         
         # Comentário de início
         self.adicionar_linha("// Início da sessão " + nome_sessao.valor)
@@ -699,7 +709,9 @@ class GeradorCodigo:
           let __gerador_tempoExercicio = 0;
           while (__gerador_tempoExercicio < exercicio.tempo_execucao) {{
             // Verificar sinal de pausa/stop
-            // TODO: Implementar verificação de pausa aqui se necessário
+            while (__sessionPaused) {{
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }}
 
             let forcas = [];
             let sucesso = true;

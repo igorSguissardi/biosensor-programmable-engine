@@ -1,0 +1,6 @@
+INICIA_SESSAO "Exemplo 7: Divisão por zero" {
+    numero contador = 5
+    
+    numero x = contador / 1
+}
+FINALIZA_SESSAO

@@ -100,6 +100,9 @@ export default function RehabilitationSession() {
 
   // Ref para evitar chamadas duplicadas (React Strict Mode)
   const sessionInitializedRef = useRef(false);
+  
+  // Ref para evitar injeção duplicada de código TOYA
+  const toyaCodeInjectedRef = useRef(false);
 
   useEffect(() => {
     isRunningRef.current = isRunning;
@@ -107,77 +110,124 @@ export default function RehabilitationSession() {
 
   // Effect para injetar e iniciar o código TOYA quando a sessão começar
   useEffect(() => {
-    if (isRunning && isCompilerMode && !toyaSessionId && activePlan?.generatedJsCode) {
-      console.log("🚀 Iniciando execução do código TOYA...");
-      try {
-        // Limpar exercícios anteriores para evitar duplicação
-        if ((window as any).exercicios) {
-            delete (window as any).exercicios;
-        }
-        setExercises([]); 
-
-        const script = document.createElement("script");
-        script.textContent = activePlan.generatedJsCode;
-        document.body.appendChild(script);
-        
-        // Aguardar e configurar listeners
-        const checkSession = setInterval(() => {
-          const keys = Object.keys(window).filter((k) => k.startsWith("toya_session_"));
-          const latestSessionId = keys[keys.length - 1];
-          
-          if (latestSessionId) {
-            console.log("✓ Sessão TOYA iniciada:", latestSessionId);
-            setToyaSessionId(latestSessionId);
-            setupToyaListeners(latestSessionId);
-            clearInterval(checkSession);
-          }
-        }, 100);
-
-        // Polling para carregar exercícios do window.exercicios
-        const checkExercises = setInterval(() => {
-          const globalExercises = (window as any).exercicios;
-          if (globalExercises && Object.keys(globalExercises).length > 0) {
-            console.log("✓ Exercícios encontrados no window.exercicios:", globalExercises);
-            
-            const loadedExercises: Exercise[] = Object.values(globalExercises).map((ex: any) => ({
-              id: ex.id.toString(),
-              name: ex.nome || "Exercício",
-              icon: getExerciseIcon(ex.nome || ""),
-              force: ex.forca_alvo || 0,
-              duration: ex.tempo_execucao || 0,
-              repetitions: ex.repeticoes || 1,
-              exerciseDefId: "", // Não temos ID de definição aqui
-              notes: ""
-            }));
-
-            // Ordenar por ID (assumindo que IDs são sequenciais/crescentes)
-            loadedExercises.sort((a, b) => parseInt(a.id) - parseInt(b.id));
-
-            setExercises(prev => {
-               // Mesclar com existentes ou substituir?
-               // Se já tivermos exercícios (ex: via exercise:created), vamos evitar duplicatas
-               const existingIds = new Set(prev.map(e => e.id));
-               const newExercises = loadedExercises.filter(e => !existingIds.has(e.id));
-               
-               if (newExercises.length > 0) {
-                 return [...prev, ...newExercises];
-               }
-               return prev;
-            });
-          }
-        }, 500);
-
-        // Timeout de segurança
-        setTimeout(() => {
-            clearInterval(checkSession);
-            clearInterval(checkExercises);
-        }, 10000);
-      } catch (e) {
-        console.error("Erro ao executar código:", e);
-        setError("Erro ao executar código do plano.");
-        setIsRunning(false);
-      }
+    // Guard para evitar injeção duplicada (React StrictMode)
+    if (toyaCodeInjectedRef.current) {
+      console.log("⚠️ Código TOYA já injetado - ignorando chamada duplicada");
+      console.log("Estado: isRunning=", isRunning, "isCompilerMode=", isCompilerMode, "toyaSessionId=", toyaSessionId);
+      return;
     }
+
+    // Só injetar se todas as condições forem atendidas
+    if (!isRunning || !isCompilerMode || toyaSessionId || !activePlan?.generatedJsCode) {
+      console.log("🔍 Condições não atendidas para injeção TOYA:", {
+        isRunning,
+        isCompilerMode,
+        toyaSessionId,
+        hasGeneratedCode: !!activePlan?.generatedJsCode
+      });
+      return;
+    }
+
+    let scriptElement: HTMLScriptElement | null = null;
+    let checkSessionInterval: ReturnType<typeof setInterval> | null = null;
+    let checkExercisesInterval: ReturnType<typeof setInterval> | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    // Marcar como injetado ANTES de fazer qualquer operação
+    toyaCodeInjectedRef.current = true;
+    
+    console.log("🚀 Iniciando execução do código TOYA...");
+    console.log("📝 Código a ser injetado (primeiros 500 chars):", activePlan.generatedJsCode.substring(0, 500));
+    
+    try {
+      // Limpar exercícios anteriores para evitar duplicação
+      if ((window as any).exercicios) {
+          delete (window as any).exercicios;
+      }
+      // Limpar sessões TOYA anteriores
+      Object.keys(window).filter(k => k.startsWith("toya_session_")).forEach(k => {
+        console.log("🗑️ Removendo sessão TOYA anterior:", k);
+        delete (window as any)[k];
+      });
+      
+      setExercises([]); 
+
+      scriptElement = document.createElement("script");
+      scriptElement.textContent = activePlan.generatedJsCode;
+      scriptElement.id = "toya-generated-script";
+      document.body.appendChild(scriptElement);
+      console.log("✅ Script TOYA injetado no DOM");
+      
+      // Aguardar e configurar listeners
+      checkSessionInterval = setInterval(() => {
+        const keys = Object.keys(window).filter((k) => k.startsWith("toya_session_"));
+        
+        if (keys.length > 0) {
+          const latestSessionId = keys[keys.length - 1];
+          console.log("✓ Sessão TOYA detectada:", latestSessionId, "Total sessões:", keys.length);
+          setToyaSessionId(latestSessionId);
+          setupToyaListeners(latestSessionId);
+          if (checkSessionInterval) clearInterval(checkSessionInterval);
+          checkSessionInterval = null;
+        }
+      }, 100);
+
+      // Polling para carregar exercícios do window.exercicios
+      checkExercisesInterval = setInterval(() => {
+        const globalExercises = (window as any).exercicios;
+        if (globalExercises && Object.keys(globalExercises).length > 0) {
+          console.log("✓ Exercícios encontrados no window.exercicios:", globalExercises);
+          
+          const loadedExercises: Exercise[] = Object.values(globalExercises).map((ex: any) => ({
+            id: ex.id.toString(),
+            name: ex.nome || "Exercício",
+            icon: getExerciseIcon(ex.nome || ""),
+            force: ex.forca_alvo || 0,
+            duration: ex.tempo_execucao || 0,
+            repetitions: ex.repeticoes || 1,
+            exerciseDefId: "", // Não temos ID de definição aqui
+            notes: ""
+          }));
+
+          // Ordenar por ID (assumindo que IDs são sequenciais/crescentes)
+          loadedExercises.sort((a, b) => parseInt(a.id) - parseInt(b.id));
+
+          setExercises(prev => {
+             // Mesclar com existentes ou substituir?
+             // Se já tivermos exercícios (ex: via exercise:created), vamos evitar duplicatas
+             const existingIds = new Set(prev.map(e => e.id));
+             const newExercises = loadedExercises.filter(e => !existingIds.has(e.id));
+             
+             if (newExercises.length > 0) {
+               return [...prev, ...newExercises];
+             }
+             return prev;
+          });
+        }
+      }, 500);
+
+      // Timeout de segurança
+      timeoutId = setTimeout(() => {
+          if (checkSessionInterval) clearInterval(checkSessionInterval);
+          if (checkExercisesInterval) clearInterval(checkExercisesInterval);
+          checkSessionInterval = null;
+          checkExercisesInterval = null;
+      }, 10000);
+    } catch (e) {
+      console.error("Erro ao executar código:", e);
+      setError("Erro ao executar código do plano.");
+      setIsRunning(false);
+      // Resetar flag em caso de erro para permitir retry
+      toyaCodeInjectedRef.current = false;
+    }
+
+    // Cleanup function
+    return () => {
+      if (checkSessionInterval) clearInterval(checkSessionInterval);
+      if (checkExercisesInterval) clearInterval(checkExercisesInterval);
+      if (timeoutId) clearTimeout(timeoutId);
+      // Nota: Não removemos o script pois a sessão pode estar em andamento
+    };
   }, [isRunning, isCompilerMode, toyaSessionId, activePlan]);
 
   useEffect(() => {
@@ -491,7 +541,6 @@ export default function RehabilitationSession() {
       "exercise:end",
       "exercise:repetition:start",
       "exercise:repetition:end",
-      "exercise:repetition:end",
       "exercise:progress",
       "control:action",
       "exercise:decision_request"
@@ -605,9 +654,11 @@ export default function RehabilitationSession() {
              break;
 
           case "session:end":
-            console.log("Sessão TOYA finalizada");
-            setIsRunning(false);
-            handleFinishSession();
+            console.log("⚠️ Sessão TOYA finalizada - verificando se foi intencional");
+            console.log("Estado atual: isRunning=", isRunningRef.current, "exercises=", exercises.length);
+            // Não finalizar automaticamente - deixar o usuário decidir
+            // setIsRunning(false);
+            // handleFinishSession();
             break;
 
           case "exercise:decision_request":

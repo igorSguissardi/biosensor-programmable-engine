@@ -34,6 +34,24 @@ INICIA_SESSAO "Carlos" {
     executar_exercicio(ex1)
     mostrar "EX1 concluido."
 
+    numero ex2 = criar_exercicio("Pinca palmar 2", 1, 2)
+
+    // Forca alvo global: 3000
+    // Repeticoes: 4
+    configurar_exercicio_forca(ex2, 3000, 4)
+
+    // Tempo maximo de 5 segundos por repeticao
+    configurar_exercicio_tempo(ex2, 5000)
+
+    // Opcional: faixa de força detalhada por dedo
+    configurar_forca_alvo(ex2, 1, 2500, 3500)   // polegar
+    configurar_forca_alvo(ex2, 2, 2500, 3500)   // indicador
+
+    // 3. Execucao do exercicio 1
+    mostrar "Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"
+    executar_exercicio(ex2)
+    mostrar "EX2 concluido."
+
     mostrar("Sessao finalizada para o paciente Carlos.")
 
 } FINALIZA_SESSAO

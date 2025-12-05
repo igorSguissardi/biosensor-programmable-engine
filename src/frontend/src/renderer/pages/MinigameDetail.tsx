@@ -16,6 +16,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { minigamesCatalog, Minigame } from "../data/minigames";
 import { mapBackendMinigames } from "../data/minigameMapper";
 import WhackAMoleGame from "../components/WhackAMoleGame";
+import FingerHeroGame from "../components/FingerHeroGame";
 import { minigamesService, MinigameResult } from "../services/minigamesService";
 import { patientsService, Patient } from "../services/patientsService";
 import { bluetoothService, SensorData } from "../services/bluetooth";
@@ -488,7 +489,7 @@ export default function MinigameDetail() {
             border: "1px solid #E8E8E8",
             boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
             background: "linear-gradient(135deg, #E8F5F4 0%, #F7F9FC 100%)",
-            minHeight: "260px",
+            minHeight: minigame?.id === "finger-hero" ? "660px" : "260px",
             display: "flex",
             flexDirection: "column",
             gap: "16px",
@@ -636,7 +637,7 @@ export default function MinigameDetail() {
             <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#2C3E50", marginTop: "6px" }}>
               {isMoleGame
                 ? "Cinco túneis (dedos). As toupeiras sobem e você acerta com o dedo correspondente."
-                : "O jogo aparecerá aqui com o feedback da luva."}
+                : "Toque as notas no ritmo da música usando os dedos ou sensores da luva."}
             </Typography>
           </Box>
 
@@ -647,6 +648,15 @@ export default function MinigameDetail() {
               allowDoubleMole={allowDoubleMole}
               gloveThreshold={gloveThreshold}
               runKey={runKey}
+              onScoreChange={handleScoreChange}
+              onStatsUpdate={handleStatsUpdate}
+            />
+          ) : minigame?.id === "finger-hero" ? (
+            <FingerHeroGame
+              difficulty={difficultyPreset === "Iniciante" ? "easy" : difficultyPreset === "Intermediário" ? "medium" : "hard"}
+              speedMultiplier={speedMultiplier}
+              runKey={runKey}
+              gloveThreshold={gloveThreshold}
               onScoreChange={handleScoreChange}
               onStatsUpdate={handleStatsUpdate}
             />
@@ -693,6 +703,7 @@ export default function MinigameDetail() {
               <Button
                 variant="contained"
                 onClick={finishManually}
+                disabled={saveDisabled}
                 sx={{
                   backgroundColor: "#1A535C",
                   color: "#FFFFFF",
@@ -755,54 +766,56 @@ export default function MinigameDetail() {
             </Button>
           </Paper>
 
-          {isMoleGame && (
-            <Paper
-              elevation={0}
-              sx={{
-                padding: "16px",
-                borderRadius: "12px",
-                border: "1px solid #E8E8E8",
-                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-              }}
-            >
-              <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
-                Configurar dificuldade
-              </Typography>
-              <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ marginBottom: "10px" }}>
-                {(["Iniciante", "Intermediário", "Avançado"] as const).map((preset) => (
-                  <Button
-                    key={preset}
-                    variant={difficultyPreset === preset ? "contained" : "outlined"}
-                    size="small"
-                    onClick={() => applyPreset(preset)}
-                    sx={{
-                      textTransform: "none",
-                      fontWeight: 700,
-                      backgroundColor: difficultyPreset === preset ? "#1A535C" : undefined,
-                      color: difficultyPreset === preset ? "#FFFFFF" : "#1A535C",
-                      borderColor: "#1A535C",
-                    }}
-                  >
-                    {preset}
-                  </Button>
-                ))}
-              </Stack>
+          {/* Painel de configuração de dificuldade */}
+          <Paper
+            elevation={0}
+            sx={{
+              padding: "16px",
+              borderRadius: "12px",
+              border: "1px solid #E8E8E8",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+            }}
+          >
+            <Typography variant="subtitle1" sx={{ fontFamily: "Montserrat, sans-serif", color: "#2C3E50", fontWeight: 700, marginBottom: "8px" }}>
+              Configurar dificuldade
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ marginBottom: "10px" }}>
+              {(["Iniciante", "Intermediário", "Avançado"] as const).map((preset) => (
+                <Button
+                  key={preset}
+                  variant={difficultyPreset === preset ? "contained" : "outlined"}
+                  size="small"
+                  onClick={() => applyPreset(preset)}
+                  sx={{
+                    textTransform: "none",
+                    fontWeight: 700,
+                    backgroundColor: difficultyPreset === preset ? "#1A535C" : undefined,
+                    color: difficultyPreset === preset ? "#FFFFFF" : "#1A535C",
+                    borderColor: "#1A535C",
+                  }}
+                >
+                  {preset}
+                </Button>
+              ))}
+            </Stack>
 
-              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A", marginBottom: "6px" }}>
-                Velocidade das toupeiras
-              </Typography>
-              <Slider
-                min={0.7}
-                max={1.6}
-                step={0.05}
-                value={speedMultiplier}
-                onChange={(_, value) => setSpeedMultiplier(value as number)}
-                valueLabelDisplay="auto"
-                sx={{ color: "#1A535C", marginBottom: "8px" }}
-              />
-              <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                Mais alto = mais rápido. Preset atual: {difficultyPreset}
-              </Typography>
+            {isMoleGame ? (
+              <>
+                <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A", marginBottom: "6px" }}>
+                  Velocidade das toupeiras
+                </Typography>
+                <Slider
+                  min={0.7}
+                  max={1.6}
+                  step={0.05}
+                  value={speedMultiplier}
+                  onChange={(_, value) => setSpeedMultiplier(value as number)}
+                  valueLabelDisplay="auto"
+                  sx={{ color: "#1A535C", marginBottom: "8px" }}
+                />
+                <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                  Mais alto = mais rápido. Preset atual: {difficultyPreset}
+                </Typography>
 
               <Box sx={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "12px" }}>
                 <Switch
@@ -837,8 +850,9 @@ export default function MinigameDetail() {
               <Typography variant="caption" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A", display: "block", marginTop: "4px" }}>
                 A rodada termina ao atingir a meta de pontos ou o tempo configurado.
               </Typography>
-            </Paper>
-          )}
+              </>
+            ) : null}
+          </Paper>
 
           <Paper
             elevation={0}
@@ -907,15 +921,34 @@ export default function MinigameDetail() {
               Como jogar
             </Typography>
             <Stack spacing={1.2}>
-              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                1. Cada túnel = um dedo. Use tecla 1-5 ou aperte o sensor correspondente.
-              </Typography>
-              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                2. Podem surgir duas toupeiras ao mesmo tempo para treinar pinça (ex.: indicador + polegar).
-              </Typography>
-              <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
-                3. Acerte rápido para pontuar; erros tiram alguns pontos.
-              </Typography>
+              {isMoleGame ? (
+                <>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    1. Cada túnel = um dedo. Use tecla 1-5 ou aperte o sensor correspondente.
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    2. Podem surgir duas toupeiras ao mesmo tempo para treinar pinça (ex.: indicador + polegar).
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    3. Acerte rápido para pontuar; erros tiram alguns pontos.
+                  </Typography>
+                </>
+              ) : (
+                <>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    1. Toque as notas que aparecem no ritmo da música para ganhar pontos.
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    2. Use o mouse (clique nas pistas), teclas 1-5 ou sensores da luva para acertar as notas.
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    3. Acerte no momento certo: "PERFECT!" (perto da zona alvo) ou "GOOD!" (acerto normal).
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "Roboto, sans-serif", color: "#51616A" }}>
+                    4. Mantenha o combo alto para multiplicar sua pontuação!
+                  </Typography>
+                </>
+              )}
             </Stack>
           </Paper>
         </Box>

@@ -1,7 +1,13 @@
 # **IDE – Versão 3 (Sprint 4)**
 
 Documento técnico de evolução e validação da IDE da linguagem **TOYA**.
-Este arquivo descreve: testes de usabilidade com profissionais da saúde, melhorias aplicadas, integração semântica, geração de código, integração com IA e orientações para reprodutibilidade.
+Este arquivo descreve: 
+- Testes de usabilidade com profissionais da saúde
+- Melhorias aplicadas
+- Integração semântica
+- Geração de código
+- Integração com IA 
+- Orientações para reprodutibilidade.
 
 ---
 
@@ -9,15 +15,13 @@ Este arquivo descreve: testes de usabilidade com profissionais da saúde, melhor
 
 Nesta versão, a IDE foi ampliada para suportar todo o pipeline do compilador TOYA:
 
-* análise léxica
-* análise sintática
-* análise semântica
-* geração de código
-* integração com IA generativa
-* visualização semântica e de código intermediário
-* testes de usabilidade com terapeutas ocupacionais/fisioterapeutas
-
-Resumo das principais entregas da sprint (bullet ponto curto e objetivo).
+* Análise léxica
+* Análise sintática
+* Análise semântica
+* Geração de código
+* Integração com IA generativa
+* Visualização semântica e de código intermediário
+* Testes de usabilidade com terapeutas ocupacionais/fisioterapeutas
 
 ---
 
@@ -49,7 +53,7 @@ A planilha de testes de usabilidade pode ser encontrada no link abaixo:
 * **Satisfação:** Qual a percepção sobre a interface (UI) e o fluxo (UX)?
 * **Acessibilidade:** Facilidade de uso das ferramentas de inclusão.
 
-**Resultados dos Testes:** Dados detalhados de todos os testers estão disponíveis no template oficial: [Relatório Completo de Testes de Usabilidade](https://docs.google.com/spreadsheets/d/13qnga48aDFGtKY6dnj-6_gJ7aHyvJw8auk77j5Y3DMM/edit?usp=sharing)
+**Resultados dos Testes:** Dados detalhados de todos os testers estão disponíveis no template oficial: [Relatório Completo de Testes de Usabilidade](https://docs.google.com/spreadsheets/d/1u1atEWLyhjArcl-OY_0pgttc01zyOvDE8l0RxIfpehk/edit?usp=sharing)
 
 
 ## **2.2. Tarefas Aplicadas**
@@ -294,6 +298,9 @@ Com base na análise consolidada dos 6 testers, as seguintes ações foram prior
 | **Validação Lógica de Agenda** | Implementação de regra de negócio que impede seleção de datas anteriores ao dia atual (min-date = today). | Implementado |
 | **Ajuste Semântico** | Substituição do termo técnico "Buildar" por "Validar Exercício" na tela de criação via código, adequando a linguagem à persona do Terapeuta. | Implementado |
 | **Instrução de IA** | Adição de placeholder na caixa de texto da IA com um exemplo de comando ("Ex: Crie um exercício de pinça..."), para reduzir a dúvida do usuário sobre o que escrever. | Implementado |
+| **Correção de Campos** | Adição de sinalização visual para campos obrigatórios e bloqueio de envio de formulário sem preenchimento dos mesmos | Implementado |
+| **Periodo de inicio da sessão** | Adição de verificação extra no horário de início da sessão | Implementado |
+| **Melhoria modal de execicios** | Correção do texto do modal de alteração de exercícios e melhoria de fluxo | Implementado |
 
 ---
 

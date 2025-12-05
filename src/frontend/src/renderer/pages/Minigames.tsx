@@ -40,6 +40,7 @@ const statusColor: Record<Minigame["status"], string> = {
 
 const accentByGame: Record<string, string> = {
   "toupeira-luva": "#FFF6E5",
+  "finger-hero": "#F0E8FF",
 };
 
 export default function Minigames() {

@@ -735,6 +735,18 @@ class GeradorCodigo:
     # -------------------------------------------------------------------------
     # 4.1 FUNÇÕES DE NÚCLEO (CORE)
     # -------------------------------------------------------------------------
+    # FUNÇÕES NATIVAS IMPLEMENTADAS (cumprindo requisito mínimo):
+    # 1. mostrar() - Saída de dados (equivalente a print())
+    # 2. entrada() - Entrada de dados do teclado (equivalente a input())
+    # 3. ler_forca() - Leitura de dados do sensor (força dos dedos)
+    # 4. esperar() - Função de delay/pausa
+    # 5. conectar_luva() - Conexão Bluetooth com dispositivo de sensores
+    # 6. adicionar_luva() - Registro de luva no sistema
+    # 7. calibrar_luva() - Calibração de sensores
+    # 8. criar_exercicio() - Criação de exercícios de fisioterapia
+    # 9. configurar_exercicio_forca() - Configuração de parâmetros
+    # 10. executar_exercicio() - Execução de rotinas de exercício
+    # -------------------------------------------------------------------------
     
     def gerar_mostrar(self, argumentos):
         """

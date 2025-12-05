@@ -8,20 +8,28 @@ Este documento apresenta a documentação completa do compilador da linguagem TO
 
 ## 2. Metodologia de Testes
 
-### 2.1 Estrutura dos Testes
+### 2.1 Visão Geral
 
-Foram desenvolvidos **19 casos de teste** divididos em duas categorias:
-
-- **6 programas corretos**: Validam o funcionamento completo do compilador (análise léxica, sintática, semântica e geração de código)
-- **13 programas com erros**: Testam a capacidade de detecção e reporte de erros léxicos, sintáticos e semânticos
+Foram desenvolvidos **19 casos de teste** divididos em:
+- **6 programas corretos**: Validam o funcionamento completo do compilador
+- **13 programas com erros**: Testam detecção de erros léxicos (3), sintáticos (4) e semânticos (9)
 
 ### 2.2 Scripts de Teste
 
-Dois scripts principais são utilizados para testar o compilador:
+1. **`src/compilador/analisador-lexico/test_all_cases.py`**: Testa o analisador léxico isoladamente
+2. **`src/compilador/gerador-codigo/testar_gerador.py`**: Executa o pipeline completo de compilação
 
-1. **`src/compilador/analisador-lexico/test_all_cases.py`**: Testa o analisador léxico isoladamente, processando todos os arquivos `.to` e gerando logs de tokens ou erros léxicos
+### 2.3 Demonstração em Vídeo
 
-2. **`src/compilador/gerador-codigo/testar_gerador.py`**: Executa o pipeline completo de compilação (léxico → sintático → semântico → geração de código), validando todos os casos de teste e gerando arquivos JavaScript na pasta `testes/build/` para programas corretos
+Para ver os testes em execução e o funcionamento completo do compilador, assista ao vídeo demonstrativo:
+
+**[Demonstração do Compilador TOYA](https://youtu.be/MOGKi3wSjt0)**
+
+O vídeo apresenta:
+- Execução dos testes de todas as fases do compilador
+- Demonstração de casos de sucesso e casos de erro
+- Visualização do código JavaScript gerado
+- Integração do compilador com a aplicação
 
 ---
 
@@ -859,39 +867,34 @@ Erro Semântico na linha 15: Divisão por zero detectada
 
 ## 8. Execução e Testes
 
-### 8.1 Teste do Analisador Léxico
+### 8.1 Como Executar os Testes
 
+**Teste do Analisador Léxico:**
 ```bash
 python src/compilador/analisador-lexico/test_all_cases.py
 ```
 
-Processa todos os arquivos `.to` e gera logs individuais de tokens ou erros léxicos.
-
-**Resultados**: 7 arquivos testados (4 corretos, 3 com erros léxicos)
-
-### 8.2 Teste do Pipeline Completo de Compilação
-
+**Teste do Pipeline Completo:**
 ```bash
 cd src/compilador/gerador-codigo
 python testar_gerador.py
 ```
 
-Executa todas as fases do compilador (léxico → sintático → semântico → geração de código) para todos os casos de teste.
-
-**Resultados**:
-- 19 casos de teste executados
-- 100% de taxa de sucesso (19/19)
-- 6 programas corretos compilados para JavaScript (salvos em `testes/build/`)
-- 13 programas com erros corretamente identificados
-
-### 8.3 API HTTP
-
+**API HTTP:**
 ```bash
 cd src/compilador/api
 uvicorn main:app --reload
 ```
 
-Endpoint disponível para compilação via requisições HTTP, retornando JSON com tokens, AST e informações de erro.
+### 8.2 Resultados dos Testes
+
+- **Taxa de sucesso**: 100% (19/19 casos de teste)
+- **Programas corretos compilados**: 6 arquivos JavaScript gerados em `testes/build/`
+- **Erros detectados corretamente**: 13 (3 léxicos, 4 sintáticos, 9 semânticos)
+
+### 8.3 Demonstração Completa
+
+Para ver todos os testes em execução, consulte o vídeo demonstrativo na seção 2.3 ou acesse diretamente: [youtu.be/MOGKi3wSjt0](https://youtu.be/MOGKi3wSjt0)
 
 ---
 

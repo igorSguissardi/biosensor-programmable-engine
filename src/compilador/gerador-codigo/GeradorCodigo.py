@@ -960,6 +960,17 @@ class GeradorCodigo:
   const tempoExecucao = exercicio.tempo_execucao || 5000;
   
   console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
+
+  await new Promise(resolve => {{
+    // Espera receber um sinal de início pelo evento 'exercise:start:confirm'
+    const onStartConfirm = (data) => {{
+      if (data.id === exercicio.id) {{
+        window.removeEventListener('exercise:start:confirm', onStartConfirm);
+        resolve();
+      }}
+    }};
+    window.addEventListener('exercise:start:confirm', onStartConfirm);
+  }});
   
   emitEvent('exercise:start', {{ id: exercicio.id, name: exercicio.nome, repetitions: repeticoes }});
   

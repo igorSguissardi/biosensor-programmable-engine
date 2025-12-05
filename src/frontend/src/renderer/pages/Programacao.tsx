@@ -40,6 +40,7 @@ import { authService } from "../services/authService";
 import { exercisesService } from "../services/exercisesService";
 import { plansService } from "../services/plansService";
 import { agentService } from "../services/agentService";
+import { compilerService } from "../services/compilerService";
 
 /**
  * DOCUMENTAÇÃO DOS PADRÕES DE PREENSÃO SHAP
@@ -230,6 +231,8 @@ export default function ExerciseProgramming() {
   const [fixedCodeExplanation, setFixedCodeExplanation] = useState<string | null>(null);
   const [originalCode, setOriginalCode] = useState<string | null>(null);
   const [proposedFixedCode, setProposedFixedCode] = useState<string | null>(null);
+  const [generatedJSCode, setGeneratedJSCode] = useState<string | null>(null);
+  const [isGeneratingJS, setIsGeneratingJS] = useState(false);
 
   /**
    * HOOK: Converter AST para formato de árvore
@@ -409,8 +412,8 @@ export default function ExerciseProgramming() {
    * - Redirecionamento após 1,5s
    */
   const saveProgram = async () => {
-    if (exercises.length === 0) {
-      setSnackbarMessage("Adicione pelo menos um exercício antes de salvar");
+    if (exercises.length === 0 && !customCode.trim()) {
+      setSnackbarMessage("Adicione exercícios ou escreva um código antes de salvar");
       setSnackbarSeverity("warning");
       setSnackbarOpen(true);
       return;
@@ -426,23 +429,41 @@ export default function ExerciseProgramming() {
     setIsSaving(true);
 
     try {
+      // 0. Se houver código customizado, gerar JS antes de salvar (se ainda não foi gerado ou se mudou)
+      let finalJsCode = generatedJSCode;
+      
+      if (customCode.trim()) {
+        try {
+          setSnackbarMessage("Gerando código executável...");
+          setSnackbarOpen(true);
+          
+          finalJsCode = await compilerService.generateCode(customCode);
+          setGeneratedJSCode(finalJsCode);
+          
+          console.log("Código JS gerado com sucesso");
+        } catch (error) {
+          console.error("Erro ao gerar código JS:", error);
+          setSnackbarMessage("Erro ao gerar código executável. Verifique se há erros de sintaxe.");
+          setSnackbarSeverity("error");
+          setSnackbarOpen(true);
+          setIsSaving(false);
+          return;
+        }
+      }
+
       // 1. Verificar se já existe plano ativo para o paciente
       const existingPlans = await plansService.listPlans(1, 10, id, true);
 
       let planId: string;
-      let orderOffset = 0;
 
       if (existingPlans.items.length > 0) {
         // Já existe plano ativo
-        planId = existingPlans.items[0].id;
-        orderOffset = existingPlans.items[0].items?.length || 0;
-
         // Perguntar se deseja adicionar ao plano existente ou criar novo
         const confirmUpdate = window.confirm("Este paciente já possui um plano ativo. Deseja substituí-lo por um novo plano?");
 
         if (confirmUpdate) {
           // Criar novo plano (backend desativa o anterior automaticamente)
-          planId = await createNewPlanWithExercises(id, exercises);
+          planId = await createNewPlanWithExercises(id, exercises, finalJsCode || undefined);
 
           setSnackbarMessage(
             "Novo plano criado e anterior desativado com sucesso!"
@@ -456,7 +477,7 @@ export default function ExerciseProgramming() {
         }
       } else {
         // Não existe plano ativo - criar novo
-        planId = await createNewPlanWithExercises(id, exercises);
+        planId = await createNewPlanWithExercises(id, exercises, finalJsCode || undefined);
 
         setSnackbarMessage("Plano de reabilitação criado com sucesso!");
         setSnackbarSeverity("success");
@@ -480,7 +501,8 @@ export default function ExerciseProgramming() {
    */
   const createNewPlanWithExercises = async (
     patientId: string,
-    exercises: Exercise[]
+    exercises: Exercise[],
+    jsCode?: string
   ): Promise<string> => {
     // Preparar items do plano
     const items: PlanItem[] = [];
@@ -527,6 +549,7 @@ export default function ExerciseProgramming() {
     const plan = await plansService.createPlanWithItems({
       patientId: patientId,
       title: "Plano de Reabilitação Manual",
+      generatedJsCode: jsCode || generatedJSCode || undefined,
       items: items,
     });
 
@@ -742,7 +765,7 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
   };
 
   /**
-   * FUNÇÃO: Compilar Código Customizado
+   * FUNÇÃO: Verificar Código (Compilar)
    *
    * Envia o código escrito na linguagem customizada para o analisador léxico processar.
    *
@@ -757,7 +780,7 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
    * - Mensagem de sucesso ao analisar
    * - Mensagem de erro detalhada se falhar
    */
-  const compileCode = async () => {
+  const verifyCode = async () => {
     if (!customCode.trim()) {
       setSnackbarMessage("Por favor, escreva o código antes de compilar");
       setSnackbarSeverity("warning");
@@ -845,6 +868,51 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
       setSnackbarOpen(true);
     } finally {
       setIsCompiling(false);
+    }
+  };
+
+  /**
+   * FUNÇÃO: Executar Código Customizado
+   *
+   * Envia o código TOYA para o gerador de código JavaScript e executa o resultado.
+   *
+   * VALIDAÇÕES:
+   * - Código não pode estar vazio
+   *
+   * FLUXO:
+   * 1. Valida código
+   * 2. Chama API /generate para gerar JavaScript
+   * 3. Armazena JS gerado para execução no ToyaExecutor
+   *
+   * FEEDBACK:
+   * - Mensagem de sucesso ao gerar
+   * - Mensagem de erro se falhar
+   */
+  const executeCode = async () => {
+    if (!customCode.trim()) {
+      setSnackbarMessage("Por favor, escreva o código antes de executar");
+      setSnackbarSeverity("warning");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    setIsGeneratingJS(true);
+    try {
+      const jsCode = await compilerService.generateCode(customCode);
+      setGeneratedJSCode(jsCode);
+      setSnackbarMessage("Código gerado e pronto para executar!");
+      setSnackbarSeverity("success");
+      setSnackbarOpen(true);
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Erro ao gerar código JavaScript";
+      setSnackbarMessage(errorMessage);
+      setSnackbarSeverity("error");
+      setSnackbarOpen(true);
+    } finally {
+      setIsGeneratingJS(false);
     }
   };
 
@@ -1550,11 +1618,11 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                   {isGenerating ? "Gerando..." : "Gerar com IA"}
                 </Button>
 
-                {/* Build Button */}
+                {/* Verify Button */}
                 <Button
                   variant="contained"
-                  startIcon={<BuildIcon />}
-                  onClick={compileCode}
+                  startIcon={<CheckCircleIcon />}
+                  onClick={verifyCode}
                   disabled={isCompiling || !customCode.trim()}
                   fullWidth
                   sx={{
@@ -1577,8 +1645,10 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                     },
                   }}
                 >
-                  {isCompiling ? "Compilando..." : "Criar Exercício"}
+                  {isCompiling ? "Verificando..." : "Verificar Código"}
                 </Button>
+
+
 
                 {/* Fix Code Button - Aparece quando há erros */}
                 {compileError && (
@@ -1933,6 +2003,39 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                         Aceitar Correção
                       </Button>
                     </Box>
+                  </Box>
+                )}
+
+                {/* Display Generated JavaScript Code */}
+                {generatedJSCode && (
+                  <Box
+                    sx={{
+                      p: 2,
+                      backgroundColor: "#E8F4F5",
+                      borderRadius: "8px",
+                      border: "1px solid #4ECDC4",
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: "#1A535C",
+                        mb: 1,
+                      }}
+                    >
+                      ✅ Código JavaScript Gerado
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "12px",
+                        color: "#1A1A1A",
+                      }}
+                    >
+                      O código foi gerado com sucesso e será salvo junto com o plano quando você clicar em "Salvar Programa".
+                    </Typography>
                   </Box>
                 )}
 

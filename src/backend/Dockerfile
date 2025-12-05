@@ -15,7 +15,6 @@ COPY src/backend/ .
 
 # Copy TOYA documentation from artefatos folder
 COPY artefatos/documentacao-linguagem.md ./artefatos/documentacao-linguagem.md
-
 RUN npm run build
 
 FROM node:20-alpine AS production

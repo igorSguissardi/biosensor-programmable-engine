@@ -21,6 +21,26 @@ const ArrowBackIcon = () => (
   </svg>
 );
 
+type TPatientFormData = {
+  // Dados Pessoais
+  nomeCompleto: string;
+  dataNascimento: string;
+  cpf: string;
+  telefone: string;
+  email: string;
+  endereco: string;
+
+  // Informações de Trabalho
+  profissao: string;
+  empresa: string;
+  atividadesTrabalho: string;
+
+  // Atividades e Condições
+  atividadesDiarias: string;
+  condicoesMedicas: string;
+  observacoes: string;
+}
+
 export default function NovoPaciente() {
   const navigate = useNavigate();
 
@@ -57,15 +77,83 @@ export default function NovoPaciente() {
     setError(""); // Limpar erro ao digitar
   };
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
+
+  const validateFormData = (data: TPatientFormData): Record<string, string> => {
+    const errors: Record<string, string> = {};
+
+    // Nome completo - obrigatório
+    if (!data.nomeCompleto.trim()) {
+      errors.nomeCompleto = "Nome completo é obrigatório";
+    }
+
+    // CPF - validação de formato
+    if (data.cpf == "" && !/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(data.cpf) && !/^\d{11}$/.test(data.cpf)) {
+      errors.cpf = "CPF inválido";
+    }
+
+    // Email - validação de formato
+    if (data.email == "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      errors.email = "Email inválido";
+    }
+
+    // Telefone - validação de formato
+    if (data.telefone == "" && !/^\(\d{2}\)\s?\d{4,5}-\d{4}$/.test(data.telefone) && !/^\d{10,11}$/.test(data.telefone)) {
+      errors.telefone = "Telefone inválido";
+    }
+
+    // Data de nascimento - validação
+    if (data.dataNascimento != "") {
+      const birthDate = new Date(data.dataNascimento);
+      const today = new Date();
+      if (birthDate > today) {
+        errors.dataNascimento = "Data de nascimento não pode ser futura";
+      }
+    } else {
+      errors.dataNascimento = "Data de nascimento é obrigatória";
+    }
+
+    if(data.endereco.trim() === "") {
+      errors.endereco = "Endereço é obrigatório";
+    }
+
+    return errors;
+  };
+
+  const getTextFieldSx = (fieldName: string) => ({
+    "& .MuiOutlinedInput-root": {
+      fontFamily: "Roboto, sans-serif",
+      fontSize: "14px",
+      "& fieldset": {
+        borderColor: fieldErrors[fieldName] ? "#d32f2f" : "#E8E8E8",
+        borderWidth: fieldErrors[fieldName] ? "2px" : "1px",
+      },
+      "&:hover fieldset": {
+        borderColor: fieldErrors[fieldName] ? "#d32f2f" : "#1A535C",
+      },
+      "&.Mui-focused fieldset": {
+        borderColor: fieldErrors[fieldName] ? "#d32f2f" : "#1A535C",
+      },
+    },
+  });
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
     setSuccess("");
 
     // Validação
-    if (!formData.nomeCompleto) {
-      setError("Nome completo é obrigatório");
+    const errors = validateFormData(formData);
+    if (Object.keys(errors).length > 0) {
+      setError(errors[Object.keys(errors)[0]]);
+      const newFieldErrors: Record<string, boolean> = {};
+      Object.keys(errors).forEach((field) => {
+        newFieldErrors[field] = true;
+      });
+      setFieldErrors(newFieldErrors);
       return;
+    } else {
+      setFieldErrors({});
     }
 
     setLoading(true);
@@ -213,7 +301,7 @@ export default function NovoPaciente() {
                       marginBottom: "8px",
                     }}
                   >
-                    Nome Completo
+                    Nome Completo <sup style={{color: "red"}}>*</sup>
                   </Typography>
                   <TextField
                     fullWidth
@@ -250,7 +338,7 @@ export default function NovoPaciente() {
                       marginBottom: "8px",
                     }}
                   >
-                    Data de Nascimento
+                    Data de Nascimento <sup style={{color: "red"}}>*</sup>
                   </Typography>
                   <TextField
                     fullWidth
@@ -298,7 +386,7 @@ export default function NovoPaciente() {
                       marginBottom: "8px",
                     }}
                   >
-                    CPF
+                    CPF (Apenas números) <sup style={{color: "red"}}>*</sup>
                   </Typography>
                   <TextField
                     fullWidth
@@ -335,7 +423,7 @@ export default function NovoPaciente() {
                       marginBottom: "8px",
                     }}
                   >
-                    Telefone
+                    Telefone <sup style={{color: "red"}}>*</sup>
                   </Typography>
                   <TextField
                     fullWidth
@@ -374,7 +462,7 @@ export default function NovoPaciente() {
                     marginBottom: "8px",
                   }}
                 >
-                  Email
+                  Email <sup style={{color: "red"}}>*</sup>
                 </Typography>
                 <TextField
                   fullWidth
@@ -413,7 +501,7 @@ export default function NovoPaciente() {
                     marginBottom: "8px",
                   }}
                 >
-                  Endereço
+                  Endereço <sup style={{color: "red"}}>*</sup>
                 </Typography>
                 <TextField
                   fullWidth

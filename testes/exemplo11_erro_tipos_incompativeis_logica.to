@@ -1,0 +1,11 @@
+INICIA_SESSAO "Teste: Tipos Incompativeis em Operacoes Logicas" {
+    mostrar("=== Teste de Erro Semantico: Operador Logico com Tipos Invalidos ===")
+    
+    numero idade = 25
+    texto nome = "Ana"
+    
+    logico teste = idade OU nome
+    
+    mostrar("Fim do teste")
+}
+FINALIZA_SESSAO

@@ -16,8 +16,14 @@ RUN pip install --upgrade pip && \
 # Copiar o analisador léxico
 COPY analisador-lexico/ ./analisador-lexico/
 
-# Copiar o analisador sintático (ADICIONAR ESTA LINHA)
+# Copiar o analisador sintático
 COPY analisador-sintatico/ ./analisador-sintatico/
+
+# Copiar o analisador semântico
+COPY analisador-semantico/ ./analisador-semantico/
+
+COPY gerador-codigo/ ./gerador-codigo/
+
 
 # Copiar a API
 COPY api/ ./api/

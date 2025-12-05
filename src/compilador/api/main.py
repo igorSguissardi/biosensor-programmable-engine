@@ -8,6 +8,8 @@ import importlib.util
 # Diretórios dos analisadores
 LEXICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-lexico')
 SINTATICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-sintatico')
+SEMANTICO_DIR = os.path.join(os.path.dirname(__file__), '..', 'analisador-semantico')
+GERADOR_DIR = os.path.join(os.path.dirname(__file__), '..', 'gerador-codigo')
 
 # Importa classes auxiliares do analisador léxico
 spec_aux_lexico = importlib.util.spec_from_file_location(
@@ -47,6 +49,40 @@ analisador_sintatico_module = importlib.util.module_from_spec(spec_sintatico)
 sys.modules['ClassesAuxiliares'] = classes_aux_sintatico  # Garante que use as classes certas
 spec_sintatico.loader.exec_module(analisador_sintatico_module)
 AnalisadorSintatico = analisador_sintatico_module.AnalisadorSintatico
+sys.path.pop(0)
+
+
+# Importa classes auxiliares do analisador semântico
+spec_aux_semantico = importlib.util.spec_from_file_location(
+    "ClassesAuxiliaresSemantico",
+    os.path.join(SEMANTICO_DIR, 'ClassesAuxiliares.py')
+)
+classes_aux_semantico = importlib.util.module_from_spec(spec_aux_semantico)
+spec_aux_semantico.loader.exec_module(classes_aux_semantico)
+SemanticException = classes_aux_semantico.SemanticException
+NoTabela = classes_aux_semantico.NoTabela
+
+# Importa o analisador semântico
+sys.path.insert(0, SEMANTICO_DIR)
+spec_semantico = importlib.util.spec_from_file_location(
+    "AnalisadorSemanticoModule",
+    os.path.join(SEMANTICO_DIR, 'AnalisadorSemantico.py')
+)
+analisador_semantico_module = importlib.util.module_from_spec(spec_semantico)
+sys.modules['ClassesAuxiliares'] = classes_aux_semantico
+spec_semantico.loader.exec_module(analisador_semantico_module)
+AnalisadorSemantico = analisador_semantico_module.AnalisadorSemantico
+sys.path.pop(0)
+
+# Importa o Gerador de Código
+sys.path.insert(0, GERADOR_DIR)
+spec_gerador = importlib.util.spec_from_file_location(
+    "GeradorCodigoModule",
+    os.path.join(GERADOR_DIR, 'GeradorCodigo.py')
+)
+gerador_codigo_module = importlib.util.module_from_spec(spec_gerador)
+spec_gerador.loader.exec_module(gerador_codigo_module)
+GeradorCodigo = gerador_codigo_module.GeradorCodigo
 sys.path.pop(0)
 
 app = FastAPI(
@@ -114,6 +150,7 @@ async def root():
             "GET /health": "Verifica saúde do serviço",
             "POST /analyze": "Análise léxica de arquivo .to",
             "POST /parse": "Análise sintática de arquivo .to",
+            "POST /semantic": "Análise semântica de arquivo .to",
             "POST /compile": "Análise léxica e sintática completa"
         }
     }
@@ -290,15 +327,14 @@ async def parse_file(file: UploadFile = File(...)):
             }
         )
 
-
-@app.post("/compile")
-async def compile_file(file: UploadFile = File(...)):
+@app.post("/semantic")
+async def semantic_file(file: UploadFile = File(...)):
     """
-    Realiza análise léxica e sintática completa de um arquivo .to
+    Realiza análise semântica de um arquivo .to
 
     - **file**: Arquivo com extensão .to
 
-    Retorna tanto os tokens quanto a AST do código fonte.
+    Retorna os erros semânticos encontrados no código fonte.
     """
     if not file.filename.endswith('.to'):
         raise HTTPException(
@@ -322,16 +358,17 @@ async def compile_file(file: UploadFile = File(...)):
         analisador_sintatico = AnalisadorSintatico(tokens)
         ast = analisador_sintatico.programa()
 
+        # Análise semântica
+        analisador_semantico = AnalisadorSemantico(ast)
+        analisador_semantico.analisar()
+
         return JSONResponse(
             content={
                 "success": True,
                 "filename": file.filename,
-                "lexical_analysis": {
-                    "total_tokens": len(tokens),
-                    "tokens": tokens_para_json(tokens)
-                },
-                "syntactic_analysis": {
-                    "ast": ast_para_json(ast)
+                "message": "Análise semântica concluída sem erros.",
+                "tabela_simbolos": {
+                    k: v.to_dict() for k, v in analisador_semantico.tabela.items()
                 }
             }
         )
@@ -362,6 +399,205 @@ async def compile_file(file: UploadFile = File(...)):
             }
         )
 
+    except SemanticException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Semântico",
+                "message": e.message,
+                "linha": e.linha,
+                "full_message": e.format_message()
+            }
+        )
+
+    except UnicodeDecodeError:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro de Codificação",
+                "message": "O arquivo não está em UTF-8 ou contém caracteres inválidos",
+                "arquivo": file.filename
+            }
+        )
+
+@app.post("/generate")
+async def generate_code(file: UploadFile = File(...)):
+    """
+    Gera código JavaScript a partir de um arquivo .to
+
+    - **file**: Arquivo com extensão .to
+
+    Retorna o código JavaScript gerado.
+    """
+    if not file.filename.endswith('.to'):
+        raise HTTPException(
+            status_code=415,
+            detail={
+                "error": "Tipo de arquivo não suportado",
+                "message": "O arquivo deve ter extensão .to",
+                "filename": file.filename
+            }
+        )
+
+    try:
+        conteudo = await file.read()
+        codigo_fonte = conteudo.decode('utf-8')
+
+        # Análise léxica
+        analisador_lexico = AnalisadorLexico(codigo_fonte, file.filename)
+        tokens = analisador_lexico.getTokens()
+
+        # Análise sintática
+        analisador_sintatico = AnalisadorSintatico(tokens)
+        ast = analisador_sintatico.programa()
+
+        # Análise semântica
+        analisador_semantico = AnalisadorSemantico(ast)
+        analisador_semantico.analisar()
+
+        # Geração de código
+        gerador = GeradorCodigo(ast)
+        codigo_js = gerador.gerar()
+
+        return Response(
+            content=codigo_js,
+            media_type="application/javascript",
+            headers={
+                "Content-Disposition": f"attachment; filename={file.filename.replace('.to', '.js')}"
+            }
+        )
+
+    except LexicalException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Léxico",
+                "message": e.message,
+                "linha": e.linha,
+                "coluna": e.coluna,
+                "caractere": e.caractere,
+                "arquivo": e.arquivo,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SyntaxException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Sintático",
+                "message": e.message,
+                "linha": e.linha,
+                "token": e.token,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SemanticException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Semântico",
+                "message": e.message,
+                "linha": e.linha,
+                "full_message": e.format_message()
+            }
+        )
+
+
+@app.post("/compile")
+async def compile_file(file: UploadFile = File(...)):
+    """
+    Realiza análise léxica, sintática e semântica completa de um arquivo .to
+
+    - **file**: Arquivo com extensão .to
+
+    Retorna tanto os tokens quanto a AST do código fonte.
+    """
+    if not file.filename.endswith('.to'):
+        raise HTTPException(
+            status_code=415,
+            detail={
+                "error": "Tipo de arquivo não suportado",
+                "message": "O arquivo deve ter extensão .to",
+                "filename": file.filename
+            }
+        )
+
+    try:
+        conteudo = await file.read()
+        codigo_fonte = conteudo.decode('utf-8')
+
+        # Análise léxica
+        analisador_lexico = AnalisadorLexico(codigo_fonte, file.filename)
+        tokens = analisador_lexico.getTokens()
+
+        # Análise sintática
+        analisador_sintatico = AnalisadorSintatico(tokens)
+        ast = analisador_sintatico.programa()
+
+        # Análise semântica
+        analisador_semantico = AnalisadorSemantico(ast)
+        analisador_semantico.analisar()
+        
+
+        return JSONResponse(
+            content={
+                "success": True,
+                "filename": file.filename,
+                "lexical_analysis": {
+                    "total_tokens": len(tokens),
+                    "tokens": tokens_para_json(tokens)
+                },
+                "syntactic_analysis": {
+                    "ast": ast_para_json(ast)
+                },
+                "semantic_analysis": {
+                    "tabela_simbolos": {
+                        nome: entry.to_dict()
+                        for nome, entry in analisador_semantico.tabela.items()
+                    }
+                }
+            }
+        )
+
+    except LexicalException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Léxico",
+                "message": e.message,
+                "linha": e.linha,
+                "coluna": e.coluna,
+                "caractere": e.caractere,
+                "arquivo": e.arquivo,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SyntaxException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Sintático",
+                "message": e.message,
+                "linha": e.linha,
+                "token": e.token,
+                "full_message": e.format_message()
+            }
+        )
+
+    except SemanticException as e:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "Erro Semântico",
+                "message": e.message,
+                "linha": e.linha,
+                "full_message": e.format_message()
+            }
+        )
+    
     except UnicodeDecodeError:
         raise HTTPException(
             status_code=400,

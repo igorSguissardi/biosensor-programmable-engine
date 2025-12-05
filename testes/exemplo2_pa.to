@@ -13,7 +13,7 @@ INICIA_SESSAO "Exemplo 2: Soma de Progressão Aritmética" {
     numero termo_atual = a1
     numero contador = 0
     
-    repita (contador < n) {
+    repita(5) {
         soma = soma + termo_atual
         termo_atual = termo_atual + r
         contador = contador + 1

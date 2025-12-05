@@ -1,0 +1,53 @@
+INICIA_SESSAO "Teste While Loop" {
+
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Erro ao conectar luva"
+        retorna
+    }
+
+    adicionar_luva("luva_direita", "direita")
+    calibrar_luva()
+
+    mostrar "Iniciando exercicio continuo"
+    mostrar "Aperte o polegar ate atingir 4000 mN"
+
+    numero forca_atual = 0
+
+    // Loop continua enquanto a forca for menor que 4000
+    repita enquanto (forca_atual < 4000) {
+        forca_atual = ler_forca(polegar)
+
+        mostrar "Forca atual: "
+        mostrar forca_atual
+
+        esperar(500)
+    }
+
+    mostrar "Meta atingida! Forca final: "
+    mostrar forca_atual
+
+    // Teste com condicao logica composta
+    numero tentativas = 0
+    logico meta_atingida = falso
+
+    repita enquanto (meta_atingida == falso E tentativas < 3) {
+        tentativas = tentativas + 1
+
+        mostrar "Tentativa "
+        mostrar tentativas
+
+        numero forca = ler_forca(indicador)
+
+        se (forca > 3000) {
+            meta_atingida = verdadeiro
+            mostrar "Sucesso!"
+        }
+
+        esperar(1000)
+    }
+
+    mostrar "Teste concluido"
+
+} FINALIZA_SESSAO

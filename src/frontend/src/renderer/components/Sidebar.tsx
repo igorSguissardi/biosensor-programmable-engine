@@ -169,6 +169,19 @@ const navigationItems = [
     ),
   },
   {
+    label: "Minigames",
+    path: "/minigames",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="8" width="20" height="12" rx="3" stroke="#1A535C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8 12V16M6 14H10" stroke="#1A535C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="16" cy="14" r="1" fill="#1A535C" />
+        <circle cx="19" cy="12" r="1" fill="#1A535C" />
+        <path d="M8 6H16" stroke="#1A535C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
     label: "Configurações da Luva",
     path: "/configuracoes-luva",
     icon: (
@@ -383,7 +396,7 @@ export default function Sidebar({
             <ListItem key={item.path} disablePadding>
               <ListItemButton
                 onClick={() => handleNavigation(item.path)}
-                selected={location.pathname === item.path}
+                selected={location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)}
                 sx={{
                   padding: "10px",
                   gap: "10px",

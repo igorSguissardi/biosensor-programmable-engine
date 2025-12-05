@@ -3,9 +3,8 @@ generator client_postgres {
 }
 
 datasource db {
-  provider          = "postgresql"
-  url               = env("POSTGRES_URL")
-  shadowDatabaseUrl = env("POSTGRES_SHADOW_URL")
+  provider = "postgresql"
+  url      = env("POSTGRES_URL")
 }
 
 enum Role {
@@ -47,12 +46,12 @@ model User {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  recordedMinigameResults MinigameResult[] @relation("RecordedMinigameResults")
-  patients            Patient[]
-  appointments        Appointment[]
-  sessions            Session[]
-  therapyPlans        TherapyPlan[]
-  sessionObservations SessionObservation[]
+  recordedMinigameResults MinigameResult[]     @relation("RecordedMinigameResults")
+  patients                Patient[]
+  appointments            Appointment[]
+  sessions                Session[]
+  therapyPlans            TherapyPlan[]
+  sessionObservations     SessionObservation[]
 }
 
 model Patient {
@@ -72,10 +71,10 @@ model Patient {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  createdBy    User          @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
-  appointments Appointment[]
-  sessions     Session[]
-  plans        TherapyPlan[]
+  createdBy       User             @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  appointments    Appointment[]
+  sessions        Session[]
+  plans           TherapyPlan[]
   minigameResults MinigameResult[]
 }
 
@@ -288,7 +287,7 @@ model MinigameResult {
   playedAt         DateTime @default(now())
   createdAt        DateTime @default(now())
 
-  patient        Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
   minigame       Minigame @relation(fields: [minigameId], references: [id], onDelete: Cascade)
   recordedByUser User?    @relation("RecordedMinigameResults", fields: [recordedByUserId], references: [id], onDelete: SetNull)
 

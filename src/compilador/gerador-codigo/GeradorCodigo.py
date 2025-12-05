@@ -677,48 +677,83 @@ class GeradorCodigo:
         return f"""(async () => {{
   const exercicio = window.exercicios[{exercicio_id}];
   if (exercicio) {{
-    emitEvent('exercise:start', {{ id: exercicio.id, name: exercicio.nome, repetitions: exercicio.repeticoes }});
-    for (let rep = 1; rep <= exercicio.repeticoes; rep++) {{
-      emitEvent('exercise:repetition:start', {{ id: exercicio.id, repetition: rep, total: exercicio.repeticoes }});
-      let __gerador_tempoExercicio = 0;
-      while (__gerador_tempoExercicio < exercicio.tempo_execucao) {{
-        let forcas = [];
-        let sucesso = true;
-        for (const dedo of exercicio.dedos) {{
-            const dedoMap = {{'polegar': 0, 'indicador': 1, 'medio': 2, 'anelar': 3, 'minimo': 4}};
-            const dedoIndex = typeof dedo === 'string' ? dedoMap[dedo] : (dedo - 1);
-            const forca = window['sensor' + dedoIndex] || 0;
-            forcas.push(forca);
-            const config = exercicio.forcas_por_dedo[dedo];
-            if (config) {{
-            if (forca < config.min || forca > config.max) {{
-                sucesso = false;
+    let __action = 'repeat';
+    while (__action === 'repeat') {{
+        // Aguardar sinal de início da plataforma
+        console.log("Aguardando sinal de início para o exercício " + exercicio.nome);
+        emitEvent('output:show', {{ value: "Aguardando início do exercício: " + exercicio.nome }});
+        
+        await new Promise(resolve => {{
+          const handler = (e) => {{
+            if (e.detail && e.detail.action === 'start') {{
+               toyaEventEmitter.removeEventListener('control:action', handler);
+               resolve();
             }}
-            }} else {{
-            if (forca < exercicio.forca_alvo * 0.8) {{
-                sucesso = false;
-            }}
-            }}
-        }}
-        const forcaMedia = Math.round(forcas.reduce((a,b) => a + b, 0) / forcas.length);
-        const status = sucesso ? 'SUCESSO' : 'ABAIXO DO ALVO';
-        console.log(`${{exercicio.nome}} - Repeticao ${{rep}}/${{exercicio.repeticoes}}: forca media ${{forcaMedia}} (${{status}})`);
-        emitEvent('exercise:progress', {{
-          id: exercicio.id,
-          repetition: rep,
-          time: __gerador_tempoExercicio,
-          forces: forcas,
-          averageForce: forcaMedia,
-          success: sucesso,
-          status: status
+          }};
+          toyaEventEmitter.addEventListener('control:action', handler);
         }});
-        __gerador_tempoExercicio += 100;
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }}
-      emitEvent('exercise:repetition:end', {{ id: exercicio.id, repetition: rep }});
-    if (rep < exercicio.repeticoes) {{
-        await new Promise(resolve => setTimeout(resolve, 1000));
-    }}
+
+        emitEvent('exercise:start', {{ id: exercicio.id, name: exercicio.nome, repetitions: exercicio.repeticoes }});
+        for (let rep = 1; rep <= exercicio.repeticoes; rep++) {{
+          emitEvent('exercise:repetition:start', {{ id: exercicio.id, repetition: rep, total: exercicio.repeticoes }});
+          let __gerador_tempoExercicio = 0;
+          while (__gerador_tempoExercicio < exercicio.tempo_execucao) {{
+            // Verificar sinal de pausa/stop
+            // TODO: Implementar verificação de pausa aqui se necessário
+
+            let forcas = [];
+            let sucesso = true;
+            for (const dedo of exercicio.dedos) {{
+                const dedoMap = {{'polegar': 0, 'indicador': 1, 'medio': 2, 'anelar': 3, 'minimo': 4}};
+                const dedoIndex = typeof dedo === 'string' ? dedoMap[dedo] : (dedo - 1);
+                const forca = window['sensor' + dedoIndex] || 0;
+                forcas.push(forca);
+                const config = exercicio.forcas_por_dedo[dedo];
+                if (config) {{
+                if (forca < config.min || forca > config.max) {{
+                    sucesso = false;
+                }}
+                }} else {{
+                if (forca < exercicio.forca_alvo * 0.8) {{
+                    sucesso = false;
+                }}
+                }}
+            }}
+            const forcaMedia = Math.round(forcas.reduce((a,b) => a + b, 0) / forcas.length);
+            const status = sucesso ? 'SUCESSO' : 'ABAIXO DO ALVO';
+            console.log(`${{exercicio.nome}} - Repeticao ${{rep}}/${{exercicio.repeticoes}}: forca media ${{forcaMedia}} (${{status}})`);
+            emitEvent('exercise:progress', {{
+              id: exercicio.id,
+              repetition: rep,
+              time: __gerador_tempoExercicio,
+              forces: forcas,
+              averageForce: forcaMedia,
+              success: sucesso,
+              status: status
+            }});
+            __gerador_tempoExercicio += 100;
+            await new Promise(resolve => setTimeout(resolve, 100));
+          }}
+          emitEvent('exercise:repetition:end', {{ id: exercicio.id, repetition: rep }});
+        if (rep < exercicio.repeticoes) {{
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }}
+        }}
+
+        // Aguardar decisão do usuário (Próximo ou Repetir)
+        emitEvent('exercise:decision_request', {{ id: exercicio.id, name: exercicio.nome }});
+        emitEvent('output:show', {{ value: "Exercício concluído. Aguardando decisão..." }});
+        
+        await new Promise(resolve => {{
+          const handler = (e) => {{
+            if (e.detail && (e.detail.action === 'next' || e.detail.action === 'repeat')) {{
+               __action = e.detail.action;
+               toyaEventEmitter.removeEventListener('control:decision', handler);
+               resolve();
+            }}
+          }};
+          toyaEventEmitter.addEventListener('control:decision', handler);
+        }});
     }}
     emitEvent('exercise:end', {{ id: exercicio.id, name: exercicio.nome }});
   }}

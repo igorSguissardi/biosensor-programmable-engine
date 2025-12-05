@@ -14,6 +14,11 @@ import PauseIcon from "@mui/icons-material/Pause";
 import SkipNextIcon from "@mui/icons-material/SkipNext";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import GestureIcon from "@mui/icons-material/Gesture";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService } from "../services/plansService";
 import { patientsService } from "../services/patientsService";
@@ -29,6 +34,7 @@ interface Exercise {
   duration: number;
   repetitions: number;
   exerciseDefId: string;
+  notes?: string;
 }
 
 // Mapear nomes de exercícios para ícones
@@ -74,6 +80,14 @@ export default function RehabilitationSession() {
   const [exerciseForceData, setExerciseForceData] = useState<number[]>([]); // Forças coletadas no exercício atual
   const [exerciseStartTime, setExerciseStartTime] = useState<Date | null>(null);
 
+  // Estados para execução do código gerado (TOYA)
+  const [isCompilerMode, setIsCompilerMode] = useState(false);
+  const [toyaSessionId, setToyaSessionId] = useState<string | null>(null);
+  const [toyaEvents, setToyaEvents] = useState<any[]>([]);
+  const [activePlan, setActivePlan] = useState<any>(null);
+  const [showDecisionModal, setShowDecisionModal] = useState(false);
+  const [decisionExerciseName, setDecisionExerciseName] = useState("");
+
   const currentExercise = exercises[currentExerciseIndex];
   const totalExercises = exercises.length;
   const totalRepetitions = currentExercise?.repetitions || 1;
@@ -90,6 +104,38 @@ export default function RehabilitationSession() {
   useEffect(() => {
     isRunningRef.current = isRunning;
   }, [isRunning]);
+
+  // Effect para injetar e iniciar o código TOYA quando a sessão começar
+  useEffect(() => {
+    if (isRunning && isCompilerMode && !toyaSessionId && activePlan?.generatedJsCode) {
+      console.log("🚀 Iniciando execução do código TOYA...");
+      try {
+        const script = document.createElement("script");
+        script.textContent = activePlan.generatedJsCode;
+        document.body.appendChild(script);
+        
+        // Aguardar e configurar listeners
+        const checkSession = setInterval(() => {
+          const keys = Object.keys(window).filter((k) => k.startsWith("toya_session_"));
+          const latestSessionId = keys[keys.length - 1];
+          
+          if (latestSessionId) {
+            console.log("✓ Sessão TOYA iniciada:", latestSessionId);
+            setToyaSessionId(latestSessionId);
+            setupToyaListeners(latestSessionId);
+            clearInterval(checkSession);
+          }
+        }, 100);
+
+        // Timeout de segurança
+        setTimeout(() => clearInterval(checkSession), 5000);
+      } catch (e) {
+        console.error("Erro ao executar código:", e);
+        setError("Erro ao executar código do plano.");
+        setIsRunning(false);
+      }
+    }
+  }, [isRunning, isCompilerMode, toyaSessionId, activePlan]);
 
   useEffect(() => {
     sessionRef.current = session;
@@ -145,13 +191,14 @@ export default function RehabilitationSession() {
         let plan;
         try {
           plan = await plansService.getCurrentActivePlan(id);
+          setActivePlan(plan);
         } catch (error) {
           setError("Este paciente não possui um plano de exercícios ativo. Por favor, crie um plano antes de iniciar a sessão.");
           setLoading(false);
           return;
         }
 
-        if (!plan.items || plan.items.length === 0) {
+        if ((!plan.items || plan.items.length === 0) && !plan.generatedJsCode) {
           setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão.");
           setLoading(false);
           return;
@@ -289,7 +336,15 @@ export default function RehabilitationSession() {
 
         setSession(newSession);
 
-        // 5. Carregar exercícios - sempre usar plano ATIVO para sessões CREATED
+        // 5. Carregar exercícios e código gerado
+        
+        // Verificar se o plano tem código gerado
+        if (plan.generatedJsCode) {
+          console.log("✓ Plano possui código gerado (TOYA). Ativando modo compilador.");
+          setIsCompilerMode(true);
+          // O código será executado apenas quando o usuário clicar em Iniciar
+        }
+
         const loadedExercises: Exercise[] = [];
 
         // Se sessão já foi INICIADA (não está mais CREATED), manter exercícios existentes
@@ -316,33 +371,39 @@ export default function RehabilitationSession() {
           console.log("Criando exercícios do plano ATIVO:", plan.id, plan.title);
 
           if (!plan.items || plan.items.length === 0) {
-            setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano.");
-            setLoading(false);
-            return;
+            // Se não tiver itens mas tiver código gerado, tudo bem (modo compilador puro)
+            if (!plan.generatedJsCode) {
+              setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão.");
+              setLoading(false);
+              return;
+            }
           }
 
-          for (let i = 0; i < plan.items.length; i++) {
-            const item = plan.items[i];
+          if (plan.items) {
+            for (let i = 0; i < plan.items.length; i++) {
+              const item = plan.items[i];
 
-            // Criar exercício no backend
-            const createdExercise = await sessionsService.createExercise(newSession.id, {
-              theraphyPlanItemId: item.id,
-              order: i + 1,
-              targetForcePct: item.targetForcePct,
-              durationSec: item.durationSec,
-              repetitionsPlanned: item.repetitions,
-            });
+              // Criar exercício no backend
+              const createdExercise = await sessionsService.createExercise(newSession.id, {
+                theraphyPlanItemId: item.id,
+                order: i + 1,
+                targetForcePct: item.targetForcePct,
+                durationSec: item.durationSec,
+                repetitionsPlanned: item.repetitions,
+              });
 
-            loadedExercises.push({
-              id: item.id,
-              sessionExerciseId: createdExercise.id,
-              name: item.exerciseDef?.name || "Exercício",
-              icon: getExerciseIcon(item.exerciseDef?.name || ""),
-              force: item.targetForcePct,
-              duration: item.durationSec,
-              repetitions: item.repetitions,
-              exerciseDefId: item.exerciseDefId,
-            });
+              loadedExercises.push({
+                id: item.id,
+                sessionExerciseId: createdExercise.id,
+                name: item.exerciseDef?.name || "Exercício",
+                icon: getExerciseIcon(item.exerciseDef?.name || ""),
+                force: item.targetForcePct,
+                duration: item.durationSec,
+                repetitions: item.repetitions,
+                exerciseDefId: item.exerciseDefId,
+                notes: item.notes // Passar notas para o exercício
+              });
+            }
           }
 
           console.log("✓ Exercícios criados do plano ativo:", loadedExercises.map(ex => ex.name));
@@ -362,6 +423,73 @@ export default function RehabilitationSession() {
 
     initializeSession();
   }, [id]);
+
+  /**
+   * Configurar listeners para eventos TOYA
+   */
+  const setupToyaListeners = (sid: string) => {
+    const emitter = (window as any)[sid];
+    if (!emitter) return;
+
+    console.log("Configurando listeners para sessão TOYA:", sid);
+
+    const eventTypes = [
+      "session:start",
+      "session:end",
+      "output:show",
+      "input:request",
+      "glove:connecting",
+      "glove:connected",
+      "glove:disconnected",
+      "glove:data",
+      "glove:error",
+      "exercise:created",
+      "exercise:start",
+      "exercise:end",
+      "exercise:repetition:start",
+      "exercise:repetition:end",
+      "exercise:repetition:end",
+      "exercise:progress",
+      "control:action",
+      "exercise:decision_request"
+    ];
+
+    eventTypes.forEach((type) => {
+      emitter.addEventListener(type, (event: CustomEvent) => {
+        const detail = event.detail;
+        console.log(`[TOYA Event] ${type}:`, detail);
+        
+        // Adicionar ao log de eventos
+        setToyaEvents(prev => [...prev, { type, timestamp: Date.now(), detail }]);
+
+        // Reagir a eventos específicos
+        switch (type) {
+          case "output:show":
+            // Mostrar mensagem na UI
+            if (detail.value) {
+                // Adicionar ao log de eventos também se não for duplicado
+                // (já adicionado acima, mas podemos processar especificamente se necessário)
+            }
+            break;
+            
+          case "exercise:start":
+            // Atualizar UI para mostrar exercício atual
+            // Se o exercício tiver ID correspondente a um da lista, destacar
+            break;
+            
+          case "exercise:progress":
+            // Atualizar progresso
+            if (detail.averageForce) setCurrentForce(detail.averageForce);
+            break;
+
+          case "exercise:decision_request":
+            setDecisionExerciseName(detail.name || "Exercício");
+            setShowDecisionModal(true);
+            break;
+        }
+      });
+    });
+  };
 
   /**
    * HOOK: Conectar ao Bluetooth e Registrar Callback
@@ -497,6 +625,9 @@ export default function RehabilitationSession() {
    * HOOK: Controlar Exercício em Execução
    */
   useEffect(() => {
+    // Se estiver em modo compilador, não usar o loop de progresso legado
+    if (isCompilerMode) return;
+
     let interval: NodeJS.Timeout;
     if (isRunning && progress < 100) {
       interval = setInterval(() => {
@@ -667,7 +798,36 @@ export default function RehabilitationSession() {
     }
   };
 
+  const handleDecision = (action: 'next' | 'repeat') => {
+    if (isCompilerMode && toyaSessionId) {
+      const emitter = (window as any)[toyaSessionId];
+      if (emitter) {
+        console.log(`Enviando decisão: ${action}`);
+        const event = new CustomEvent('control:decision', { detail: { action } });
+        emitter.dispatchEvent(event);
+      }
+    }
+    setShowDecisionModal(false);
+  };
+
   const handlePlayPause = async () => {
+    // Verificar conexão com a luva antes de iniciar
+    if (!isRunning && !isBluetoothConnected) {
+      alert("Por favor, conecte a luva antes de iniciar a sessão.");
+      return;
+    }
+
+    // Se estiver em modo compilador, disparar evento de início para o código TOYA
+    if (isCompilerMode && toyaSessionId) {
+      const emitter = (window as any)[toyaSessionId];
+      if (emitter) {
+        // Emitir evento para o código TOYA iniciar
+        console.log("Play/Pause em modo compilador: Enviando sinal de início");
+        const event = new CustomEvent('control:action', { detail: { action: 'start' } });
+        emitter.dispatchEvent(event);
+      }
+    }
+
     // Iniciar sessão no backend na primeira vez
     if (!isRunning && session && session.status === "CREATED") {
       try {
@@ -810,7 +970,7 @@ export default function RehabilitationSession() {
     );
   }
 
-  if (error || !currentExercise) {
+  if (error || (!currentExercise && !isCompilerMode)) {
     const isAppointmentError = error?.includes("agendamento");
     const isCompletedSessionError = error?.includes("concluída") || error?.includes("cancelada");
 
@@ -996,28 +1156,67 @@ export default function RehabilitationSession() {
                   p: 4,
                 }}
               >
-                <Typography sx={{ fontSize: "80px", mb: 2 }}>
-                  {currentExercise.icon}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontFamily: "Inter, sans-serif",
-                    fontSize: "24px",
-                    fontWeight: 600,
-                    color: "#1A1A1A",
-                  }}
-                >
-                  {currentExercise.name}
-                </Typography>
-                <Typography
-                  sx={{
-                    color: "#666",
-                    fontFamily: "Roboto, sans-serif",
-                    fontSize: "14px",
-                  }}
-                >
-                  {currentExercise.force}% - {currentExercise.duration}s
-                </Typography>
+                {currentExercise ? (
+                  <>
+                    <Typography sx={{ fontSize: "80px", mb: 2 }}>
+                      {currentExercise.icon}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "24px",
+                        fontWeight: 600,
+                        color: "#1A1A1A",
+                      }}
+                    >
+                      {currentExercise.name}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        color: "#666",
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "14px",
+                      }}
+                    >
+                      {currentExercise.force}% - {currentExercise.duration}s
+                    </Typography>
+                  </>
+                ) : (
+                  <>
+                    <Typography sx={{ fontSize: "80px", mb: 2 }}>
+                      🤖
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "24px",
+                        fontWeight: 600,
+                        color: "#1A1A1A",
+                        textAlign: "center",
+                      }}
+                    >
+                      Programa Personalizado
+                    </Typography>
+                    <Typography
+                      sx={{
+                        color: "#666",
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "14px",
+                        textAlign: "center",
+                      }}
+                    >
+                      Executando código gerado pelo compilador TOYA
+                    </Typography>
+                    {isCompilerMode && (
+                      <Chip 
+                        label="Modo Compilador Ativo" 
+                        color="primary" 
+                        variant="outlined" 
+                        sx={{ mt: 2 }}
+                      />
+                    )}
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -1090,7 +1289,7 @@ export default function RehabilitationSession() {
                           color: "#1A1A1A",
                         }}
                       >
-                        {currentExercise.force}%
+                        {currentExercise ? `${currentExercise.force}%` : "-"}
                       </Typography>
                     </CardContent>
                   </Card>
@@ -1119,7 +1318,7 @@ export default function RehabilitationSession() {
                           fontFamily: "Inter, sans-serif",
                           fontSize: "32px",
                           fontWeight: 600,
-                          color: currentForce >= currentExercise.force * 0.9 ? "#4ECDC4" : "#C23400",
+                          color: (currentExercise && currentForce >= currentExercise.force * 0.9) ? "#4ECDC4" : "#C23400",
                         }}
                       >
                         {Math.round(currentForce)}%
@@ -1567,6 +1766,87 @@ export default function RehabilitationSession() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Decision Modal */}
+            <Dialog
+              open={showDecisionModal}
+              onClose={() => {}} // Prevent closing by clicking outside
+              aria-labelledby="alert-dialog-title"
+              aria-describedby="alert-dialog-description"
+            >
+              <DialogTitle id="alert-dialog-title">
+                {"Exercício Concluído"}
+              </DialogTitle>
+              <DialogContent>
+                <DialogContentText id="alert-dialog-description">
+                  O exercício "{decisionExerciseName}" foi finalizado. O que deseja fazer a seguir?
+                </DialogContentText>
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={() => handleDecision('repeat')} color="primary">
+                  Repetir Exercício
+                </Button>
+                <Button onClick={() => handleDecision('next')} variant="contained" color="primary" autoFocus>
+                  Próximo Exercício
+                </Button>
+              </DialogActions>
+            </Dialog>
+            {/* Logs Section */}
+            <Card
+              sx={{
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+                border: "1px solid #E0E0E0",
+                borderRadius: "12px",
+                display: "flex",
+                flexDirection: "column",
+                height: "300px",
+                mt: 2
+              }}
+            >
+              <CardHeader
+                title="Logs do Sistema"
+                titleTypographyProps={{
+                  fontFamily: "Montserrat, sans-serif",
+                  fontSize: "16px",
+                  fontWeight: 600,
+                  color: "#1A1A1A",
+                }}
+                sx={{ pb: 1 }}
+              />
+              <CardContent sx={{ flex: 1, overflow: "auto", pt: 0 }}>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  {toyaEvents.slice().reverse().map((event, index) => (
+                    <Box key={index} sx={{ 
+                        p: 1, 
+                        borderRadius: "4px", 
+                        backgroundColor: event.type === 'output:show' ? '#E3F2FD' : '#F5F5F5',
+                        borderLeft: event.type === 'output:show' ? '3px solid #2196F3' : '3px solid #9E9E9E',
+                        fontSize: "12px",
+                        fontFamily: "monospace"
+                    }}>
+                        <span style={{ fontWeight: 'bold', marginRight: '8px' }}>
+                            {new Date(event.timestamp).toLocaleTimeString()}
+                        </span>
+                        <span style={{ color: '#555', marginRight: '8px' }}>[{event.type}]</span>
+                        <span>
+                            {event.type === 'output:show' 
+                                ? String(event.detail.value) 
+                                : JSON.stringify(event.detail, (key, value) => {
+                                    if (key === 'forces') return '[...]'; // Simplificar arrays grandes
+                                    return value;
+                                  })
+                            }
+                        </span>
+                    </Box>
+                  ))}
+                  {toyaEvents.length === 0 && (
+                    <Typography sx={{ color: "#999", fontSize: "12px", fontStyle: "italic", textAlign: "center", mt: 2 }}>
+                        Nenhum evento registrado
+                    </Typography>
+                  )}
+                </Box>
+              </CardContent>
+            </Card>
           </Box>
         </Box>
       </Box>

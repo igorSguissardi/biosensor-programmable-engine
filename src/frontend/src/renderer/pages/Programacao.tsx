@@ -412,8 +412,8 @@ export default function ExerciseProgramming() {
    * - Redirecionamento após 1,5s
    */
   const saveProgram = async () => {
-    if (exercises.length === 0) {
-      setSnackbarMessage("Adicione pelo menos um exercício antes de salvar");
+    if (exercises.length === 0 && !customCode.trim()) {
+      setSnackbarMessage("Adicione exercícios ou escreva um código antes de salvar");
       setSnackbarSeverity("warning");
       setSnackbarOpen(true);
       return;
@@ -429,23 +429,41 @@ export default function ExerciseProgramming() {
     setIsSaving(true);
 
     try {
+      // 0. Se houver código customizado, gerar JS antes de salvar (se ainda não foi gerado ou se mudou)
+      let finalJsCode = generatedJSCode;
+      
+      if (customCode.trim()) {
+        try {
+          setSnackbarMessage("Gerando código executável...");
+          setSnackbarOpen(true);
+          
+          finalJsCode = await compilerService.generateCode(customCode);
+          setGeneratedJSCode(finalJsCode);
+          
+          console.log("Código JS gerado com sucesso");
+        } catch (error) {
+          console.error("Erro ao gerar código JS:", error);
+          setSnackbarMessage("Erro ao gerar código executável. Verifique se há erros de sintaxe.");
+          setSnackbarSeverity("error");
+          setSnackbarOpen(true);
+          setIsSaving(false);
+          return;
+        }
+      }
+
       // 1. Verificar se já existe plano ativo para o paciente
       const existingPlans = await plansService.listPlans(1, 10, id, true);
 
       let planId: string;
-      let orderOffset = 0;
 
       if (existingPlans.items.length > 0) {
         // Já existe plano ativo
-        planId = existingPlans.items[0].id;
-        orderOffset = existingPlans.items[0].items?.length || 0;
-
         // Perguntar se deseja adicionar ao plano existente ou criar novo
         const confirmUpdate = window.confirm("Este paciente já possui um plano ativo. Deseja substituí-lo por um novo plano?");
 
         if (confirmUpdate) {
           // Criar novo plano (backend desativa o anterior automaticamente)
-          planId = await createNewPlanWithExercises(id, exercises);
+          planId = await createNewPlanWithExercises(id, exercises, finalJsCode || undefined);
 
           setSnackbarMessage(
             "Novo plano criado e anterior desativado com sucesso!"
@@ -459,7 +477,7 @@ export default function ExerciseProgramming() {
         }
       } else {
         // Não existe plano ativo - criar novo
-        planId = await createNewPlanWithExercises(id, exercises);
+        planId = await createNewPlanWithExercises(id, exercises, finalJsCode || undefined);
 
         setSnackbarMessage("Plano de reabilitação criado com sucesso!");
         setSnackbarSeverity("success");
@@ -483,7 +501,8 @@ export default function ExerciseProgramming() {
    */
   const createNewPlanWithExercises = async (
     patientId: string,
-    exercises: Exercise[]
+    exercises: Exercise[],
+    jsCode?: string
   ): Promise<string> => {
     // Preparar items do plano
     const items: PlanItem[] = [];
@@ -530,7 +549,7 @@ export default function ExerciseProgramming() {
     const plan = await plansService.createPlanWithItems({
       patientId: patientId,
       title: "Plano de Reabilitação Manual",
-      generatedJsCode: generatedJSCode || undefined,
+      generatedJsCode: jsCode || generatedJSCode || undefined,
       items: items,
     });
 
@@ -746,7 +765,7 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
   };
 
   /**
-   * FUNÇÃO: Compilar Código Customizado
+   * FUNÇÃO: Verificar Código (Compilar)
    *
    * Envia o código escrito na linguagem customizada para o analisador léxico processar.
    *
@@ -761,7 +780,7 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
    * - Mensagem de sucesso ao analisar
    * - Mensagem de erro detalhada se falhar
    */
-  const compileCode = async () => {
+  const verifyCode = async () => {
     if (!customCode.trim()) {
       setSnackbarMessage("Por favor, escreva o código antes de compilar");
       setSnackbarSeverity("warning");
@@ -1599,11 +1618,11 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                   {isGenerating ? "Gerando..." : "Gerar com IA"}
                 </Button>
 
-                {/* Build Button */}
+                {/* Verify Button */}
                 <Button
                   variant="contained"
-                  startIcon={<BuildIcon />}
-                  onClick={compileCode}
+                  startIcon={<CheckCircleIcon />}
+                  onClick={verifyCode}
                   disabled={isCompiling || !customCode.trim()}
                   fullWidth
                   sx={{
@@ -1626,38 +1645,10 @@ IMPORTANTE: O código DEVE começar com INICIA_SESSAO e terminar com FINALIZA_SE
                     },
                   }}
                 >
-                  {isCompiling ? "Compilando..." : "Criar Exercício"}
+                  {isCompiling ? "Verificando..." : "Verificar Código"}
                 </Button>
 
-                {/* Execute Code Button */}
-                <Button
-                  variant="contained"
-                  startIcon={<BuildIcon />}
-                  onClick={executeCode}
-                  disabled={isGeneratingJS || !customCode.trim()}
-                  fullWidth
-                  sx={{
-                    backgroundColor: "#1A535C",
-                    color: "#FFF",
-                    fontFamily: "Roboto, sans-serif",
-                    fontSize: "15px",
-                    fontWeight: 500,
-                    textTransform: "none",
-                    padding: "12px 24px",
-                    borderRadius: "8px",
-                    boxShadow: "0 2px 4px rgba(26, 83, 92, 0.2)",
-                    "&:hover": {
-                      backgroundColor: "#215761",
-                      boxShadow: "0 4px 8px rgba(26, 83, 92, 0.3)",
-                    },
-                    "&:disabled": {
-                      backgroundColor: "#CCC",
-                      color: "#999",
-                    },
-                  }}
-                >
-                  {isGeneratingJS ? "Gerando..." : "▶️ Executar Código"}
-                </Button>
+
 
                 {/* Fix Code Button - Aparece quando há erros */}
                 {compileError && (

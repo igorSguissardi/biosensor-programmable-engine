@@ -25,4 +25,15 @@ export const minigamesCatalog: Minigame[] = [
     recommendedSessions: 3,
     status: "Disponível",
   },
+  {
+    id: "finger-hero",
+    name: "Finger Hero",
+    description: "Toque as notas no ritmo da música para treinar coordenação motora e precisão.",
+    goal: "Estimular coordenação e tempo de reação com ritmo musical",
+    duration: "3-5 min",
+    difficulty: "Iniciante",
+    focus: ["Coordenação", "Tempo de reação", "Precisão"],
+    recommendedSessions: 3,
+    status: "Disponível",
+  },
 ];

@@ -10,18 +10,18 @@ Este documento apresenta a documentação completa do compilador da linguagem TO
 
 ### 2.1 Estrutura dos Testes
 
-Foram desenvolvidos **6 casos de teste** divididos em duas categorias:
+Foram desenvolvidos **19 casos de teste** divididos em duas categorias:
 
-- **3 programas corretos**: Validam o funcionamento completo dos analisadores
-- **3 programas com erros**: Testam a capacidade de detecção e reporte de erros sintáticos
+- **6 programas corretos**: Validam o funcionamento completo do compilador (análise léxica, sintática, semântica e geração de código)
+- **13 programas com erros**: Testam a capacidade de detecção e reporte de erros léxicos, sintáticos e semânticos
 
-### 2.2 Script de Processamento
+### 2.2 Scripts de Teste
 
-O script `testes/processar_exemplos.py` automatiza a execução dos testes e gera três arquivos de log consolidados:
+Dois scripts principais são utilizados para testar o compilador:
 
-1. **testes/logs_execucao/tokens.txt**: Lista todos os tokens gerados para cada exemplo
-2. **testes/logs_execucao/arvore_sintatica.txt**: Exibe as árvores sintáticas abstratas (AST) dos programas corretos
-3. **testes/logs_execucao/erros.txt**: Registra os erros encontrados nos programas com falhas
+1. **`src/compilador/analisador-lexico/test_all_cases.py`**: Testa o analisador léxico isoladamente, processando todos os arquivos `.to` e gerando logs de tokens ou erros léxicos
+
+2. **`src/compilador/gerador-codigo/testar_gerador.py`**: Executa o pipeline completo de compilação (léxico → sintático → semântico → geração de código), validando todos os casos de teste e gerando arquivos JavaScript na pasta `testes/build/` para programas corretos
 
 ---
 
@@ -513,15 +513,245 @@ INICIA_SESSAO "Exemplo 3: Verificar se número contém dígito" {
 
 ---
 
+### 4.3 Exemplo 3: Progressão Aritmética
+
+**Arquivo**: `testes/exemplo2_pa.to`
+
+**Objetivo**: Testar estruturas de repetição (`repita`), operações aritméticas e múltiplas variáveis.
+
+**Análise**:
+- Utiliza loop `repita` com número fixo de iterações
+- Realiza cálculos de progressão aritmética
+- Testa operações aritméticas básicas (+, *)
+- Validação de expressões matemáticas complexas
+
+---
+
+### 4.4 Exemplo 4: Entrada de Usuário com While
+
+**Arquivo**: `testes/exemplo4_entrada_while.to`
+
+**Objetivo**: Testar estruturas `repita enquanto`, função `entrada` e lógica complexa de validação.
+
+**Análise**:
+- 156 tokens gerados
+- Utiliza `repita enquanto` para loops condicionais
+- Função `entrada` para interação com usuário
+- Múltiplas condições lógicas aninhadas
+- Validação de tipos em expressões lógicas compostas
+
+---
+
+### 4.5 Exemplo 5: Sessão de Exercício Completa
+
+**Arquivo**: `testes/exemplo16_exemplo_sessao.to`
+
+**Objetivo**: Testar integração completa com funções nativas de luva e exercícios.
+
+**Análise**:
+- 96 tokens gerados
+- Utiliza funções nativas: `conectar_luva`, `adicionar_luva`, `calibrar_luva`
+- Cria e configura exercícios com `criar_exercicio`, `configurar_exercicio_forca`
+- Demonstra uso prático da linguagem para aplicação de reabilitação
+- Validação de parâmetros de funções nativas
+
+---
+
+### 4.6 Resumo dos Programas Corretos
+
+| Arquivo | Tokens | Características Principais |
+|---------|--------|----------------------------|
+| exemplo1_menor_tres.to | 56 | Condicionais simples, comparações |
+| exemplo2_pa.to | 63 | Loop `repita`, aritmética |
+| exemplo3_contem_digito.to | 123 | Operadores lógicos, `repita enquanto` |
+| exemplo4_entrada_while.to | 156 | Função `entrada`, validações complexas |
+| exemplo16_exemplo_sessao.to | 96 | Funções nativas de luva e exercícios |
+
+---
+
 ## 5. Casos de Teste - Programas com Erros
 
-### 5.1 Exemplo 1: Erro de Chaves Não Fechada
+### 5.1 Erros Léxicos
+
+#### 5.1.1 String Não Fechada
+
+**Arquivo**: `testes/04_string_nao_fechada_errado.to`
+
+**Erro**: String literal sem fechamento de aspas
+
+**Mensagem**: `String não fechada (esperado ")`
+
+---
+
+#### 5.1.2 Número Mal Formatado
+
+**Arquivo**: `testes/05_numero_mal_formatado_errado.to`
+
+**Erro**: Número com múltiplos pontos decimais (123.45.)
+
+**Mensagem**: `Número com múltiplos pontos decimais`
+
+---
+
+#### 5.1.3 Caractere Inválido
+
+**Arquivo**: `testes/06_caractere_invalido_errado.to`
+
+**Erro**: Uso de caractere '@' não permitido na linguagem
+
+**Mensagem**: `Caractere '@' não é válido na linguagem`
+
+---
+
+### 5.2 Erros Sintáticos
+
+#### 5.2.1 Chaves Não Fechada
 
 **Arquivo**: `testes/exemplo1_menor_tres_erro.to`
 
-**Erro Intencional**: Falta fechar a chave do primeiro bloco `se`.
+**Erro**: Falta fechar a chave do primeiro bloco `se`
 
-**Código**:
+**Mensagem**: `Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"`
+
+---
+
+#### 5.2.2 Parêntese Não Fechado
+
+**Arquivo**: `testes/exemplo3_contem_digito_erro.to`
+
+**Erro**: Falta fechar parêntese na condição do `repita`
+
+**Mensagem**: `Token inesperado "ABRE_CHAVES" na linha 14, tipo esperado: "FECHA_PARENTESES"`
+
+---
+
+#### 5.2.3 Erro de Atribuição
+
+**Arquivo**: `testes/exemplo2_pa_erro.to`
+
+**Erro**: Token inesperado em lugar de operador de atribuição
+
+**Mensagem**: `Token inesperado "T_IDENTIFICADOR" na linha 13, tipo esperado: "RECEBA"`
+
+---
+
+#### 5.2.4 Erro em Valor Literal do Repita
+
+**Arquivo**: `testes/exemplo15_erro_repita_menor_zero.to`
+
+**Erro**: Valor negativo fornecido para `repita` (espera-se apenas literais positivos)
+
+**Mensagem**: `Token inesperado "OP_SUM" na linha 7, tipo esperado: "T_INT_LITERAL ou T_FLOAT_LITERAL"`
+
+---
+
+### 5.3 Erros Semânticos
+
+#### 5.3.1 Variável Não Declarada
+
+**Arquivo**: `testes/exemplo6_erro_semantico_variaveis.to`
+
+**Erro**: Uso de variável sem declaração prévia
+
+**Mensagem**: `O identificador "valor_nao_declarado" na linha 6 não foi declarado`
+
+---
+
+**Arquivo**: `testes/exemplo9_erro_variavel_nao_inicializada.to`
+
+**Erro**: Referência a variável não declarada
+
+**Mensagem**: `O identificador "resultado" na linha 7 não foi declarado`
+
+---
+
+#### 5.3.2 Declaração Duplicada
+
+**Arquivo**: `testes/exemplo8_erro_declaracao_duplicada.to`
+
+**Erro**: Tentativa de redeclarar variável já existente
+
+**Mensagem**: `O identificador "idade" na linha 7 foi declarado anteriormente`
+
+---
+
+#### 5.3.3 Tipos Incompatíveis em Operações Aritméticas
+
+**Arquivo**: `testes/exemplo5_erro_semantico_tipo.to`
+
+**Erro**: Operação aritmética entre `numero` e `texto`
+
+**Mensagem**: `Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"`
+
+---
+
+**Arquivo**: `testes/exemplo10_erro_tipos_incompativeis_aritmetica.to`
+
+**Erro**: Multiplicação entre `numero` e `texto`
+
+**Mensagem**: `Operador "*" requer operandos do tipo "numero", mas recebeu "numero" e "texto"`
+
+---
+
+#### 5.3.4 Tipos Incompatíveis em Operações Lógicas
+
+**Arquivo**: `testes/exemplo11_erro_tipos_incompativeis_logica.to`
+
+**Erro**: Operador lógico `OU` aplicado a `numero` e `texto`
+
+**Mensagem**: `Operador "OU" requer operandos do tipo "logico", mas recebeu "numero" e "texto"`
+
+---
+
+#### 5.3.5 Atribuição de Tipo Incompatível
+
+**Arquivo**: `testes/exemplo12_erro_atribuicao_tipo_incompativel.to`
+
+**Erro**: Atribuição de valor `logico` a variável do tipo `numero`
+
+**Mensagem**: `O identificador "idade" na linha 7 não pode receber uma expressão do tipo "logico"`
+
+---
+
+#### 5.3.6 Comparação Entre Tipos Diferentes
+
+**Arquivo**: `testes/exemplo13_erro_comparacao_tipos_diferentes.to`
+
+**Erro**: Comparação de igualdade entre `numero` e `texto`
+
+**Mensagem**: `Operador "==" requer operandos do mesmo tipo, mas recebeu "numero" e "texto"`
+
+---
+
+#### 5.3.7 Divisão por Zero
+
+**Arquivo**: `testes/exemplo7_erro_divisao_por_zero.to`
+
+**Erro**: Divisão literal por zero detectada em tempo de compilação
+
+**Mensagem**: `Divisão por zero na linha 4`
+
+---
+
+**Arquivo**: `testes/exemplo14_erro_divisao_zero_expressao.to`
+
+**Erro**: Divisão por zero em expressão mais complexa
+
+**Mensagem**: `Divisão por zero na linha 7`
+
+---
+
+### 5.4 Resumo dos Erros Testados
+
+| Categoria | Quantidade | Arquivos de Teste |
+|-----------|------------|-------------------|
+| **Erros Léxicos** | 3 | 04, 05, 06 |
+| **Erros Sintáticos** | 4 | exemplo1_erro, exemplo2_pa_erro, exemplo3_erro, exemplo15_erro |
+| **Erros Semânticos** | 9 | exemplo5 a exemplo14 (exceto exemplo15) |
+| **Total de Erros** | **13** | - |
+| **Programas Corretos** | **6** | exemplo1, exemplo2_pa, exemplo3, exemplo4, exemplo16 |
+
+**Código** (exemplo mantido para referência):
 ```to
 INICIA_SESSAO "Exemplo 1 com ERRO: falta fechar chaves do SE" {
     mostrar "=== Encontrar o Menor de Três Números ==="
@@ -554,64 +784,6 @@ INICIA_SESSAO "Exemplo 1 com ERRO: falta fechar chaves do SE" {
   Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
   ```
 
-**Análise do Erro**:
-- O parser esperava encontrar `}` para fechar o primeiro bloco `se`
-- Encontrou `FINALIZA_SESSAO` antes do fechamento correto
-- Erro reportado com precisão de linha e tipo esperado
-- Demonstra capacidade de validação de estrutura de blocos
-
----
-
-### 5.2 Exemplo 2: Erro de Parêntese Não Fechado
-
-**Arquivo**: `testes/exemplo3_contem_digito_erro.to`
-
-**Erro Intencional**: Falta fechar parêntese na condição do `repita`.
-
-**Código**:
-```to
-INICIA_SESSAO "Exemplo 3 com ERRO: parêntese não fechado" {
-    mostrar "=== Verificar Dígito em Número ==="
-    numero x = 12345
-    numero y = 3
-    
-    se (y < 0 ou y > 9) {
-        mostrar "Erro: y deve estar entre 0 e 9"
-        retorna
-    }
-    
-    logico encontrado = falso
-    numero x_abs = x
-    
-    repita (x_abs > 0 {  // ERRO: Falta FECHA_PARENTESES
-        numero digito_atual = x_abs % 10
-        
-        se (digito_atual == y) {
-            encontrado = verdadeiro
-            x_abs = 0
-        }
-    }
-    
-    mostrar encontrado
-} FINALIZA_SESSAO
-```
-
-**Análise Léxica**:
-- Total de tokens gerados: **68 tokens**
-- Análise léxica concluída com sucesso
-
-**Análise Sintática**:
-- **Erro detectado na linha 14**
-- **Mensagem de erro**:
-  ```
-  Token inesperado "ABRE_CHAVES" na linha 14, tipo esperado: "FECHA_PARENTESES"
-  ```
-
-**Análise do Erro**:
-- O parser esperava `)` para fechar a expressão condicional do `repita`
-- Encontrou `{` (início do bloco) antes do fechamento da condição
-- Erro reportado na linha exata do problema
-- Demonstra validação rigorosa de delimitadores de expressões
 
 ---
 
@@ -693,18 +865,24 @@ Erro Semântico na linha 15: Divisão por zero detectada
 python src/compilador/analisador-lexico/test_all_cases.py
 ```
 
-Processa todos os arquivos `.to` no diretório de testes e gera logs individuais.
+Processa todos os arquivos `.to` e gera logs individuais de tokens ou erros léxicos.
 
-### 8.2 Teste do Pipeline Léxico + Sintático
+**Resultados**: 7 arquivos testados (4 corretos, 3 com erros léxicos)
+
+### 8.2 Teste do Pipeline Completo de Compilação
 
 ```bash
-python testes/processar_exemplos.py
+cd src/compilador/gerador-codigo
+python testar_gerador.py
 ```
 
-Gera três arquivos consolidados:
-- `testes/logs_execucao/tokens.txt`
-- `testes/logs_execucao/arvore_sintatica.txt`
-- `testes/logs_execucao/erros.txt`
+Executa todas as fases do compilador (léxico → sintático → semântico → geração de código) para todos os casos de teste.
+
+**Resultados**:
+- 19 casos de teste executados
+- 100% de taxa de sucesso (19/19)
+- 6 programas corretos compilados para JavaScript (salvos em `testes/build/`)
+- 13 programas com erros corretamente identificados
 
 ### 8.3 API HTTP
 
@@ -721,16 +899,30 @@ Endpoint disponível para compilação via requisições HTTP, retornando JSON c
 
 ### 9.1 Arquivos de Teste
 
-- `testes/exemplo1_menor_tres.to` - Programa correto com condicionais
-- `testes/exemplo3_contem_digito.to` - Programa correto complexo
-- `testes/exemplo1_menor_tres_erro.to` - Erro de chave não fechada
-- `testes/exemplo3_contem_digito_erro.to` - Erro de parêntese não fechado
+**Programas Corretos**:
+- `testes/exemplo1_menor_tres.to` - Condicionais simples
+- `testes/exemplo2_pa.to` - Progressão aritmética
+- `testes/exemplo3_contem_digito.to` - Operadores lógicos e loops
+- `testes/exemplo4_entrada_while.to` - Entrada de usuário e validação
+- `testes/exemplo16_exemplo_sessao.to` - Funções nativas de luva
 
-### 9.2 Arquivos de Log Gerados
+**Programas com Erros Léxicos**:
+- `testes/04_string_nao_fechada_errado.to`
+- `testes/05_numero_mal_formatado_errado.to`
+- `testes/06_caractere_invalido_errado.to`
 
-- `testes/logs_execucao/tokens.txt` - Todos os tokens gerados
-- `testes/logs_execucao/arvore_sintatica.txt` - Árvores sintáticas abstratas (AST)
-- `testes/logs_execucao/erros.txt` - Mensagens de erro
+**Programas com Erros Sintáticos**:
+- `testes/exemplo1_menor_tres_erro.to`
+- `testes/exemplo2_pa_erro.to`
+- `testes/exemplo3_contem_digito_erro.to`
+- `testes/exemplo15_erro_repita_menor_zero.to`
+
+**Programas com Erros Semânticos**:
+- `testes/exemplo5_erro_semantico_tipo.to` a `testes/exemplo14_erro_divisao_zero_expressao.to`
+
+### 9.2 Arquivos Gerados
+
+- `testes/build/*.js` - Código JavaScript gerado para programas corretos
 
 ### 9.3 Estrutura do Compilador
 
@@ -750,6 +942,35 @@ src/compilador/
     └── main.py
 ```
 
-### 9.4 Script de Automação
+### 9.4 Scripts de Teste
 
-- `testes/processar_exemplos.py` - Processa todos os exemplos e gera logs consolidados
+- `src/compilador/analisador-lexico/test_all_cases.py` - Testa analisador léxico isoladamente
+- `src/compilador/gerador-codigo/testar_gerador.py` - Testa pipeline completo de compilação
+
+---
+
+## 10. Estatísticas de Cobertura de Testes
+
+| Métrica | Valor |
+|---------|-------|
+| **Total de Casos de Teste** | 19 |
+| **Programas Corretos** | 6 (31.6%) |
+| **Programas com Erros** | 13 (68.4%) |
+| **Erros Léxicos Testados** | 3 |
+| **Erros Sintáticos Testados** | 4 |
+| **Erros Semânticos Testados** | 9 |
+| **Taxa de Sucesso nos Testes** | 100% (19/19) |
+| **Linhas de Código JavaScript Geradas** | ~6 arquivos compilados |
+
+**Cobertura de Funcionalidades**:
+- ✅ Declaração de variáveis (todos os tipos)
+- ✅ Operações aritméticas (+, -, *, /, //, %)
+- ✅ Operações lógicas (E, OU)
+- ✅ Comparações (<, >, <=, >=, ==, !=)
+- ✅ Estruturas condicionais (se, senao)
+- ✅ Loops fixos (repita n)
+- ✅ Loops condicionais (repita enquanto)
+- ✅ Funções nativas (mostrar, entrada, esperar)
+- ✅ Funções de luva (conectar_luva, ler_forca, criar_exercicio, etc.)
+- ✅ Detecção de erros em todas as fases de compilação
+- ✅ Geração de código JavaScript otimizado

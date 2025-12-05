@@ -3,9 +3,8 @@ generator client_postgres {
 }
 
 datasource db {
-  provider          = "postgresql"
-  url               = env("POSTGRES_URL")
-  shadowDatabaseUrl = env("POSTGRES_SHADOW_URL")
+  provider = "postgresql"
+  url      = env("POSTGRES_URL")
 }
 
 enum Role {
@@ -47,11 +46,12 @@ model User {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  patients            Patient[]
-  appointments        Appointment[]
-  sessions            Session[]
-  therapyPlans        TherapyPlan[]
-  sessionObservations SessionObservation[]
+  recordedMinigameResults MinigameResult[]     @relation("RecordedMinigameResults")
+  patients                Patient[]
+  appointments            Appointment[]
+  sessions                Session[]
+  therapyPlans            TherapyPlan[]
+  sessionObservations     SessionObservation[]
 }
 
 model Patient {
@@ -71,10 +71,11 @@ model Patient {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  createdBy    User          @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
-  appointments Appointment[]
-  sessions     Session[]
-  plans        TherapyPlan[]
+  createdBy       User             @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  appointments    Appointment[]
+  sessions        Session[]
+  plans           TherapyPlan[]
+  minigameResults MinigameResult[]
 }
 
 model Appointment {
@@ -109,13 +110,14 @@ model ExerciseDef {
 }
 
 model TherapyPlan {
-  id          String   @id @default(uuid())
-  patientId   String
-  therapistId String
-  title       String
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(uuid())
+  patientId       String
+  therapistId     String
+  title           String
+  generatedJsCode String?  @db.Text
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   patient   Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
   therapist User              @relation(fields: [therapistId], references: [id], onDelete: SetNull)
@@ -258,4 +260,37 @@ model File {
 
   @@index([patientId])
   @@index([sessionId])
+}
+
+model Minigame {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  results MinigameResult[]
+}
+
+model MinigameResult {
+  id               String   @id @default(uuid())
+  patientId        String
+  minigameId       String
+  recordedByUserId String?
+  score            Int
+  maxScore         Int?
+  accuracyPct      Int?
+  durationSec      Int?
+  level            String?
+  metadata         Json?
+  playedAt         DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  minigame       Minigame @relation(fields: [minigameId], references: [id], onDelete: Cascade)
+  recordedByUser User?    @relation("RecordedMinigameResults", fields: [recordedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([patientId, playedAt])
+  @@index([minigameId, playedAt])
 }

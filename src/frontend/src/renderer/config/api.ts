@@ -49,9 +49,16 @@ export const API_ENDPOINTS = {
   },
   COMPILER: {
     COMPILE: "/compile",
+    GENERATE: "/generate",
   },
   AGENT: {
     GENERATE_CODE: "/agent/generate-code",
+    FIX_CODE: "/agent/fix-code",
+  },
+  MINIGAMES: {
+    LIST: "/minigames",
+    CREATE: "/minigames",
+    RESULTS: "/minigames/results",
   },
 };
 

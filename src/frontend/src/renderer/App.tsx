@@ -18,6 +18,8 @@ import ConfiguracoesLuva from './pages/ConfiguracoesLuva';
 import Perfil from './pages/Perfil';
 import ExerciseProgramming from './pages/Programacao';
 import RehabilitationSession from './pages/RehabilitationSession';
+import Minigames from './pages/Minigames';
+import MinigameDetail from './pages/MinigameDetail';
 
 function App() {
   return (
@@ -41,6 +43,8 @@ function App() {
             <Route path="/sessoes" element={<Sessoes />} />
             <Route path="/sessoes/:id" element={<ResumoSessao />} />
             <Route path="/configuracoes-luva" element={<ConfiguracoesLuva />} />
+            <Route path="/minigames" element={<Minigames />} />
+            <Route path="/minigames/:id" element={<MinigameDetail />} />
             <Route path="/perfil" element={<Perfil />} />
           </Route>
 

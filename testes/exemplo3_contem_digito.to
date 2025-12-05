@@ -18,7 +18,7 @@ INICIA_SESSAO "Exemplo 3: Verificar se número contém dígito" {
         x_abs = 0 - x_abs
     }
     
-    repita (x_abs > 0) {
+    repita enquanto(x_abs > 0) {
         numero digito_atual = x_abs % 10
         
         se (digito_atual == y) {

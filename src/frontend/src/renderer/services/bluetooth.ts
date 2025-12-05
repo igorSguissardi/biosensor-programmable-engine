@@ -358,6 +358,7 @@ class BluetoothService {
         }
       };
 
+      console.log('Dados RAW:', values);
       console.log('Dados normalizados:', sensorData);
       console.log('Número de callbacks registrados:', this.sensorUpdateCallbacks.length);
 

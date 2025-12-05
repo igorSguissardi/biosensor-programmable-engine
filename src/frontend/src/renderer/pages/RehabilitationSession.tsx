@@ -14,6 +14,11 @@ import PauseIcon from "@mui/icons-material/Pause";
 import SkipNextIcon from "@mui/icons-material/SkipNext";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import GestureIcon from "@mui/icons-material/Gesture";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService } from "../services/plansService";
 import { patientsService } from "../services/patientsService";
@@ -29,6 +34,7 @@ interface Exercise {
   duration: number;
   repetitions: number;
   exerciseDefId: string;
+  notes?: string;
 }
 
 // Mapear nomes de exercícios para ícones
@@ -38,7 +44,7 @@ const getExerciseIcon = (name: string): string => {
     "Pinça Trípode": "🤏",
     "Preensão Palmar": "✊",
     "Preensão Lateral": "👍",
-    "Gancho": "🪝",
+    Gancho: "🪝",
   };
   return iconMap[name] || "🤲";
 };
@@ -52,7 +58,15 @@ export default function RehabilitationSession() {
   const [isRunning, setIsRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentForce, setCurrentForce] = useState(0);
-  const [sensorData, setSensorData] = useState<{ time: string; value: number; status: string; hand: string; finger: string }[]>([]);
+  const [sensorData, setSensorData] = useState<
+    {
+      time: string;
+      value: number;
+      status: string;
+      hand: string;
+      finger: string;
+    }[]
+  >([]);
 
   // Novos estados para integração
   const [session, setSession] = useState<Session | null>(null);
@@ -63,16 +77,28 @@ export default function RehabilitationSession() {
   const [appointmentDate, setAppointmentDate] = useState<string>("");
 
   // Estados para armazenamento local de telemetria
-  const [telemetryBuffer, setTelemetryBuffer] = useState<Array<{
-    timestamp: string;
-    payload: Record<string, unknown>;
-  }>>([]);
+  const [telemetryBuffer, setTelemetryBuffer] = useState<
+    Array<{
+      timestamp: string;
+      payload: Record<string, unknown>;
+    }>
+  >([]);
   const [isBluetoothConnected, setIsBluetoothConnected] = useState(false);
-  const [latestSensorData, setLatestSensorData] = useState<SensorData | null>(null);
+  const [latestSensorData, setLatestSensorData] = useState<SensorData | null>(
+    null
+  );
 
   // Estados para rastrear dados de cada exercício
   const [exerciseForceData, setExerciseForceData] = useState<number[]>([]); // Forças coletadas no exercício atual
   const [exerciseStartTime, setExerciseStartTime] = useState<Date | null>(null);
+
+  // Estados para execução do código gerado (TOYA)
+  const [isCompilerMode, setIsCompilerMode] = useState(false);
+  const [toyaSessionId, setToyaSessionId] = useState<string | null>(null);
+  const [toyaEvents, setToyaEvents] = useState<any[]>([]);
+  const [activePlan, setActivePlan] = useState<any>(null);
+  const [showDecisionModal, setShowDecisionModal] = useState(false);
+  const [decisionExerciseName, setDecisionExerciseName] = useState("");
 
   const currentExercise = exercises[currentExerciseIndex];
   const totalExercises = exercises.length;
@@ -87,9 +113,165 @@ export default function RehabilitationSession() {
   // Ref para evitar chamadas duplicadas (React Strict Mode)
   const sessionInitializedRef = useRef(false);
 
+  // Ref para evitar injeção duplicada de código TOYA
+  const toyaCodeInjectedRef = useRef(false);
+
   useEffect(() => {
     isRunningRef.current = isRunning;
   }, [isRunning]);
+
+  // Effect para injetar e iniciar o código TOYA quando a sessão começar
+  useEffect(() => {
+    // Guard para evitar injeção duplicada (React StrictMode)
+    if (toyaCodeInjectedRef.current) {
+      console.log("⚠️ Código TOYA já injetado - ignorando chamada duplicada");
+      console.log(
+        "Estado: isRunning=",
+        isRunning,
+        "isCompilerMode=",
+        isCompilerMode,
+        "toyaSessionId=",
+        toyaSessionId
+      );
+      return;
+    }
+
+    // Só injetar se todas as condições forem atendidas
+    if (
+      !isRunning ||
+      !isCompilerMode ||
+      toyaSessionId ||
+      !activePlan?.generatedJsCode
+    ) {
+      console.log("🔍 Condições não atendidas para injeção TOYA:", {
+        isRunning,
+        isCompilerMode,
+        toyaSessionId,
+        hasGeneratedCode: !!activePlan?.generatedJsCode,
+      });
+      return;
+    }
+
+    let scriptElement: HTMLScriptElement | null = null;
+    let checkSessionInterval: ReturnType<typeof setInterval> | null = null;
+    let checkExercisesInterval: ReturnType<typeof setInterval> | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    // Marcar como injetado ANTES de fazer qualquer operação
+    toyaCodeInjectedRef.current = true;
+
+    console.log("🚀 Iniciando execução do código TOYA...");
+    console.log(
+      "📝 Código a ser injetado (primeiros 500 chars):",
+      activePlan.generatedJsCode.substring(0, 500)
+    );
+
+    try {
+      // Limpar exercícios anteriores para evitar duplicação
+      if ((window as any).exercicios) {
+        delete (window as any).exercicios;
+      }
+      // Limpar sessões TOYA anteriores
+      Object.keys(window)
+        .filter((k) => k.startsWith("toya_session_"))
+        .forEach((k) => {
+          console.log("🗑️ Removendo sessão TOYA anterior:", k);
+          delete (window as any)[k];
+        });
+
+      setExercises([]);
+
+      scriptElement = document.createElement("script");
+      scriptElement.textContent = activePlan.generatedJsCode;
+      scriptElement.id = "toya-generated-script";
+      document.body.appendChild(scriptElement);
+      console.log("✅ Script TOYA injetado no DOM");
+
+      // Aguardar e configurar listeners
+      checkSessionInterval = setInterval(() => {
+        const keys = Object.keys(window).filter((k) =>
+          k.startsWith("toya_session_")
+        );
+
+        if (keys.length > 0) {
+          const latestSessionId = keys[keys.length - 1];
+          console.log(
+            "✓ Sessão TOYA detectada:",
+            latestSessionId,
+            "Total sessões:",
+            keys.length
+          );
+          setToyaSessionId(latestSessionId);
+          setupToyaListeners(latestSessionId);
+          if (checkSessionInterval) clearInterval(checkSessionInterval);
+          checkSessionInterval = null;
+        }
+      }, 100);
+
+      // Polling para carregar exercícios do window.exercicios
+      checkExercisesInterval = setInterval(() => {
+        const globalExercises = (window as any).exercicios;
+        if (globalExercises && Object.keys(globalExercises).length > 0) {
+          console.log(
+            "✓ Exercícios encontrados no window.exercicios:",
+            globalExercises
+          );
+
+          const loadedExercises: Exercise[] = Object.values(
+            globalExercises
+          ).map((ex: any) => ({
+            id: ex.id.toString(),
+            name: ex.nome || "Exercício",
+            icon: getExerciseIcon(ex.nome || ""),
+            force: ex.forca_alvo || 0,
+            duration: ex.tempo_execucao || 0,
+            repetitions: ex.repeticoes || 1,
+            exerciseDefId: "", // Não temos ID de definição aqui
+            notes: "",
+          }));
+
+          // Ordenar por ID (assumindo que IDs são sequenciais/crescentes)
+          loadedExercises.sort((a, b) => parseInt(a.id) - parseInt(b.id));
+
+          setExercises((prev) => {
+            // Mesclar com existentes ou substituir?
+            // Se já tivermos exercícios (ex: via exercise:created), vamos evitar duplicatas
+            const existingIds = new Set(prev.map((e) => e.id));
+            const newExercises = loadedExercises.filter(
+              (e) => !existingIds.has(e.id)
+            );
+
+            if (newExercises.length > 0) {
+              return [...prev, ...newExercises];
+            }
+            return prev;
+          });
+        }
+      }, 500);
+
+      // Timeout de segurança
+      timeoutId = setTimeout(() => {
+        if (checkSessionInterval) clearInterval(checkSessionInterval);
+        if (checkExercisesInterval) clearInterval(checkExercisesInterval);
+        checkSessionInterval = null;
+        checkExercisesInterval = null;
+      }, 10000);
+    } catch (e) {
+      console.error("Erro ao executar código:", e);
+      setError("Erro ao executar código do plano.");
+      setIsRunning(false);
+      // Resetar flag em caso de erro para permitir retry
+      toyaCodeInjectedRef.current = false;
+    }
+
+    // Cleanup function
+    return () => {
+      if (checkSessionInterval) clearInterval(checkSessionInterval);
+      if (checkExercisesInterval) clearInterval(checkExercisesInterval);
+      if (timeoutId) clearTimeout(timeoutId);
+      // Nota: Não removemos o script pois a sessão pode estar em andamento
+    };
+  }, [isRunning, isCompilerMode, toyaSessionId, activePlan]);
 
   useEffect(() => {
     sessionRef.current = session;
@@ -105,7 +287,9 @@ export default function RehabilitationSession() {
 
   const overallProgress = currentExercise
     ? Math.round(
-        ((currentExerciseIndex * 100 + (currentRepetition - 1) * (100 / currentExercise.repetitions)) / totalExercises)
+        (currentExerciseIndex * 100 +
+          (currentRepetition - 1) * (100 / currentExercise.repetitions)) /
+          totalExercises
       )
     : 0;
 
@@ -145,14 +329,19 @@ export default function RehabilitationSession() {
         let plan;
         try {
           plan = await plansService.getCurrentActivePlan(id);
+          setActivePlan(plan);
         } catch (error) {
-          setError("Este paciente não possui um plano de exercícios ativo. Por favor, crie um plano antes de iniciar a sessão.");
+          setError(
+            "Este paciente não possui um plano de exercícios ativo. Por favor, crie um plano antes de iniciar a sessão."
+          );
           setLoading(false);
           return;
         }
 
-        if (!plan.items || plan.items.length === 0) {
-          setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão.");
+        if ((!plan.items || plan.items.length === 0) && !plan.generatedJsCode) {
+          setError(
+            "O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão."
+          );
           setLoading(false);
           return;
         }
@@ -168,11 +357,14 @@ export default function RehabilitationSession() {
           today.setHours(0, 0, 0, 0);
           const todayStr = today.toISOString().split("T")[0];
 
-          const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
+          const appointments = await appointmentsService.listWeeklyAppointments(
+            todayStr,
+            id
+          );
 
           // Buscar o próximo appointment disponível (hoje ou futuro)
           // que NÃO tenha sessão completada/cancelada
-          const availableAppointments = appointments.filter(apt => {
+          const availableAppointments = appointments.filter((apt) => {
             if (apt.patientId !== id) return false;
 
             const aptDate = new Date(apt.date);
@@ -186,37 +378,56 @@ export default function RehabilitationSession() {
 
             // Se tem sessão CREATED ou RUNNING, está disponível
             const status = apt.session.status;
-            return status === 'CREATED' || status === 'RUNNING';
+            return status === "CREATED" || status === "RUNNING";
           });
 
           // Ordena por data (mais próximo primeiro)
-          availableAppointments.sort((a, b) =>
-            new Date(a.date).getTime() - new Date(b.date).getTime()
+          availableAppointments.sort(
+            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
           );
 
-          console.log("Agendamentos disponíveis encontrados:", availableAppointments.length);
-          console.log("Todos os agendamentos:", appointments.map(a => ({
-            id: a.id,
-            date: a.date,
-            patientId: a.patientId,
-            sessionStatus: a.session?.status || 'sem sessão'
-          })));
+          console.log(
+            "Agendamentos disponíveis encontrados:",
+            availableAppointments.length
+          );
+          console.log(
+            "Todos os agendamentos:",
+            appointments.map((a) => ({
+              id: a.id,
+              date: a.date,
+              patientId: a.patientId,
+              sessionStatus: a.session?.status || "sem sessão",
+            }))
+          );
 
           selectedAppointment = availableAppointments[0];
 
           if (!selectedAppointment) {
-            setError("Não há agendamento disponível. Todos os agendamentos existentes já possuem sessões concluídas. Por favor, crie um novo agendamento para iniciar uma sessão.");
+            setError(
+              "Não há agendamento disponível. Todos os agendamentos existentes já possuem sessões concluídas. Por favor, crie um novo agendamento para iniciar uma sessão."
+            );
             setLoading(false);
             return;
           }
 
           appointmentId = selectedAppointment.id;
           const aptDate = new Date(selectedAppointment.date);
-          const aptDateStr = aptDate.toLocaleDateString('pt-BR');
+          const aptDateStr = aptDate.toLocaleDateString("pt-BR");
           setAppointmentDate(aptDateStr);
-          console.log("Agendamento selecionado:", appointmentId, "data:", aptDateStr);
-          console.log("Appointment completo:", JSON.stringify(selectedAppointment, null, 2));
-          console.log("selectedAppointment.session =", selectedAppointment.session);
+          console.log(
+            "Agendamento selecionado:",
+            appointmentId,
+            "data:",
+            aptDateStr
+          );
+          console.log(
+            "Appointment completo:",
+            JSON.stringify(selectedAppointment, null, 2)
+          );
+          console.log(
+            "selectedAppointment.session =",
+            selectedAppointment.session
+          );
 
           // Verificar se já existe uma sessão para este appointment
           if (selectedAppointment.session) {
@@ -224,23 +435,32 @@ export default function RehabilitationSession() {
 
             // Esta validação não deveria acontecer aqui porque já filtramos acima
             // mas deixamos como segurança extra
-            if (sessionStatus === 'COMPLETED') {
-              setError("Este agendamento já possui uma sessão concluída. Por favor, crie um novo agendamento para iniciar outra sessão.");
+            if (sessionStatus === "COMPLETED") {
+              setError(
+                "Este agendamento já possui uma sessão concluída. Por favor, crie um novo agendamento para iniciar outra sessão."
+              );
               setLoading(false);
               return;
             }
 
-            if (sessionStatus === 'CANCELLED') {
-              setError("Este agendamento possui uma sessão cancelada. Por favor, crie um novo agendamento para iniciar outra sessão.");
+            if (sessionStatus === "CANCELLED") {
+              setError(
+                "Este agendamento possui uma sessão cancelada. Por favor, crie um novo agendamento para iniciar outra sessão."
+              );
               setLoading(false);
               return;
             }
 
             // Se CREATED ou RUNNING, pode reutilizar
-            console.log("✓ Sessão existente encontrada para este agendamento:", selectedAppointment.session.id);
+            console.log(
+              "✓ Sessão existente encontrada para este agendamento:",
+              selectedAppointment.session.id
+            );
             existingSession = selectedAppointment.session;
           } else {
-            console.log("⚠ Nenhuma sessão existente para este agendamento - criando nova");
+            console.log(
+              "⚠ Nenhuma sessão existente para este agendamento - criando nova"
+            );
           }
         } catch (err) {
           console.error("Erro ao buscar appointment:", err);
@@ -261,8 +481,15 @@ export default function RehabilitationSession() {
           console.log("Plano ativo atual:", plan.id);
 
           // Se sessão está CREATED (não iniciada) E o plano mudou, atualizar para usar plano ativo
-          if (newSession.status === 'CREATED' && newSession.planId !== plan.id) {
-            console.log("⚠️ Plano mudou! Atualizando sessão para usar plano ativo:", plan.id, plan.title);
+          if (
+            newSession.status === "CREATED" &&
+            newSession.planId !== plan.id
+          ) {
+            console.log(
+              "⚠️ Plano mudou! Atualizando sessão para usar plano ativo:",
+              plan.id,
+              plan.title
+            );
 
             // Atualizar sessão para usar o novo plano
             newSession = await sessionsService.updateSession(newSession.id, {
@@ -274,7 +501,9 @@ export default function RehabilitationSession() {
         } else {
           // Criar nova sessão (appointmentId é obrigatório)
           if (!appointmentId) {
-            setError("Erro: agendamento não encontrado. Por favor, recarregue a página.");
+            setError(
+              "Erro: agendamento não encontrado. Por favor, recarregue a página."
+            );
             setLoading(false);
             return;
           }
@@ -284,16 +513,35 @@ export default function RehabilitationSession() {
             planId: plan.id,
             appointmentId: appointmentId,
           });
-          console.log("Nova sessão criada:", newSession.id, "vinculada ao agendamento:", appointmentId);
+          console.log(
+            "Nova sessão criada:",
+            newSession.id,
+            "vinculada ao agendamento:",
+            appointmentId
+          );
         }
 
         setSession(newSession);
 
-        // 5. Carregar exercícios - sempre usar plano ATIVO para sessões CREATED
+        // 5. Carregar exercícios e código gerado
+
+        // Verificar se o plano tem código gerado
+        if (plan.generatedJsCode) {
+          console.log(
+            "✓ Plano possui código gerado (TOYA). Ativando modo compilador."
+          );
+          setIsCompilerMode(true);
+          // O código será executado apenas quando o usuário clicar em Iniciar
+        }
+
         const loadedExercises: Exercise[] = [];
 
         // Se sessão já foi INICIADA (não está mais CREATED), manter exercícios existentes
-        if (newSession.status !== 'CREATED' && newSession.exercises && newSession.exercises.length > 0) {
+        if (
+          newSession.status !== "CREATED" &&
+          newSession.exercises &&
+          newSession.exercises.length > 0
+        ) {
           // Sessão já foi iniciada - usar exercícios salvos
           console.log("Sessão já iniciada - carregando exercícios existentes");
           for (const exercise of newSession.exercises) {
@@ -313,39 +561,57 @@ export default function RehabilitationSession() {
           }
         } else {
           // Sessão está CREATED ou sem exercícios - criar/recriar do plano ATIVO
-          console.log("Criando exercícios do plano ATIVO:", plan.id, plan.title);
+          console.log(
+            "Criando exercícios do plano ATIVO:",
+            plan.id,
+            plan.title
+          );
 
           if (!plan.items || plan.items.length === 0) {
-            setError("O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano.");
-            setLoading(false);
-            return;
+            // Se não tiver itens mas tiver código gerado, tudo bem (modo compilador puro)
+            if (!plan.generatedJsCode) {
+              setError(
+                "O plano ativo não possui exercícios. Por favor, adicione exercícios ao plano antes de iniciar a sessão."
+              );
+              setLoading(false);
+              return;
+            }
           }
 
-          for (let i = 0; i < plan.items.length; i++) {
-            const item = plan.items[i];
+          if (plan.items) {
+            for (let i = 0; i < plan.items.length; i++) {
+              const item = plan.items[i];
 
-            // Criar exercício no backend
-            const createdExercise = await sessionsService.createExercise(newSession.id, {
-              theraphyPlanItemId: item.id,
-              order: i + 1,
-              targetForcePct: item.targetForcePct,
-              durationSec: item.durationSec,
-              repetitionsPlanned: item.repetitions,
-            });
+              // Criar exercício no backend
+              const createdExercise = await sessionsService.createExercise(
+                newSession.id,
+                {
+                  theraphyPlanItemId: item.id,
+                  order: i + 1,
+                  targetForcePct: item.targetForcePct,
+                  durationSec: item.durationSec,
+                  repetitionsPlanned: item.repetitions,
+                }
+              );
 
-            loadedExercises.push({
-              id: item.id,
-              sessionExerciseId: createdExercise.id,
-              name: item.exerciseDef?.name || "Exercício",
-              icon: getExerciseIcon(item.exerciseDef?.name || ""),
-              force: item.targetForcePct,
-              duration: item.durationSec,
-              repetitions: item.repetitions,
-              exerciseDefId: item.exerciseDefId,
-            });
+              loadedExercises.push({
+                id: item.id,
+                sessionExerciseId: createdExercise.id,
+                name: item.exerciseDef?.name || "Exercício",
+                icon: getExerciseIcon(item.exerciseDef?.name || ""),
+                force: item.targetForcePct,
+                duration: item.durationSec,
+                repetitions: item.repetitions,
+                exerciseDefId: item.exerciseDefId,
+                notes: item.notes, // Passar notas para o exercício
+              });
+            }
           }
 
-          console.log("✓ Exercícios criados do plano ativo:", loadedExercises.map(ex => ex.name));
+          console.log(
+            "✓ Exercícios criados do plano ativo:",
+            loadedExercises.map((ex) => ex.name)
+          );
         }
 
         setExercises(loadedExercises);
@@ -354,7 +620,8 @@ export default function RehabilitationSession() {
       } catch (err) {
         // Resetar flag em caso de erro para permitir retry
         sessionInitializedRef.current = false;
-        const errorMessage = err instanceof Error ? err.message : "Erro ao inicializar sessão";
+        const errorMessage =
+          err instanceof Error ? err.message : "Erro ao inicializar sessão";
         setError(errorMessage);
         setLoading(false);
       }
@@ -362,6 +629,174 @@ export default function RehabilitationSession() {
 
     initializeSession();
   }, [id]);
+
+  /**
+   * Configurar listeners para eventos TOYA
+   */
+  const setupToyaListeners = (sid: string) => {
+    const emitter = (window as any)[sid];
+    if (!emitter) return;
+
+    console.log("Configurando listeners para sessão TOYA:", sid);
+
+    const eventTypes = [
+      "session:start",
+      "session:end",
+      "output:show",
+      "input:request",
+      "glove:connecting",
+      "glove:connected",
+      "glove:disconnected",
+      "glove:data",
+      "glove:error",
+      "exercise:created",
+      "exercise:start",
+      "exercise:end",
+      "exercise:repetition:start",
+      "exercise:repetition:end",
+      "exercise:progress",
+      "control:action",
+      "exercise:decision_request",
+    ];
+
+    eventTypes.forEach((type) => {
+      emitter.addEventListener(type, (event: CustomEvent) => {
+        const detail = event.detail;
+        console.log(`[TOYA Event] ${type}:`, detail);
+
+        // Adicionar ao log de eventos
+        setToyaEvents((prev) => [
+          ...prev,
+          { type, timestamp: Date.now(), detail },
+        ]);
+
+        // Reagir a eventos específicos
+        switch (type) {
+          case "output:show":
+            // Mostrar mensagem na UI
+            if (detail.value) {
+              // Adicionar ao log de eventos também se não for duplicado
+            }
+            break;
+
+          case "exercise:created":
+            console.log("Novo exercício criado pelo TOYA:", detail);
+            setExercises((prev) => {
+              // Verificar se já existe para evitar duplicatas
+              if (prev.some((e) => e.id === detail.id)) return prev;
+
+              const newExercise: Exercise = {
+                id: detail.id,
+                name: detail.name || "Exercício",
+                icon: getExerciseIcon(detail.name || ""),
+                force: detail.targetForce || 0,
+                duration: detail.duration || 0,
+                repetitions: detail.repetitions || 1,
+                exerciseDefId: detail.exerciseDefId || "",
+                notes: detail.description,
+              };
+              return [...prev, newExercise];
+            });
+            break;
+
+          case "exercise:start":
+            // Atualizar UI para mostrar exercício atual
+            console.log("Iniciando exercício:", detail.name);
+
+            // Tentar encontrar o exercício na lista pelo nome ou ID
+            if (detail.name || detail.id) {
+              setExercises((prev) => {
+                const index = prev.findIndex(
+                  (e) => e.name === detail.name || e.id === detail.id
+                );
+
+                if (index !== -1) {
+                  setCurrentExerciseIndex(index);
+                  // Atualizar detalhes se necessário (ex: força pode ter mudado)
+                  if (detail.targetForce !== undefined) {
+                    const newExercises = [...prev];
+                    newExercises[index] = {
+                      ...newExercises[index],
+                      force: detail.targetForce,
+                      duration: detail.duration || newExercises[index].duration,
+                    };
+                    return newExercises;
+                  }
+                  return prev;
+                } else {
+                  // Se não achou, cria um temporário para exibir agora
+                  const newExercise: Exercise = {
+                    id: detail.id || `temp-${Date.now()}`,
+                    name: detail.name || "Exercício",
+                    icon: getExerciseIcon(detail.name || ""),
+                    force: detail.targetForce || 0,
+                    duration: detail.duration || 0,
+                    repetitions: detail.repetitions || 1,
+                    exerciseDefId: detail.exerciseDefId || "",
+                  };
+                  setCurrentExerciseIndex(prev.length);
+                  return [...prev, newExercise];
+                }
+              });
+            }
+            setIsRunning(true);
+            break;
+
+          case "exercise:progress":
+            // Atualizar progresso e força
+            if (detail.averageForce !== undefined) {
+              setCurrentForce(detail.averageForce);
+            }
+
+            // Atualizar barra de progresso baseada no tempo
+            // Se tivermos o tempo total do exercício atual
+            if (detail.time !== undefined && currentExerciseRef.current) {
+              // O tempo vem em ms CRESCENTE (elapsed time)
+              const totalTimeMs = currentExerciseRef.current.duration;
+              const timeElapsed = detail.time;
+              const progressPct = Math.min(
+                100,
+                (timeElapsed / totalTimeMs) * 100
+              );
+              setProgress(progressPct);
+            }
+            break;
+
+          case "exercise:repetition:end":
+            console.log("Repetição concluída:", detail.repetition);
+            setCurrentRepetition(detail.repetition + 1); // Próxima repetição
+            setProgress(0);
+            break;
+
+          case "exercise:end":
+            console.log("Exercício finalizado");
+            setIsRunning(false);
+            setProgress(100);
+            break;
+
+          case "session:end":
+            console.log(
+              "⚠️ Sessão TOYA finalizada - verificando se foi intencional"
+            );
+            console.log(
+              "Estado atual: isRunning=",
+              isRunningRef.current,
+              "exercises=",
+              exercises.length
+            );
+            // Não finalizar automaticamente - deixar o usuário decidir
+            // setIsRunning(false);
+            // handleFinishSession();
+            break;
+
+          case "exercise:decision_request":
+            setDecisionExerciseName(detail.name || "Exercício");
+            setShowDecisionModal(true);
+            break;
+        }
+      });
+    });
+  };
 
   /**
    * HOOK: Conectar ao Bluetooth e Registrar Callback
@@ -377,30 +812,41 @@ export default function RehabilitationSession() {
 
       // Log a cada 5 chamadas para verificar se está recebendo dados
       if (sensorCallCount % 5 === 0) {
-        console.log(`✓ Callback de sensor chamado ${sensorCallCount} vezes, isRunning: ${isRunningRef.current}`);
+        console.log(
+          `✓ Callback de sensor chamado ${sensorCallCount} vezes, isRunning: ${isRunningRef.current}`
+        );
       }
 
       setLatestSensorData(data);
       setIsBluetoothConnected(true);
 
       // Calcula força média de todos os dedos
-      const averageForce = (
-        data.polegar + data.indicador + data.medio + data.anular + data.mindinho
-      ) / 5;
+      const averageForce =
+        (data.polegar +
+          data.indicador +
+          data.medio +
+          data.anular +
+          data.mindinho) /
+        5;
 
       setCurrentForce(averageForce);
 
       // Log quando isRunning for true
       if (isRunningRef.current && sensorCallCount % 5 === 0) {
-        console.log(`✓ Sensor ATIVO - averageForce: ${averageForce.toFixed(1)}%`);
+        console.log(
+          `✓ Sensor ATIVO - averageForce: ${averageForce.toFixed(1)}%`
+        );
       }
 
       // Armazena dados de força para cálculo de média do exercício
       if (isRunningRef.current) {
-        setExerciseForceData(prev => {
+        setExerciseForceData((prev) => {
           const newData = [...prev, averageForce];
-          if (newData.length % 10 === 0) { // Log a cada 10 leituras
-            console.log(`✓ Dados de força coletados: ${newData.length} leituras, média atual: ${Math.round(newData.reduce((a, b) => a + b, 0) / newData.length)}%`);
+          if (newData.length % 10 === 0) {
+            // Log a cada 10 leituras
+            console.log(
+              `✓ Dados de força coletados: ${newData.length} leituras, média atual: ${Math.round(newData.reduce((a, b) => a + b, 0) / newData.length)}%`
+            );
           }
           return newData;
         });
@@ -428,30 +874,37 @@ export default function RehabilitationSession() {
             repetition: currentRepetitionRef.current,
             targetForce: currentExerciseRef.current?.force,
             sessionId: sessionRef.current.id,
-          } as Record<string, unknown>
+          } as Record<string, unknown>,
         };
 
-        setTelemetryBuffer(prev => {
+        setTelemetryBuffer((prev) => {
           const newBuffer = [...prev, telemetryEntry];
           if (newBuffer.length % 10 === 0) {
-            console.log(`✓ Telemetria adicionada ao buffer: ${newBuffer.length} leituras (avg força: ${averageForce.toFixed(1)}%)`);
+            console.log(
+              `✓ Telemetria adicionada ao buffer: ${newBuffer.length} leituras (avg força: ${averageForce.toFixed(1)}%)`
+            );
           }
 
           // Envia telemetria para o backend a cada 50 leituras para evitar perda de dados
           if (newBuffer.length >= 50) {
             const sessionId = sessionRef.current?.id;
             if (sessionId) {
-              console.log(`📤 Enviando ${newBuffer.length} leituras de telemetria para o backend...`);
-              sessionsService.sendTelemetry(sessionId, {
-                readings: newBuffer
-              }).then(() => {
-                console.log('✓ Telemetria enviada com sucesso');
-                // Limpa o buffer após envio bem-sucedido
-                setTelemetryBuffer([]);
-              }).catch(err => {
-                console.error('❌ Erro ao enviar telemetria:', err);
-                // Mantém o buffer em caso de erro para tentar novamente depois
-              });
+              console.log(
+                `📤 Enviando ${newBuffer.length} leituras de telemetria para o backend...`
+              );
+              sessionsService
+                .sendTelemetry(sessionId, {
+                  readings: newBuffer,
+                })
+                .then(() => {
+                  console.log("✓ Telemetria enviada com sucesso");
+                  // Limpa o buffer após envio bem-sucedido
+                  setTelemetryBuffer([]);
+                })
+                .catch((err) => {
+                  console.error("❌ Erro ao enviar telemetria:", err);
+                  // Mantém o buffer em caso de erro para tentar novamente depois
+                });
             }
           }
 
@@ -471,12 +924,12 @@ export default function RehabilitationSession() {
         ];
 
         setSensorData(
-          fingerData.map(finger => ({
+          fingerData.map((finger) => ({
             time: now,
             value: finger.value,
-            status: finger.value >= (targetForce * 0.9) ? "✓ OK" : "↑ Aumentar",
+            status: finger.value >= targetForce * 0.9 ? "✓ OK" : "↑ Aumentar",
             hand: "Luva",
-            finger: finger.name
+            finger: finger.name,
           }))
         );
       }
@@ -497,11 +950,14 @@ export default function RehabilitationSession() {
    * HOOK: Controlar Exercício em Execução
    */
   useEffect(() => {
+    // Se estiver em modo compilador, não usar o loop de progresso legado
+    if (isCompilerMode) return;
+
     let interval: NodeJS.Timeout;
     if (isRunning && progress < 100) {
       interval = setInterval(() => {
         setProgress((prev) => {
-          const newProgress = prev + (100 / currentExercise.duration);
+          const newProgress = prev + 100 / currentExercise.duration;
           if (newProgress >= 100) {
             setIsRunning(false);
             handleRepetitionComplete();
@@ -521,18 +977,18 @@ export default function RehabilitationSession() {
             mindinho: Math.random() * currentExercise.force * 1.2,
           };
 
-          const simulatedForce = (
-            simulatedFingers.polegar +
-            simulatedFingers.indicador +
-            simulatedFingers.medio +
-            simulatedFingers.anular +
-            simulatedFingers.mindinho
-          ) / 5;
+          const simulatedForce =
+            (simulatedFingers.polegar +
+              simulatedFingers.indicador +
+              simulatedFingers.medio +
+              simulatedFingers.anular +
+              simulatedFingers.mindinho) /
+            5;
 
           setCurrentForce(simulatedForce);
 
           // Armazenar dados de força para cálculo de média (igual ao modo Bluetooth)
-          setExerciseForceData(prev => [...prev, simulatedForce]);
+          setExerciseForceData((prev) => [...prev, simulatedForce]);
 
           const now = new Date().toLocaleTimeString("pt-BR");
           const targetForce = currentExercise.force;
@@ -546,12 +1002,12 @@ export default function RehabilitationSession() {
           ];
 
           setSensorData(
-            fingerData.map(finger => ({
+            fingerData.map((finger) => ({
               time: now,
               value: finger.value,
-              status: finger.value >= (targetForce * 0.9) ? "✓ OK" : "↑ Aumentar",
+              status: finger.value >= targetForce * 0.9 ? "✓ OK" : "↑ Aumentar",
               hand: "Simulado",
-              finger: finger.name
+              finger: finger.name,
             }))
           );
 
@@ -572,23 +1028,28 @@ export default function RehabilitationSession() {
               repetition: currentRepetition,
               sessionId: session?.id,
               mode: "simulated",
-            } as Record<string, unknown>
+            } as Record<string, unknown>,
           };
 
-          setTelemetryBuffer(prev => {
+          setTelemetryBuffer((prev) => {
             const newBuffer = [...prev, telemetryEntry];
 
             // Envia telemetria simulada a cada 50 leituras
             if (newBuffer.length >= 50 && session?.id) {
-              console.log(`📤 Enviando ${newBuffer.length} leituras simuladas para o backend...`);
-              sessionsService.sendTelemetry(session.id, {
-                readings: newBuffer
-              }).then(() => {
-                console.log('✓ Telemetria simulada enviada com sucesso');
-                setTelemetryBuffer([]);
-              }).catch(err => {
-                console.error('❌ Erro ao enviar telemetria simulada:', err);
-              });
+              console.log(
+                `📤 Enviando ${newBuffer.length} leituras simuladas para o backend...`
+              );
+              sessionsService
+                .sendTelemetry(session.id, {
+                  readings: newBuffer,
+                })
+                .then(() => {
+                  console.log("✓ Telemetria simulada enviada com sucesso");
+                  setTelemetryBuffer([]);
+                })
+                .catch((err) => {
+                  console.error("❌ Erro ao enviar telemetria simulada:", err);
+                });
             }
 
             return newBuffer;
@@ -602,7 +1063,7 @@ export default function RehabilitationSession() {
 
   const handleRepetitionComplete = async () => {
     if (currentRepetition < currentExercise.repetitions) {
-      setCurrentRepetition(prev => prev + 1);
+      setCurrentRepetition((prev) => prev + 1);
       setProgress(0);
     } else {
       await handleNextExercise();
@@ -621,15 +1082,22 @@ export default function RehabilitationSession() {
         });
 
         // Calcular média de força
-        const avgForcePct = exerciseForceData.length > 0
-          ? Math.round(exerciseForceData.reduce((a, b) => a + b, 0) / exerciseForceData.length)
-          : 0;
+        const avgForcePct =
+          exerciseForceData.length > 0
+            ? Math.round(
+                exerciseForceData.reduce((a, b) => a + b, 0) /
+                  exerciseForceData.length
+              )
+            : 0;
 
         // Calcular taxa de sucesso (% das leituras que atingiram a força alvo)
-        const successReadings = exerciseForceData.filter(f => f >= currentExercise.force).length;
-        const successRatePct = exerciseForceData.length > 0
-          ? Math.round((successReadings / exerciseForceData.length) * 100)
-          : 0;
+        const successReadings = exerciseForceData.filter(
+          (f) => f >= currentExercise.force
+        ).length;
+        const successRatePct =
+          exerciseForceData.length > 0
+            ? Math.round((successReadings / exerciseForceData.length) * 100)
+            : 0;
 
         // Atualizar exercício no backend
         await sessionsService.updateExercise(
@@ -642,7 +1110,9 @@ export default function RehabilitationSession() {
           }
         );
 
-        console.log(`Exercício ${currentExerciseIndex + 1} atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`);
+        console.log(
+          `Exercício ${currentExerciseIndex + 1} atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`
+        );
       } catch (err) {
         console.error("Erro ao atualizar exercício:", err);
         console.error("Dados do exercício atual:", currentExercise);
@@ -659,7 +1129,7 @@ export default function RehabilitationSession() {
 
     // Passar para o próximo exercício
     if (currentExerciseIndex < totalExercises - 1) {
-      setCurrentExerciseIndex(prev => prev + 1);
+      setCurrentExerciseIndex((prev) => prev + 1);
       setCurrentRepetition(1);
       setProgress(0);
       setCurrentForce(0);
@@ -667,7 +1137,48 @@ export default function RehabilitationSession() {
     }
   };
 
+  const handleDecision = (action: "next" | "repeat") => {
+    if (isCompilerMode && toyaSessionId) {
+      const emitter = (window as any)[toyaSessionId];
+      if (emitter) {
+        console.log(`Enviando decisão: ${action}`);
+        const event = new CustomEvent("control:decision", {
+          detail: { action },
+        });
+        emitter.dispatchEvent(event);
+      }
+    }
+    setShowDecisionModal(false);
+  };
+
   const handlePlayPause = async () => {
+    // Verificar conexão com a luva antes de iniciar
+    if (!isRunning && !isBluetoothConnected) {
+      alert("Por favor, conecte a luva antes de iniciar a sessão.");
+      return;
+    }
+
+    // Se estiver em modo compilador, disparar evento de início para o código TOYA
+    if (isCompilerMode && toyaSessionId) {
+      const emitter = (window as any)[toyaSessionId];
+      if (emitter) {
+        // Emitir evento para o código TOYA iniciar ou pausar
+        const action = isRunning ? "pause" : "start"; // Se está rodando, pausa. Se não, inicia/resume.
+        console.log(
+          `Play/Pause em modo compilador: Enviando sinal de ${action}`
+        );
+        const event = new CustomEvent("control:action", { detail: { action } });
+        emitter.dispatchEvent(event);
+
+        // Se for pause, atualizamos o estado local imediatamente
+        // Se for start, esperamos o evento exercise:start ou session:start para confirmar
+        if (action === "pause") {
+          setIsRunning(false);
+        }
+        return; // Retorna para não executar a lógica padrão abaixo
+      }
+    }
+
     // Iniciar sessão no backend na primeira vez
     if (!isRunning && session && session.status === "CREATED") {
       try {
@@ -692,27 +1203,36 @@ export default function RehabilitationSession() {
     if (!session) return;
 
     try {
-      console.log(`Finalizando sessão... ${telemetryBuffer.length} leituras armazenadas localmente`);
+      console.log(
+        `Finalizando sessão... ${telemetryBuffer.length} leituras armazenadas localmente`
+      );
       console.log("Estado da sessão antes de finalizar:", {
         id: session.id,
         status: session.status,
         startedAt: session.startedAt,
-        hasStartedAt: !!session.startedAt
+        hasStartedAt: !!session.startedAt,
       });
 
       // 1. Atualizar último exercício no backend
       if (currentExercise && currentExercise.sessionExerciseId) {
         try {
           // Calcular média de força do último exercício
-          const avgForcePct = exerciseForceData.length > 0
-            ? Math.round(exerciseForceData.reduce((a, b) => a + b, 0) / exerciseForceData.length)
-            : 0;
+          const avgForcePct =
+            exerciseForceData.length > 0
+              ? Math.round(
+                  exerciseForceData.reduce((a, b) => a + b, 0) /
+                    exerciseForceData.length
+                )
+              : 0;
 
           // Calcular taxa de sucesso do último exercício
-          const successReadings = exerciseForceData.filter(f => f >= currentExercise.force).length;
-          const successRatePct = exerciseForceData.length > 0
-            ? Math.round((successReadings / exerciseForceData.length) * 100)
-            : 0;
+          const successReadings = exerciseForceData.filter(
+            (f) => f >= currentExercise.force
+          ).length;
+          const successRatePct =
+            exerciseForceData.length > 0
+              ? Math.round((successReadings / exerciseForceData.length) * 100)
+              : 0;
 
           // Atualizar último exercício
           await sessionsService.updateExercise(
@@ -725,7 +1245,9 @@ export default function RehabilitationSession() {
             }
           );
 
-          console.log(`Último exercício atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`);
+          console.log(
+            `Último exercício atualizado: ${currentRepetition} reps, ${avgForcePct}% força, ${successRatePct}% sucesso`
+          );
         } catch (err) {
           console.error("Erro ao atualizar último exercício:", err);
         }
@@ -741,33 +1263,42 @@ export default function RehabilitationSession() {
           const chunk = telemetryBuffer.slice(i, i + chunkSize);
 
           await sessionsService.sendTelemetry(session.id, {
-            readings: chunk
+            readings: chunk,
           });
 
-          console.log(`Chunk ${Math.floor(i / chunkSize) + 1} enviado (${chunk.length} leituras)`);
+          console.log(
+            `Chunk ${Math.floor(i / chunkSize) + 1} enviado (${chunk.length} leituras)`
+          );
         }
 
         console.log("Todas as leituras foram enviadas com sucesso!");
       } else {
-        console.warn("Nenhuma leitura de telemetria foi coletada durante a sessão");
+        console.warn(
+          "Nenhuma leitura de telemetria foi coletada durante a sessão"
+        );
       }
 
       // 3. Completar sessão no backend
       console.log("Chamando completeSession...");
-      const completedSession = await sessionsService.completeSession(session.id);
+      const completedSession = await sessionsService.completeSession(
+        session.id
+      );
       console.log("Sessão completada com sucesso:", {
         id: completedSession.id,
         status: completedSession.status,
         totalDurationSec: completedSession.totalDurationSec,
         successRatePct: completedSession.successRatePct,
         startedAt: completedSession.startedAt,
-        endedAt: completedSession.endedAt
+        endedAt: completedSession.endedAt,
       });
 
       // 4. Se a sessão está vinculada a um appointment, marcar como PRESENT
       if (session.appointmentId) {
         try {
-          await appointmentsService.registerAttendance(session.appointmentId, "PRESENT");
+          await appointmentsService.registerAttendance(
+            session.appointmentId,
+            "PRESENT"
+          );
           console.log("Agendamento marcado como PRESENT");
         } catch (err) {
           console.error("Erro ao atualizar status do agendamento:", err);
@@ -786,7 +1317,9 @@ export default function RehabilitationSession() {
     }
   };
 
-  const isSessionComplete = currentExerciseIndex === totalExercises - 1 && currentRepetition === currentExercise?.repetitions;
+  const isSessionComplete =
+    currentExerciseIndex === totalExercises - 1 &&
+    currentRepetition === currentExercise?.repetitions;
 
   // Estados de loading e erro
   if (loading) {
@@ -810,9 +1343,10 @@ export default function RehabilitationSession() {
     );
   }
 
-  if (error || !currentExercise) {
+  if (error || (!currentExercise && !isCompilerMode)) {
     const isAppointmentError = error?.includes("agendamento");
-    const isCompletedSessionError = error?.includes("concluída") || error?.includes("cancelada");
+    const isCompletedSessionError =
+      error?.includes("concluída") || error?.includes("cancelada");
 
     return (
       <Box
@@ -835,7 +1369,9 @@ export default function RehabilitationSession() {
               mb: 2,
             }}
           >
-            {isAppointmentError || isCompletedSessionError ? "⚠️ Atenção" : "Erro ao Carregar Sessão"}
+            {isAppointmentError || isCompletedSessionError
+              ? "⚠️ Atenção"
+              : "Erro ao Carregar Sessão"}
           </Typography>
           <Typography
             sx={{
@@ -897,7 +1433,13 @@ export default function RehabilitationSession() {
           </Button>
         </Box>
 
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
           <Box>
             <Typography
               variant="h5"
@@ -917,14 +1459,17 @@ export default function RehabilitationSession() {
                 fontSize: "14px",
               }}
             >
-              Exercício {currentExerciseIndex + 1}/{totalExercises} • Repetição {currentRepetition}/{totalRepetitions}
+              Exercício {currentExerciseIndex + 1}/{totalExercises} • Repetição{" "}
+              {currentRepetition}/{totalRepetitions}
               {appointmentDate && ` • Agendamento: ${appointmentDate}`}
             </Typography>
           </Box>
 
           <Box sx={{ display: "flex", gap: 1 }}>
             <Chip
-              label={isBluetoothConnected ? "🔗 Luva Conectada" : "📱 Modo Simulado"}
+              label={
+                isBluetoothConnected ? "🔗 Luva Conectada" : "📱 Modo Simulado"
+              }
               sx={{
                 backgroundColor: isBluetoothConnected ? "#4ECDC4" : "#FFB515",
                 color: "#FFF",
@@ -970,10 +1515,16 @@ export default function RehabilitationSession() {
           height: "calc(100vh - 200px)",
         }}
       >
-
         {/* Left Column - Exercise Visualization */}
         <Box>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, height: "100%" }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+              height: "100%",
+            }}
+          >
             {/* Main Exercise Card */}
             <Card
               sx={{
@@ -996,35 +1547,78 @@ export default function RehabilitationSession() {
                   p: 4,
                 }}
               >
-                <Typography sx={{ fontSize: "80px", mb: 2 }}>
-                  {currentExercise.icon}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontFamily: "Inter, sans-serif",
-                    fontSize: "24px",
-                    fontWeight: 600,
-                    color: "#1A1A1A",
-                  }}
-                >
-                  {currentExercise.name}
-                </Typography>
-                <Typography
-                  sx={{
-                    color: "#666",
-                    fontFamily: "Roboto, sans-serif",
-                    fontSize: "14px",
-                  }}
-                >
-                  {currentExercise.force}% - {currentExercise.duration}s
-                </Typography>
+                {currentExercise ? (
+                  <>
+                    <Typography sx={{ fontSize: "80px", mb: 2 }}>
+                      {currentExercise.icon}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "24px",
+                        fontWeight: 600,
+                        color: "#1A1A1A",
+                      }}
+                    >
+                      {currentExercise.name}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        color: "#666",
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "14px",
+                      }}
+                    >
+                      {currentExercise.force}% - {currentExercise.duration}s
+                    </Typography>
+                  </>
+                ) : (
+                  <>
+                    <Typography sx={{ fontSize: "80px", mb: 2 }}>🤖</Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "24px",
+                        fontWeight: 600,
+                        color: "#1A1A1A",
+                        textAlign: "center",
+                      }}
+                    >
+                      Programa Personalizado
+                    </Typography>
+                    <Typography
+                      sx={{
+                        color: "#666",
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "14px",
+                        textAlign: "center",
+                      }}
+                    >
+                      Executando código gerado pelo compilador TOYA
+                    </Typography>
+                    {isCompilerMode && (
+                      <Chip
+                        label="Modo Compilador Ativo"
+                        color="primary"
+                        variant="outlined"
+                        sx={{ mt: 2 }}
+                      />
+                    )}
+                  </>
+                )}
               </CardContent>
             </Card>
 
             {/* Progress Section */}
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <Box>
-                <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    mb: 1,
+                  }}
+                >
                   <Typography
                     sx={{
                       fontFamily: "Roboto, sans-serif",
@@ -1062,7 +1656,9 @@ export default function RehabilitationSession() {
               </Box>
 
               {/* Force Display */}
-              <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
+              <Box
+                sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}
+              >
                 <Box>
                   <Card
                     sx={{
@@ -1090,7 +1686,7 @@ export default function RehabilitationSession() {
                           color: "#1A1A1A",
                         }}
                       >
-                        {currentExercise.force}%
+                        {currentExercise ? `${currentExercise.force}%` : "-"}
                       </Typography>
                     </CardContent>
                   </Card>
@@ -1119,7 +1715,11 @@ export default function RehabilitationSession() {
                           fontFamily: "Inter, sans-serif",
                           fontSize: "32px",
                           fontWeight: 600,
-                          color: currentForce >= currentExercise.force * 0.9 ? "#4ECDC4" : "#C23400",
+                          color:
+                            currentExercise &&
+                            currentForce >= currentExercise.force * 0.9
+                              ? "#4ECDC4"
+                              : "#C23400",
                         }}
                       >
                         {Math.round(currentForce)}%
@@ -1178,8 +1778,18 @@ export default function RehabilitationSession() {
                         p: 2,
                         borderRadius: "10px",
                         border: "2px solid",
-                        borderColor: idx === currentExerciseIndex ? "#1A535C" : idx < currentExerciseIndex ? "#4ECDC4" : "#E8E8E8",
-                        backgroundColor: idx === currentExerciseIndex ? "#E8F4F5" : idx < currentExerciseIndex ? "#E8F5F4" : "#FFF",
+                        borderColor:
+                          idx === currentExerciseIndex
+                            ? "#1A535C"
+                            : idx < currentExerciseIndex
+                              ? "#4ECDC4"
+                              : "#E8E8E8",
+                        backgroundColor:
+                          idx === currentExerciseIndex
+                            ? "#E8F4F5"
+                            : idx < currentExerciseIndex
+                              ? "#E8F5F4"
+                              : "#FFF",
                         textAlign: "center",
                         transition: "all 0.2s",
                         position: "relative",
@@ -1249,7 +1859,11 @@ export default function RehabilitationSession() {
                   },
                 }}
               >
-                {isRunning ? "Pausar" : progress === 0 ? "Iniciar" : "Continuar"}
+                {isRunning
+                  ? "Pausar"
+                  : progress === 0
+                    ? "Iniciar"
+                    : "Continuar"}
               </Button>
               <Button
                 variant="outlined"
@@ -1304,7 +1918,14 @@ export default function RehabilitationSession() {
 
         {/* Right Column - Sensor Readings */}
         <Box>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, height: "100%" }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+              height: "100%",
+            }}
+          >
             {/* Sensor Data Card */}
             <Card
               sx={{
@@ -1364,7 +1985,9 @@ export default function RehabilitationSession() {
                       color: "#999",
                     }}
                   >
-                    <GestureIcon sx={{ fontSize: "48px", mb: 1, opacity: 0.4 }} />
+                    <GestureIcon
+                      sx={{ fontSize: "48px", mb: 1, opacity: 0.4 }}
+                    />
                     <Typography sx={{ fontSize: "14px" }}>
                       Aguardando dados...
                     </Typography>
@@ -1419,8 +2042,12 @@ export default function RehabilitationSession() {
                           label={data.status}
                           size="small"
                           sx={{
-                            backgroundColor: data.status.includes("OK") ? "#E8F4F5" : "#FFE8E8",
-                            color: data.status.includes("OK") ? "#1A535C" : "#C23400",
+                            backgroundColor: data.status.includes("OK")
+                              ? "#E8F4F5"
+                              : "#FFE8E8",
+                            color: data.status.includes("OK")
+                              ? "#1A535C"
+                              : "#C23400",
                             fontFamily: "Roboto, sans-serif",
                             fontWeight: 600,
                             fontSize: "10px",
@@ -1486,13 +2113,35 @@ export default function RehabilitationSession() {
                   }
                 />
                 <CardContent sx={{ pt: 0 }}>
-                  <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  <Box
+                    sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+                  >
                     {[
-                      { name: "Polegar", value: latestSensorData.polegar, raw: latestSensorData.rawValues.polegar },
-                      { name: "Indicador", value: latestSensorData.indicador, raw: latestSensorData.rawValues.indicador },
-                      { name: "Médio", value: latestSensorData.medio, raw: latestSensorData.rawValues.medio },
-                      { name: "Anular", value: latestSensorData.anular, raw: latestSensorData.rawValues.anular },
-                      { name: "Mindinho", value: latestSensorData.mindinho, raw: latestSensorData.rawValues.mindinho },
+                      {
+                        name: "Polegar",
+                        value: latestSensorData.polegar,
+                        raw: latestSensorData.rawValues.polegar,
+                      },
+                      {
+                        name: "Indicador",
+                        value: latestSensorData.indicador,
+                        raw: latestSensorData.rawValues.indicador,
+                      },
+                      {
+                        name: "Médio",
+                        value: latestSensorData.medio,
+                        raw: latestSensorData.rawValues.medio,
+                      },
+                      {
+                        name: "Anular",
+                        value: latestSensorData.anular,
+                        raw: latestSensorData.rawValues.anular,
+                      },
+                      {
+                        name: "Mindinho",
+                        value: latestSensorData.mindinho,
+                        raw: latestSensorData.rawValues.mindinho,
+                      },
                     ].map((sensor) => (
                       <Box
                         key={sensor.name}
@@ -1516,7 +2165,9 @@ export default function RehabilitationSession() {
                         >
                           {sensor.name}
                         </Typography>
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                        <Box
+                          sx={{ display: "flex", alignItems: "center", gap: 2 }}
+                        >
                           <Box sx={{ width: "100px" }}>
                             <LinearProgress
                               variant="determinate"
@@ -1530,8 +2181,8 @@ export default function RehabilitationSession() {
                                     sensor.value >= 80
                                       ? "#4ECDC4"
                                       : sensor.value >= 60
-                                      ? "#FFB515"
-                                      : "#EE3F00",
+                                        ? "#FFB515"
+                                        : "#EE3F00",
                                   borderRadius: "4px",
                                 },
                               }}
@@ -1567,6 +2218,119 @@ export default function RehabilitationSession() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Decision Modal */}
+            <Dialog
+              open={showDecisionModal}
+              onClose={() => {}} // Prevent closing by clicking outside
+              aria-labelledby="alert-dialog-title"
+              aria-describedby="alert-dialog-description"
+            >
+              <DialogTitle id="alert-dialog-title">
+                {"Exercício Concluído"}
+              </DialogTitle>
+              <DialogContent>
+                <DialogContentText id="alert-dialog-description">
+                  O exercício "{decisionExerciseName}" foi finalizado. O que
+                  deseja fazer a seguir?
+                </DialogContentText>
+              </DialogContent>
+              <DialogActions>
+                <Button
+                  onClick={() => handleDecision("repeat")}
+                  color="primary"
+                >
+                  Repetir Exercício
+                </Button>
+                <Button
+                  onClick={() => handleDecision("next")}
+                  variant="contained"
+                  color="primary"
+                  autoFocus
+                >
+                  Próximo Exercício
+                </Button>
+              </DialogActions>
+            </Dialog>
+            {/* Logs Section */}
+            <Card
+              sx={{
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+                border: "1px solid #E0E0E0",
+                borderRadius: "12px",
+                display: "flex",
+                flexDirection: "column",
+                height: "300px",
+                mt: 2,
+              }}
+            >
+              <CardHeader
+                title="Logs do Sistema"
+                titleTypographyProps={{
+                  fontFamily: "Montserrat, sans-serif",
+                  fontSize: "16px",
+                  fontWeight: 600,
+                  color: "#1A1A1A",
+                }}
+                sx={{ pb: 1 }}
+              />
+              <CardContent sx={{ flex: 1, overflow: "auto", pt: 0 }}>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  {toyaEvents
+                    .slice()
+                    .reverse()
+                    .map((event, index) => (
+                      <Box
+                        key={index}
+                        sx={{
+                          p: 1,
+                          borderRadius: "4px",
+                          backgroundColor:
+                            event.type === "output:show"
+                              ? "#E3F2FD"
+                              : "#F5F5F5",
+                          borderLeft:
+                            event.type === "output:show"
+                              ? "3px solid #2196F3"
+                              : "3px solid #9E9E9E",
+                          fontSize: "12px",
+                          fontFamily: "monospace",
+                        }}
+                      >
+                        <span
+                          style={{ fontWeight: "bold", marginRight: "8px" }}
+                        >
+                          {new Date(event.timestamp).toLocaleTimeString()}
+                        </span>
+                        <span style={{ color: "#555", marginRight: "8px" }}>
+                          [{event.type}]
+                        </span>
+                        <span>
+                          {event.type === "output:show"
+                            ? String(event.detail.value)
+                            : JSON.stringify(event.detail, (key, value) => {
+                                if (key === "forces") return "[...]"; // Simplificar arrays grandes
+                                return value;
+                              })}
+                        </span>
+                      </Box>
+                    ))}
+                  {toyaEvents.length === 0 && (
+                    <Typography
+                      sx={{
+                        color: "#999",
+                        fontSize: "12px",
+                        fontStyle: "italic",
+                        textAlign: "center",
+                        mt: 2,
+                      }}
+                    >
+                      Nenhum evento registrado
+                    </Typography>
+                  )}
+                </Box>
+              </CardContent>
+            </Card>
           </Box>
         </Box>
       </Box>

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
@@ -14,9 +15,13 @@ import { FilesModule } from './files/files.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
 import { AgentModule } from './agent/agent.module';
+import { MinigamesModule } from './minigames/minigames.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
     UsersModule,
     AuthModule,
     PatientsModule,
@@ -30,6 +35,7 @@ import { AgentModule } from './agent/agent.module';
     PrismaModule,
     HealthModule,
     AgentModule,
+    MinigamesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,3 +1,5 @@
+import time
+
 class GeradorCodigo:
     def __init__(self, arvoreSintatica):
         self.saida = ""
@@ -7,6 +9,8 @@ class GeradorCodigo:
         self.temp_counter = 0
         # Lista para armazenar declarações de variáveis temporárias
         self.temp_declarations = []
+
+        self.session_id = None
         
     # -------------------------------------------------------------------------
     # MÉTODOS AUXILIARES
@@ -58,17 +62,28 @@ class GeradorCodigo:
         """
         nome_sessao = no_sessao.get("nome")
         statement_list = no_sessao.get("statementList")
+
+        # Gera o ID da sessão com um timestamp único
+        self.session_id = f"toya_session_{nome_sessao.valor}_{int(time.time() * 1000)}"
         
         # Cabeçalho da sessão
         self.adicionar_linha("// Sessão TOYA: " + nome_sessao.valor)
+        self.adicionar_linha("const __TOYA_SESSION_ID = '" + self.session_id + "';")
         self.adicionar_linha("(async () => {")
         self.aumentar_indentacao()
         
         # Inicializar EventEmitter
         self.adicionar_linha("// Sistema de Eventos TOYA")
         self.adicionar_linha("const toyaEventEmitter = new EventTarget();")
-        self.adicionar_linha(f"const sessionId = 'toya_session_{nome_sessao.valor}_' + Date.now();")
+        self.adicionar_linha(f"const sessionId = __TOYA_SESSION_ID;")
         self.adicionar_linha("window[sessionId] = toyaEventEmitter;")
+        self.adicionar_linha("")
+        self.adicionar_linha("// Polyfill para método 'once' (EventTarget não possui nativamente)")
+        self.adicionar_linha("toyaEventEmitter.once = function(type, callback) {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("this.addEventListener(type, callback, { once: true });")
+        self.diminuir_indentacao()
+        self.adicionar_linha("};")
         self.adicionar_linha("")
         self.adicionar_linha("// Helper para emitir eventos")
         self.adicionar_linha("const emitEvent = (type, detail) => {")
@@ -960,18 +975,16 @@ class GeradorCodigo:
   const tempoExecucao = exercicio.tempo_execucao || 5000;
   
   console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
-
-  await new Promise(resolve => {{
-    // Espera receber um sinal de início pelo evento 'exercise:start:confirm'
-    const onStartConfirm = (data) => {{
-      if (data.id === exercicio.id) {{
-        window.removeEventListener('exercise:start:confirm', onStartConfirm);
-        resolve();
-      }}
-    }};
-    window.addEventListener('exercise:start:confirm', onStartConfirm);
-  }});
   
+  emitEvent('exercise:prepared', {{ id: exercicio.id, name: exercicio.nome, repetitions: repeticoes, timePerRep: tempoExecucao }});
+  console.log('[TOYA DEBUG] Esperando evento de início do exercício...');
+  await new Promise(resolve => {{
+    toyaEventEmitter.once('exercise:start-command', () => {{
+      console.log('[TOYA DEBUG] Evento de início recebido.');
+      resolve();
+    }});
+  }})
+
   emitEvent('exercise:start', {{ id: exercicio.id, name: exercicio.nome, repetitions: repeticoes }});
   
   for (let rep = 1; rep <= repeticoes; rep++) {{

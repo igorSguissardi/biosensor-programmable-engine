@@ -1,9 +1,15 @@
 // Sessão TOYA: "Exemplo 7: Divisão por zero"
+const __TOYA_SESSION_ID = 'toya_session_"Exemplo 7: Divisão por zero"_1765035918043';
 (async () => {
   // Sistema de Eventos TOYA
   const toyaEventEmitter = new EventTarget();
-  const sessionId = 'toya_session_"Exemplo 7: Divisão por zero"_' + Date.now();
+  const sessionId = __TOYA_SESSION_ID;
   window[sessionId] = toyaEventEmitter;
+  
+  // Polyfill para método 'once' (EventTarget não possui nativamente)
+  toyaEventEmitter.once = function(type, callback) {
+    this.addEventListener(type, callback, { once: true });
+  };
   
   // Helper para emitir eventos
   const emitEvent = (type, detail) => {

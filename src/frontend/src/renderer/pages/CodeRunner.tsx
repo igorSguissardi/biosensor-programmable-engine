@@ -40,6 +40,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Collapse from "@mui/material/Collapse";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import SendIcon from "@mui/icons-material/Send";
 import { compilerService } from "../services/compilerService";
 
 /**
@@ -115,6 +116,18 @@ export interface ExerciseProgress {
   averageForce: number;
   status: string;
   timeElapsed: number;
+}
+
+/**
+ * ESTRUTURA DE EVENTO CUSTOMIZADO PARA ENVIO
+ */
+export interface CustomEventAction {
+  id: string;
+  label: string;
+  eventType: string;
+  payload: Record<string, unknown>;
+  color?: string;
+  icon?: "play" | "pause" | "stop" | "send" | "fitness";
 }
 
 /**
@@ -323,6 +336,44 @@ INICIA_SESSAO "Treino de Força" {
   const [outputMessages, setOutputMessages] = useState<string[]>([]);
   const [isCodeExpanded, setIsCodeExpanded] = useState(false);
 
+  // Estado para eventos customizados (pode ser configurado dinamicamente)
+  const [customEventActions, setCustomEventActions] = useState<
+    CustomEventAction[]
+  >([
+    {
+      id: "start-exercise",
+      label: "Iniciar Exercício",
+      eventType: "exercise:start-command",
+      payload: {},
+      color: "#4CAF50",
+      icon: "play",
+    },
+    {
+      id: "pause",
+      label: "Pausar",
+      eventType: "control:action",
+      payload: { action: "pause" },
+      color: "#FFC107",
+      icon: "pause",
+    },
+    {
+      id: "resume",
+      label: "Retomar",
+      eventType: "control:action",
+      payload: { action: "resume" },
+      color: "#2196F3",
+      icon: "play",
+    },
+    {
+      id: "stop",
+      label: "Parar",
+      eventType: "control:action",
+      payload: { action: "stop" },
+      color: "#F44336",
+      icon: "stop",
+    },
+  ]);
+
   // Estado do snackbar
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -456,9 +507,11 @@ INICIA_SESSAO "Treino de Força" {
     setIsGenerating(true);
 
     try {
-      const jsCode = await compilerService.generateCode(toyaCode);
+      const { jsCode, sessionId } =
+        await compilerService.generateCodeWithSessionID(toyaCode);
 
       setGeneratedCode(jsCode);
+      setSessionId(sessionId);
       setActiveTab("execution");
 
       showMessage(
@@ -490,21 +543,167 @@ INICIA_SESSAO "Treino de Força" {
     }
   };
 
+  const setupEventListeners = (eventEmitter: EventTarget) => {
+    // Log genérico de todos os eventos
+    const logEvent = (type: string, detail: Record<string, unknown>) => {
+      setExecutionLogs((prev) => [
+        ...prev,
+        {
+          type,
+          timestamp: Date.now(),
+          detail,
+        },
+      ]);
+    };
+
+    // Eventos de sessão
+    eventEmitter.addEventListener("session:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("session:start", detail);
+    });
+
+    eventEmitter.addEventListener("session:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("session:end", detail);
+      // Finaliza execução
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      delete (window as any)[sessionId as string];
+      document.getElementById("toya-execution-script")?.remove();
+      setIsExecuting(false);
+    });
+
+    // Eventos de output (mostrar)
+    eventEmitter.addEventListener("output:show", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("output:show", detail);
+      setOutputMessages((prev) => [...prev, String(detail.value)]);
+    });
+
+    // Eventos de luva/sensores
+    eventEmitter.addEventListener("glove:connected", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:connected", detail);
+    });
+
+    eventEmitter.addEventListener("glove:data", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      const sensors = detail.sensors as number[];
+      if (sensors && sensors.length >= 5) {
+        setSensorData({
+          polegar: sensors[0],
+          indicador: sensors[1],
+          medio: sensors[2],
+          anelar: sensors[3],
+          minimo: sensors[4],
+        });
+      }
+    });
+
+    eventEmitter.addEventListener("exercise:prepared", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:prepared", detail);
+    });
+
+    eventEmitter.addEventListener("glove:error", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:error", detail);
+      showMessage(`Erro na luva: ${detail.error}`, "error");
+    });
+
+    // Eventos de exercício
+    eventEmitter.addEventListener("exercise:created", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:created", detail);
+    });
+
+    eventEmitter.addEventListener("exercise:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:start", detail);
+      setExerciseProgress({
+        active: true,
+        id: detail.id as number,
+        name: detail.name as string,
+        currentRep: 0,
+        totalReps: detail.repetitions as number,
+        averageForce: 0,
+        status: "Iniciando...",
+        timeElapsed: 0,
+      });
+    });
+
+    eventEmitter.addEventListener("exercise:progress", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      setExerciseProgress((prev) =>
+        prev
+          ? {
+              ...prev,
+              currentRep: detail.repetition as number,
+              averageForce: detail.averageForce as number,
+              status: detail.status as string,
+              timeElapsed: detail.time as number,
+            }
+          : null
+      );
+    });
+
+    eventEmitter.addEventListener("exercise:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:end", detail);
+      setExerciseProgress((prev) =>
+        prev ? { ...prev, active: false, status: "Concluído" } : null
+      );
+    });
+  };
+
   const handleExecuteCode = () => {
     const jsCode = generatedCode;
     const script = document.createElement("script");
     script.textContent = jsCode;
     script.type = "text/javascript";
-    script.onload = () => {
-      setIsExecuting(true);
-      setTimeout(() => {
-        setIsExecuting(false);
-      }, 200);
-    };
-    script.onerror = (error) => {
-      console.error("Erro ao executar código TOYA:", error);
-    };
+    script.id = "toya-execution-script";
+
+    // Remove script anterior se existir
+    document.getElementById("toya-execution-script")?.remove();
+
+    // Limpa estados anteriores
+    setOutputMessages([]);
+    setExecutionLogs([]);
+    setExerciseProgress(null);
+
     document.body.appendChild(script);
+
+    // Scripts inline são executados sincronamente após appendChild
+    // Então podemos verificar o eventEmitter imediatamente após
+    setIsExecuting(true);
+
+    // Usar um pequeno delay para garantir que o código TOYA tenha inicializado
+    const interval = setInterval(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const eventEmitter = (window as any)[sessionId as string];
+      // checando se o eventTarget está definido
+      if (eventEmitter) {
+        console.log(
+          "Event source definido, parando o intervalo. sessionId:",
+          sessionId
+        );
+        clearInterval(interval);
+        setupEventListeners(eventEmitter);
+      }
+    }, 50);
+
+    // Timeout de segurança para parar de buscar após 5 segundos
+    setTimeout(() => {
+      clearInterval(interval);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      if (!(window as any)[sessionId as string]) {
+        console.error(
+          "Timeout: EventEmitter não encontrado para sessionId:",
+          sessionId
+        );
+        setIsExecuting(false);
+        showMessage("Erro: não foi possível conectar ao código TOYA", "error");
+      }
+    }, 5000);
   };
 
   /**
@@ -513,6 +712,75 @@ INICIA_SESSAO "Treino de Força" {
   const handleClearGeneratedCode = () => {
     setGeneratedCode("");
     showMessage("Código gerado limpo", "info");
+  };
+
+  /**
+   * Publica um evento para o código TOYA em execução
+   */
+  const publishEvent = (
+    eventType: string,
+    detail: Record<string, unknown> = {}
+  ) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const eventEmitter = (window as any).__TOYA_EVENT_EMITTER__ as
+      | EventTarget
+      | undefined;
+    if (eventEmitter) {
+      const event = new CustomEvent(eventType, { detail });
+      eventEmitter.dispatchEvent(event);
+      console.log(`[Frontend -> TOYA] ${eventType}:`, detail);
+
+      // Adiciona ao log
+      setExecutionLogs((prev) => [
+        ...prev,
+        {
+          type: `📤 ${eventType}`,
+          timestamp: Date.now(),
+          detail,
+        },
+      ]);
+    } else {
+      showMessage("Nenhuma sessão TOYA ativa", "warning");
+    }
+  };
+
+  /**
+   * Handler para enviar evento customizado
+   */
+  const handleSendCustomEvent = (action: CustomEventAction) => {
+    publishEvent(action.eventType, action.payload);
+  };
+
+  /**
+   * Adiciona um novo evento customizado à lista
+   * Pode ser chamado externamente para adicionar eventos dinamicamente
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const addCustomEventAction = (action: CustomEventAction) => {
+    setCustomEventActions((prev) => [...prev, action]);
+  };
+
+  /**
+   * Remove um evento customizado da lista
+   * Pode ser chamado externamente para remover eventos dinamicamente
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const removeCustomEventAction = (actionId: string) => {
+    setCustomEventActions((prev) => prev.filter((a) => a.id !== actionId));
+  };
+
+  /**
+   * Limpa o console de saída
+   */
+  const handleClearConsole = () => {
+    setOutputMessages([]);
+  };
+
+  /**
+   * Limpa o log de eventos
+   */
+  const handleClearEventLogs = () => {
+    setExecutionLogs([]);
   };
 
   /**
@@ -1474,103 +1742,220 @@ INICIA_SESSAO "Treino de Força" {
             </Card>
 
             {/* ===== PAINEL INFERIOR: Monitoramento ===== */}
-            <Box sx={{ display: "flex", gap: 2, flex: 1, minHeight: 0 }}>
-              {/* ===== MONITOR DE SENSORES ===== */}
-              <Card
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                flex: 1,
+                minHeight: 0,
+                overflow: "hidden",
+              }}
+            >
+              {/* ===== COLUNA ESQUERDA: Sensores + Enviar Eventos ===== */}
+              <Box
                 sx={{
-                  flex: 1,
-                  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
-                  border: "1px solid #E8E8E8",
-                  borderRadius: "12px",
-                  overflow: "hidden",
                   display: "flex",
                   flexDirection: "column",
+                  gap: 2,
+                  flex: 1,
+                  minHeight: 0,
                 }}
               >
-                <Box
+                {/* ===== MONITOR DE SENSORES ===== */}
+                <Card
                   sx={{
-                    px: 2,
-                    py: 1.5,
-                    backgroundColor: "#F5F5F5",
-                    borderBottom: "1px solid #E8E8E8",
+                    flex: 1,
+                    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+                    border: "1px solid #E8E8E8",
+                    borderRadius: "12px",
+                    overflow: "hidden",
                     display: "flex",
-                    alignItems: "center",
-                    gap: 1,
+                    flexDirection: "column",
                   }}
                 >
-                  <SensorsIcon sx={{ color: "#1A535C", fontSize: 20 }} />
-                  <Typography
+                  <Box
                     sx={{
-                      fontFamily: "Inter, sans-serif",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      color: "#1A535C",
+                      px: 2,
+                      py: 1.5,
+                      backgroundColor: "#F5F5F5",
+                      borderBottom: "1px solid #E8E8E8",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
                     }}
                   >
-                    Monitor de Sensores
-                  </Typography>
-                </Box>
-                <CardContent sx={{ flex: 1, overflow: "auto", p: 2 }}>
-                  {Object.entries(sensorData).map(([finger, value]) => (
-                    <Box key={finger} sx={{ mb: 2 }}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          mb: 0.5,
-                        }}
-                      >
-                        <Typography
+                    <SensorsIcon sx={{ color: "#1A535C", fontSize: 20 }} />
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        color: "#1A535C",
+                      }}
+                    >
+                      Monitor de Sensores
+                    </Typography>
+                  </Box>
+                  <CardContent sx={{ flex: 1, overflow: "auto", p: 2 }}>
+                    {Object.entries(sensorData).map(([finger, value]) => (
+                      <Box key={finger} sx={{ mb: 2 }}>
+                        <Box
                           sx={{
-                            fontFamily: "Roboto, sans-serif",
-                            fontSize: "12px",
-                            fontWeight: 500,
-                            color: "#666",
-                            textTransform: "capitalize",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            mb: 0.5,
                           }}
                         >
-                          {finger}
-                        </Typography>
-                        <Typography
+                          <Typography
+                            sx={{
+                              fontFamily: "Roboto, sans-serif",
+                              fontSize: "12px",
+                              fontWeight: 500,
+                              color: "#666",
+                              textTransform: "capitalize",
+                            }}
+                          >
+                            {finger}
+                          </Typography>
+                          <Typography
+                            sx={{
+                              fontFamily: "monospace",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              color: "#1A535C",
+                            }}
+                          >
+                            {value}
+                          </Typography>
+                        </Box>
+                        <LinearProgress
+                          variant="determinate"
+                          value={Math.min((value / 255) * 100, 100)}
                           sx={{
-                            fontFamily: "monospace",
-                            fontSize: "12px",
-                            fontWeight: 600,
-                            color: "#1A535C",
+                            height: 8,
+                            borderRadius: 4,
+                            backgroundColor: "#E8E8E8",
+                            "& .MuiLinearProgress-bar": {
+                              borderRadius: 4,
+                              backgroundColor:
+                                value < 80
+                                  ? "#4CAF50"
+                                  : value < 160
+                                    ? "#FFC107"
+                                    : "#F44336",
+                            },
                           }}
-                        >
-                          {value}
+                        />
+                      </Box>
+                    ))}
+                    {!isExecuting && (
+                      <Box sx={{ textAlign: "center", py: 2, color: "#999" }}>
+                        <Typography sx={{ fontSize: "12px" }}>
+                          Aguardando conexão com a luva...
                         </Typography>
                       </Box>
-                      <LinearProgress
-                        variant="determinate"
-                        value={Math.min((value / 255) * 100, 100)}
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* ===== ENVIAR EVENTOS ===== */}
+                <Card
+                  sx={{
+                    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
+                    border: "1px solid #E8E8E8",
+                    borderRadius: "12px",
+                    overflow: "hidden",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      px: 2,
+                      py: 1.5,
+                      backgroundColor: "#F5F5F5",
+                      borderBottom: "1px solid #E8E8E8",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    <SendIcon sx={{ color: "#1A535C", fontSize: 20 }} />
+                    <Typography
+                      sx={{
+                        fontFamily: "Inter, sans-serif",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        color: "#1A535C",
+                      }}
+                    >
+                      Enviar Eventos
+                    </Typography>
+                  </Box>
+                  <CardContent sx={{ p: 1.5 }}>
+                    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                      {customEventActions.map((action) => (
+                        <Tooltip
+                          key={action.id}
+                          title={`${action.eventType}: ${JSON.stringify(action.payload)}`}
+                        >
+                          <Button
+                            variant="contained"
+                            size="small"
+                            onClick={() => handleSendCustomEvent(action)}
+                            disabled={!isExecuting}
+                            startIcon={
+                              action.icon === "play" ? (
+                                <PlayArrowIcon fontSize="small" />
+                              ) : action.icon === "pause" ? (
+                                <PauseIcon fontSize="small" />
+                              ) : action.icon === "stop" ? (
+                                <StopIcon fontSize="small" />
+                              ) : action.icon === "fitness" ? (
+                                <FitnessCenterIcon fontSize="small" />
+                              ) : (
+                                <SendIcon fontSize="small" />
+                              )
+                            }
+                            sx={{
+                              backgroundColor: action.color || "#1A535C",
+                              textTransform: "none",
+                              fontFamily: "Inter, sans-serif",
+                              fontSize: "11px",
+                              fontWeight: 500,
+                              px: 1.5,
+                              py: 0.5,
+                              "&:hover": {
+                                backgroundColor: action.color
+                                  ? `${action.color}DD`
+                                  : "#215761",
+                              },
+                              "&:disabled": {
+                                backgroundColor: "#E0E0E0",
+                                color: "#999",
+                              },
+                            }}
+                          >
+                            {action.label}
+                          </Button>
+                        </Tooltip>
+                      ))}
+                    </Box>
+                    {!isExecuting && (
+                      <Typography
                         sx={{
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: "#E8E8E8",
-                          "& .MuiLinearProgress-bar": {
-                            borderRadius: 4,
-                            backgroundColor:
-                              value < 80
-                                ? "#4CAF50"
-                                : value < 160
-                                  ? "#FFC107"
-                                  : "#F44336",
-                          },
+                          fontSize: "11px",
+                          color: "#999",
+                          textAlign: "center",
+                          mt: 1,
                         }}
-                      />
-                    </Box>
-                  ))}
-                  {!isExecuting && (
-                    <Box sx={{ textAlign: "center", py: 2, color: "#999" }}>
-                      <Typography sx={{ fontSize: "12px" }}>
-                        Aguardando conexão com a luva...
+                      >
+                        Execute o código para habilitar os botões
                       </Typography>
-                    </Box>
-                  )}
-                </CardContent>
-              </Card>
+                    )}
+                  </CardContent>
+                </Card>
+              </Box>
 
               {/* ===== PROGRESSO DO EXERCÍCIO ===== */}
               <Card
@@ -1771,19 +2156,30 @@ INICIA_SESSAO "Treino de Força" {
                       Log de Eventos
                     </Typography>
                   </Box>
-                  <Typography
-                    sx={{
-                      fontFamily: "monospace",
-                      fontSize: "11px",
-                      color: "#999",
-                      backgroundColor: "#E8E8E8",
-                      px: 1,
-                      py: 0.25,
-                      borderRadius: "4px",
-                    }}
-                  >
-                    {executionLogs.length} eventos
-                  </Typography>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Typography
+                      sx={{
+                        fontFamily: "monospace",
+                        fontSize: "11px",
+                        color: "#999",
+                        backgroundColor: "#E8E8E8",
+                        px: 1,
+                        py: 0.25,
+                        borderRadius: "4px",
+                      }}
+                    >
+                      {executionLogs.length} eventos
+                    </Typography>
+                    <Tooltip title="Limpar log">
+                      <IconButton
+                        size="small"
+                        onClick={handleClearEventLogs}
+                        sx={{ color: "#666" }}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
                 </Box>
                 <Box
                   sx={{
@@ -1813,19 +2209,23 @@ INICIA_SESSAO "Treino de Força" {
                           mb: 0.5,
                           backgroundColor: log.type.includes("error")
                             ? "#FFEBEE"
-                            : log.type.includes("start")
-                              ? "#E8F5E9"
-                              : log.type.includes("end")
-                                ? "#E3F2FD"
-                                : "#FFF",
+                            : log.type.includes("📤")
+                              ? "#E3F2FD"
+                              : log.type.includes("start")
+                                ? "#E8F5E9"
+                                : log.type.includes("end")
+                                  ? "#FFF3E0"
+                                  : "#FFF",
                           border: "1px solid",
                           borderColor: log.type.includes("error")
                             ? "#FFCDD2"
-                            : log.type.includes("start")
-                              ? "#C8E6C9"
-                              : log.type.includes("end")
-                                ? "#BBDEFB"
-                                : "#E8E8E8",
+                            : log.type.includes("📤")
+                              ? "#BBDEFB"
+                              : log.type.includes("start")
+                                ? "#C8E6C9"
+                                : log.type.includes("end")
+                                  ? "#FFE0B2"
+                                  : "#E8E8E8",
                         }}
                       >
                         <Box
@@ -1840,7 +2240,9 @@ INICIA_SESSAO "Treino de Força" {
                             sx={{
                               fontFamily: "monospace",
                               fontSize: "11px",
-                              color: "#1A535C",
+                              color: log.type.includes("📤")
+                                ? "#1976D2"
+                                : "#1A535C",
                               fontWeight: 600,
                             }}
                           >
@@ -1881,8 +2283,7 @@ INICIA_SESSAO "Treino de Força" {
                 border: "1px solid #E8E8E8",
                 borderRadius: "12px",
                 overflow: "hidden",
-                minHeight: "120px",
-                maxHeight: "150px",
+                flexShrink: 0,
               }}
             >
               <Box
@@ -1890,7 +2291,6 @@ INICIA_SESSAO "Treino de Força" {
                   px: 2,
                   py: 1,
                   backgroundColor: "#1E1E1E",
-                  borderBottom: "1px solid #333",
                   display: "flex",
                   alignItems: "center",
                   gap: 1,
@@ -1911,8 +2311,8 @@ INICIA_SESSAO "Treino de Força" {
                 <Tooltip title="Limpar console">
                   <IconButton
                     size="small"
-                    // TODO: onClick={() => setOutputMessages([])}
-                    sx={{ color: "#666" }}
+                    onClick={handleClearConsole}
+                    sx={{ color: "#666", "&:hover": { color: "#999" } }}
                   >
                     <DeleteIcon fontSize="small" />
                   </IconButton>
@@ -1923,7 +2323,7 @@ INICIA_SESSAO "Treino de Força" {
                   backgroundColor: "#1E1E1E",
                   p: 1.5,
                   overflow: "auto",
-                  maxHeight: "100px",
+                  height: "80px",
                 }}
               >
                 {outputMessages.length === 0 ? (

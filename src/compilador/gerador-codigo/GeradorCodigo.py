@@ -67,11 +67,9 @@ class GeradorCodigo:
         self.session_id = f"toya_session_{nome_sessao.valor}_{int(time.time() * 1000)}"
         
         # Cabeçalho da sessão
-        self.adicionar_linha("// Sessão TOYA: " + nome_sessao.valor)
-        self.adicionar_linha("const __TOYA_SESSION_ID = '" + self.session_id + "';")
         self.adicionar_linha("(async () => {")
         self.aumentar_indentacao()
-        
+        self.adicionar_linha("const __TOYA_SESSION_ID = '" + self.session_id + "';")
         # Inicializar EventEmitter
         self.adicionar_linha("// Sistema de Eventos TOYA")
         self.adicionar_linha("const toyaEventEmitter = new EventTarget();")
@@ -120,6 +118,10 @@ class GeradorCodigo:
         # Rodapé da sessão
         self.adicionar_linha("")
         self.adicionar_linha("// Fim da sessão")
+        # Limpar todos os listeners associados à sessão, se houver, limpar todos os envios e variáveis globais
+        self.adicionar_linha("delete window[sessionId];")
+        self.adicionar_linha("")
+        self.adicionar_linha("// Emitir evento de fim de sessão")
         self.adicionar_linha(f"emitEvent('session:end', {{ name: '{nome_sessao.valor}' }});")
         self.diminuir_indentacao()
         self.adicionar_linha("})();")

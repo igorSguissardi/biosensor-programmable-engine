@@ -374,6 +374,46 @@ INICIA_SESSAO "Treino de Força" {
     },
   ]);
 
+  const eventListenersRef = useRef<{ type: string; listener: EventListener }[]>(
+    []
+  );
+  const executionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
+    null
+  );
+
+  const cleanupExecution = useCallback(() => {
+    // Limpar interval de busca
+    if (executionIntervalRef.current) {
+      clearInterval(executionIntervalRef.current);
+      executionIntervalRef.current = null;
+    }
+
+    // Remover script
+    const existingScript = document.getElementById("toya-execution-script");
+    if (existingScript) {
+      existingScript.remove();
+    }
+
+    // Limpar event emitter do window
+    if (sessionId) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const eventEmitter = (window as any)[sessionId] as
+        | EventTarget
+        | undefined;
+      if (eventEmitter) {
+        // Remover todos os listeners registrados
+        eventListenersRef.current.forEach(({ type, listener }) => {
+          eventEmitter.removeEventListener(type, listener);
+        });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        delete (window as any)[sessionId];
+      }
+    }
+
+    // Limpar lista de listeners
+    eventListenersRef.current = [];
+  }, [sessionId]);
+
   // Estado do snackbar
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
@@ -543,168 +583,214 @@ INICIA_SESSAO "Treino de Força" {
     }
   };
 
-  const setupEventListeners = (eventEmitter: EventTarget) => {
-    // Log genérico de todos os eventos
-    const logEvent = (type: string, detail: Record<string, unknown>) => {
-      setExecutionLogs((prev) => [
-        ...prev,
-        {
-          type,
-          timestamp: Date.now(),
-          detail,
-        },
-      ]);
-    };
+  const setupEventListeners = useCallback(
+    (eventEmitter: EventTarget) => {
+      // Limpar listeners anteriores
+      eventListenersRef.current = [];
 
-    // Eventos de sessão
-    eventEmitter.addEventListener("session:start", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("session:start", detail);
-    });
+      // Log genérico de todos os eventos
+      const logEvent = (type: string, detail: Record<string, unknown>) => {
+        setExecutionLogs((prev) => [
+          ...prev,
+          {
+            type,
+            timestamp: Date.now(),
+            detail,
+          },
+        ]);
+      };
 
-    eventEmitter.addEventListener("session:end", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("session:end", detail);
-      // Finaliza execução
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      delete (window as any)[sessionId as string];
-      document.getElementById("toya-execution-script")?.remove();
-      setIsExecuting(false);
-    });
+      // Helper para adicionar listener e rastrear para limpeza
+      const addListener = (type: string, handler: (e: Event) => void) => {
+        eventEmitter.addEventListener(type, handler);
+        eventListenersRef.current.push({ type, listener: handler });
+      };
 
-    // Eventos de output (mostrar)
-    eventEmitter.addEventListener("output:show", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("output:show", detail);
-      setOutputMessages((prev) => [...prev, String(detail.value)]);
-    });
-
-    // Eventos de luva/sensores
-    eventEmitter.addEventListener("glove:connected", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("glove:connected", detail);
-    });
-
-    eventEmitter.addEventListener("glove:data", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      const sensors = detail.sensors as number[];
-      if (sensors && sensors.length >= 5) {
-        setSensorData({
-          polegar: sensors[0],
-          indicador: sensors[1],
-          medio: sensors[2],
-          anelar: sensors[3],
-          minimo: sensors[4],
-        });
-      }
-    });
-
-    eventEmitter.addEventListener("exercise:prepared", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:prepared", detail);
-    });
-
-    eventEmitter.addEventListener("glove:error", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("glove:error", detail);
-      showMessage(`Erro na luva: ${detail.error}`, "error");
-    });
-
-    // Eventos de exercício
-    eventEmitter.addEventListener("exercise:created", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:created", detail);
-    });
-
-    eventEmitter.addEventListener("exercise:start", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:start", detail);
-      setExerciseProgress({
-        active: true,
-        id: detail.id as number,
-        name: detail.name as string,
-        currentRep: 0,
-        totalReps: detail.repetitions as number,
-        averageForce: 0,
-        status: "Iniciando...",
-        timeElapsed: 0,
+      // Eventos de sessão
+      addListener("session:start", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("session:start", detail);
       });
-    });
 
-    eventEmitter.addEventListener("exercise:progress", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      setExerciseProgress((prev) =>
-        prev
-          ? {
-              ...prev,
-              currentRep: detail.repetition as number,
-              averageForce: detail.averageForce as number,
-              status: detail.status as string,
-              timeElapsed: detail.time as number,
-            }
-          : null
-      );
-    });
+      addListener("session:end", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("session:end", detail);
 
-    eventEmitter.addEventListener("exercise:end", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:end", detail);
-      setExerciseProgress((prev) =>
-        prev ? { ...prev, active: false, status: "Concluído" } : null
-      );
-    });
-  };
+        // Finaliza execução e limpa tudo
+        cleanupExecution();
+        setIsExecuting(false);
+      });
 
-  const handleExecuteCode = () => {
+      // Eventos de output (mostrar)
+      addListener("output:show", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("output:show", detail);
+        setOutputMessages((prev) => [...prev, String(detail.value)]);
+      });
+
+      // Eventos de luva/sensores
+      addListener("glove:connected", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("glove:connected", detail);
+      });
+
+      addListener("glove:data", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        const sensors = detail.sensors as number[];
+        if (sensors && sensors.length >= 5) {
+          setSensorData({
+            polegar: sensors[0],
+            indicador: sensors[1],
+            medio: sensors[2],
+            anelar: sensors[3],
+            minimo: sensors[4],
+          });
+        }
+      });
+
+      addListener("glove:disconnected", (e: Event) => {
+        logEvent("glove:disconnected", {});
+      });
+
+      addListener("exercise:prepared", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("exercise:prepared", detail);
+      });
+
+      addListener("glove:error", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("glove:error", detail);
+        showMessage(`Erro na luva: ${detail.error}`, "error");
+      });
+
+      // Eventos de exercício
+      addListener("exercise:created", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("exercise:created", detail);
+      });
+
+      addListener("exercise:start", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("exercise:start", detail);
+        setExerciseProgress({
+          active: true,
+          id: detail.id as number,
+          name: detail.name as string,
+          currentRep: 0,
+          totalReps: detail.repetitions as number,
+          averageForce: 0,
+          status: "Iniciando...",
+          timeElapsed: 0,
+        });
+      });
+
+      addListener("exercise:progress", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        setExerciseProgress((prev) =>
+          prev
+            ? {
+                ...prev,
+                currentRep: detail.repetition as number,
+                averageForce: detail.averageForce as number,
+                status: detail.status as string,
+                timeElapsed: detail.time as number,
+              }
+            : null
+        );
+      });
+
+      addListener("exercise:end", (e: Event) => {
+        const detail = (e as CustomEvent).detail;
+        logEvent("exercise:end", detail);
+        setExerciseProgress((prev) =>
+          prev ? { ...prev, active: false, status: "Concluído" } : null
+        );
+      });
+    },
+    [cleanupExecution]
+  );
+
+  const handleExecuteCode = useCallback(() => {
+    cleanupExecution();
+
     const jsCode = generatedCode;
-    const script = document.createElement("script");
-    script.textContent = jsCode;
-    script.type = "text/javascript";
-    script.id = "toya-execution-script";
-
-    // Remove script anterior se existir
-    document.getElementById("toya-execution-script")?.remove();
+    if (!jsCode) {
+      showMessage("Nenhum código para executar", "warning");
+      return;
+    }
 
     // Limpa estados anteriores
     setOutputMessages([]);
     setExecutionLogs([]);
     setExerciseProgress(null);
+    setSensorData({
+      polegar: 0,
+      indicador: 0,
+      medio: 0,
+      anelar: 0,
+      minimo: 0,
+    });
 
-    document.body.appendChild(script);
+    // Criar e adicionar novo script
+    const script = document.createElement("script");
+    script.textContent = jsCode;
+    script.type = "text/javascript";
+    script.id = "toya-execution-script";
 
-    // Scripts inline são executados sincronamente após appendChild
-    // Então podemos verificar o eventEmitter imediatamente após
-    setIsExecuting(true);
+    try {
+      document.body.appendChild(script);
+      setIsExecuting(true);
 
-    // Usar um pequeno delay para garantir que o código TOYA tenha inicializado
-    const interval = setInterval(() => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const eventEmitter = (window as any)[sessionId as string];
-      // checando se o eventTarget está definido
-      if (eventEmitter) {
-        console.log(
-          "Event source definido, parando o intervalo. sessionId:",
-          sessionId
-        );
-        clearInterval(interval);
-        setupEventListeners(eventEmitter);
-      }
-    }, 50);
+      // Usar um pequeno delay para garantir que o código TOYA tenha inicializado
+      executionIntervalRef.current = setInterval(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const eventEmitter = (window as any)[sessionId as string];
+        // checando se o eventTarget está definido
+        if (eventEmitter) {
+          console.log(
+            "Event source definido, parando o intervalo. sessionId:",
+            sessionId
+          );
+          if (executionIntervalRef.current) {
+            clearInterval(executionIntervalRef.current);
+            executionIntervalRef.current = null;
+          }
+          setupEventListeners(eventEmitter);
+        }
+      }, 50);
 
-    // Timeout de segurança para parar de buscar após 5 segundos
-    setTimeout(() => {
-      clearInterval(interval);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if (!(window as any)[sessionId as string]) {
-        console.error(
-          "Timeout: EventEmitter não encontrado para sessionId:",
-          sessionId
-        );
-        setIsExecuting(false);
-        showMessage("Erro: não foi possível conectar ao código TOYA", "error");
-      }
-    }, 5000);
-  };
+      // Timeout de segurança para parar de buscar após 5 segundos
+      setTimeout(() => {
+        if (executionIntervalRef.current) {
+          clearInterval(executionIntervalRef.current);
+          executionIntervalRef.current = null;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if (!(window as any)[sessionId as string]) {
+          console.error(
+            "Timeout: EventEmitter não encontrado para sessionId:",
+            sessionId
+          );
+          setIsExecuting(false);
+          showMessage(
+            "Erro: não foi possível conectar ao código TOYA",
+            "error"
+          );
+        }
+      }, 5000);
+    } catch (error) {
+      console.error("Erro ao executar script TOYA:", error);
+      showMessage("Erro ao executar código", "error");
+      setIsExecuting(false);
+    }
+  }, [generatedCode, sessionId, cleanupExecution, setupEventListeners]);
+
+  // Cleanup ao desmontar componente
+  useEffect(() => {
+    return () => {
+      cleanupExecution();
+    };
+  }, [cleanupExecution]);
 
   /**
    * Limpar código gerado
@@ -722,9 +808,7 @@ INICIA_SESSAO "Treino de Força" {
     detail: Record<string, unknown> = {}
   ) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const eventEmitter = (window as any).__TOYA_EVENT_EMITTER__ as
-      | EventTarget
-      | undefined;
+    const eventEmitter = (window as any)[sessionId] as EventTarget | undefined;
     if (eventEmitter) {
       const event = new CustomEvent(eventType, { detail });
       eventEmitter.dispatchEvent(event);

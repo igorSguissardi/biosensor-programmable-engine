@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -100,6 +100,10 @@ export default function RehabilitationSession() {
   const [showDecisionModal, setShowDecisionModal] = useState(false);
   const [decisionExerciseName, setDecisionExerciseName] = useState("");
 
+  // Refs para rastrear event listeners TOYA (padrão do CodeRunner)
+  const toyaEventListenersRef = useRef<{ type: string; listener: EventListener }[]>([]);
+  const toyaExecutionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const currentExercise = exercises[currentExerciseIndex];
   const totalExercises = exercises.length;
   const totalRepetitions = currentExercise?.repetitions || 1;
@@ -116,23 +120,63 @@ export default function RehabilitationSession() {
   // Ref para evitar injeção duplicada de código TOYA
   const toyaCodeInjectedRef = useRef(false);
 
+  /**
+   * Cleanup da execução TOYA (padrão do CodeRunner)
+   * Limpa intervals, remove script, remove listeners e deleta sessão do window
+   */
+  const cleanupToyaExecution = useCallback(() => {
+    console.log("[TOYA Cleanup] Iniciando limpeza...");
+
+    // Limpar interval de busca
+    if (toyaExecutionIntervalRef.current) {
+      clearInterval(toyaExecutionIntervalRef.current);
+      toyaExecutionIntervalRef.current = null;
+    }
+
+    // Remover script
+    const existingScript = document.getElementById("toya-generated-script");
+    if (existingScript) {
+      existingScript.remove();
+      console.log("[TOYA Cleanup] Script removido do DOM");
+    }
+
+    // Limpar event emitter do window
+    if (toyaSessionId) {
+      const eventEmitter = (window as any)[toyaSessionId] as EventTarget | undefined;
+      if (eventEmitter) {
+        // Remover todos os listeners registrados
+        toyaEventListenersRef.current.forEach(({ type, listener }) => {
+          eventEmitter.removeEventListener(type, listener);
+        });
+        delete (window as any)[toyaSessionId];
+        console.log("[TOYA Cleanup] Session removida do window:", toyaSessionId);
+      }
+    }
+
+    // Limpar lista de listeners
+    toyaEventListenersRef.current = [];
+
+    // Limpar exercícios do window
+    if ((window as any).exercicios) {
+      delete (window as any).exercicios;
+    }
+
+    // Reset da flag de injeção
+    toyaCodeInjectedRef.current = false;
+
+    console.log("[TOYA Cleanup] Limpeza concluída");
+  }, [toyaSessionId]);
+
   useEffect(() => {
     isRunningRef.current = isRunning;
   }, [isRunning]);
 
   // Effect para injetar e iniciar o código TOYA quando a sessão começar
+  // Refatorado seguindo o padrão do CodeRunner que funciona 100%
   useEffect(() => {
     // Guard para evitar injeção duplicada (React StrictMode)
     if (toyaCodeInjectedRef.current) {
       console.log("⚠️ Código TOYA já injetado - ignorando chamada duplicada");
-      console.log(
-        "Estado: isRunning=",
-        isRunning,
-        "isCompilerMode=",
-        isCompilerMode,
-        "toyaSessionId=",
-        toyaSessionId
-      );
       return;
     }
 
@@ -143,134 +187,140 @@ export default function RehabilitationSession() {
       toyaSessionId ||
       !activePlan?.generatedJsCode
     ) {
-      console.log("🔍 Condições não atendidas para injeção TOYA:", {
-        isRunning,
-        isCompilerMode,
-        toyaSessionId,
-        hasGeneratedCode: !!activePlan?.generatedJsCode,
-      });
       return;
     }
-
-    let scriptElement: HTMLScriptElement | null = null;
-    let checkSessionInterval: ReturnType<typeof setInterval> | null = null;
-    let checkExercisesInterval: ReturnType<typeof setInterval> | null = null;
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
     // Marcar como injetado ANTES de fazer qualquer operação
     toyaCodeInjectedRef.current = true;
 
-    console.log("🚀 Iniciando execução do código TOYA...");
-    console.log(
-      "📝 Código a ser injetado (primeiros 500 chars):",
-      activePlan.generatedJsCode.substring(0, 500)
-    );
+    console.log("🚀 [TOYA] Iniciando execução do código TOYA...");
 
-    try {
-      // Limpar exercícios anteriores para evitar duplicação
-      if ((window as any).exercicios) {
-        delete (window as any).exercicios;
-      }
-      // Limpar sessões TOYA anteriores
-      Object.keys(window)
-        .filter((k) => k.startsWith("toya_session_"))
-        .forEach((k) => {
-          console.log("🗑️ Removendo sessão TOYA anterior:", k);
-          delete (window as any)[k];
-        });
+    // PASSO 1: Limpeza completa antes de injetar (padrão CodeRunner)
+    // Limpar exercícios anteriores
+    if ((window as any).exercicios) {
+      delete (window as any).exercicios;
+    }
 
+    // Limpar TODAS as sessões TOYA anteriores do window
+    Object.keys(window)
+      .filter((k) => k.startsWith("toya_session_"))
+      .forEach((k) => {
+        console.log("🗑️ [TOYA] Removendo sessão anterior:", k);
+        delete (window as any)[k];
+      });
+
+    // Remover script anterior se existir
+    const existingScript = document.getElementById("toya-generated-script");
+    if (existingScript) {
+      existingScript.remove();
+    }
+
+    // Limpar exercícios do state apenas se em modo compilador puro
+    // (evita conflito com exercícios carregados do backend)
+    if (!activePlan.items || activePlan.items.length === 0) {
       setExercises([]);
+    }
 
-      scriptElement = document.createElement("script");
-      scriptElement.textContent = activePlan.generatedJsCode;
-      scriptElement.id = "toya-generated-script";
-      document.body.appendChild(scriptElement);
-      console.log("✅ Script TOYA injetado no DOM");
+    // PASSO 2: Criar e injetar o script (padrão CodeRunner)
+    try {
+      const script = document.createElement("script");
+      script.textContent = activePlan.generatedJsCode;
+      script.type = "text/javascript";
+      script.id = "toya-generated-script";
+      document.body.appendChild(script);
+      console.log("✅ [TOYA] Script injetado no DOM");
 
-      // Aguardar e configurar listeners
-      checkSessionInterval = setInterval(() => {
+      // PASSO 3: Polling para detectar sessão TOYA (padrão CodeRunner - 50ms interval)
+      toyaExecutionIntervalRef.current = setInterval(() => {
         const keys = Object.keys(window).filter((k) =>
           k.startsWith("toya_session_")
         );
 
         if (keys.length > 0) {
+          // Pegar a sessão mais recente (última criada)
           const latestSessionId = keys[keys.length - 1];
-          console.log(
-            "✓ Sessão TOYA detectada:",
-            latestSessionId,
-            "Total sessões:",
-            keys.length
-          );
+          console.log("✓ [TOYA] Sessão detectada:", latestSessionId);
+
+          // Parar o interval imediatamente
+          if (toyaExecutionIntervalRef.current) {
+            clearInterval(toyaExecutionIntervalRef.current);
+            toyaExecutionIntervalRef.current = null;
+          }
+
+          // Configurar listeners e atualizar estado
           setToyaSessionId(latestSessionId);
           setupToyaListeners(latestSessionId);
-          if (checkSessionInterval) clearInterval(checkSessionInterval);
-          checkSessionInterval = null;
         }
-      }, 100);
+      }, 50); // 50ms como no CodeRunner
 
-      // Polling para carregar exercícios do window.exercicios
-      checkExercisesInterval = setInterval(() => {
+      // PASSO 4: Polling separado para exercícios do window.exercicios
+      const exercisesInterval = setInterval(() => {
         const globalExercises = (window as any).exercicios;
         if (globalExercises && Object.keys(globalExercises).length > 0) {
-          console.log(
-            "✓ Exercícios encontrados no window.exercicios:",
-            globalExercises
+          console.log("✓ [TOYA] Exercícios detectados:", Object.keys(globalExercises).length);
+
+          const loadedExercises: Exercise[] = Object.values(globalExercises).map(
+            (ex: any) => ({
+              id: ex.id.toString(),
+              name: ex.nome || "Exercício",
+              icon: getExerciseIcon(ex.nome || ""),
+              force: ex.forca_alvo || 0,
+              duration: ex.tempo_execucao || 0,
+              repetitions: ex.repeticoes || 1,
+              exerciseDefId: "",
+              notes: "",
+            })
           );
 
-          const loadedExercises: Exercise[] = Object.values(
-            globalExercises
-          ).map((ex: any) => ({
-            id: ex.id.toString(),
-            name: ex.nome || "Exercício",
-            icon: getExerciseIcon(ex.nome || ""),
-            force: ex.forca_alvo || 0,
-            duration: ex.tempo_execucao || 0,
-            repetitions: ex.repeticoes || 1,
-            exerciseDefId: "", // Não temos ID de definição aqui
-            notes: "",
-          }));
-
-          // Ordenar por ID (assumindo que IDs são sequenciais/crescentes)
+          // Ordenar por ID
           loadedExercises.sort((a, b) => parseInt(a.id) - parseInt(b.id));
 
           setExercises((prev) => {
-            // Mesclar com existentes ou substituir?
-            // Se já tivermos exercícios (ex: via exercise:created), vamos evitar duplicatas
+            // Evitar duplicatas
             const existingIds = new Set(prev.map((e) => e.id));
             const newExercises = loadedExercises.filter(
               (e) => !existingIds.has(e.id)
             );
-
-            if (newExercises.length > 0) {
-              return [...prev, ...newExercises];
-            }
-            return prev;
+            return newExercises.length > 0 ? [...prev, ...newExercises] : prev;
           });
         }
       }, 500);
 
-      // Timeout de segurança
-      timeoutId = setTimeout(() => {
-        if (checkSessionInterval) clearInterval(checkSessionInterval);
-        if (checkExercisesInterval) clearInterval(checkExercisesInterval);
-        checkSessionInterval = null;
-        checkExercisesInterval = null;
-      }, 10000);
+      // PASSO 5: Timeout de segurança (5 segundos como no CodeRunner)
+      const timeoutId = setTimeout(() => {
+        if (toyaExecutionIntervalRef.current) {
+          clearInterval(toyaExecutionIntervalRef.current);
+          toyaExecutionIntervalRef.current = null;
+        }
+        clearInterval(exercisesInterval);
+
+        // Verificar se encontrou a sessão
+        const keys = Object.keys(window).filter((k) =>
+          k.startsWith("toya_session_")
+        );
+        if (keys.length === 0) {
+          console.error("❌ [TOYA] Timeout: Sessão não encontrada após 5s");
+          setError("Erro: não foi possível iniciar o código TOYA");
+          setIsRunning(false);
+          toyaCodeInjectedRef.current = false;
+        }
+      }, 5000);
+
+      // Cleanup function
+      return () => {
+        if (toyaExecutionIntervalRef.current) {
+          clearInterval(toyaExecutionIntervalRef.current);
+          toyaExecutionIntervalRef.current = null;
+        }
+        clearInterval(exercisesInterval);
+        clearTimeout(timeoutId);
+      };
     } catch (e) {
-      console.error("Erro ao executar código:", e);
+      console.error("❌ [TOYA] Erro ao executar código:", e);
       setError("Erro ao executar código do plano.");
       setIsRunning(false);
-      // Resetar flag em caso de erro para permitir retry
       toyaCodeInjectedRef.current = false;
     }
-
-    // Cleanup function
-    return () => {
-      if (checkSessionInterval) clearInterval(checkSessionInterval);
-      if (checkExercisesInterval) clearInterval(checkExercisesInterval);
-      if (timeoutId) clearTimeout(timeoutId);
-      // Nota: Não removemos o script pois a sessão pode estar em andamento
-    };
   }, [isRunning, isCompilerMode, toyaSessionId, activePlan]);
 
   useEffect(() => {
@@ -632,171 +682,215 @@ export default function RehabilitationSession() {
 
   /**
    * Configurar listeners para eventos TOYA
+   * Refatorado seguindo o padrão do CodeRunner (com rastreamento de listeners)
    */
-  const setupToyaListeners = (sid: string) => {
+  const setupToyaListeners = useCallback((sid: string) => {
     const emitter = (window as any)[sid];
-    if (!emitter) return;
+    if (!emitter) {
+      console.error("[TOYA] EventEmitter não encontrado para:", sid);
+      return;
+    }
 
-    console.log("Configurando listeners para sessão TOYA:", sid);
+    console.log("✓ [TOYA] Configurando listeners para sessão:", sid);
 
-    const eventTypes = [
-      "session:start",
-      "session:end",
-      "output:show",
-      "input:request",
-      "glove:connecting",
-      "glove:connected",
-      "glove:disconnected",
-      "glove:data",
-      "glove:error",
-      "exercise:created",
-      "exercise:start",
-      "exercise:end",
-      "exercise:repetition:start",
-      "exercise:repetition:end",
-      "exercise:progress",
-      "control:action",
-      "exercise:decision_request",
-    ];
+    // Limpar listeners anteriores (padrão CodeRunner)
+    toyaEventListenersRef.current = [];
 
-    eventTypes.forEach((type) => {
-      emitter.addEventListener(type, (event: CustomEvent) => {
-        const detail = event.detail;
-        console.log(`[TOYA Event] ${type}:`, detail);
+    // Helper para adicionar listener e rastrear para limpeza posterior
+    const addListener = (type: string, handler: (e: Event) => void) => {
+      emitter.addEventListener(type, handler);
+      toyaEventListenersRef.current.push({ type, listener: handler });
+    };
 
-        // Adicionar ao log de eventos
-        setToyaEvents((prev) => [
-          ...prev,
-          { type, timestamp: Date.now(), detail },
-        ]);
+    // Log genérico de todos os eventos
+    const logEvent = (type: string, detail: Record<string, unknown>) => {
+      setToyaEvents((prev) => [
+        ...prev,
+        { type, timestamp: Date.now(), detail },
+      ]);
+    };
 
-        // Reagir a eventos específicos
-        switch (type) {
-          case "output:show":
-            // Mostrar mensagem na UI
-            if (detail.value) {
-              // Adicionar ao log de eventos também se não for duplicado
-            }
-            break;
+    // Eventos de sessão
+    addListener("session:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("session:start", detail);
+      console.log("[TOYA] Sessão iniciada:", detail.name);
+    });
 
-          case "exercise:created":
-            console.log("Novo exercício criado pelo TOYA:", detail);
-            setExercises((prev) => {
-              // Verificar se já existe para evitar duplicatas
-              if (prev.some((e) => e.id === detail.id)) return prev;
+    addListener("session:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("session:end", detail);
+      console.log("[TOYA] Sessão finalizada:", detail.name);
+      // Não finalizar automaticamente - deixar o usuário decidir
+    });
 
-              const newExercise: Exercise = {
-                id: detail.id,
-                name: detail.name || "Exercício",
-                icon: getExerciseIcon(detail.name || ""),
-                force: detail.targetForce || 0,
-                duration: detail.duration || 0,
-                repetitions: detail.repetitions || 1,
-                exerciseDefId: detail.exerciseDefId || "",
-                notes: detail.description,
-              };
-              return [...prev, newExercise];
-            });
-            break;
+    // Eventos de output
+    addListener("output:show", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("output:show", detail);
+    });
 
-          case "exercise:start":
-            // Atualizar UI para mostrar exercício atual
-            console.log("Iniciando exercício:", detail.name);
+    addListener("input:request", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("input:request", detail);
+    });
 
-            // Tentar encontrar o exercício na lista pelo nome ou ID
-            if (detail.name || detail.id) {
-              setExercises((prev) => {
-                const index = prev.findIndex(
-                  (e) => e.name === detail.name || e.id === detail.id
-                );
+    // Eventos de luva/sensores
+    addListener("glove:connecting", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:connecting", detail);
+    });
 
-                if (index !== -1) {
-                  setCurrentExerciseIndex(index);
-                  // Atualizar detalhes se necessário (ex: força pode ter mudado)
-                  if (detail.targetForce !== undefined) {
-                    const newExercises = [...prev];
-                    newExercises[index] = {
-                      ...newExercises[index],
-                      force: detail.targetForce,
-                      duration: detail.duration || newExercises[index].duration,
-                    };
-                    return newExercises;
-                  }
-                  return prev;
-                } else {
-                  // Se não achou, cria um temporário para exibir agora
-                  const newExercise: Exercise = {
-                    id: detail.id || `temp-${Date.now()}`,
-                    name: detail.name || "Exercício",
-                    icon: getExerciseIcon(detail.name || ""),
-                    force: detail.targetForce || 0,
-                    duration: detail.duration || 0,
-                    repetitions: detail.repetitions || 1,
-                    exerciseDefId: detail.exerciseDefId || "",
-                  };
-                  setCurrentExerciseIndex(prev.length);
-                  return [...prev, newExercise];
-                }
-              });
-            }
-            setIsRunning(true);
-            break;
+    addListener("glove:connected", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:connected", detail);
+      setIsBluetoothConnected(true);
+    });
 
-          case "exercise:progress":
-            // Atualizar progresso e força
-            if (detail.averageForce !== undefined) {
-              setCurrentForce(detail.averageForce);
-            }
+    addListener("glove:disconnected", (e: Event) => {
+      logEvent("glove:disconnected", {});
+      setIsBluetoothConnected(false);
+    });
 
-            // Atualizar barra de progresso baseada no tempo
-            // Se tivermos o tempo total do exercício atual
-            if (detail.time !== undefined && currentExerciseRef.current) {
-              // O tempo vem em ms CRESCENTE (elapsed time)
-              const totalTimeMs = currentExerciseRef.current.duration;
-              const timeElapsed = detail.time;
-              const progressPct = Math.min(
-                100,
-                (timeElapsed / totalTimeMs) * 100
-              );
-              setProgress(progressPct);
-            }
-            break;
+    addListener("glove:data", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      const sensors = detail.sensors as number[];
+      if (sensors && sensors.length >= 5) {
+        // Atualizar dados dos sensores via evento TOYA
+        const avgForce = sensors.reduce((a, b) => a + b, 0) / sensors.length;
+        setCurrentForce(avgForce);
+      }
+    });
 
-          case "exercise:repetition:end":
-            console.log("Repetição concluída:", detail.repetition);
-            setCurrentRepetition(detail.repetition + 1); // Próxima repetição
-            setProgress(0);
-            break;
+    addListener("glove:error", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:error", detail);
+      console.error("[TOYA] Erro na luva:", detail.error);
+    });
 
-          case "exercise:end":
-            console.log("Exercício finalizado");
-            setIsRunning(false);
-            setProgress(100);
-            break;
+    // Eventos de exercício
+    addListener("exercise:created", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:created", detail);
+      console.log("[TOYA] Exercício criado:", detail);
 
-          case "session:end":
-            console.log(
-              "⚠️ Sessão TOYA finalizada - verificando se foi intencional"
-            );
-            console.log(
-              "Estado atual: isRunning=",
-              isRunningRef.current,
-              "exercises=",
-              exercises.length
-            );
-            // Não finalizar automaticamente - deixar o usuário decidir
-            // setIsRunning(false);
-            // handleFinishSession();
-            break;
+      setExercises((prev) => {
+        // Verificar se já existe para evitar duplicatas
+        if (prev.some((ex) => ex.id === String(detail.id))) return prev;
 
-          case "exercise:decision_request":
-            setDecisionExerciseName(detail.name || "Exercício");
-            setShowDecisionModal(true);
-            break;
-        }
+        const newExercise: Exercise = {
+          id: String(detail.id),
+          name: detail.name || "Exercício",
+          icon: getExerciseIcon(detail.name || ""),
+          force: detail.targetForce || 0,
+          duration: detail.duration || 0,
+          repetitions: detail.repetitions || 1,
+          exerciseDefId: detail.exerciseDefId || "",
+          notes: detail.description,
+        };
+        return [...prev, newExercise];
       });
     });
-  };
+
+    addListener("exercise:prepared", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:prepared", detail);
+      console.log("[TOYA] Exercício preparado:", detail.name);
+    });
+
+    addListener("exercise:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:start", detail);
+      console.log("[TOYA] Exercício iniciado:", detail.name);
+
+      // Encontrar e selecionar o exercício na lista
+      if (detail.name || detail.id) {
+        setExercises((prev) => {
+          const index = prev.findIndex(
+            (ex) => ex.name === detail.name || ex.id === String(detail.id)
+          );
+
+          if (index !== -1) {
+            setCurrentExerciseIndex(index);
+            // Atualizar detalhes se necessário
+            if (detail.targetForce !== undefined) {
+              const updated = [...prev];
+              updated[index] = {
+                ...updated[index],
+                force: detail.targetForce,
+                duration: detail.duration || updated[index].duration,
+              };
+              return updated;
+            }
+          } else {
+            // Criar exercício temporário
+            const newExercise: Exercise = {
+              id: String(detail.id) || `temp-${Date.now()}`,
+              name: detail.name || "Exercício",
+              icon: getExerciseIcon(detail.name || ""),
+              force: detail.targetForce || 0,
+              duration: detail.duration || 0,
+              repetitions: detail.repetitions || 1,
+              exerciseDefId: "",
+            };
+            setCurrentExerciseIndex(prev.length);
+            return [...prev, newExercise];
+          }
+          return prev;
+        });
+      }
+    });
+
+    addListener("exercise:progress", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      // Atualizar força
+      if (detail.averageForce !== undefined) {
+        setCurrentForce(detail.averageForce);
+      }
+      // Atualizar progresso baseado no tempo
+      if (detail.time !== undefined && currentExerciseRef.current) {
+        const totalTimeMs = currentExerciseRef.current.duration;
+        const progressPct = Math.min(100, (detail.time / totalTimeMs) * 100);
+        setProgress(progressPct);
+      }
+    });
+
+    addListener("exercise:repetition:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:repetition:start", detail);
+      setCurrentRepetition(detail.repetition || 1);
+      setProgress(0);
+    });
+
+    addListener("exercise:repetition:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:repetition:end", detail);
+      console.log("[TOYA] Repetição concluída:", detail.repetition);
+      setCurrentRepetition((detail.repetition || 0) + 1);
+      setProgress(0);
+    });
+
+    addListener("exercise:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:end", detail);
+      console.log("[TOYA] Exercício finalizado:", detail.name);
+      setProgress(100);
+    });
+
+    addListener("exercise:decision_request", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:decision_request", detail);
+      setDecisionExerciseName(detail.name || "Exercício");
+      setShowDecisionModal(true);
+    });
+
+    addListener("control:action", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("control:action", detail);
+    });
+
+    console.log(`✓ [TOYA] ${toyaEventListenersRef.current.length} listeners configurados`);
+  }, []);
 
   /**
    * HOOK: Conectar ao Bluetooth e Registrar Callback
@@ -945,6 +1039,16 @@ export default function RehabilitationSession() {
       bluetoothService.offSensorUpdate(handleSensorUpdate);
     };
   }, []); // Array vazio - callback registrado apenas uma vez, usando refs para acessar valores atualizados
+
+  /**
+   * HOOK: Cleanup do TOYA ao desmontar componente (padrão CodeRunner)
+   */
+  useEffect(() => {
+    return () => {
+      console.log("[TOYA] Componente desmontando - executando cleanup");
+      cleanupToyaExecution();
+    };
+  }, [cleanupToyaExecution]);
 
   /**
    * HOOK: Controlar Exercício em Execução
@@ -1152,28 +1256,38 @@ export default function RehabilitationSession() {
   };
 
   const handlePlayPause = async () => {
-    // Verificar conexão com a luva antes de iniciar
-    if (!isRunning && !isBluetoothConnected) {
+    // Verificar conexão com a luva antes de iniciar (opcional em modo compilador)
+    if (!isRunning && !isBluetoothConnected && !isCompilerMode) {
       alert("Por favor, conecte a luva antes de iniciar a sessão.");
       return;
     }
 
-    // Se estiver em modo compilador, disparar evento de início para o código TOYA
+    // Se estiver em modo compilador com sessão TOYA ativa
     if (isCompilerMode && toyaSessionId) {
       const emitter = (window as any)[toyaSessionId];
       if (emitter) {
-        // Emitir evento para o código TOYA iniciar ou pausar
-        const action = isRunning ? "pause" : "start"; // Se está rodando, pausa. Se não, inicia/resume.
-        console.log(
-          `Play/Pause em modo compilador: Enviando sinal de ${action}`
-        );
-        const event = new CustomEvent("control:action", { detail: { action } });
-        emitter.dispatchEvent(event);
-
-        // Se for pause, atualizamos o estado local imediatamente
-        // Se for start, esperamos o evento exercise:start ou session:start para confirmar
-        if (action === "pause") {
+        if (isRunning) {
+          // Pausar execução
+          console.log("[TOYA] Enviando sinal de pause");
+          const pauseEvent = new CustomEvent("control:action", { detail: { action: "pause" } });
+          emitter.dispatchEvent(pauseEvent);
           setIsRunning(false);
+        } else {
+          // Iniciar ou retomar execução
+          // O código TOYA aguarda o evento 'exercise:start-command' para iniciar o exercício
+          // (conforme GeradorCodigo.py linha 983-988)
+          console.log("[TOYA] Enviando sinal de start + exercise:start-command");
+
+          // Primeiro enviar control:action para retomar se estava pausado
+          const startEvent = new CustomEvent("control:action", { detail: { action: "start" } });
+          emitter.dispatchEvent(startEvent);
+
+          // Depois enviar exercise:start-command para iniciar o exercício
+          // Este é o evento que o código TOYA aguarda na função executar_exercicio()
+          const exerciseStartEvent = new CustomEvent("exercise:start-command", { detail: {} });
+          emitter.dispatchEvent(exerciseStartEvent);
+
+          setIsRunning(true);
         }
         return; // Retorna para não executar a lógica padrão abaixo
       }

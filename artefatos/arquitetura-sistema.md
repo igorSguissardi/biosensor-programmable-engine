@@ -10,7 +10,7 @@
 <div align="center">
     <sub>Figura 1 - Arquitetura de Hardware</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
+    <img src="../assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -24,7 +24,7 @@
 <div align="center">
     <sub>Figura 2 - Arquitetura do Microcontrolador</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/esp32.png" width="50%" alt="Arquitetura de Hardware">
+    <img src="../assets/arquitetura-sistema/esp32.png" width="50%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -60,7 +60,7 @@
 <div align="center">
     <sub>Figura 3 - Arquitetura da IDE</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/ide.png" width="50%" alt="Arquitetura de Hardware">
+    <img src="../assets/arquitetura-sistema/ide.png" width="50%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -92,7 +92,7 @@
 <div align="center">
     <sub>Figura 4 - Arquitetura do Protótipo da Luva</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/luva.png" width="50%" alt="Arquitetura de Hardware">
+    <img src="../assets/arquitetura-sistema/luva.png" width="50%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>

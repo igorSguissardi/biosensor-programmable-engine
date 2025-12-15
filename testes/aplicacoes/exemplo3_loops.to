@@ -1,0 +1,23 @@
+INICIA_SESSAO "Teste de Loops" {
+
+    mostrar "Teste de repeticao fixa"
+
+    numero contador = 1
+    repita (5) {
+        mostrar "Iteracao: "
+        mostrar contador
+        contador = contador + 1
+    }
+
+    mostrar "Teste de repeticao condicional"
+
+    numero i = 0
+    repita enquanto (i < 3) {
+        mostrar "i = "
+        mostrar i
+        i = i + 1
+    }
+
+    mostrar "Testes concluidos"
+
+} FINALIZA_SESSAO

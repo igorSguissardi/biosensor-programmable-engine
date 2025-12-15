@@ -39,6 +39,26 @@ Esta seção cobre os principais aspectos de design e sintaxe da linguagem.
   numero forca = 3.5    // declaração
   forca = 4.0           // atribuição
   ```
+* **Inicialização de Variáveis:**
+  A linguagem TOYA **exige inicialização obrigatória** no momento da declaração. A sintaxe `tipo nome = valor` torna obrigatório fornecer um valor inicial.
+
+  **Valores padrão (não aplicável):** Como a gramática exige atribuição explícita (`RECEBA <expression>`), não existe inicialização automática com valores padrão. O programador deve sempre fornecer o valor inicial.
+
+  **Tratamento no gerador de código:** Caso a expressão de inicialização esteja ausente (situação anormal), o gerador de código JavaScript utiliza os seguintes valores padrão como fallback:
+
+  | Tipo TOYA | Valor Padrão JS |
+  |-----------|-----------------|
+  | `numero`  | `0`             |
+  | `texto`   | `""`            |
+  | `logico`  | `false`         |
+  | `dedo`    | `"polegar"`     |
+
+  **Exemplo:**
+  ```to
+  numero x = 10         // Inicialização obrigatória
+  texto msg = "teste"   // Inicialização obrigatória
+  logico ativo = verdadeiro  // Inicialização obrigatória
+  ```
 
 * **Bloco de Sessão (Obrigatório):**
   Todo código TOYA válido é organizado dentro de uma **sessão terapêutica**, que sempre começa com `INICIA_SESSAO` e termina com `FINALIZA_SESSAO`.
@@ -92,6 +112,54 @@ A linguagem implementa os seguintes tipos de dados básicos:
 |              | `logico` | `verdadeiro`, `falso`                 | Representa valores lógicos usados em decisões e metas clínicas.                                             |
 | **Dedo**     |          |                                       |                                                                                                             |
 |              | `dedo`   | `polegar`, `indicador`, `medio`, `anelar`, `minimo` | Representa um dedo específico da luva sensorial, usado em funções que lidam com leitura de força. |
+
+---
+
+## 2.1 Política de Inicialização de Variáveis
+
+### Inicialização Obrigatória
+
+A linguagem TOYA **exige inicialização obrigatória explícita** no momento da declaração. A sintaxe da declaração (`tipo nome = valor`) torna obrigatório que o programador forneça um valor inicial.
+
+**Não existe inicialização automática com valores padrão** durante a escrita do código TOYA. Toda variável deve ser explicitamente inicializada:
+
+```to
+numero x = 10         // OK: inicialização explícita obrigatória
+texto msg = "teste"   // OK: inicialização explícita obrigatória
+logico ativo = verdadeiro  // OK: inicialização explícita obrigatória
+```
+
+### Valores Padrão (Fallback no Gerador de Código)
+
+Embora a sintaxe exija inicialização explícita, o **gerador de código JavaScript** utiliza valores padrão como **fallback** em casos anormais (quando a expressão de inicialização está ausente na árvore sintática):
+
+| Tipo TOYA | Valor Padrão JavaScript | Uso |
+|-----------|------------------------|-----|
+| `numero`  | `0`                    | Inteiros e decimais |
+| `texto`   | `""`                   | Strings vazias |
+| `logico`  | `false`                | Valor lógico falso |
+| `dedo`    | `"polegar"`            | Primeiro dedo como padrão |
+
+**Importante:** Estes valores padrão **não fazem parte da semântica da linguagem** TOYA. São uma medida de segurança implementada no gerador de código para evitar variáveis `undefined` no JavaScript gerado.
+
+**Exemplo de código gerado:**
+
+```to
+// Código TOYA
+numero x = 10
+```
+
+```javascript
+// Código JavaScript gerado
+let x = 10;  // Valor explícito fornecido
+```
+
+**Exemplo de fallback (caso anormal):**
+
+```javascript
+// Se por algum motivo a expressão estivesse ausente
+let x = 0;  // Inicialização padrão (fallback)
+```
 
 ---
 
@@ -324,6 +392,25 @@ O terapeuta pode escolher:
 
 1. **Modo automático** — apenas configurar e chamar `executar_exercicio(ex1)`.
 2. **Modo livre** — ignorar `executar_exercicio` e montar sua própria lógica com `repita`, `se`, `ler_forca(dedo)` e `mostrar(...)`.
+
+### 4.5 Resumo de Funções Implementadas
+
+**Lista completa de funções nativas (12 funções):**
+
+| # | Função | Categoria | Parâmetros | Retorno | Implementação |
+|---|--------|-----------|------------|---------|---------------|
+| 1 | `mostrar` | Core | `(valor)` | — | Console.log + evento |
+| 2 | `esperar` | Core | `(ms)` | — | Promise/setTimeout |
+| 3 | `entrada` | Core | `()` | `texto` | Prompt + evento |
+| 4 | `conectar_luva` | Sessão/Luva | `()` | `logico` | Bluetooth LE API |
+| 5 | `adicionar_luva` | Sessão/Luva | `(nome, mao)` | `numero` | Registro de luva |
+| 6 | `calibrar_luva` | Sessão/Luva | `()` | — | Calibração de sensores |
+| 7 | `criar_exercicio` | Exercícios | `(nome, dedos...)` | `numero` | Criação de exercício |
+| 8 | `configurar_exercicio_forca` | Exercícios | `(ex, forca, reps)` | — | Configuração de força |
+| 9 | `configurar_exercicio_tempo` | Exercícios | `(ex, tempo)` | — | Configuração de tempo |
+| 10 | `configurar_forca_alvo` | Exercícios | `(ex, dedo, min, max)` | — | Configuração por dedo |
+| 11 | `ler_forca` | Exercícios | `(dedo)` | `numero` | Leitura de sensor |
+| 12 | `executar_exercicio` | Exercícios | `(exercicio)` | — | Execução de rotina |
 
 ---
 
@@ -635,12 +722,19 @@ mostrar y            // OK: y acessível aqui
 ### 6.2 Declaração de Variáveis
 
 - **Obrigatória com tipo:** `tipo nome = valor`
+- **Inicialização obrigatória:** A sintaxe exige valor inicial explícito
 - **Redeclaração proibida:** Erro se declarar novamente
 - **Uso antes de declaração:** Erro se usar variável não declarada
 
+**Valores padrão (fallback):** Embora a sintaxe exija inicialização explícita, o gerador de código usa valores padrão como fallback em casos anormais:
+- `numero` → `0`
+- `texto` → `""`
+- `logico` → `false`
+- `dedo` → `"polegar"`
+
 ```to
-numero x = 10        // OK
-x = 20               // OK
+numero x = 10        // OK: inicialização explícita
+x = 20               // OK: atribuição
 numero x = 30        // ERRO: redeclaração
 y = 5                // ERRO: não declarado
 ```

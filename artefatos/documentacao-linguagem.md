@@ -310,10 +310,8 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 
 ## 4. Funções Nativas
 
-Conforme o requisito, esta seção apresenta as funções nativas da TOYA, com foco em:
-
-1. **Funções de núcleo** (saída, tempo)
-2. **Funções específicas para sessão, luva e exercícios**.
+1. **Funções de núcleo** (saída, tempo, entrada)
+2. **Funções específicas para sessão, luva e exercícios**
 
 A TOYA assume uma luva sensorial com 5 sensores (um por dedo), numerados da seguinte forma:
 

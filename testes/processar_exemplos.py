@@ -212,6 +212,9 @@ def main():
         'exemplo2_pa.to',
         'exemplo3_contem_digito.to',
         'exemplo4_entrada_while.to',
+        'exemplo7_divisao_por_um.to',
+        'exemplo15_operador_nao.to',
+        'exemplo16_exemplo_sessao.to',
         
         # Erros sintáticos
         'exemplo1_menor_tres_erro.to',
@@ -220,21 +223,21 @@ def main():
         
         # Erros semânticos - Requisito (a): Declarações
         'exemplo6_erro_semantico_variaveis.to',  # Variável não declarada
-        'exemplo8_declaracao_duplicada.to',       # Declaração duplicada
+        'exemplo8_erro_declaracao_duplicada.to',  # Declaração duplicada
         
         # Erros semânticos - Requisito (b): Variáveis não inicializadas
-        'exemplo9_variavel_nao_inicializada.to',  # Uso de variável não inicializada
+        'exemplo9_erro_variavel_nao_inicializada.to',  # Uso de variável não inicializada
         
         # Erros semânticos - Requisito (c): Tipos e coerência
-        'exemplo5_erro_semantico_tipo.to',        # Tipos incompatíveis (múltiplos erros)
-        'exemplo10_tipos_incompativeis_aritmetica.to',  # Operação aritmética com tipos incompatíveis
-        'exemplo11_tipos_incompativeis_logica.to',      # Operação lógica com tipos incompatíveis
-        'exemplo12_atribuicao_tipo_incompativel.to',    # Atribuição de tipo incompatível
-        'exemplo13_comparacao_tipos_diferentes.to',     # Comparação de tipos diferentes
+        'exemplo5_erro_semantico_tipo.to',               # Tipos incompatíveis (múltiplos erros)
+        'exemplo10_erro_tipos_incompativeis_aritmetica.to',  # Operação aritmética com tipos incompatíveis
+        'exemplo11_erro_tipos_incompativeis_logica.to',      # Operação lógica com tipos incompatíveis
+        'exemplo12_erro_atribuicao_tipo_incompativel.to',    # Atribuição de tipo incompatível
+        'exemplo13_erro_comparacao_tipos_diferentes.to',     # Comparação de tipos diferentes
         
         # Erros semânticos - Requisito (d): Divisão por zero
-        'exemplo7_divisao_por_zero.to',           # Divisão por zero simples
-        'exemplo14_divisao_zero_expressao.to',    # Divisão por zero em expressão
+        'exemplo14_erro_divisao_zero_expressao.to',    # Divisão por zero em expressão
+        'exemplo15_erro_repita_menor_zero.to',         # Repita com valor menor que zero
     ]
     
     print("="*100)

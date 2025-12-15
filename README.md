@@ -83,10 +83,8 @@ A linguagem funciona em dois cenários: gerada automaticamente pela IDE (orienta
 * **Controle de Fluxo Simplificado:** Utiliza estruturas como `se`, `senao`, `repita`, `retorna` e `enquanto`.
 * **Integração Nativa com Hardware:** Possui funções específicas para controle da luva, como `conectar_luva()`, `calibrar_luva()` e `ler_forca(dedo)`.
 
-Para informações mais detalhadas sobre a linguagem acesse a pasta:
-```text
-artefatos\documentacao-linguagem.md
-```
+Para informações mais detalhadas sobre a linguagem acesse a pasta: <br>
+[📄 Documentação da Linguagem TOYA](./artefatos/documentacao-linguagem.md)
 
 ---
 

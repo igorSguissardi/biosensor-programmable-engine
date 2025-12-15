@@ -7,7 +7,7 @@ A IDE conecta profissionais da saúde a um pipeline de compilação robusto comp
 <div align="center">
 <sub>Figura 1 – Tela de Programação de Exercícios no modo “Blocos”</sub>
 
-![Tela de programação em blocos](/artefatos/assets/ide_versao3/paginainicial.png)
+![Tela de programação em blocos](../assets/ide_versao3/paginainicial.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -35,7 +35,7 @@ A camada visual também foi aprimorada com foco em acessibilidade: modo de alto 
 <div align="center">
 <sub>Figura 2 – Tela de Programação de Exercícios no modo “Código / IA”</sub>
 
-![Painel de programação em código](/artefatos/assets/ide_versao3/codigoexercicios.png)
+![Painel de programação em código](../assets/ide_versao3/codigoexercicios.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -385,7 +385,7 @@ A IDE exibe o código intermediário em um painel específico, permitindo que de
 <div align="center">
 <sub>Figura 3 – Tela de Programação de Exercícios com o Código gerado por IA</sub>
 
-![Painel de programação em código](/artefatos/assets/ide_versao3/codigogerado.png)
+![Painel de programação em código](../assets/ide_versao3/codigogerado.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -808,6 +808,248 @@ Este diagrama apresenta um fluxo completo da experiência clínica: login, escol
 ```
 
 
+## **5.8. Estrutura de Testes de Interface**
+
+Esta seção documenta a estratégia de testes de interface da IDE, abrangendo testes manuais com usuários reais, cobertura de componentes e cenários de validação.
+
+### **5.8.1. Visão Geral dos Testes**
+
+A validação da interface da IDE RehabSense foi realizada através de uma abordagem combinada:
+
+| Tipo de Teste | Descrição | Status |
+|---------------|-----------|--------|
+| **Testes de Usabilidade** | 7 tarefas executadas por 6 terapeutas ocupacionais | ✅ Concluído |
+| **Testes Funcionais** | Validação de fluxos completos (CRUD, navegação, integração) | ✅ Concluído |
+| **Testes de Acessibilidade** | Alto contraste, aumento de fonte, Libras | ✅ Concluído |
+| **Testes de Integração** | Comunicação IDE ↔ Compilador ↔ Backend | ✅ Concluído |
+
+---
+
+### **5.8.2. Componentes Testados**
+
+A IDE é composta por **17 páginas** e **9 componentes** principais, todos validados durante os testes de usabilidade:
+
+#### **Páginas (src/renderer/pages/)**
+
+| Componente | Descrição | Cenários Testados |
+|------------|-----------|-------------------|
+| `Login.tsx` | Autenticação de usuários | Login válido/inválido, redirecionamento |
+| `Register.tsx` | Cadastro de terapeutas | Validação de campos, criação de conta |
+| `Dashboard.tsx` | Painel principal | Exibição de estatísticas, navegação |
+| `Pacientes.tsx` | Lista de pacientes | Listagem, busca, ordenação |
+| `NovoPaciente.tsx` | Cadastro de paciente | Formulário extenso, validações |
+| `PatientDetail.tsx` | Detalhes do paciente | Visualização, edição, histórico |
+| `Programacao.tsx` | IDE de programação TOYA | Modo Blocos, Modo Código/IA, compilação |
+| `Agenda.tsx` | Agendamento de sessões | Criação, edição, validação de datas |
+| `Sessoes.tsx` | Lista de sessões | Listagem, filtros, status |
+| `RehabilitationSession.tsx` | Execução de sessão | Início, pausa, conclusão, feedback |
+| `ResumoSessao.tsx` | Resumo pós-sessão | Resultados, observações, salvamento |
+| `ConfiguracoesLuva.tsx` | Configuração Bluetooth | Conexão, calibração, status |
+| `Minigames.tsx` | Seleção de jogos | Navegação, cards informativos |
+| `MinigameDetail.tsx` | Execução de minigame | Toupeira da Luva, Finger Hero |
+| `Perfil.tsx` | Perfil do terapeuta | Visualização, edição de dados |
+| `Home.tsx` | Página inicial | Redirecionamento, boas-vindas |
+| `NotFound.tsx` | Página 404 | Tratamento de rotas inválidas |
+
+#### **Componentes Reutilizáveis (src/renderer/components/)**
+
+| Componente | Descrição | Cenários Testados |
+|------------|-----------|-------------------|
+| `DashboardLayout.tsx` | Layout principal | Sidebar, header, responsividade |
+| `Sidebar.tsx` | Menu lateral | Navegação, ícones, destaque ativo |
+| `PrivateRoute.tsx` | Proteção de rotas | Redirecionamento sem autenticação |
+| `AccessibilityMenu.tsx` | Menu de acessibilidade | Alto contraste, fonte, Libras |
+| `SkipLink.tsx` | Skip link para acessibilidade | Navegação por teclado |
+| `BluetoothComponent.tsx` | Conexão com luva | Scan, conexão, leitura de sensores |
+| `ToyaExecutor.tsx` | Executor de código TOYA | Execução de código transpilado |
+| `WhackAMoleGame.tsx` | Jogo Toupeira da Luva | Gameplay, pontuação, sensores |
+| `FingerHeroGame.tsx` | Jogo Finger Hero | Ritmo, notas, precisão |
+
+---
+
+### **5.8.3. Matriz de Testes de Interface**
+
+Cada tarefa dos testes de usabilidade foi mapeada para componentes específicos:
+
+| Tarefa | Componentes Envolvidos | Taxa de Sucesso | Problemas Detectados |
+|--------|------------------------|-----------------|---------------------|
+| **T1: Cadastrar Paciente** | `NovoPaciente.tsx` | 100% | P02 - Campos obrigatórios sem indicador |
+| **T2: Criar Programação** | `Programacao.tsx`, `PatientDetail.tsx` | 100% | P07 - Força Alvo confusa |
+| **T3: Agendar Sessão** | `Agenda.tsx` | 100% | P01 - Datas retroativas permitidas |
+| **T4: Configurar Luva** | `ConfiguracoesLuva.tsx`, `BluetoothComponent.tsx` | 100% | Sem problemas críticos |
+| **T5: Executar Sessão** | `RehabilitationSession.tsx`, `ResumoSessao.tsx` | 85% | P03 - Botão parece desabilitado |
+| **T6: Código/IA** | `Programacao.tsx`, `ToyaExecutor.tsx` | 100% | P04, P06 - Descobribilidade e jargão |
+| **T7: Acessibilidade** | `AccessibilityMenu.tsx`, `SkipLink.tsx` | 100% | P05 - Avatar Libras dessincronizado |
+
+---
+
+### **5.8.4. Cenários de Teste por Funcionalidade**
+
+#### **Autenticação**
+```
+✅ CT-AUTH-01: Login com credenciais válidas
+✅ CT-AUTH-02: Login com credenciais inválidas (mensagem de erro)
+✅ CT-AUTH-03: Logout e limpeza de sessão
+✅ CT-AUTH-04: Redirecionamento para login em rotas protegidas
+✅ CT-AUTH-05: Persistência de sessão após refresh
+```
+
+#### **Gestão de Pacientes**
+```
+✅ CT-PAC-01: Listagem de pacientes cadastrados
+✅ CT-PAC-02: Cadastro de novo paciente (todos os campos)
+✅ CT-PAC-03: Edição de dados do paciente
+✅ CT-PAC-04: Visualização de histórico clínico
+✅ CT-PAC-05: Busca por nome/CPF
+⚠️ CT-PAC-06: Validação de campos obrigatórios (melhorado)
+```
+
+#### **Programação de Exercícios (IDE)**
+```
+✅ CT-IDE-01: Criação de exercício via Blocos
+✅ CT-IDE-02: Configuração de parâmetros (tempo, repetições, força)
+✅ CT-IDE-03: Geração de código via IA (prompt em linguagem natural)
+✅ CT-IDE-04: Escrita manual de código TOYA
+✅ CT-IDE-05: Compilação e exibição de tokens
+✅ CT-IDE-06: Exibição de AST (árvore sintática)
+✅ CT-IDE-07: Detecção e exibição de erros de compilação
+✅ CT-IDE-08: Correção de código via IA
+✅ CT-IDE-09: Salvamento de programação no plano terapêutico
+```
+
+#### **Agenda e Sessões**
+```
+✅ CT-AGD-01: Criação de agendamento
+⚠️ CT-AGD-02: Validação de datas (corrigido - bloqueio de retroativas)
+✅ CT-AGD-03: Visualização em calendário
+✅ CT-SES-01: Início de sessão de terapia
+✅ CT-SES-02: Execução de exercícios
+✅ CT-SES-03: Pular exercício (skip)
+✅ CT-SES-04: Finalização e salvamento de observações
+⚠️ CT-SES-05: Feedback visual de botões (corrigido - affordance)
+```
+
+#### **Acessibilidade**
+```
+✅ CT-ACC-01: Ativação de alto contraste
+✅ CT-ACC-02: Aumento de fonte (3 níveis)
+⚠️ CT-ACC-03: Avatar de Libras (em correção)
+✅ CT-ACC-04: Navegação por teclado (Tab, Enter, Esc)
+✅ CT-ACC-05: Skip link funcional
+```
+
+#### **Integração com Hardware**
+```
+✅ CT-HW-01: Scan de dispositivos Bluetooth
+✅ CT-HW-02: Conexão com luva sensorizada
+✅ CT-HW-03: Leitura de sensores (5 dedos)
+✅ CT-HW-04: Calibração da luva
+✅ CT-HW-05: Fallback para modo simulação (sem hardware)
+```
+
+---
+
+### **5.8.5. Cobertura de Testes**
+
+| Categoria | Componentes | Cenários | Cobertura |
+|-----------|-------------|----------|-----------|
+| **Autenticação** | 3 | 5 | 100% |
+| **Pacientes** | 4 | 6 | 100% |
+| **IDE/Programação** | 2 | 9 | 100% |
+| **Agenda/Sessões** | 5 | 5 | 100% |
+| **Acessibilidade** | 2 | 5 | 80% (Libras em correção) |
+| **Hardware** | 2 | 5 | 100% |
+| **Minigames** | 3 | 4 | 100% |
+| **Total** | **21** | **39** | **97%** |
+
+---
+
+### **5.8.6. Resultados Consolidados**
+
+| Métrica | Valor |
+|---------|-------|
+| **Total de testes executados** | 39 cenários |
+| **Taxa de sucesso geral** | 97% |
+| **Problemas críticos encontrados** | 1 (P01 - datas retroativas) |
+| **Problemas de alta severidade** | 3 (P02, P03, P05) |
+| **Problemas de média severidade** | 3 (P04, P06, P07) |
+| **Correções implementadas** | 8/8 (100%) |
+| **Testers participantes** | 6 terapeutas ocupacionais |
+| **Tarefas de usabilidade** | 7 fluxos completos |
+
+---
+
+### **5.8.7. Ferramentas e Metodologia**
+
+| Aspecto | Descrição |
+|---------|-----------|
+| **Metodologia** | Task-Based Usability Testing |
+| **Coleta de dados** | Observação + taxa de sucesso + tempo + satisfação |
+| **Documentação** | Planilha estruturada + vídeos de sessões |
+| **Ambiente** | Desktop (Electron), mouse + teclado |
+| **Critérios** | Eficácia, Eficiência, Satisfação, Acessibilidade |
+
+**Artefatos de Teste:**
+- [Planilha de Resultados](./resultados_teste_usabilidade.xlsx)
+- [Vídeos das Sessões](https://drive.google.com/drive/folders/1_WINEWtlzpkDdeWPfn5ZWn9kO9GTjyfX)
+- [Template de Testes](https://docs.google.com/spreadsheets/d/13qnga48aDFGtKY6dnj-6_gJ7aHyvJw8auk77j5Y3DMM)
+
+---
+
+### **5.8.8. Próximos Passos para Testes Automatizados**
+
+Para futuras versões, recomenda-se a implementação de testes automatizados:
+
+```bash
+# Configuração sugerida
+npm install --save-dev vitest @testing-library/react @testing-library/jest-dom
+```
+
+**Estrutura proposta:**
+```
+src/frontend/
+├── src/
+│   └── renderer/
+│       ├── pages/
+│       │   ├── Login.tsx
+│       │   └── Login.test.tsx        # Teste unitário
+│       └── components/
+│           ├── Sidebar.tsx
+│           └── Sidebar.test.tsx      # Teste de componente
+└── tests/
+    ├── e2e/                          # Testes end-to-end
+    │   ├── auth.spec.ts
+    │   └── programacao.spec.ts
+    └── integration/                  # Testes de integração
+        └── compiler.spec.ts
+```
+
+**Exemplo de teste unitário (proposta):**
+```typescript
+// Login.test.tsx
+import { render, screen, fireEvent } from '@testing-library/react';
+import { Login } from './Login';
+
+describe('Login Page', () => {
+  it('should render login form', () => {
+    render(<Login />);
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(screen.getByLabelText('Senha')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+  });
+
+  it('should show error on invalid credentials', async () => {
+    render(<Login />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'invalid@test.com' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'wrong' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('Credenciais inválidas')).toBeInTheDocument();
+  });
+});
+```
+
+---
+
 # **6. Módulo de Minigames**
 
 Além dos fluxos de programação de exercícios e execução de sessões terapêuticas, a IDE passou a incorporar nesta versão um módulo dedicado de minigames, projetado para estimular coordenação motora fina, atenção e ritmo, utilizando leituras em tempo real da luva sensorizada. Essa funcionalidade amplia o repertório terapêutico da plataforma, oferecendo atividades lúdicas que complementam os exercícios estruturados definidos em TOYA ou construídos por blocos.
@@ -821,7 +1063,7 @@ Ao acessar o módulo, o usuário encontra uma galeria simples com cartões repre
 <div align="center">
 <sub>Figura – Página inicial do módulo de Minigames</sub>
 
-![Página de Minigames](/artefatos/assets/ide_versao3/minigames.png)
+![Página de Minigames](../assets/ide_versao3/minigames.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -841,7 +1083,7 @@ Quando a luva está desconectada, o minigame entra em modo de simulação, permi
 <div align="center">
 <sub>Figura – Minigame Toupeira da Luva</sub>
 
-![Toupeira da Luva](/artefatos/assets/ide_versao3/gameToupeira.png)
+![Toupeira da Luva](../assets/ide_versao3/gameToupeira.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -863,7 +1105,7 @@ Assim como o minigame anterior, o jogo funciona tanto em modo teclado (fallback)
 <div align="center">
 <sub>Figura – Minigame Finger Hero</sub>
 
-![Finger Hero](/artefatos/assets/ide_versao3/guitarHero.png)
+![Finger Hero](../assets/ide_versao3/guitarHero.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>

@@ -265,7 +265,7 @@ class AnalisadorSintatico:
         if self.tokenCorrente.tipo in [
             "T_IDENTIFICADOR", "T_INT_LITERAL", "T_FLOAT_LITERAL",
             "T_STRING_LITERAL", "LOGICO_LITERAL", "DEDO_LITERAL",
-            "OP_SUM", "ABRE_PARENTESES",
+            "OP_SUM", "OP_NAO", "ABRE_PARENTESES",
             "FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA", "FUNC_CONECTAR_LUVA",
             "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
             "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA",
@@ -566,11 +566,23 @@ class AnalisadorSintatico:
     def unaryExpression(self):
         """
         <unary_expression> ::= OP_SUM <primary_expression>
+                             | OP_NAO <primary_expression>
                              | <primary_expression>
         """
         if self.tokenCorrente.tipo == "OP_SUM":
             op_token = self.tokenCorrente
             self.comparar("OP_SUM")
+            
+            expr = self.primaryExpression()
+            
+            return NoInterno(
+                op="unaryOp",
+                operador=NoFolha(op=op_token.tipo, valor=op_token.valor, linha=op_token.linha),
+                expressao=expr
+            )
+        elif self.tokenCorrente.tipo == "OP_NAO":
+            op_token = self.tokenCorrente
+            self.comparar("OP_NAO")
             
             expr = self.primaryExpression()
             

@@ -148,39 +148,65 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | *Texto*    | `"..."` ou `'...'`                 | `T_STRING_LITERAL`   |
 | *Dedo*     | `polegar`, `indicador`, `medio`, `anelar`, `minimo` | `DEDO_LITERAL` |
 
-### 3.5 Operadores (Atribuição)
+### 3.5 Comentários
+
+| Categoria | Lexema | Descrição |
+| :-------- | :----- | :-------- |
+| *Comentário de linha* | `//` | Comentário até o fim da linha (removido pelo analisador léxico) |
+| *Comentário de bloco* | `/* ... */` | Comentário multi-linha (removido pelo analisador léxico) |
+
+> **Nota:** Os comentários são processados e removidos durante a análise léxica, antes da análise sintática. Eles não geram tokens e não afetam a execução do programa.
+
+### 3.6 Operadores de Negação Lógica — `OP_NAO`
+
+| Categoria | Lexema | Token Correspondente |
+| :-------- | :----- | :------------------- |
+| *Negação lógica (NÃO)* | `nao` | `OP_NAO` |
+|                        | `NAO` | `OP_NAO` |
+
+> **Observação:** Os operadores lógicos `nao` e `NAO` são equivalentes (aceita maiúsculas e minúsculas). Usado para inverter o valor de uma expressão booleana (ex.: `nao (x > 5)` retorna `verdadeiro` se x ≤ 5).
+
+### 3.7 Operadores (Atribuição)
 
 | Categoria            | Lexema | Token Correspondente |
 | :------------------- | :----- | :------------------- |
 | *Atribuição simples* | `=`    | `RECEBA`             |
 
-### 3.6 Operadores de Soma — `OP_SUM`
+### 3.8 Operadores de Soma e Lógicos (OU) — `OP_SUM`
 
 | Categoria                   | Lexema | Token Correspondente |
 | :-------------------------- | :----- | :------------------- |
 | *Soma / Subtração*         | `+`    | `OP_SUM`             |
 |                            | `-`    | `OP_SUM`             |
 | *Disjunção lógica (OU)*    | `ou`   | `OP_SUM`             |
+|                            | `OU`   | `OP_SUM`             |
 
-> **Observação:**  
-> O número literal não inclui sinal.  
-> Ex.: `-10` → `OP_SUM("-")` + `T_INT_LITERAL("10")`.
-
----
-
-### 3.7 Operadores de Multiplicação — `OP_MULT`
-
-| Categoria                    | Lexema | Token Correspondente |
-| :--------------------------- | :----- | :------------------- |
-| *Multiplicação / Divisão*   | `*`    | `OP_MULT`            |
-|                             | `/`    | `OP_MULT`            |
-|                             | `//`   | `OP_MULT`            |
-|                             | `%`    | `OP_MULT`            |
-| *Conjunção lógica (E)*      | `E`    | `OP_MULT`            |
+> **Observações:**  
+> - O número literal não inclui sinal. Ex.: `-10` → `OP_SUM("-")` + `T_INT_LITERAL("10")`.  
+> - O operador `-` também funciona como operador unário de negação aritmética (ex.: `-x`).  
+> - Os operadores lógicos `ou` e `OU` são equivalentes (aceita maiúsculas e minúsculas).
 
 ---
 
-### 3.8 Operadores Relacionais
+### 3.9 Operadores de Multiplicação e Lógicos (E) — `OP_MULT`
+
+| Categoria                    | Lexema | Token Correspondente | Descrição |
+| :--------------------------- | :----- | :------------------- | :-------- |
+| *Multiplicação*             | `*`    | `OP_MULT`            | Multiplicação aritmética |
+| *Divisão real*              | `/`    | `OP_MULT`            | Divisão com resultado decimal |
+| *Divisão inteira*           | `//`   | `OP_MULT`            | Divisão com resultado inteiro (floor division) |
+| *Módulo*                    | `%`    | `OP_MULT`            | Resto da divisão |
+| *Conjunção lógica (E)*      | `E`    | `OP_MULT`            | Operador lógico AND (maiúscula) |
+|                             | `e`    | `OP_MULT`            | Operador lógico AND (minúscula) |
+
+> **Nota:**  
+> - O operador `//` é exclusivamente divisão inteira, **não é usado para comentários**.  
+> - Os operadores lógicos `e` e `E` são equivalentes (aceita maiúsculas e minúsculas).  
+> - Para comentários, use `//` (comentário de linha) ou `/* */` (comentário de bloco) — ver Seção 3.5.
+
+---
+
+### 3.10 Operadores Relacionais
 
 | Categoria     | Lexema | Token Correspondente |
 | :------------ | :----- | :------------------- |
@@ -191,19 +217,11 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 
 > **Nota:** Os operadores relacionais são utilizados para comparações em expressões condicionais (como em estruturas `se`). A linguagem TOYA atualmente não suporta os operadores `>=` (maior ou igual) e `<=` (menor ou igual). Para implementar essas comparações, use operadores lógicos: `(x > y) OU (x == y)` para "maior ou igual".
 
+> **Operadores Lógicos:** Os operadores lógicos `NAO`/`nao` (negação) estão na Seção 3.6, `E`/`e` (conjunção) e `OU`/`ou` (disjunção) estão documentados nas Seções 3.8 e 3.9, respectivamente, pois compartilham tokens com operadores aritméticos (`OP_MULT` e `OP_SUM`).
+
 ---
 
-### 3.9 Operadores (Lógicos)
-
-| Categoria | Lexema | Token Correspondente |
-| :-------- | :----- | :------------------- |
-| *Lógicos* | `E`   | `OP_MULT`                  |
-|           | `OU` | `OP_SUM`                 |
-
-> **Nota:** Ambos lexemas "OU" e "E" podem também ser escritos em suas versões minúsculas, ou seja, pode ser escritos como "ou" e "e" que o analisador sintático irá reconhecer.
-
-
-### 3.10 Delimitadores / Pontuação
+### 3.11 Delimitadores / Pontuação
 
 | Categoria              | Lexema | Token Correspondente |
 | :--------------------- | :----- | :------------------- |
@@ -213,7 +231,7 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 |                        | `)`    | `FECHA_PARENTESES`   |
 | *Separador*            | `,`    | `VIRGULA`            |
 
-### 3.11 Identificadores e Fim de Arquivo
+### 3.12 Identificadores e Fim de Arquivo
 
 | Categoria        | Lexema / Padrão          | Token Correspondente |
 | :--------------- | :----------------------- | :------------------- |

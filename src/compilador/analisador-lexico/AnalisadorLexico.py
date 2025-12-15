@@ -47,6 +47,10 @@ class AnalisadorLexico:
         'anelar': 'DEDO_LITERAL',
         'minimo': 'DEDO_LITERAL',
 
+        # Operadores de negação lógica -> OP_NAO
+        'nao': 'OP_NAO',
+        'NAO': 'OP_NAO',
+
         # Operadores de soma (numérico + lógico) -> OP_SUM
         '+': 'OP_SUM',
         '-': 'OP_SUM',

@@ -453,9 +453,14 @@ class GeradorCodigo:
         Gera:
           let _t0 = -x;
         E retorna "_t0"
+        
+        Para a expressão: nao x
+        Gera:
+          let _t0 = !x;
+        E retorna "_t0"
         """
         operador = no_unary_op.get("operador")
-        operando = no_unary_op.get("operando")
+        operando = no_unary_op.get("expressao")  # Campo correto do nó unaryOp
         
         if not (operador and operando):
             return "null"
@@ -470,6 +475,8 @@ class GeradorCodigo:
             self.adicionar_linha(f"let {temp} = -{operando_code};")
         elif op == "+":
             self.adicionar_linha(f"let {temp} = +{operando_code};")
+        elif op in ["nao", "NAO"]:
+            self.adicionar_linha(f"let {temp} = !{operando_code};")
         
         return temp
     
@@ -654,10 +661,10 @@ class GeradorCodigo:
     
     def visitar_unary_op(self, no_unary_op):
         """
-        Visita uma operação unária (ex: -x)
+        Visita uma operação unária (ex: -x, nao x)
         """
         operador = no_unary_op.get("operador")
-        operando = no_unary_op.get("operando")
+        operando = no_unary_op.get("expressao")  # Campo correto do nó unaryOp
         
         if operador and operando:
             op = operador.valor
@@ -667,6 +674,8 @@ class GeradorCodigo:
                 return f"(-{operando_code})"
             elif op == "+":
                 return f"(+{operando_code})"
+            elif op in ["nao", "NAO"]:
+                return f"(!{operando_code})"
         
         return "null"
     

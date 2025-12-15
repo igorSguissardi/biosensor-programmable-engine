@@ -535,17 +535,19 @@ class AnalisadorSemantico:
 
     def visitarUnaryOp(self, noUnaryOp):
         """
-        Processa operação unária (+x ou -x).
+        Processa operação unária (+x, -x ou nao x).
         
         Nó esperado: NoInterno(op="unaryOp", operador=..., expressao=...)
         
         Verificações:
-        1. O operando deve ser do tipo numero
+        1. Operadores + e - requerem tipo numero
+        2. Operador NAO requer tipo logico
         """
         operador = noUnaryOp.get("operador")
         expressao = noUnaryOp.get("expressao")
         
         op_linha = operador.linha
+        op_tipo = operador.op
         
         # Avalia a expressão
         val_expr = self.visitarExpression(expressao)
@@ -553,14 +555,23 @@ class AnalisadorSemantico:
         if val_expr is None:
             return None
         
-        # Operador unário só faz sentido para números
-        if val_expr.tipo != "numero":
-            raise SemanticException(
-                f'Operador unário requer operando do tipo "numero", mas recebeu "{val_expr.tipo}"',
-                linha=op_linha
-            )
+        # Operador NAO (negação lógica): requer tipo logico
+        if op_tipo == "OP_NAO":
+            if val_expr.tipo != "logico":
+                raise SemanticException(
+                    f'Operador "nao" requer operando do tipo "logico", mas recebeu "{val_expr.tipo}"',
+                    linha=op_linha
+                )
+            return NoTabela(None, "logico")
         
-        return NoTabela(None, "numero")
+        # Operadores + e - (unários numéricos): requerem tipo numero
+        else:
+            if val_expr.tipo != "numero":
+                raise SemanticException(
+                    f'Operador unário requer operando do tipo "numero", mas recebeu "{val_expr.tipo}"',
+                    linha=op_linha
+                )
+            return NoTabela(None, "numero")
 
     def visitarIdentificador(self, noIdentificador):
         """

@@ -67,6 +67,27 @@ O sistema prevê a integração entre:
 └── README.md
 ```
 
+# 🔡 Linguagem TOYA
+
+### ***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)
+### ***Extensão:*** `.to`
+
+A **TOYA** é uma linguagem de domínio específico (DSL) desenvolvida em **português**, priorizando a legibilidade com frases curtas e poucos símbolos, com o objetivo de ser utilizada por profissionais que não dominam programação. Ela foi projetada para descrever rotinas e avaliações terapêuticas, servindo como ponte entre o raciocínio clínico e a programação de dispositivos IoT (luvas sensoriais).
+
+A linguagem funciona em dois cenários: gerada automaticamente pela IDE (orientada por padrões de preenção SHAP) ou escrita livremente pelo terapeuta para personalizar exercícios.
+
+### Principais Características
+
+* **Tipagem Estática Explícita:** Possui quatro tipos básicos: `numero`, `texto`, `logico` e `dedo`.
+* **Estrutura de Sessão:** Todo código deve estar contido em um bloco `INICIA_SESSAO` ... `FINALIZA_SESSAO`.
+* **Controle de Fluxo Simplificado:** Utiliza estruturas como `se`, `senao`, `repita`, `retorna` e `enquanto`.
+* **Integração Nativa com Hardware:** Possui funções específicas para controle da luva, como `conectar_luva()`, `calibrar_luva()` e `ler_forca(dedo)`.
+
+Para informações mais detalhadas sobre a linguagem acesse a pasta:
+```text
+artefatos\documentacao-linguagem.md
+```
+
 ---
 
 ## ⚙️ Instalação, Configuração e Execução

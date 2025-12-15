@@ -618,7 +618,78 @@ INICIA_SESSAO "Exercicio com Limite de Tempo" {
 ```
 
 ---
-## 6. Gramática da Linguagem
+## 6. Regras Semânticas
+
+### 6.1 Escopo de Variáveis
+
+TOYA utiliza **escopo global único** dentro da sessão. Blocos (`se`, `senao`, `repita`) **não criam escopos locais**. Redeclaração de variáveis é proibida.
+
+```to
+numero x = 10
+se (x > 5) {
+    numero y = 20    // y é global
+}
+mostrar y            // OK: y acessível aqui
+```
+
+### 6.2 Declaração de Variáveis
+
+- **Obrigatória com tipo:** `tipo nome = valor`
+- **Redeclaração proibida:** Erro se declarar novamente
+- **Uso antes de declaração:** Erro se usar variável não declarada
+
+```to
+numero x = 10        // OK
+x = 20               // OK
+numero x = 30        // ERRO: redeclaração
+y = 5                // ERRO: não declarado
+```
+
+### 6.3 Compatibilidade de Tipos
+
+| Operador | Tipos Aceitos | Retorno | Exemplo |
+|----------|---------------|---------|---------|
+| `+`, `-`, `*`, `/`, `//`, `%` | `numero` + `numero` | `numero` | `10 + 5` |
+| `E`, `OU` | `logico` + `logico` | `logico` | `verdadeiro E falso` |
+| `nao` | `logico` | `logico` | `nao verdadeiro` |
+| `>`, `<` | `numero` + `numero` | `logico` | `10 > 5` |
+| `==`, `!=` | mesmo tipo | `logico` | `10 == 10` |
+
+**Atribuição:** Tipo da expressão deve ser idêntico ao tipo da variável.
+
+### 6.4 Divisão por Zero
+
+Detectada em **tempo de compilação** apenas para literais:
+
+```to
+numero x = 10 / 0    // ERRO: detectado
+numero y = 10 / z    // NÃO detectado (variável)
+```
+
+### 6.5 Condições e Repetições
+
+- **`se`, `repita enquanto`:** Condição deve ser `logico`
+- **`repita(N)`:** N deve ser `numero` > 0 (se literal)
+
+```to
+se (x > 5) { ... }              // OK
+repita enquanto (x < 10) { ... } // OK
+repita (5) { ... }               // OK
+```
+
+### 6.6 Mensagens de Erro
+
+| Erro | Mensagem |
+|------|----------|
+| Redeclaração | `O identificador "X" na linha N foi declarado anteriormente` |
+| Não declarado | `O identificador "X" na linha N não foi declarado` |
+| Tipo incompatível | `O identificador "X" na linha N não pode receber uma expressão do tipo "Y"` |
+| Operador | `Operador "OP" requer operandos do tipo "T1", mas recebeu "T2" e "T3"` |
+| Divisão por zero | `Divisão por zero na linha N` |
+| Condição | `A condição do "se/repita enquanto" deve ser do tipo "logico", mas recebeu "T"` |
+
+---
+## 7. Gramática da Linguagem
 A gramática da linguagem TOYA está descrita a seguir. Por conveniência, introduzimos a notação **[α]** que é equivalente a **α|ε**, ou seja, indica que a cadeia é opcional. Os símbolos não-terminais da gramática são nomes entre os símbolos **< e >**. Já os símbolos terminais aparecem em letras maiúsculas representando o tipo do token conforme a tabela de tokens da linguagem (INICIA_SESSAO, FINALIZA_SESSAO, SE, SENAO, REPITA, T_IDENTIFICADOR, RECEBA, MAIS, MENOS, ABRE_CHAVES, FECHA_CHAVES, etc).
 
 A gramática define a estrutura sintática completa da linguagem, incluindo:
@@ -721,7 +792,9 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
                        | ABRE_PARENTESES <expression> FECHA_PARENTESES
 ```
 
-## 7. Conclusão
+---
+
+## 8. Conclusão
 
 A linguagem TOYA oferece uma sintaxe clara, em português, com palavras-chave simples, um bloco explícito de sessão (`INICIA_SESSAO` / `FINALIZA_SESSAO`) e funções nativas específicas para uso da luva e configuração de exercícios.
 
@@ -737,7 +810,7 @@ A IDE pode ser orientada por SHAP (sugestão de exercícios padrão), mas a ling
 
 ---
 
-## 8. Usando TOYA com Vibe Coding (IA)
+## 9. Usando TOYA com Vibe Coding (IA)
 
 Esta seção fornece orientações para usar assistentes de IA (Claude, ChatGPT, Copilot, etc.) ao programar em TOYA.
 

@@ -1,6 +1,6 @@
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo1_menor_tres_erro.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 17 - token 'FINALIZA_SESSAO': Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
@@ -9,7 +9,7 @@ ERRO SINTÁTICO: linha 17 - token 'FINALIZA_SESSAO': Token inesperado "FINALIZA_
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo2_pa_erro.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 13 - token 'termo_atual': Token inesperado "T_IDENTIFICADOR" na linha 13, tipo esperado: "RECEBA"
@@ -18,7 +18,7 @@ ERRO SINTÁTICO: linha 13 - token 'termo_atual': Token inesperado "T_IDENTIFICAD
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo3_contem_digito_erro.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 14 - token 'x_abs': Token inesperado "T_IDENTIFICADOR" na linha 14, tipo esperado: "T_INT_LITERAL ou T_FLOAT_LITERAL"
@@ -27,7 +27,7 @@ ERRO SINTÁTICO: linha 14 - token 'x_abs': Token inesperado "T_IDENTIFICADOR" na
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo6_erro_semantico_variaveis.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 6 - token 'valor_nao_declarado': O identificador "valor_nao_declarado" na linha 6 não foi declarado
@@ -36,7 +36,7 @@ ERRO SEMÂNTICO: linha 6 - token 'valor_nao_declarado': O identificador "valor_n
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo8_erro_declaracao_duplicada.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7 - token 'idade': O identificador "idade" na linha 7 foi declarado anteriormente
@@ -45,7 +45,7 @@ ERRO SEMÂNTICO: linha 7 - token 'idade': O identificador "idade" na linha 7 foi
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo9_erro_variavel_nao_inicializada.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7 - token 'resultado': O identificador "resultado" na linha 7 não foi declarado
@@ -54,7 +54,7 @@ ERRO SEMÂNTICO: linha 7 - token 'resultado': O identificador "resultado" na lin
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo5_erro_semantico_tipo.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 8: Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
@@ -63,7 +63,7 @@ ERRO SEMÂNTICO: linha 8: Operador "+" requer operandos do tipo "numero", mas re
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo10_erro_tipos_incompativeis_aritmetica.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7: Operador "*" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
@@ -72,7 +72,7 @@ ERRO SEMÂNTICO: linha 7: Operador "*" requer operandos do tipo "numero", mas re
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo11_erro_tipos_incompativeis_logica.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7: Operador "OU" requer operandos do tipo "logico", mas recebeu "numero" e "texto"
@@ -81,7 +81,7 @@ ERRO SEMÂNTICO: linha 7: Operador "OU" requer operandos do tipo "logico", mas r
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo12_erro_atribuicao_tipo_incompativel.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7 - token 'idade': O identificador "idade" na linha 7 não pode receber uma expressão do tipo "logico"
@@ -90,7 +90,7 @@ ERRO SEMÂNTICO: linha 7 - token 'idade': O identificador "idade" na linha 7 nã
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo13_erro_comparacao_tipos_diferentes.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7: Operador "==" requer operandos do mesmo tipo, mas recebeu "numero" e "texto"
@@ -99,7 +99,7 @@ ERRO SEMÂNTICO: linha 7: Operador "==" requer operandos do mesmo tipo, mas rece
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo14_erro_divisao_zero_expressao.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SEMÂNTICO: linha 7: Divisão por zero na linha 7
@@ -108,7 +108,7 @@ ERRO SEMÂNTICO: linha 7: Divisão por zero na linha 7
 
 ====================================================================================================
 ERRO DE COMPILAÇÃO - exemplo15_erro_repita_menor_zero.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 ERRO SINTÁTICO: linha 7 - token '-': Token inesperado "OP_SUM" na linha 7, tipo esperado: "T_INT_LITERAL ou T_FLOAT_LITERAL"

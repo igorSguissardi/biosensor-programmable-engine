@@ -1,6 +1,6 @@
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo1_menor_tres.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -212,7 +212,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo2_pa.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -451,7 +451,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo3_contem_digito.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -836,7 +836,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo4_entrada_while.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -902,11 +902,16 @@ statementList=
         prox=
             NoInterno(op="statementList", 
             statement=
-                NoInterno(op="sessionFunction", 
+                NoInterno(op="coreFunction", 
                 funcao=
-                    NoFolha(op="FUNC_CALIBRAR_LUVA", valor="calibrar_luva", linha=10),
+                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=10),
                 argumentList=
-                    None
+                    NoInterno(op="argumentList", 
+                    expression=
+                        NoFolha(op="T_STRING_LITERAL", valor=""Luva conectada com sucesso!"", linha=10),
+                    prox=
+                        None
+                    )
                 ),
             prox=
                 NoInterno(op="statementList", 
@@ -1299,7 +1304,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo7_divisao_por_um.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -1346,7 +1351,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo15_operador_nao.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -1790,7 +1795,7 @@ FIM DA ÁRVORE SINTÁTICA
 
 ====================================================================================================
 ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo16_exemplo_sessao.to
-Data/Hora: 2025-12-15 17:19:47
+Data/Hora: 2025-12-16 17:15:14
 ====================================================================================================
 
 NoInterno(op="sessao", 
@@ -1856,90 +1861,113 @@ statementList=
         prox=
             NoInterno(op="statementList", 
             statement=
-                NoInterno(op="variableDeclaration", 
-                tipo=
-                    NoFolha(op="TIPO_NUMERO", valor="numero", linha=11),
-                id=
-                    NoFolha(op="T_IDENTIFICADOR", valor="luva_direita", linha=11),
-                expressao=
-                    NoInterno(op="sessionFunction", 
-                    funcao=
-                        NoFolha(op="FUNC_ADICIONAR_LUVA", valor="adicionar_luva", linha=11),
-                    argumentList=
-                        NoInterno(op="argumentList", 
-                        expression=
-                            NoFolha(op="T_STRING_LITERAL", valor=""luva_direita"", linha=11),
-                        prox=
-                            NoInterno(op="argumentList", 
-                            expression=
-                                NoFolha(op="T_STRING_LITERAL", valor=""direita"", linha=11),
-                            prox=
-                                None
-                            )
-                        )
+                NoInterno(op="coreFunction", 
+                funcao=
+                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=11),
+                argumentList=
+                    NoInterno(op="argumentList", 
+                    expression=
+                        NoFolha(op="T_STRING_LITERAL", valor=""Luva conectada com sucesso!"", linha=11),
+                    prox=
+                        None
                     )
                 ),
             prox=
                 NoInterno(op="statementList", 
                 statement=
-                    NoInterno(op="coreFunction", 
-                    funcao=
-                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=13),
-                    argumentList=
-                        NoInterno(op="argumentList", 
-                        expression=
-                            NoFolha(op="T_STRING_LITERAL", valor=""Luva conectada. Iniciando calibracao..."", linha=13),
-                        prox=
-                            None
+                    NoInterno(op="variableDeclaration", 
+                    tipo=
+                        NoFolha(op="TIPO_NUMERO", valor="numero", linha=15),
+                    id=
+                        NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=15),
+                    expressao=
+                        NoInterno(op="exerciseFunction", 
+                        funcao=
+                            NoFolha(op="FUNC_CRIAR_EXERCICIO", valor="criar_exercicio", linha=15),
+                        argumentList=
+                            NoInterno(op="argumentList", 
+                            expression=
+                                NoFolha(op="T_STRING_LITERAL", valor=""Pinca palmar"", linha=15),
+                            prox=
+                                NoInterno(op="argumentList", 
+                                expression=
+                                    NoFolha(op="T_INT_LITERAL", valor="1", linha=15),
+                                prox=
+                                    NoInterno(op="argumentList", 
+                                    expression=
+                                        NoFolha(op="T_INT_LITERAL", valor="2", linha=15),
+                                    prox=
+                                        None
+                                    )
+                                )
+                            )
                         )
                     ),
                 prox=
                     NoInterno(op="statementList", 
                     statement=
-                        NoInterno(op="sessionFunction", 
+                        NoInterno(op="exerciseFunction", 
                         funcao=
-                            NoFolha(op="FUNC_CALIBRAR_LUVA", valor="calibrar_luva", linha=14),
+                            NoFolha(op="FUNC_CONFIG_EX_FORCA", valor="configurar_exercicio_forca", linha=19),
                         argumentList=
-                            None
+                            NoInterno(op="argumentList", 
+                            expression=
+                                NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=19),
+                            prox=
+                                NoInterno(op="argumentList", 
+                                expression=
+                                    NoFolha(op="T_INT_LITERAL", valor="3000", linha=19),
+                                prox=
+                                    NoInterno(op="argumentList", 
+                                    expression=
+                                        NoFolha(op="T_INT_LITERAL", valor="4", linha=19),
+                                    prox=
+                                        None
+                                    )
+                                )
+                            )
                         ),
                     prox=
                         NoInterno(op="statementList", 
                         statement=
-                            NoInterno(op="coreFunction", 
+                            NoInterno(op="exerciseFunction", 
                             funcao=
-                                NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=15),
+                                NoFolha(op="FUNC_CONFIG_EX_TEMPO", valor="configurar_exercicio_tempo", linha=22),
                             argumentList=
                                 NoInterno(op="argumentList", 
                                 expression=
-                                    NoFolha(op="T_STRING_LITERAL", valor=""Calibracao concluida para o paciente Carlos."", linha=15),
+                                    NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=22),
                                 prox=
-                                    None
+                                    NoInterno(op="argumentList", 
+                                    expression=
+                                        NoFolha(op="T_INT_LITERAL", valor="5000", linha=22),
+                                    prox=
+                                        None
+                                    )
                                 )
                             ),
                         prox=
                             NoInterno(op="statementList", 
                             statement=
-                                NoInterno(op="variableDeclaration", 
-                                tipo=
-                                    NoFolha(op="TIPO_NUMERO", valor="numero", linha=19),
-                                id=
-                                    NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=19),
-                                expressao=
-                                    NoInterno(op="exerciseFunction", 
-                                    funcao=
-                                        NoFolha(op="FUNC_CRIAR_EXERCICIO", valor="criar_exercicio", linha=19),
-                                    argumentList=
+                                NoInterno(op="exerciseFunction", 
+                                funcao=
+                                    NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=25),
+                                argumentList=
+                                    NoInterno(op="argumentList", 
+                                    expression=
+                                        NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=25),
+                                    prox=
                                         NoInterno(op="argumentList", 
                                         expression=
-                                            NoFolha(op="T_STRING_LITERAL", valor=""Pinca palmar"", linha=19),
+                                            NoFolha(op="T_INT_LITERAL", valor="1", linha=25),
                                         prox=
                                             NoInterno(op="argumentList", 
                                             expression=
-                                                NoFolha(op="T_INT_LITERAL", valor="1", linha=19),
+                                                NoFolha(op="T_INT_LITERAL", valor="2500", linha=25),
                                             prox=
                                                 NoInterno(op="argumentList", 
                                                 expression=
-                                                    NoFolha(op="T_INT_LITERAL", valor="2", linha=19),
+                                                    NoFolha(op="T_INT_LITERAL", valor="3500", linha=25),
                                                 prox=
                                                     None
                                                 )
@@ -1952,21 +1980,26 @@ statementList=
                                 statement=
                                     NoInterno(op="exerciseFunction", 
                                     funcao=
-                                        NoFolha(op="FUNC_CONFIG_EX_FORCA", valor="configurar_exercicio_forca", linha=23),
+                                        NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=26),
                                     argumentList=
                                         NoInterno(op="argumentList", 
                                         expression=
-                                            NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=23),
+                                            NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=26),
                                         prox=
                                             NoInterno(op="argumentList", 
                                             expression=
-                                                NoFolha(op="T_INT_LITERAL", valor="3000", linha=23),
+                                                NoFolha(op="T_INT_LITERAL", valor="2", linha=26),
                                             prox=
                                                 NoInterno(op="argumentList", 
                                                 expression=
-                                                    NoFolha(op="T_INT_LITERAL", valor="4", linha=23),
+                                                    NoFolha(op="T_INT_LITERAL", valor="2500", linha=26),
                                                 prox=
-                                                    None
+                                                    NoInterno(op="argumentList", 
+                                                    expression=
+                                                        NoFolha(op="T_INT_LITERAL", valor="3500", linha=26),
+                                                    prox=
+                                                        None
+                                                    )
                                                 )
                                             )
                                         )
@@ -1974,20 +2007,15 @@ statementList=
                                 prox=
                                     NoInterno(op="statementList", 
                                     statement=
-                                        NoInterno(op="exerciseFunction", 
+                                        NoInterno(op="coreFunction", 
                                         funcao=
-                                            NoFolha(op="FUNC_CONFIG_EX_TEMPO", valor="configurar_exercicio_tempo", linha=26),
+                                            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=29),
                                         argumentList=
                                             NoInterno(op="argumentList", 
                                             expression=
-                                                NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=26),
+                                                NoFolha(op="T_STRING_LITERAL", valor=""Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"", linha=29),
                                             prox=
-                                                NoInterno(op="argumentList", 
-                                                expression=
-                                                    NoFolha(op="T_INT_LITERAL", valor="5000", linha=26),
-                                                prox=
-                                                    None
-                                                )
+                                                None
                                             )
                                         ),
                                     prox=
@@ -1995,71 +2023,58 @@ statementList=
                                         statement=
                                             NoInterno(op="exerciseFunction", 
                                             funcao=
-                                                NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=29),
+                                                NoFolha(op="FUNC_EXECUTAR_EXERCICIO", valor="executar_exercicio", linha=30),
                                             argumentList=
                                                 NoInterno(op="argumentList", 
                                                 expression=
-                                                    NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=29),
+                                                    NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=30),
                                                 prox=
-                                                    NoInterno(op="argumentList", 
-                                                    expression=
-                                                        NoFolha(op="T_INT_LITERAL", valor="1", linha=29),
-                                                    prox=
-                                                        NoInterno(op="argumentList", 
-                                                        expression=
-                                                            NoFolha(op="T_INT_LITERAL", valor="2500", linha=29),
-                                                        prox=
-                                                            NoInterno(op="argumentList", 
-                                                            expression=
-                                                                NoFolha(op="T_INT_LITERAL", valor="3500", linha=29),
-                                                            prox=
-                                                                None
-                                                            )
-                                                        )
-                                                    )
+                                                    None
                                                 )
                                             ),
                                         prox=
                                             NoInterno(op="statementList", 
                                             statement=
-                                                NoInterno(op="exerciseFunction", 
+                                                NoInterno(op="coreFunction", 
                                                 funcao=
-                                                    NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=30),
+                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=31),
                                                 argumentList=
                                                     NoInterno(op="argumentList", 
                                                     expression=
-                                                        NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=30),
+                                                        NoFolha(op="T_STRING_LITERAL", valor=""EX1 concluido."", linha=31),
                                                     prox=
-                                                        NoInterno(op="argumentList", 
-                                                        expression=
-                                                            NoFolha(op="T_INT_LITERAL", valor="2", linha=30),
-                                                        prox=
-                                                            NoInterno(op="argumentList", 
-                                                            expression=
-                                                                NoFolha(op="T_INT_LITERAL", valor="2500", linha=30),
-                                                            prox=
-                                                                NoInterno(op="argumentList", 
-                                                                expression=
-                                                                    NoFolha(op="T_INT_LITERAL", valor="3500", linha=30),
-                                                                prox=
-                                                                    None
-                                                                )
-                                                            )
-                                                        )
+                                                        None
                                                     )
                                                 ),
                                             prox=
                                                 NoInterno(op="statementList", 
                                                 statement=
-                                                    NoInterno(op="coreFunction", 
-                                                    funcao=
-                                                        NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=33),
-                                                    argumentList=
-                                                        NoInterno(op="argumentList", 
-                                                        expression=
-                                                            NoFolha(op="T_STRING_LITERAL", valor=""Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"", linha=33),
-                                                        prox=
-                                                            None
+                                                    NoInterno(op="variableDeclaration", 
+                                                    tipo=
+                                                        NoFolha(op="TIPO_NUMERO", valor="numero", linha=33),
+                                                    id=
+                                                        NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=33),
+                                                    expressao=
+                                                        NoInterno(op="exerciseFunction", 
+                                                        funcao=
+                                                            NoFolha(op="FUNC_CRIAR_EXERCICIO", valor="criar_exercicio", linha=33),
+                                                        argumentList=
+                                                            NoInterno(op="argumentList", 
+                                                            expression=
+                                                                NoFolha(op="T_STRING_LITERAL", valor=""Pinca palmar 2"", linha=33),
+                                                            prox=
+                                                                NoInterno(op="argumentList", 
+                                                                expression=
+                                                                    NoFolha(op="T_INT_LITERAL", valor="1", linha=33),
+                                                                prox=
+                                                                    NoInterno(op="argumentList", 
+                                                                    expression=
+                                                                        NoFolha(op="T_INT_LITERAL", valor="2", linha=33),
+                                                                    prox=
+                                                                        None
+                                                                    )
+                                                                )
+                                                            )
                                                         )
                                                     ),
                                                 prox=
@@ -2067,53 +2082,66 @@ statementList=
                                                     statement=
                                                         NoInterno(op="exerciseFunction", 
                                                         funcao=
-                                                            NoFolha(op="FUNC_EXECUTAR_EXERCICIO", valor="executar_exercicio", linha=34),
+                                                            NoFolha(op="FUNC_CONFIG_EX_FORCA", valor="configurar_exercicio_forca", linha=37),
                                                         argumentList=
                                                             NoInterno(op="argumentList", 
                                                             expression=
-                                                                NoFolha(op="T_IDENTIFICADOR", valor="ex1", linha=34),
+                                                                NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=37),
                                                             prox=
-                                                                None
+                                                                NoInterno(op="argumentList", 
+                                                                expression=
+                                                                    NoFolha(op="T_INT_LITERAL", valor="3000", linha=37),
+                                                                prox=
+                                                                    NoInterno(op="argumentList", 
+                                                                    expression=
+                                                                        NoFolha(op="T_INT_LITERAL", valor="4", linha=37),
+                                                                    prox=
+                                                                        None
+                                                                    )
+                                                                )
                                                             )
                                                         ),
                                                     prox=
                                                         NoInterno(op="statementList", 
                                                         statement=
-                                                            NoInterno(op="coreFunction", 
+                                                            NoInterno(op="exerciseFunction", 
                                                             funcao=
-                                                                NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=35),
+                                                                NoFolha(op="FUNC_CONFIG_EX_TEMPO", valor="configurar_exercicio_tempo", linha=40),
                                                             argumentList=
                                                                 NoInterno(op="argumentList", 
                                                                 expression=
-                                                                    NoFolha(op="T_STRING_LITERAL", valor=""EX1 concluido."", linha=35),
+                                                                    NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=40),
                                                                 prox=
-                                                                    None
+                                                                    NoInterno(op="argumentList", 
+                                                                    expression=
+                                                                        NoFolha(op="T_INT_LITERAL", valor="5000", linha=40),
+                                                                    prox=
+                                                                        None
+                                                                    )
                                                                 )
                                                             ),
                                                         prox=
                                                             NoInterno(op="statementList", 
                                                             statement=
-                                                                NoInterno(op="variableDeclaration", 
-                                                                tipo=
-                                                                    NoFolha(op="TIPO_NUMERO", valor="numero", linha=37),
-                                                                id=
-                                                                    NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=37),
-                                                                expressao=
-                                                                    NoInterno(op="exerciseFunction", 
-                                                                    funcao=
-                                                                        NoFolha(op="FUNC_CRIAR_EXERCICIO", valor="criar_exercicio", linha=37),
-                                                                    argumentList=
+                                                                NoInterno(op="exerciseFunction", 
+                                                                funcao=
+                                                                    NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=43),
+                                                                argumentList=
+                                                                    NoInterno(op="argumentList", 
+                                                                    expression=
+                                                                        NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=43),
+                                                                    prox=
                                                                         NoInterno(op="argumentList", 
                                                                         expression=
-                                                                            NoFolha(op="T_STRING_LITERAL", valor=""Pinca palmar 2"", linha=37),
+                                                                            NoFolha(op="T_INT_LITERAL", valor="1", linha=43),
                                                                         prox=
                                                                             NoInterno(op="argumentList", 
                                                                             expression=
-                                                                                NoFolha(op="T_INT_LITERAL", valor="1", linha=37),
+                                                                                NoFolha(op="T_INT_LITERAL", valor="2500", linha=43),
                                                                             prox=
                                                                                 NoInterno(op="argumentList", 
                                                                                 expression=
-                                                                                    NoFolha(op="T_INT_LITERAL", valor="2", linha=37),
+                                                                                    NoFolha(op="T_INT_LITERAL", valor="3500", linha=43),
                                                                                 prox=
                                                                                     None
                                                                                 )
@@ -2126,21 +2154,26 @@ statementList=
                                                                 statement=
                                                                     NoInterno(op="exerciseFunction", 
                                                                     funcao=
-                                                                        NoFolha(op="FUNC_CONFIG_EX_FORCA", valor="configurar_exercicio_forca", linha=41),
+                                                                        NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=44),
                                                                     argumentList=
                                                                         NoInterno(op="argumentList", 
                                                                         expression=
-                                                                            NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=41),
+                                                                            NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=44),
                                                                         prox=
                                                                             NoInterno(op="argumentList", 
                                                                             expression=
-                                                                                NoFolha(op="T_INT_LITERAL", valor="3000", linha=41),
+                                                                                NoFolha(op="T_INT_LITERAL", valor="2", linha=44),
                                                                             prox=
                                                                                 NoInterno(op="argumentList", 
                                                                                 expression=
-                                                                                    NoFolha(op="T_INT_LITERAL", valor="4", linha=41),
+                                                                                    NoFolha(op="T_INT_LITERAL", valor="2500", linha=44),
                                                                                 prox=
-                                                                                    None
+                                                                                    NoInterno(op="argumentList", 
+                                                                                    expression=
+                                                                                        NoFolha(op="T_INT_LITERAL", valor="3500", linha=44),
+                                                                                    prox=
+                                                                                        None
+                                                                                    )
                                                                                 )
                                                                             )
                                                                         )
@@ -2148,20 +2181,15 @@ statementList=
                                                                 prox=
                                                                     NoInterno(op="statementList", 
                                                                     statement=
-                                                                        NoInterno(op="exerciseFunction", 
+                                                                        NoInterno(op="coreFunction", 
                                                                         funcao=
-                                                                            NoFolha(op="FUNC_CONFIG_EX_TEMPO", valor="configurar_exercicio_tempo", linha=44),
+                                                                            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=47),
                                                                         argumentList=
                                                                             NoInterno(op="argumentList", 
                                                                             expression=
-                                                                                NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=44),
+                                                                                NoFolha(op="T_STRING_LITERAL", valor=""Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"", linha=47),
                                                                             prox=
-                                                                                NoInterno(op="argumentList", 
-                                                                                expression=
-                                                                                    NoFolha(op="T_INT_LITERAL", valor="5000", linha=44),
-                                                                                prox=
-                                                                                    None
-                                                                                )
+                                                                                None
                                                                             )
                                                                         ),
                                                                     prox=
@@ -2169,57 +2197,27 @@ statementList=
                                                                         statement=
                                                                             NoInterno(op="exerciseFunction", 
                                                                             funcao=
-                                                                                NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=47),
+                                                                                NoFolha(op="FUNC_EXECUTAR_EXERCICIO", valor="executar_exercicio", linha=48),
                                                                             argumentList=
                                                                                 NoInterno(op="argumentList", 
                                                                                 expression=
-                                                                                    NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=47),
+                                                                                    NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=48),
                                                                                 prox=
-                                                                                    NoInterno(op="argumentList", 
-                                                                                    expression=
-                                                                                        NoFolha(op="T_INT_LITERAL", valor="1", linha=47),
-                                                                                    prox=
-                                                                                        NoInterno(op="argumentList", 
-                                                                                        expression=
-                                                                                            NoFolha(op="T_INT_LITERAL", valor="2500", linha=47),
-                                                                                        prox=
-                                                                                            NoInterno(op="argumentList", 
-                                                                                            expression=
-                                                                                                NoFolha(op="T_INT_LITERAL", valor="3500", linha=47),
-                                                                                            prox=
-                                                                                                None
-                                                                                            )
-                                                                                        )
-                                                                                    )
+                                                                                    None
                                                                                 )
                                                                             ),
                                                                         prox=
                                                                             NoInterno(op="statementList", 
                                                                             statement=
-                                                                                NoInterno(op="exerciseFunction", 
+                                                                                NoInterno(op="coreFunction", 
                                                                                 funcao=
-                                                                                    NoFolha(op="FUNC_CONFIG_FORCA_ALVO", valor="configurar_forca_alvo", linha=48),
+                                                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=49),
                                                                                 argumentList=
                                                                                     NoInterno(op="argumentList", 
                                                                                     expression=
-                                                                                        NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=48),
+                                                                                        NoFolha(op="T_STRING_LITERAL", valor=""EX2 concluido."", linha=49),
                                                                                     prox=
-                                                                                        NoInterno(op="argumentList", 
-                                                                                        expression=
-                                                                                            NoFolha(op="T_INT_LITERAL", valor="2", linha=48),
-                                                                                        prox=
-                                                                                            NoInterno(op="argumentList", 
-                                                                                            expression=
-                                                                                                NoFolha(op="T_INT_LITERAL", valor="2500", linha=48),
-                                                                                            prox=
-                                                                                                NoInterno(op="argumentList", 
-                                                                                                expression=
-                                                                                                    NoFolha(op="T_INT_LITERAL", valor="3500", linha=48),
-                                                                                                prox=
-                                                                                                    None
-                                                                                                )
-                                                                                            )
-                                                                                        )
+                                                                                        None
                                                                                     )
                                                                                 ),
                                                                             prox=
@@ -2231,58 +2229,13 @@ statementList=
                                                                                     argumentList=
                                                                                         NoInterno(op="argumentList", 
                                                                                         expression=
-                                                                                            NoFolha(op="T_STRING_LITERAL", valor=""Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"", linha=51),
+                                                                                            NoFolha(op="T_STRING_LITERAL", valor=""Sessao finalizada para o paciente Carlos."", linha=51),
                                                                                         prox=
                                                                                             None
                                                                                         )
                                                                                     ),
                                                                                 prox=
-                                                                                    NoInterno(op="statementList", 
-                                                                                    statement=
-                                                                                        NoInterno(op="exerciseFunction", 
-                                                                                        funcao=
-                                                                                            NoFolha(op="FUNC_EXECUTAR_EXERCICIO", valor="executar_exercicio", linha=52),
-                                                                                        argumentList=
-                                                                                            NoInterno(op="argumentList", 
-                                                                                            expression=
-                                                                                                NoFolha(op="T_IDENTIFICADOR", valor="ex2", linha=52),
-                                                                                            prox=
-                                                                                                None
-                                                                                            )
-                                                                                        ),
-                                                                                    prox=
-                                                                                        NoInterno(op="statementList", 
-                                                                                        statement=
-                                                                                            NoInterno(op="coreFunction", 
-                                                                                            funcao=
-                                                                                                NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=53),
-                                                                                            argumentList=
-                                                                                                NoInterno(op="argumentList", 
-                                                                                                expression=
-                                                                                                    NoFolha(op="T_STRING_LITERAL", valor=""EX2 concluido."", linha=53),
-                                                                                                prox=
-                                                                                                    None
-                                                                                                )
-                                                                                            ),
-                                                                                        prox=
-                                                                                            NoInterno(op="statementList", 
-                                                                                            statement=
-                                                                                                NoInterno(op="coreFunction", 
-                                                                                                funcao=
-                                                                                                    NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=55),
-                                                                                                argumentList=
-                                                                                                    NoInterno(op="argumentList", 
-                                                                                                    expression=
-                                                                                                        NoFolha(op="T_STRING_LITERAL", valor=""Sessao finalizada para o paciente Carlos."", linha=55),
-                                                                                                    prox=
-                                                                                                        None
-                                                                                                    )
-                                                                                                ),
-                                                                                            prox=
-                                                                                                None
-                                                                                            )
-                                                                                        )
-                                                                                    )
+                                                                                    None
                                                                                 )
                                                                             )
                                                                         )

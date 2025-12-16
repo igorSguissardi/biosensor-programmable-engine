@@ -196,14 +196,14 @@ Esta tabela define a correspondência entre **lexemas** e **tokens**, de acordo 
 | *Tempo*          | `esperar`                    | `FUNC_ESPERAR`            |
 | *Entrada*        | `entrada`                    | `FUNC_ENTRADA`            |
 | *Sessão / Luva*  | `conectar_luva`              | `FUNC_CONECTAR_LUVA`      |
-|                  | `adicionar_luva`             | `FUNC_ADICIONAR_LUVA`     |
-|                  | `calibrar_luva`              | `FUNC_CALIBRAR_LUVA`      |
 | *Exercícios*     | `criar_exercicio`            | `FUNC_CRIAR_EXERCICIO`    |
 |                  | `configurar_exercicio_forca` | `FUNC_CONFIG_EX_FORCA`    |
 |                  | `configurar_exercicio_tempo` | `FUNC_CONFIG_EX_TEMPO`    |
 |                  | `configurar_forca_alvo`      | `FUNC_CONFIG_FORCA_ALVO`  |
 |                  | `ler_forca`                  | `FUNC_LER_FORCA`          |
 |                  | `executar_exercicio`         | `FUNC_EXECUTAR_EXERCICIO` |
+
+> **Nota:** Todas as 10 funções nativas acima estão implementadas no gerador de código (ver Seção 4 para descrições detalhadas).
 
 ### 3.4 Literais
 
@@ -337,19 +337,7 @@ Esses índices são usados nas funções que recebem `dedo` como parâmetro.
 
 ---
 
-### 4.2 Funções de Sessão e Luva
-
-| Função           | Assinatura (Parâmetros e Retorno)                    | Descrição                                                                                          |
-| :--------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------- |
-| `conectar_luva`  | `conectar_luva()` <br> *Retorno:* `logico`           | Tenta conectar à luva. Retorna `verdadeiro` se a conexão foi bem-sucedida, `falso` caso contrário. |
-| `adicionar_luva` | `adicionar_luva(nome, mao)` <br> *Retorno:* `numero` | Registra uma luva na sessão. `mao` pode ser `"direita"` ou `"esquerda"`. Retorna um ID numérico.   |
-| `calibrar_luva`  | `calibrar_luva()` <br> *Retorno:* —                  | Realiza a calibração da luva em repouso (zera os sensores).                                        |
-
-> Em implementações simples é possível ignorar o ID retornado por `adicionar_luva` e tratar como uma única luva ativa, mas a linguagem já está preparada para cenários com mais de um dispositivo.
-
----
-
-### 4.3 Funções de Criação e Configuração de Exercícios
+### 4.2 Funções de Criação e Configuração de Exercícios
 
 Essas funções permitem que o terapeuta defina exercícios independentes da IDE e do SHAP, ainda que a IDE possa gerar esse código automaticamente.
 
@@ -371,7 +359,7 @@ configurar_forca_alvo(ex1, 2, 2500, 3500)  // indicador
 ```
 ---
 
-### 4.4 Funções de Execução e Leitura de Sensores
+### 4.3 Funções de Execução e Leitura de Sensores
 
 | Função               | Assinatura (Parâmetros e Retorno)                             | Descrição                                                                                               |
 | :------------------- | :------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
@@ -391,9 +379,9 @@ O terapeuta pode escolher:
 1. **Modo automático** — apenas configurar e chamar `executar_exercicio(ex1)`.
 2. **Modo livre** — ignorar `executar_exercicio` e montar sua própria lógica com `repita`, `se`, `ler_forca(dedo)` e `mostrar(...)`.
 
-### 4.5 Resumo de Funções Implementadas
+### 4.4 Resumo de Funções Implementadas
 
-**Lista completa de funções nativas (12 funções):**
+**Lista completa de funções nativas (10 funções):**
 
 | # | Função | Categoria | Parâmetros | Retorno | Implementação |
 |---|--------|-----------|------------|---------|---------------|
@@ -401,14 +389,14 @@ O terapeuta pode escolher:
 | 2 | `esperar` | Core | `(ms)` | — | Promise/setTimeout |
 | 3 | `entrada` | Core | `()` | `texto` | Prompt + evento |
 | 4 | `conectar_luva` | Sessão/Luva | `()` | `logico` | Bluetooth LE API |
-| 5 | `adicionar_luva` | Sessão/Luva | `(nome, mao)` | `numero` | Registro de luva |
-| 6 | `calibrar_luva` | Sessão/Luva | `()` | — | Calibração de sensores |
-| 7 | `criar_exercicio` | Exercícios | `(nome, dedos...)` | `numero` | Criação de exercício |
-| 8 | `configurar_exercicio_forca` | Exercícios | `(ex, forca, reps)` | — | Configuração de força |
-| 9 | `configurar_exercicio_tempo` | Exercícios | `(ex, tempo)` | — | Configuração de tempo |
-| 10 | `configurar_forca_alvo` | Exercícios | `(ex, dedo, min, max)` | — | Configuração por dedo |
-| 11 | `ler_forca` | Exercícios | `(dedo)` | `numero` | Leitura de sensor |
-| 12 | `executar_exercicio` | Exercícios | `(exercicio)` | — | Execução de rotina |
+| 5 | `criar_exercicio` | Exercícios | `(nome, dedos...)` | `numero` | Criação de exercício |
+| 6 | `configurar_exercicio_forca` | Exercícios | `(ex, forca, reps)` | — | Configuração de força |
+| 7 | `configurar_exercicio_tempo` | Exercícios | `(ex, tempo)` | — | Configuração de tempo |
+| 8 | `configurar_forca_alvo` | Exercícios | `(ex, dedo, min, max)` | — | Configuração por dedo |
+| 9 | `ler_forca` | Exercícios | `(dedo)` | `numero` | Leitura de sensor |
+| 10 | `executar_exercicio` | Exercícios | `(exercicio)` | — | Execução de rotina |
+
+**Validação:** Todas as 10 funções acima foram verificadas contra a implementação em `GeradorCodigo.py`. Cada função possui um método gerador correspondente que transpila para código JavaScript funcional com suporte completo a Bluetooth LE, sistema de eventos e logging.
 
 ---
 
@@ -463,9 +451,6 @@ INICIA_SESSAO "Joao" {
         retorna
     }
 
-    adicionar_luva("luva_direita", "direita")
-    calibrar_luva()
-
     numero forca = ler_forca(1)  // dedo 1 = polegar
 
     mostrar "Avaliacao de pinca (polegar)"
@@ -504,11 +489,7 @@ INICIA_SESSAO "Carlos" {
         retorna
     }
 
-    numero luva_direita = adicionar_luva("luva_direita", "direita")
-
-    mostrar "Luva conectada. Iniciando calibracao..."
-    calibrar_luva()
-    mostrar "Calibracao concluida para o paciente Carlos."
+    mostrar "Luva conectada com sucesso!"
 
     // 2. Criacao do EX1 - Pinca palmar
     // Dedos 1 = polegar, 2 = indicador
@@ -560,8 +541,7 @@ INICIA_SESSAO "Marina" {
         retorna
     }
 
-    adicionar_luva("luva_direita", "direita")
-    calibrar_luva()
+    mostrar "Luva conectada! Iniciando exercicio manual."
 
     numero repeticao = 1
 
@@ -636,9 +616,7 @@ INICIA_SESSAO "Treinamento Continuo" {
         retorna
     }
 
-    adicionar_luva("luva_direita", "direita")
-    calibrar_luva()
-
+    mostrar "Luva conectada! Iniciando treinamento..."
     mostrar "Iniciando exercicio continuo"
     mostrar "Aperte o polegar ate atingir 4000 mN"
 
@@ -668,7 +646,7 @@ INICIA_SESSAO "Exercicio com Limite de Tempo" {
     logico conectado = conectar_luva()
 
     se (conectado) {
-        calibrar_luva()
+        mostrar "Luva conectada com sucesso!"
 
         numero tentativas = 0
         numero forca_meta = 3000
@@ -837,8 +815,6 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
                   | FUNC_ENTRADA ABRE_PARENTESES FECHA_PARENTESES
 
 <session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
-                     | FUNC_ADICIONAR_LUVA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
-                     | FUNC_CALIBRAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
 
 <exercise_function> ::= FUNC_CRIAR_EXERCICIO ABRE_PARENTESES <argument_list> FECHA_PARENTESES
                       | FUNC_CONFIG_EX_FORCA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
@@ -919,8 +895,9 @@ REGRAS:
 - Controle: se/senao, repita, repita enquanto, retorna
 - Operadores: +, -, *, /, //, %, ==, !=, >, <, E, OU (sem >=, <=, &&, ||, for, while)
 - Literais: verdadeiro/falso, polegar/indicador/medio/anelar/minimo
-- Funções: conectar_luva(), calibrar_luva(), ler_forca(dedo), criar_exercicio(),
-  configurar_exercicio_forca(), executar_exercicio(), mostrar(), esperar(), entrada()
+- Funções: conectar_luva(), ler_forca(dedo), criar_exercicio(),
+  configurar_exercicio_forca(), configurar_exercicio_tempo(), configurar_forca_alvo(),
+  executar_exercicio(), mostrar(), esperar(), entrada()
 
 TAREFA: [descreva sua tarefa]
 ```

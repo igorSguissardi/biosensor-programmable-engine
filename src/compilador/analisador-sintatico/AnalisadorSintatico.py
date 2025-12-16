@@ -267,7 +267,6 @@ class AnalisadorSintatico:
             "T_STRING_LITERAL", "LOGICO_LITERAL", "DEDO_LITERAL",
             "OP_SUM", "OP_NAO", "ABRE_PARENTESES",
             "FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA", "FUNC_CONECTAR_LUVA",
-            "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
             "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA",
             "FUNC_CONFIG_EX_TEMPO", "FUNC_CONFIG_FORCA_ALVO",
             "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO"]:
@@ -292,7 +291,7 @@ class AnalisadorSintatico:
         
         if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA"]:
             return self.coreFunction()
-        elif self.tokenCorrente.tipo in ["FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA"]:
+        elif self.tokenCorrente.tipo == "FUNC_CONECTAR_LUVA":
             return self.sessionFunction()
         else:
             return self.exerciseFunction()
@@ -348,42 +347,16 @@ class AnalisadorSintatico:
     def sessionFunction(self):
         """
         <session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
-                             | FUNC_ADICIONAR_LUVA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
-                             | FUNC_CALIBRAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
         """
-        if self.tokenCorrente.tipo == "FUNC_CONECTAR_LUVA":
-            func_token = self.comparar("FUNC_CONECTAR_LUVA")
-            self.comparar("ABRE_PARENTESES")
-            self.comparar("FECHA_PARENTESES")
+        func_token = self.comparar("FUNC_CONECTAR_LUVA")
+        self.comparar("ABRE_PARENTESES")
+        self.comparar("FECHA_PARENTESES")
 
-            return NoInterno(
-                op="sessionFunction",
-                funcao=NoFolha(op="FUNC_CONECTAR_LUVA", valor=func_token.valor, linha=func_token.linha),
-                argumentList=None
-            )
-        
-        elif self.tokenCorrente.tipo == "FUNC_ADICIONAR_LUVA":
-            func_token = self.comparar("FUNC_ADICIONAR_LUVA")
-            self.comparar("ABRE_PARENTESES")
-            args = self.argumentList()
-            self.comparar("FECHA_PARENTESES")
-            
-            return NoInterno(
-                op="sessionFunction",
-                funcao=NoFolha(op="FUNC_ADICIONAR_LUVA", valor=func_token.valor, linha=func_token.linha),
-                argumentList=args
-            )
-        
-        elif self.tokenCorrente.tipo == "FUNC_CALIBRAR_LUVA":
-            func_token = self.comparar("FUNC_CALIBRAR_LUVA")
-            self.comparar("ABRE_PARENTESES")
-            self.comparar("FECHA_PARENTESES")
-            
-            return NoInterno(
-                op="sessionFunction",
-                funcao=NoFolha(op="FUNC_CALIBRAR_LUVA", valor=func_token.valor, linha=func_token.linha),
-                argumentList=None
-            )
+        return NoInterno(
+            op="sessionFunction",
+            funcao=NoFolha(op="FUNC_CONECTAR_LUVA", valor=func_token.valor, linha=func_token.linha),
+            argumentList=None
+        )
 
 
     def exerciseFunction(self):
@@ -631,7 +604,7 @@ class AnalisadorSintatico:
             return NoFolha(op="DEDO_LITERAL", valor=token.valor, linha=token.linha)
         
         elif self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA",
-                                          "FUNC_CONECTAR_LUVA", "FUNC_ADICIONAR_LUVA", "FUNC_CALIBRAR_LUVA",
+                                          "FUNC_CONECTAR_LUVA",
                                           "FUNC_CRIAR_EXERCICIO", "FUNC_CONFIG_EX_FORCA", "FUNC_CONFIG_EX_TEMPO",
                                           "FUNC_CONFIG_FORCA_ALVO", "FUNC_LER_FORCA", "FUNC_EXECUTAR_EXERCICIO"]:
             return self.functionCall()

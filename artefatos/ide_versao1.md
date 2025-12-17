@@ -198,14 +198,14 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 - **Roteamento protegido**: `App.tsx` declara rotas públicas (Login/Registro) e privadas envolvidas por `PrivateRoute`, que só renderiza o `DashboardLayout` quando o `AuthContext` confirma tokens válidos (`authService.ts`).
 - **Layout responsivo**: `DashboardLayout.tsx` une `Sidebar`, cabeçalhos e conteúdo principal, aplicando media queries do MUI para colapsar a navegação e liberar espaço em telas menores.
 - **Serviços REST**: Em `src/frontend/src/renderer/services` estão os clientes de pacientes, exercícios, planos, sessões, agenda e compilação. Cada serviço injeta o token de acesso via `getApiInstance()` (axios com interceptor de refresh automático) e trata erros de forma resiliente.
-- **Ativos de referência**: as telas mapeadas nesta sprint estão registradas em `artefatos/assets/ide_versao1/`. Cada seção abaixo aponta para os arquivos correspondentes para facilitar a inspeção visual.
+- **Ativos de referência**: as telas mapeadas nesta sprint estão registradas em `../assets/ide_versao1/`. Cada seção abaixo aponta para os arquivos correspondentes para facilitar a inspeção visual.
 
 ### Parte A – Gestão de Exercícios pelo Terapeuta
 
 <div align="center">
 <sub>Figura 1 - Pacientes</sub>
 
-![Pacientes](/artefatos/assets/ide_versao1/11.png)
+![Pacientes](../assets/ide_versao1/11.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -214,7 +214,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 2 - Cadastrar Pacientes</sub>
 
-![Pacientes](/artefatos/assets/ide_versao1/12.png)
+![Pacientes](../assets/ide_versao1/12.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -223,7 +223,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 3 - Dashboard</sub>
 
-![Dashboard](/artefatos/assets/ide_versao1/13.png)
+![Dashboard](../assets/ide_versao1/13.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -234,7 +234,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 4 - Programação de Exercícios </sub>
 
-![Programação de Exercícios ](/artefatos/assets/ide_versao1/8.png)
+![Programação de Exercícios ](../assets/ide_versao1/8.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -243,7 +243,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 5 - Execução da Sessão </sub>
 
-![Execução da Sessão](/artefatos/assets/ide_versao1/9.png)
+![Execução da Sessão](../assets/ide_versao1/9.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -256,7 +256,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 6 - Resumo da Sessão</sub>
 
-![Resumo da Sessão](/artefatos/assets/ide_versao1/4.png)
+![Resumo da Sessão](../assets/ide_versao1/4.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -265,7 +265,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 7 - Histórico da Sessão </sub>
 
-![Historico](/artefatos/assets/ide_versao1/5.png)
+![Historico](../assets/ide_versao1/5.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -274,7 +274,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 8 - Agenda</sub>
 
-![Agenda](/artefatos/assets/ide_versao1/6.png)
+![Agenda](../assets/ide_versao1/6.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -283,7 +283,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 <div align="center">
 <sub>Figura 9 - Métricas do Paciente </sub>
 
-![Agenda](/artefatos/assets/ide_versao1/10.png)
+![Agenda](../assets/ide_versao1/10.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -297,7 +297,7 @@ O frontend da IDE RehabSense foi construído como uma aplicação Electron, Reac
 
 **RNF03 – Clareza de Mensagens.** Textos voltados ao terapeuta (“Selecione um padrão e configure os parâmetros”, “Erro ao salvar programa”) evitam termos de compiladores. Mesmo os erros do analisador léxico são traduzidos para sentenças simples antes de aparecerem no painel.
 
-**RNF04 – Documentação de Interface.** Esta seção, junto às capturas contidas em `artefatos/assets/ide_versao1`, descreve os componentes críticos (botões, tabelas, editor, gráficos) e seus comportamentos esperados, permitindo que avaliadores e desenvolvedores entendam o que foi implementado sem ler o código.
+**RNF04 – Documentação de Interface.** Esta seção, junto às capturas contidas em `../assets/ide_versao1`, descreve os componentes críticos (botões, tabelas, editor, gráficos) e seus comportamentos esperados, permitindo que avaliadores e desenvolvedores entendam o que foi implementado sem ler o código.
 
 #### Interação e acessibilidade (Peso 3,0)
 

@@ -92,7 +92,7 @@ O fluxo de coleta inicia-se nos 10 sensores FSR 402 nas luvas, cujos sinais são
 <div align="center">
     <sub>Figura 1 - Arquitetura de Hardware</sub>
     <br>
-    <img src="./assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
+    <img src="../assets/arquitetura-sistema/arquitetura.png" width="100%" alt="Arquitetura de Hardware">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -168,7 +168,7 @@ O módulo eletrônico, baseado no microcontrolador ESP32-C3-SUPER-MINI, foi acop
 <div align="center">
     <sub>Figura 2 - Protótipo da luva sensorizada RehabSense</sub>
     <br>
-    <img src="./assets/prototipo.jpg" width="40%" height="40%" alt="Protótipo da luva sensorizada">
+    <img src="../assets/prototipo.jpg" width="40%" height="40%" alt="Protótipo da luva sensorizada">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -220,7 +220,7 @@ A tela principal da aplicação apresenta a visualização em tempo real dos 10 
 <div align="center">
     <sub>Figura 3 - Interface principal da IDE RehabSense com visualização em tempo real</sub>
     <br>
-    <img src="./assets/tela-sensores.png" width="100%" alt="Interface principal da IDE">
+    <img src="../assets/tela-sensores.png" width="100%" alt="Interface principal da IDE">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -230,7 +230,7 @@ O módulo de criação de exercícios permite que terapeutas programem atividade
 <div align="center">
     <sub>Figura 4 - Interface de criação e programação de exercícios</sub>
     <br>
-    <img src="./assets/ide.png" alt="Interface de criação de exercícios">
+    <img src="../assets/ide.png" alt="Interface de criação de exercícios">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
@@ -244,7 +244,7 @@ A Figura 5 apresenta o registro temporal de uma sessão de exercício de pinça,
 <div align="center">
     <sub>Figura 5 - Registro temporal dos 5 sensores durante exercício de preensão cilíndrica</sub>
     <br>
-    <img src="./assets/prototipo-uso.png" width="100%" alt="Gráfico temporal de sessão">
+    <img src="../assets/prototipo-uso.png" width="100%" alt="Gráfico temporal de sessão">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>

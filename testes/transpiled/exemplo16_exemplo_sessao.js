@@ -71,13 +71,7 @@
     (console.log("Erro: nao foi possivel conectar a luva."), emitEvent('output:show', { value: "Erro: nao foi possivel conectar a luva." }), window.log ? window.log.push("Erro: nao foi possivel conectar a luva.") : null);
     return;
   }
-  let luva_direita = (() => {
-  const luvaId = Math.floor(Math.random() * 1000);
-  return luvaId;
-})();
-  (console.log("Luva conectada. Iniciando calibracao..."), emitEvent('output:show', { value: "Luva conectada. Iniciando calibracao..." }), window.log ? window.log.push("Luva conectada. Iniciando calibracao...") : null);
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  (console.log("Calibracao concluida para o paciente Carlos."), emitEvent('output:show', { value: "Calibracao concluida para o paciente Carlos." }), window.log ? window.log.push("Calibracao concluida para o paciente Carlos.") : null);
+  (console.log("Luva conectada com sucesso!"), emitEvent('output:show', { value: "Luva conectada com sucesso!" }), window.log ? window.log.push("Luva conectada com sucesso!") : null);
   let ex1 = (() => {
   if (!window.exercicios) window.exercicios = {};
   const exercicioId = Math.floor(Math.random() * 1000);
@@ -127,13 +121,20 @@
     return;
   }
   
-  emitEvent('exercise:start', { id: exercicio.id, name: exercicio.nome, repetitions: exercicio.repeticoes });
+  // Garantir valores padrão
+  const repeticoes = exercicio.repeticoes || 1;
+  const tempoExecucao = exercicio.tempo_execucao || 5000;
   
-  for (let rep = 1; rep <= exercicio.repeticoes; rep++) {
-    emitEvent('exercise:repetition:start', { id: exercicio.id, repetition: rep, total: exercicio.repeticoes });
+  console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
+  
+  emitEvent('exercise:start', { id: exercicio.id, name: exercicio.nome, repetitions: repeticoes });
+  
+  for (let rep = 1; rep <= repeticoes; rep++) {
+    console.log('[TOYA DEBUG] Iniciando repetição', rep, 'de', repeticoes);
+    emitEvent('exercise:repetition:start', { id: exercicio.id, repetition: rep, total: repeticoes });
     let __gerador_tempoExercicio = 0;
     
-    while (__gerador_tempoExercicio < exercicio.tempo_execucao) {
+    while (__gerador_tempoExercicio < tempoExecucao) {
       // Verificar sinal de pausa/stop
       while (__sessionPaused) {
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -159,7 +160,7 @@
       }
       const forcaMedia = Math.round(forcas.reduce((a,b) => a + b, 0) / forcas.length);
       const status = sucesso ? 'SUCESSO' : 'ABAIXO DO ALVO';
-      console.log(`${exercicio.nome} - Rep ${rep}/${exercicio.repeticoes}: força média ${forcaMedia} (${status})`);
+      console.log(`${exercicio.nome} - Rep ${rep}/${repeticoes}: força média ${forcaMedia} (${status})`);
       emitEvent('exercise:progress', {
         id: exercicio.id,
         repetition: rep,
@@ -173,13 +174,15 @@
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     
+    console.log('[TOYA DEBUG] Repetição', rep, 'concluída');
     emitEvent('exercise:repetition:end', { id: exercicio.id, repetition: rep });
     
-    if (rep < exercicio.repeticoes) {
+    if (rep < repeticoes) {
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
   }
   
+  console.log('[TOYA DEBUG] Exercício concluído:', exercicio.nome);
   emitEvent('exercise:end', { id: exercicio.id, name: exercicio.nome });
 })();
   (console.log("EX1 concluido."), emitEvent('output:show', { value: "EX1 concluido." }), window.log ? window.log.push("EX1 concluido.") : null);
@@ -232,13 +235,20 @@
     return;
   }
   
-  emitEvent('exercise:start', { id: exercicio.id, name: exercicio.nome, repetitions: exercicio.repeticoes });
+  // Garantir valores padrão
+  const repeticoes = exercicio.repeticoes || 1;
+  const tempoExecucao = exercicio.tempo_execucao || 5000;
   
-  for (let rep = 1; rep <= exercicio.repeticoes; rep++) {
-    emitEvent('exercise:repetition:start', { id: exercicio.id, repetition: rep, total: exercicio.repeticoes });
+  console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
+  
+  emitEvent('exercise:start', { id: exercicio.id, name: exercicio.nome, repetitions: repeticoes });
+  
+  for (let rep = 1; rep <= repeticoes; rep++) {
+    console.log('[TOYA DEBUG] Iniciando repetição', rep, 'de', repeticoes);
+    emitEvent('exercise:repetition:start', { id: exercicio.id, repetition: rep, total: repeticoes });
     let __gerador_tempoExercicio = 0;
     
-    while (__gerador_tempoExercicio < exercicio.tempo_execucao) {
+    while (__gerador_tempoExercicio < tempoExecucao) {
       // Verificar sinal de pausa/stop
       while (__sessionPaused) {
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -264,7 +274,7 @@
       }
       const forcaMedia = Math.round(forcas.reduce((a,b) => a + b, 0) / forcas.length);
       const status = sucesso ? 'SUCESSO' : 'ABAIXO DO ALVO';
-      console.log(`${exercicio.nome} - Rep ${rep}/${exercicio.repeticoes}: força média ${forcaMedia} (${status})`);
+      console.log(`${exercicio.nome} - Rep ${rep}/${repeticoes}: força média ${forcaMedia} (${status})`);
       emitEvent('exercise:progress', {
         id: exercicio.id,
         repetition: rep,
@@ -278,13 +288,15 @@
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     
+    console.log('[TOYA DEBUG] Repetição', rep, 'concluída');
     emitEvent('exercise:repetition:end', { id: exercicio.id, repetition: rep });
     
-    if (rep < exercicio.repeticoes) {
+    if (rep < repeticoes) {
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
   }
   
+  console.log('[TOYA DEBUG] Exercício concluído:', exercicio.nome);
   emitEvent('exercise:end', { id: exercicio.id, name: exercicio.nome });
 })();
   (console.log("EX2 concluido."), emitEvent('output:show', { value: "EX2 concluido." }), window.log ? window.log.push("EX2 concluido.") : null);

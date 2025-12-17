@@ -1,6 +1,7 @@
 """
 Script para processar exemplos da linguagem TOYA através dos analisadores
-léxico, sintático e semântico, gerando logs de execução.
+léxico, sintático e semântico, gerando logs de execução e transpilando
+códigos corretos para JavaScript.
 """
 
 import sys
@@ -186,13 +187,50 @@ def salvar_erros(erro, arquivo_nome, arquivo_saida):
         f.write("\n" + "="*100 + "\n\n")
 
 
+def transpilar_codigo(ast, arquivo_nome, pasta_transpiled):
+    """
+    Transpila a AST para JavaScript e salva na pasta transpiled.
+    Retorna True se bem-sucedido, False caso contrário.
+    """
+    gerador_dir = os.path.join(os.path.dirname(__file__), '..', 'src', 'compilador', 'gerador-codigo')
+    original_path = sys.path.copy()
+    
+    if gerador_dir not in sys.path:
+        sys.path.insert(0, gerador_dir)
+    
+    try:
+        from GeradorCodigo import GeradorCodigo
+        
+        # Gera código JavaScript
+        gerador = GeradorCodigo(ast)
+        codigo_js = gerador.gerar()
+        
+        # Define o nome do arquivo de saída
+        nome_base = os.path.splitext(arquivo_nome)[0]
+        arquivo_js = os.path.join(pasta_transpiled, f"{nome_base}.js")
+        
+        # Salva o código JavaScript
+        with open(arquivo_js, 'w', encoding='utf-8') as f:
+            f.write(codigo_js)
+        
+        sys.path = original_path
+        return True
+        
+    except Exception as e:
+        sys.path = original_path
+        print(f"    ⚠ Erro ao transpilar: {e}")
+        return False
+
+
 def main():
     """Processa todos os exemplos e gera logs de execução."""
     base_dir = os.path.dirname(os.path.abspath(__file__))
     logs_dir = os.path.join(base_dir, 'logs_execucao')
+    transpiled_dir = os.path.join(base_dir, 'transpiled')
     
-    # Cria diretório de logs se não existir
+    # Cria diretórios se não existirem
     os.makedirs(logs_dir, exist_ok=True)
+    os.makedirs(transpiled_dir, exist_ok=True)
     
     # Arquivos de saída
     arquivo_tokens = os.path.join(logs_dir, 'tokens.txt')
@@ -212,6 +250,9 @@ def main():
         'exemplo2_pa.to',
         'exemplo3_contem_digito.to',
         'exemplo4_entrada_while.to',
+        'exemplo7_divisao_por_um.to',
+        'exemplo15_operador_nao.to',
+        'exemplo16_exemplo_sessao.to',
         
         # Erros sintáticos
         'exemplo1_menor_tres_erro.to',
@@ -243,7 +284,7 @@ def main():
     print("="*100)
     print()
     
-    resultados = {'sucesso': 0, 'erro': 0}
+    resultados = {'sucesso': 0, 'erro': 0, 'transpilados': 0}
     
     # Processa cada exemplo
     for arquivo_nome in exemplos:
@@ -276,6 +317,12 @@ def main():
             if tabela:
                 salvar_tabela_simbolos(tabela, arquivo_nome, arquivo_tabela)
             
+            # Transpila para JavaScript
+            if ast:
+                if transpilar_codigo(ast, arquivo_nome, transpiled_dir):
+                    print(f"    ✓ Transpilado para JavaScript")
+                    resultados['transpilados'] += 1
+            
             resultados['sucesso'] += 1
         
         print()
@@ -285,6 +332,7 @@ def main():
     print("RESUMO DO PROCESSAMENTO")
     print("="*100)
     print(f"  ✓ Processados com sucesso: {resultados['sucesso']}")
+    print(f"  ✓ Transpilados para JavaScript: {resultados['transpilados']}")
     print(f"  ✗ Erros encontrados: {resultados['erro']}")
     print(f"  Total de arquivos: {resultados['sucesso'] + resultados['erro']}")
     print()
@@ -294,6 +342,9 @@ def main():
     print(f"  - Tabelas de Símbolos: notabela.txt")
     if resultados['erro'] > 0:
         print(f"  - Erros: erros.txt")
+    if resultados['transpilados'] > 0:
+        print()
+        print(f"Arquivos JavaScript salvos em: {transpiled_dir}")
     print("="*100)
 
 

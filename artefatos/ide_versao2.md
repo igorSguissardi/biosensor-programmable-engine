@@ -77,7 +77,7 @@ As melhorias de acessibilidade foram integradas em todas as páginas existentes.
 <div align="center">
 <sub>Figura 1 - Menu de Acessibilidade e Alto Contraste</sub>
 
-![Menu de Acessibilidade](/artefatos/assets/ide_versao2/acessibilidade1.png)
+![Menu de Acessibilidade](../assets/ide_versao2/acessibilidade1.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -87,7 +87,7 @@ A Figura 1 demonstra o menu de acessibilidade flutuante posicionado no canto sup
 <div align="center">
 <sub>Figura 2 - Aplicação com Alto Contraste Ativado</sub>
 
-![Alto Contraste Ativado](/artefatos/assets/ide_versao2/acessibilidade2.png)
+![Alto Contraste Ativado](../assets/ide_versao2/acessibilidade2.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -321,7 +321,7 @@ const generateCodeWithAI = async () => {
 <div align="center">
 <sub>Figura 3 - Entrada de Prompt em Linguagem Natural</sub>
 
-![Prompt em Linguagem Natural](/artefatos/assets/ide_versao2/prompt_ia.png)
+![Prompt em Linguagem Natural](../assets/ide_versao2/prompt_ia.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -348,7 +348,7 @@ A Figura 3 demonstra o editor de texto onde o terapeuta escreve a descrição do
 <div align="center">
 <sub>Figura 4 - Código TOYA Gerado pela IA</sub>
 
-![Código Gerado pela IA](/artefatos/assets/ide_versao2/codigo_ia.png)
+![Código Gerado pela IA](../assets/ide_versao2/codigo_ia.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -362,7 +362,7 @@ A Figura 4 apresenta o código TOYA gerado automaticamente pela inteligência ar
 <div align="center">
 <sub>Figura 5 - Interface Completa de Geração de Código com IA</sub>
 
-![Interface de Geração de Código](/artefatos/assets/ide_versao2/escrever_codigo.png)
+![Interface de Geração de Código](../assets/ide_versao2/escrever_codigo.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -398,7 +398,7 @@ Quando o modo debug está ativo (`isDebugMode: true`), a interface exibe:
 <div align="center">
 <sub>Figura 6 - Tabela de Tokens no Modo Debug</sub>
 
-![Tabela de Tokens](/artefatos/assets/ide_versao2/tabela_token.png)
+![Tabela de Tokens](../assets/ide_versao2/tabela_token.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -889,7 +889,7 @@ Token inesperado "T_IDENTIFICADOR" na linha 11, tipo esperado: "FINALIZA_SESSAO"
 <div align="center">
 <sub>Figura 7 - Exibição de Erro Sintático na Interface</sub>
 
-![Erro Sintático](/artefatos/assets/ide_versao2/erro_sintatico.png)
+![Erro Sintático](../assets/ide_versao2/erro_sintatico.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 </div>

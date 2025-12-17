@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://www.inteli.edu.br/">
-    <img src="assets/readme/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" width="35%" style="margin-right: 30px;">
+    <img src="assets/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" width="35%" style="margin-right: 30px;">
   </a>
   <a href="https://www.fm.usp.br/fmusp/">
-    <img src="assets/readme/fmusp.png" alt="FMUSP - Faculdade de Medicina da USP" width="35%">
+    <img src="assets/fmusp.png" alt="FMUSP - Faculdade de Medicina da USP" width="35%">
   </a>
 </p>
 
@@ -18,13 +18,13 @@
 <div align="center">
   <table>
     <tr>
-     <td align="center"><a href="https://www.linkedin.com/in/gabriel-scarpelin-diniz-425258144/"><img width="100px" style="" src="assets/readme/scarpelin.png" alt=""/><br><sub><b>Gabriel Scarpelin</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/giovanna-britto/"><img style=""src="assets/readme/giovanna.png" alt="" width="100px"><br><sub><b>Giovanna Britto</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/igor-passo/"><img style="" src="assets/readme/igor.png" alt="" width="100px"/><br><sub><b> Igor Oliveira</b></sub></a></td>
-        <td align="center"><a href="https://www.linkedin.com/in/jonathanteoalves/"><img style="" width="100px" src="assets/readme/jonathan.png"  alt=""/><br><sub><b>Jonathan Alves</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/marcoruas/"><img style="" width="100px" src="assets/readme/marco.png" alt=""/><br><sub><b>Marco Peixoto</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/pedro-pinheiro-rodrigues-b129b62b7/"><img width="100px" style="" src="assets/readme/pedro.png" alt=""/><br><sub><b>Pedro Pinheiro</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/vinicius-testa-passos/"><img style="" width="100px" src="assets/readme/vinicius.png" alt=""/><br><sub><b>Vinicius Testa</b></sub></a></td>
+     <td align="center"><a href="https://www.linkedin.com/in/gabriel-scarpelin-diniz-425258144/"><img width="100px" style="" src="assets/scarpelin.png" alt=""/><br><sub><b>Gabriel Scarpelin</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/giovanna-britto/"><img style=""src="assets/giovanna.png" alt="" width="100px"><br><sub><b>Giovanna Britto</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/igor-passo/"><img style="" src="assets/igor.png" alt="" width="100px"/><br><sub><b> Igor Oliveira</b></sub></a></td>
+        <td align="center"><a href="https://www.linkedin.com/in/jonathanteoalves/"><img style="" width="100px" src="assets/jonathan.png"  alt=""/><br><sub><b>Jonathan Alves</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/marcoruas/"><img style="" width="100px" src="assets/marco.png" alt=""/><br><sub><b>Marco Peixoto</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/pedro-pinheiro-rodrigues-b129b62b7/"><img width="100px" style="" src="assets/pedro.png" alt=""/><br><sub><b>Pedro Pinheiro</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/vinicius-testa-passos/"><img style="" width="100px" src="assets/vinicius.png" alt=""/><br><sub><b>Vinicius Testa</b></sub></a></td>
     </tr>
   </table>
 </div>
@@ -51,6 +51,68 @@ O sistema prevê a integração entre:
 - Um **dispositivo físico sensorial** (como luva ou objetos instrumentados com sensores);
 - Uma **interface paciente-dispositivo**, que coleta dados de força, movimento e pressão;
 - Uma **interface para o terapeuta**, que permite a configuração e acompanhamento das atividades via compilador próprio da linguagem RehabSense.
+
+---
+
+## 📚 Documentação Principal
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="25%">
+        <a href="artefatos/documentacao-linguagem.md">
+          <img src="https://img.shields.io/badge/📖_Linguagem-TOYA-blue?style=for-the-badge" alt="Linguagem"/>
+        </a>
+        <br><sub>Especificação completa da linguagem TOYA: tipos, tokens, gramática e regras de erro</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href="artefatos/documentacao-compilador.md">
+          <img src="https://img.shields.io/badge/⚙️_Compilador-API-green?style=for-the-badge" alt="Compilador"/>
+        </a>
+        <br><sub>Analisadores léxico, sintático, semântico e gerador de código</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href="artefatos/documentacao-ide.md">
+          <img src="https://img.shields.io/badge/🖥️_IDE-Desktop-purple?style=for-the-badge" alt="IDE"/>
+        </a>
+        <br><sub>Interface desktop Electron para terapeutas e gestão de sessões</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href="artefatos/arquitetura-sistema.md">
+          <img src="https://img.shields.io/badge/🔧_Hardware-Luva-orange?style=for-the-badge" alt="Hardware"/>
+        </a>
+        <br><sub>Arquitetura do sistema e integração com dispositivo sensorial</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
+## 🚀 Quick Start
+
+Execute o projeto em 4 comandos:
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/Inteli-College/2025-2B-T11-CC08-G03.git
+cd 2025-2B-T11-CC08-G03
+
+# 2. Suba o Backend e Compilador (Docker)
+cd src/backend && docker-compose up -d
+
+# 3. Inicie o Frontend (em outro terminal)
+cd src/frontend && npm install && npm start
+```
+
+| Serviço | URL |
+|---------|-----|
+| Frontend | Abre automaticamente (Electron) |
+| Backend API | http://localhost:3000 |
+| Compilador API | http://localhost:8000 |
+| Docs Compilador | http://localhost:8000/docs |
+
+> **Pré-requisitos:** Docker, Node.js v18+, npm e Git instalados.
 
 ---
 

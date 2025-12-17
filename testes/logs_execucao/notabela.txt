@@ -72,3 +72,57 @@ tentativas           numero          tentativas
 
 ====================================================================================================
 
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo7_divisao_por_um.to
+Data/Hora: 2025-12-16 17:15:14
+====================================================================================================
+
+Total de símbolos: 3
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Exemplo 7: Divisão por zero" sessao          "Exemplo 7: Divisão por zero" 
+contador             numero          contador                      
+x                    numero          x                             
+
+====================================================================================================
+
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo15_operador_nao.to
+Data/Hora: 2025-12-16 17:15:14
+====================================================================================================
+
+Total de símbolos: 11
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Teste Operador NAO" sessao          "Teste Operador NAO"          
+mentira              logico          mentira                       
+resultado1           logico          resultado1                    
+resultado2           logico          resultado2                    
+resultado3           logico          resultado3                    
+resultado4           logico          resultado4                    
+resultado5           logico          resultado5                    
+resultado6           logico          resultado6                    
+resultado7           logico          resultado7                    
+verdade              logico          verdade                       
+x                    numero          x                             
+
+====================================================================================================
+
+====================================================================================================
+TABELA DE SÍMBOLOS - exemplo16_exemplo_sessao.to
+Data/Hora: 2025-12-16 17:15:14
+====================================================================================================
+
+Total de símbolos: 4
+
+Identificador        Tipo            Valor                         
+----------------------------------------------------------------------------------------------------
+"Carlos"             sessao          "Carlos"                      
+conectado            logico          conectado                     
+ex1                  numero          ex1                           
+ex2                  numero          ex2                           
+
+====================================================================================================
+

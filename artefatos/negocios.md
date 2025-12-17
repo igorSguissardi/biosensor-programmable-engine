@@ -43,7 +43,7 @@
 <div align="center">
 <sub>Figura 1 - Matriz ERRC</sub>
 
-![Strategy Canvas](/artefatos/assets/Matriz-ERRC.jpg)
+![Strategy Canvas](../assets/Matriz-ERRC.jpg)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -77,7 +77,7 @@
 <div align="center">
 <sub>Figura 2 - Strategy Canvas</sub>
 
-![Strategy Canvas](/artefatos/assets/grafico-oceano-azul.png)
+![Strategy Canvas](../assets/grafico-oceano-azul.png)
 
 <sup> Fonte: material produzido pelos autores (2025)</sup>
 
@@ -160,7 +160,7 @@ O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando p
   
   <sup>Figura 3: Canvas Proposta de Valor</sup>
   
-  ![Canva Proposta de Valor](./assets/canva_proposta_de_valor.svg)
+  ![Canva Proposta de Valor](../assets/canva_proposta_de_valor.svg)
   
   <sub>Fonte: Material produzidos pelos autores</sub>
   
@@ -223,7 +223,7 @@ O cálculo do SOM segue a mesma lógica de proporcionalidade do SAM, filtrando p
   
   <sup>Figura 4: Matriz de risco e oportunidade</sup>
   
-  ![Matriz de Risco e oportunidade](./assets/matriz_de_risco.png)
+  ![Matriz de Risco e oportunidade](../assets/matriz_de_risco.png)
   
   <sub>Fonte: Material produzidos pelos autores</sub>
   
@@ -339,7 +339,7 @@ A solução contempla:
   
   <sup>Figura 5: Sensor de Força Resistivo FSR 0,5″ (FSR402)</sup>
 
-  <img src="./assets/sensor.png" alt="Sensor FSR402" width="400"/>
+  <img src="../assets/sensor.png" alt="Sensor FSR402" width="400"/>
 
   <sub>Fonte: [Mercado Livre](https://www.mercadolivre.com.br/sensor-de-forca-resistivo-05-fsr402/up/MLBU1961599157?matt_tool=18956390&pdp_filters=item_id:MLB1381105134)</sub>
 
@@ -356,7 +356,7 @@ A solução contempla:
 
   <sup>Figura 6: Módulo ESP32-C3 Mini (placa de desenvolvimento)</sup>
 
-  <img src="./assets/esp.png" alt="ESP32-C3 Mini" width="400"/>
+  <img src="../assets/esp.png" alt="ESP32-C3 Mini" width="400"/>
 
   <sub>Fonte: [AliExpress](https://pt.aliexpress.com/item/1005009014269977.html?src=google&snps=y&snpsid=1&retailTag=FullHosting&traffic_server_nav=true&src=google&albch=shopping&acnt=752-015-9270&isdl=y&slnk=&plac=&mtctp=&albbt=Google_7_shopping&aff_platform=google&aff_short_key=_oDeeeiG&&albagn=888888&&ds_e_adid=768548202651&ds_e_matchtype=search&ds_e_device=c&ds_e_network=g&ds_e_product_group_id=2489814656527&ds_e_product_id=pt1005009014269977&ds_e_product_merchant_id=5551326180&ds_e_product_country=BR&ds_e_product_language=pt&ds_e_product_channel=online&ds_e_product_store_id=&ds_url_v=2&albcp=22874896035&albag=187250438041&isSmbAutoCall=false&needSmbHouyi=false&gad_campaignid=22874896035)</sub>
   
@@ -373,7 +373,7 @@ A solução contempla:
 
   <sup>Figura 7: Bateria CR2032 e suporte horizontal para fixação</sup>
 
-  <img src="./assets/bateria.png" alt="Bateria CR2032 e suporte" width="400"/>
+  <img src="../assets/bateria.png" alt="Bateria CR2032 e suporte" width="400"/>
   
   <sub>Fonte: [Elétrico Suzuki](https://www.eletricasuzuki.com.br/kit-5-bateria-litio-3v-cr-2032-intelbras)</sub>
 
@@ -390,7 +390,7 @@ A solução contempla:
 
   <sup>Figura 8: Cabos jumper fêmea-macho de 4 vias</sup>
 
-  <img src="./assets/jumper.png" alt="Cabos jumper" width="400"/>
+  <img src="../assets/jumper.png" alt="Cabos jumper" width="400"/>
 
   <sub>Fonte: [Amazon](https://www.amazon.com.br/CABO-WIRE-JUMPER-PROTOBOARD-F%C3%8AMEA-MACHO/dp/B0DV5PJ2H5/ref=asc_df_B0DV5PJ2H5?mcid=6e57a6cbac273d6b8b53b6c08024d4e6&hvadid=715067048070&hvpos=&hvnetw=g&hvrand=5972131869974402365&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9217442&hvtargid=pla-2421369361115&psc=1&language=pt_BR)</sub>
 
@@ -408,7 +408,7 @@ A solução contempla:
 
   <sup>Figura 9: Fita velcro autoadesiva para fixação</sup>
 
-  <img src="./assets/velcro.png" alt="Fita velcro" width="400"/>
+  <img src="../assets/velcro.png" alt="Fita velcro" width="400"/>
   
   <sub>Fonte: [Magazine Luiza](https://www.magazineluiza.com.br/busca/fita+fecho+de+contato/)</sub>
 
@@ -425,7 +425,7 @@ A solução contempla:
 
   <sup>Figura 10: Luvas de algodão tricotado 4 fios</sup>
 
-  <img src="./assets/luva.png" alt="Luvas de algodão" width="400"/>
+  <img src="../assets/luva.png" alt="Luvas de algodão" width="400"/>
 
   <sub>Fonte: [Magazine Luiza](
   https://www.magazineluiza.com.br/kit-3-pares-de-luva-cotton-preta-tricotada-4-fios-volk-ca36348-luva-algodao-frio-flexivel-confortavel-respiraveis-oem/p/gfkf2dd279/pi/lvpo/?seller_id=mrvendasonline)

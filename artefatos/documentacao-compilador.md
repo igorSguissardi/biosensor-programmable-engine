@@ -1310,3 +1310,195 @@ IDE recebe código JavaScript e:
 Para uma demonstração prática do compilador TOYA em funcionamento, assista ao vídeo abaixo:
 
 **Link do vídeo**: [https://youtu.be/MOGKi3wSjt0](https://youtu.be/MOGKi3wSjt0)
+
+## 9. Guia de Extensão
+
+Esta seção fornece orientações para estender o compilador TOYA com novas construções ou regras semânticas.
+
+### 9.1 Processo de Adição de Nova Construção
+
+Adicionar uma construção requer modificações em 5 fases:
+
+```
+1. Analisador Léxico    → Adicionar tokens
+2. Analisador Sintático → Adicionar produção gramatical  
+3. Analisador Semântico → Adicionar validações
+4. Gerador de Código    → Adicionar transpilação
+5. Testes              → Criar casos válidos/inválidos
+```
+
+#### Exemplo: Loop `para...de...ate`
+
+**Sintaxe proposta**:
+```to
+para i de 1 ate 10 {
+    mostrar(i)
+}
+```
+
+**Fase 1: Léxico** (`AnalisadorLexico.py`)
+
+```python
+self.tabelaSimbolos = {
+    # ... tokens existentes ...
+    "para": "PARA",
+    "de": "DE",
+    "ate": "ATE",
+}
+```
+
+**Fase 2: Sintático** (`AnalisadorSintatico.py`)
+
+```python
+def statement(self):
+    # ... condições existentes ...
+    elif self.tokenCorrente.tipo == "PARA":
+        return self.paraStatement()
+
+def paraStatement(self):
+    """para → PARA id DE expr ATE expr { stmtList }"""
+    self.comparar("PARA")
+    variavel = self.comparar("T_IDENTIFICADOR")
+    self.comparar("DE")
+    inicio = self.expression()
+    self.comparar("ATE")
+    fim = self.expression()
+    self.comparar("ABRE_CHAVES")
+    corpo = self.statementList()
+    self.comparar("FECHA_CHAVES")
+    
+    return NoInterno(op="paraStatement", variavel=variavel, 
+                     inicio=inicio, fim=fim, corpo=corpo)
+```
+
+**Fase 3: Semântico** (`AnalisadorSemantico.py`)
+
+```python
+def analisar_paraStatement(self, no):
+    """Valida: variável não duplicada, expressões numéricas"""
+    variavel = no.d["variavel"]
+    
+    if variavel.valor in self.tabela:
+        raise SemanticException(
+            f'Variável "{variavel.valor}" já declarada', variavel.linha)
+    
+    if self.inferir_tipo(no.d["inicio"]) != "numero":
+        raise SemanticException(
+            'Expressão inicial deve ser tipo "numero"', variavel.linha)
+    
+    if self.inferir_tipo(no.d["fim"]) != "numero":
+        raise SemanticException(
+            'Expressão final deve ser tipo "numero"', variavel.linha)
+    
+    self.tabela[variavel.valor] = NoTabela(
+        nome=variavel.valor, tipo="numero", inicializada=True)
+    
+    self.analisar_statementList(no.d["corpo"])
+
+# Registrar no dispatcher
+def analisar(self, no=None):
+    # ... casos existentes ...
+    elif tipo == "paraStatement":
+        self.analisar_paraStatement(no)
+```
+
+**Fase 4: Gerador** (`GeradorCodigo.py`)
+
+```python
+def gerar_paraStatement(self, no):
+    """Transpila para for JavaScript"""
+    var = no.d["variavel"].valor
+    inicio = self.gerar_expressao(no.d["inicio"])
+    fim = self.gerar_expressao(no.d["fim"])
+    
+    indent = "  " * self.nivel_indentacao
+    codigo = f"{indent}for (let {var} = {inicio}; {var} <= {fim}; {var}++) {{\n"
+    
+    self.nivel_indentacao += 1
+    codigo += self.gerar_statementList(no.d["corpo"])
+    self.nivel_indentacao -= 1
+    
+    codigo += f"{indent}}}\n"
+    return codigo
+
+# Registrar no dispatcher
+def gerar(self, no=None):
+    # ... casos existentes ...
+    elif tipo == "paraStatement":
+        return self.gerar_paraStatement(no)
+```
+
+**Fase 5: Testes**
+
+```to
+// testes/para/01_valido.to
+INICIA_SESSAO "Teste" {
+    para i de 1 ate 5 { mostrar(i) }
+}
+FINALIZA_SESSAO
+
+// testes/para/02_erro_tipo.to
+INICIA_SESSAO "Erro" {
+    para i de "texto" ate 5 { }  // ERRO: tipo inválido
+}
+FINALIZA_SESSAO
+```
+
+### 9.2 Adicionando Regra Semântica
+
+**Exemplo: Divisão por zero em tempo de compilação**
+
+```python
+# Em AnalisadorSemantico.py, método inferir_tipo()
+def inferir_tipo(self, no):
+    # ... código existente ...
+    elif no.op == "binaryOp":
+        operador = no.d["operador"].valor
+        direita = no.d["direita"]
+        
+        # NOVA REGRA
+        if operador in ["/", "%"] and isinstance(direita, NoFolha):
+            if direita.op == "T_INT_LITERAL" and int(direita.valor) == 0:
+                raise SemanticException(
+                    'Divisão por zero detectada', direita.linha)
+```
+
+### 9.3 Checklist de Extensão
+
+#### Nova Construção Sintática
+- [ ] Léxico: Adicionar tokens em `tabelaSimbolos`
+- [ ] Sintático: Implementar método parser e registrar dispatcher
+- [ ] Semântico: Implementar validação e registrar dispatcher
+- [ ] Gerador: Implementar transpilação e registrar dispatcher
+- [ ] Documentação: Atualizar `documentacao-linguagem.md` e `documentacao-compilador.md`
+- [ ] Testes: Mínimo 3 casos válidos + casos de erro (léxico, sintático, semântico)
+
+#### Nova Regra Semântica
+- [ ] Semântico: Implementar validação com mensagem clara
+- [ ] Documentação: Atualizar seção de Semântica
+- [ ] Testes: Casos que violam e respeitam a regra
+
+### 9.4 Boas Práticas
+
+**Nomenclatura**:
+- Tokens: `TIPO_*`, `T_*_LITERAL`, `OP_*`, palavras-chave em MAIÚSCULAS
+- Parser: Sufixos `Statement` ou `Expression`
+- AST: Nomes descritivos (`op="paraStatement"`, filhos semânticos)
+
+**Mensagens de Erro**:
+```python
+# ✗ Ruim
+raise SemanticException("Erro de tipo")
+
+# ✓ Bom
+raise SemanticException(
+    f'Operador "{op}" requer "numero", mas recebeu "{tipo1}" e "{tipo2}"',
+    linha
+)
+```
+
+**Testes Mínimos**:
+1. Caso trivial (uso básico)
+2. Caso complexo (expressões aninhadas)
+3. Caso de borda (valores extremos)
+4. Erros léxico, sintático e semântico

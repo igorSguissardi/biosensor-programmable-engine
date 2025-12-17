@@ -67,7 +67,18 @@ O sistema prevê a integração entre:
 └── README.md
 ```
 
-# 🔡 Linguagem TOYA
+---
+
+## 📄 Documentação Acadêmica
+
+O desenvolvimento técnico e científico deste projeto é detalhado em um artigo científico localizado na pasta `/artefatos`.
+
+> **Nota de Formatação:** O artigo final foi redigido seguindo o **padrão da SBC (Sociedade Brasileira de Computação)**, utilizando o template oficial para publicações científicas.
+
+#### [Link para o Artigo (PDF)](artefatos\artigo.md) 
+---
+
+## 🔡 Linguagem TOYA
 
 ### ***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)
 ### ***Extensão:*** `.to`

@@ -317,9 +317,304 @@ Todas as exceções incluem:
 - Número da linha onde ocorreu
 - Contexto adicional (token ou lexema problemático)
 
-## 3. Processo de Análise
+## 3. Implementação em Python
 
-### 3.1 Analisador Léxico
+### 3.1 Organização de Pastas e Módulos
+
+O compilador TOYA está organizado em uma estrutura modular que separa claramente cada fase do processo de compilação. Esta arquitetura facilita a manutenção, extensão e compreensão do código.
+
+**Estrutura de Diretórios**:
+
+```
+src/compilador/
+├── analisador-lexico/
+│   ├── AnalisadorLexico.py        # Scanner manual, tokenização
+│   ├── ClassesAuxiliares.py       # Token, LexicalException
+│   ├── test_all_cases.py          # Testes automatizados do léxico
+│   └── __pycache__/               # Bytecode compilado Python
+│
+├── analisador-sintatico/
+│   ├── AnalisadorSintatico.py     # Parser descendente recursivo
+│   ├── ClassesAuxiliares.py       # NoInterno, NoFolha, SyntaxException
+│   └── __pycache__/
+│
+├── analisador-semantico/
+│   ├── AnalisadorSemantico.py     # Validação semântica e tipos
+│   └── ClassesAuxiliares.py       # NoTabela, SemanticException
+│
+├── gerador-codigo/
+│   └── GeradorCodigo.py           # Transpilador TOYA → JavaScript
+│
+└── api/
+    ├── main.py                    # API FastAPI (endpoints REST)
+    ├── requirements.txt           # Dependências do projeto
+    ├── Dockerfile                 # Containerização
+    ├── start.sh                   # Script de inicialização
+    ├── start-uv.sh                # Script com UV package manager
+    └── __pycache__/
+```
+
+**Descrição dos Módulos**:
+
+#### 3.1.1 Analisador Léxico (`analisador-lexico/`)
+
+- **`AnalisadorLexico.py`**: Implementa a tokenização manual (sem regex ou bibliotecas externas). Contém a tabela de símbolos, métodos para remoção de comentários e geração de tokens.
+  
+- **`ClassesAuxiliares.py`**: Define as estruturas de dados fundamentais:
+  - `Token`: Classe para representar tokens (tipo, valor, linha)
+  - `LexicalException`: Exceção customizada para erros léxicos
+  - `tokens_para_texto()`: Função auxiliar para converter tokens em texto legível
+
+#### 3.1.2 Analisador Sintático (`analisador-sintatico/`)
+
+- **`AnalisadorSintatico.py`**: Implementa parser descendente recursivo. Cada método corresponde a uma produção da gramática TOYA (ex: `programa()`, `sessao()`, `statement()`, `expression()`).
+
+- **`ClassesAuxiliares.py`**: Define estruturas para AST:
+  - `NoFolha`: Representa nós terminais (tokens, literais)
+  - `NoInterno`: Representa nós não-terminais (expressões, statements)
+  - `SyntaxException`: Exceção para erros sintáticos
+
+#### 3.1.3 Analisador Semântico (`analisador-semantico/`)
+
+- **`AnalisadorSemantico.py`**: Implementa o padrão Visitor para percorrer a AST. Realiza verificações de tipos, declarações e escopo. Constrói e mantém a tabela de símbolos.
+
+- **`ClassesAuxiliares.py`**: Define estruturas para análise semântica:
+  - `NoTabela`: Representa entrada na tabela de símbolos
+  - `SemanticException`: Exceção para erros semânticos
+
+#### 3.1.4 Gerador de Código (`gerador-codigo/`)
+
+- **`GeradorCodigo.py`**: Transpila AST para JavaScript. Implementa padrão Visitor, gerencia indentação, gera código de três endereços (TAC) e cria sistema de eventos para integração com IDE.
+
+#### 3.1.5 API REST (`api/`)
+
+- **`main.py`**: Servidor FastAPI que expõe o compilador via endpoints HTTP. Gerencia uploads de arquivos, orquestra as fases de compilação e retorna respostas JSON ou arquivos JavaScript.
+
+- **`requirements.txt`**: Lista todas as dependências Python necessárias.
+
+- **`Dockerfile`**: Configuração para containerização com Docker.
+
+### 3.2 Dependências e Bibliotecas
+
+O compilador TOYA utiliza um conjunto mínimo de dependências externas, priorizando a implementação manual das fases de compilação.
+
+#### 3.2.1 Dependências Principais
+
+**FastAPI** (`fastapi==0.109.0`)
+- Framework web moderno para construção de APIs REST
+- Suporte nativo a async/await para operações assíncronas
+- Validação automática de dados com Pydantic
+- Documentação automática (Swagger/OpenAPI)
+- **Uso**: Expor o compilador via HTTP, gerenciar rotas e respostas
+
+**Uvicorn** (`uvicorn[standard]==0.27.0`)
+- Servidor ASGI de alto desempenho
+- Suporte a WebSockets (futuras extensões)
+- Hot-reload para desenvolvimento
+- **Uso**: Executar a aplicação FastAPI em produção
+
+**Python Multipart** (`python-multipart==0.0.6`)
+- Suporte a uploads de arquivos multipart/form-data
+- Parsing de formulários HTML
+- **Uso**: Receber arquivos `.to` via POST nos endpoints
+
+#### 3.2.2 Bibliotecas Nativas Python
+
+O compilador também utiliza bibliotecas padrão do Python:
+
+- **`sys`**: Manipulação de paths e importação dinâmica de módulos
+- **`os`**: Operações de sistema de arquivos
+- **`importlib`**: Importação dinâmica para carregar módulos dos analisadores
+- **`json`**: Serialização de AST e tabela de símbolos para JSON
+
+#### 3.2.3 Instalação do Ambiente
+
+**Pré-requisitos**:
+- Python 3.8 ou superior
+- pip (gerenciador de pacotes Python)
+
+**Instalação das dependências**:
+
+```bash
+# Navegue até o diretório da API
+cd src/compilador/api
+
+# Instale as dependências
+pip install -r requirements.txt
+```
+
+**Instalação alternativa com UV** (gerenciador de pacotes moderno):
+
+```bash
+# Instale o UV (se ainda não tiver)
+pip install uv
+
+# Instale as dependências com UV
+uv pip install -r requirements.txt
+```
+
+#### 3.2.4 Executando o Compilador
+
+O compilador TOYA fornece múltiplas formas de execução, desde um script automatizado até configurações manuais para desenvolvimento ou produção.
+
+**Opção 1: Execução Automatizada (Recomendado)**
+
+A forma mais simples de iniciar o compilador é utilizando o script `start.sh`, que automatiza todo o processo de configuração do ambiente:
+
+```bash
+# Navegue até o diretório da API
+cd src/compilador/api
+
+# Torne o script executável (apenas primeira vez)
+chmod +x start.sh
+
+# Execute o script
+./start.sh
+```
+
+**O que o script `start.sh` faz automaticamente:**
+
+1. **Valida o diretório**: Verifica se você está no diretório correto (`src/compilador/api`)
+2. **Cria ambiente virtual**: Se não existir, cria um ambiente virtual Python isolado em `venv/`
+3. **Ativa o ambiente**: Ativa o ambiente virtual automaticamente
+4. **Instala dependências**: Atualiza o `pip` e instala todas as dependências do `requirements.txt`
+5. **Inicia o servidor**: Executa o servidor Uvicorn com hot-reload habilitado
+
+**Saída esperada:**
+
+```
+========================================
+  Analisador Léxico - API Server
+========================================
+
+Criando ambiente virtual...
+Ativando ambiente virtual...
+Instalando dependências...
+
+✓ Ambiente configurado com sucesso!
+
+Iniciando servidor...
+API disponível em: http://localhost:8000
+Documentação em: http://localhost:8000/docs
+
+INFO:     Will watch for changes in these directories: ['/path/to/api']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [12345] using StatReload
+INFO:     Started server process [12346]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+```
+
+**Opção 2: Execução com UV Package Manager**
+
+Para um gerenciamento de dependências mais rápido, utilize o script `start-uv.sh`:
+
+```bash
+cd src/compilador/api
+./start-uv.sh
+```
+
+Este script utiliza o **UV**, um gerenciador de pacotes Python moderno e extremamente rápido (escrito em Rust), que pode ser até 10x mais rápido que o pip tradicional.
+
+**Opção 3: Execução Manual**
+
+Se preferir controle total sobre o processo, execute manualmente:
+
+```bash
+# 1. Navegue até o diretório
+cd src/compilador/api
+
+# 2. Crie e ative o ambiente virtual (primeira vez)
+python3 -m venv venv
+source venv/bin/activate  # Linux/Mac
+# ou
+venv\Scripts\activate     # Windows
+
+# 3. Instale as dependências
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Inicie o servidor com hot-reload
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+**Opção 4: Execução em Produção**
+
+Para ambiente de produção, sem hot-reload e com múltiplos workers:
+
+```bash
+cd src/compilador/api
+uvicorn main:app --host 0.0.0.0 --port 8000 --workers 4
+```
+
+**Opção 5: Execução com Docker**
+
+Para ambientes containerizados:
+
+```bash
+# 1. Build da imagem
+cd src/compilador/api
+docker build -t toya-compiler .
+
+# 2. Executar container
+docker run -d -p 8000:8000 --name toya-api toya-compiler
+
+# 3. Ver logs
+docker logs -f toya-api
+
+# 4. Parar container
+docker stop toya-api
+```
+
+**Verificação da Instalação**
+
+Após iniciar o servidor, verifique se está funcionando:
+
+**1. Healthcheck simples:**
+```bash
+curl http://localhost:8000/health
+```
+
+Resposta esperada:
+```json
+{
+  "status": "healthy",
+  "service": "TOYA Compiler API",
+  "version": "2.0.0"
+}
+```
+
+**2. Acesse a documentação interativa:**
+
+Abra no navegador: `http://localhost:8000/docs`
+
+Você verá a interface Swagger com todos os endpoints disponíveis:
+- `POST /compile` - Compilação completa
+- `POST /analyze` - Análise léxica
+- `POST /parse` - Análise sintática
+- `POST /semantic` - Análise semântica
+- `POST /generate` - Geração de código JavaScript
+- `GET /health` - Status do serviço
+
+**3. Teste rápido via curl:**
+
+```bash
+# Criar um arquivo de teste
+echo 'INICIA_SESSAO "Teste"
+{
+    numero x = 10
+    mostrar(x)
+}
+FINALIZA_SESSAO' > teste.to
+
+# Compilar via API
+curl -X POST http://localhost:8000/compile \
+  -F "file=@teste.to"
+```
+
+## 4. Processo de Análise
+
+### 4.1 Analisador Léxico
 
 **Input**: Arquivo de código-fonte em linguagem TOYA (`.to`)
 
@@ -370,7 +665,7 @@ Token(tipo="T_INT_LITERAL", valor="10", linha=1)
 
 ---
 
-### 3.2 Analisador Sintático
+### 4.2 Analisador Sintático
 
 **Input**: Lista de tokens gerada pelo Analisador Léxico
 
@@ -417,7 +712,7 @@ A AST é composta por dois tipos de nós:
 
 ---
 
-### 3.3 Analisador Semântico
+### 4.3 Analisador Semântico
 
 **Input**: Árvore Sintática Abstrata (AST) gerada pelo Analisador Sintático
 
@@ -518,7 +813,7 @@ Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIF
 
 ---
 
-### 3.4 Gerador de Código
+### 4.4 Gerador de Código
 
 **Input**: AST validada pelo Analisador Semântico
 
@@ -591,7 +886,7 @@ Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIF
 
 ---
 
-## 3. Fluxo de Compilação Completo
+## 5. Fluxo de Compilação Completo
 
 O processo completo de compilação de um programa TOYA integra todas as fases do compilador em um fluxo sequencial. Primeiro, o código-fonte é lido de um arquivo com extensão `.to` e fornecido ao analisador léxico, que produz uma lista de tokens. Esta lista é então passada ao analisador sintático, que constrói a árvore sintática abstrata (AST). A AST é validada pelo analisador semântico, que também constrói a tabela de símbolos. Finalmente, o gerador de código recebe a AST validada e a tabela de símbolos para produzir código JavaScript executável.
 
@@ -605,11 +900,11 @@ O processo completo de compilação de um programa TOYA integra todas as fases d
 
 ---
 
-## 4. Tratamento de Erros
+## 6. Tratamento de Erros
 
 O compilador TOYA implementa três categorias de exceções:
 
-### 4.1 LexicalException
+### 6.1 LexicalException
 
 Captura erros na primeira fase de compilação.
 
@@ -625,7 +920,7 @@ Captura erros na primeira fase de compilação.
 Erro Léxico no arquivo "programa.to" linha 5, coluna 12: Caractere inválido '@'
 ```
 
-### 4.2 SyntaxException
+### 6.2 SyntaxException
 
 Captura erros na validação gramatical.
 
@@ -640,7 +935,7 @@ Captura erros na validação gramatical.
 Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
 ```
 
-### 4.3 SemanticException
+### 6.3 SemanticException
 
 Captura erros de significado e tipos.
 
@@ -657,7 +952,7 @@ Erro Semântico na linha 8: Operador "+" requer operandos do tipo "numero", mas 
 
 ---
 
-## 5. Vídeo de Demonstração
+## 7. Vídeo de Demonstração
 
 Para uma demonstração prática do compilador TOYA em funcionamento, assista ao vídeo abaixo:
 

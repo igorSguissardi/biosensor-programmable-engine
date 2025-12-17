@@ -952,7 +952,360 @@ Erro Semântico na linha 8: Operador "+" requer operandos do tipo "numero", mas 
 
 ---
 
-## 7. Vídeo de Demonstração
+## 7. Integração com Vibe Coding (IA)
+
+### 7.1 Visão Geral
+
+A linguagem TOYA foi desenvolvida especificamente para **terapeutas ocupacionais** que não possuem formação técnica em programação. Para tornar a criação de exercícios terapêuticos ainda mais acessível, o sistema integra **Inteligência Artificial Generativa** através do **Vibe Coding** - um assistente inteligente que permite que terapeutas descrevam exercícios em linguagem natural e recebam código TOYA pronto para uso.
+
+**Contexto de Uso:**
+
+O terapeuta ocupacional, ao trabalhar com pacientes que utilizam uma luva com sensores de pressão, precisa criar exercícios personalizados para treinar força, coordenação e resistência dos dedos. Em vez de aprender toda a sintaxe da linguagem TOYA, o terapeuta pode simplesmente **descrever o exercício desejado** em português natural, e a IA gera automaticamente o código correspondente.
+
+**Exemplo de Interação:**
+
+```
+Terapeuta escreve: "Crie um exercício onde o paciente precisa apertar o polegar 
+e o indicador com pelo menos 3000 de força, repetindo 10 vezes"
+
+IA retorna código TOYA:
+INICIA_SESSAO "Exercício Polegar + Indicador" {
+    numero exercicio_id = criar_exercicio("Pinça Digital", polegar, indicador)
+    configurar_exercicio_forca(exercicio_id, 3000, 5000)
+    repita (10) {
+        executar_exercicio(exercicio_id)
+        esperar(2000)
+    }
+    mostrar("Exercício concluído!")
+}
+FINALIZA_SESSAO
+```
+
+### 7.2 Arquitetura da Integração
+
+O sistema Vibe Coding integra três componentes principais: a IDE (Electron JS), o Backend (NestJS) e o Compilador (FastAPI), além do serviço de IA (OpenAI GPT).
+
+**Diagrama de Arquitetura:**
+
+```
+
+┌──────────────────┐
+│   IDE (Electron) │
+│                  │
+│  ┌────────────┐  │
+│  │  Editor de │  │
+│  │  Texto     │  │  Terapeuta descreve
+│  │  Natural   │  │  exercício em português
+│  └─────┬──────┘  │
+│        │         │
+└────────┼─────────┘
+         │ 1. POST /generate-code
+         │    { prompt: "Crie exercício..." }
+         ▼
+┌──────────────────────────────┐
+│  Backend NestJS              │
+│  (API Intermediária)         │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ Validação e Sanitize   │  │
+│  └───────────┬────────────┘  │
+│              │               │
+│              │ 2. OpenAI API Call
+│              ▼               │
+│  ┌────────────────────────┐  │
+│  │  OpenAI GPT (LLM)      │  │
+│  │                        │  │
+│  │  Contexto:             │  │
+│  │  - documentacao-       │  │
+│  │    linguagem.md        │  │
+│  │  - Exemplos TOYA       │  │
+│  │  - Prompt do usuário   │  │
+│  └───────────┬────────────┘  │
+│              │               │
+│              │ 3. Código TOYA gerado
+│              ▼               │
+│  ┌────────────────────────┐  │
+│  │ Pós-processamento      │  │
+│  │ e Validação            │  │
+│  └───────────┬────────────┘  │
+└──────────────┼───────────────┘
+               │ 4. Retorno código
+               ▼
+┌──────────────────────────────┐
+│   IDE (Electron)             │
+│                              │
+│  ┌────────────────────────┐  │
+│  │  Editor de Código TOYA │  │
+│  │  (código gerado)       │  │
+│  └───────────┬────────────┘  │
+│              │               │
+│  ┌───────────┴────────────┐  │
+│  │ Botão "Compilar"       │  │  Terapeuta valida
+│  └───────────┬────────────┘  │  e compila
+└──────────────┼───────────────┘
+               │ 5. POST /compile
+               │    { file: codigo.to }
+               ▼
+┌──────────────────────────────────┐
+│  Compilador TOYA (FastAPI)       │
+│                                  │
+│  ┌──────────┐  ┌──────────────┐ │
+│  │ Léxico   │→ │ Sintático    │ │
+│  └──────────┘  └──────┬───────┘ │
+│                       │         │
+│  ┌──────────┐  ┌──────▼───────┐ │
+│  │ Gerador  │← │ Semântico    │ │
+│  └────┬─────┘  └──────────────┘ │
+│       │                         │
+└───────┼─────────────────────────┘
+        │ 6. Retorno compilação
+        │    { tokens, ast, codigo_js }
+        ▼
+┌──────────────────────────────┐
+│   IDE (Electron)             │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ Código JavaScript      │  │
+│  │ (pronto para executar) │  │
+│  └────────────────────────┘  │
+│                              │
+│  ↓ Enviado para a luva       │
+│                              │
+│  ┌────────────────────────┐  │
+│  │ Execução em Web        │  │
+│  │ Bluetooth + Sensores   │  │
+│  └────────────────────────┘  │
+└──────────────────────────────┘
+```
+
+### 7.3 Componentes da Arquitetura
+
+#### 7.3.1 IDE (Electron JS)
+
+A Interface de Desenvolvimento Integrada é construída com Electron JS e fornece:
+
+**Interface Vibe Coding:**
+- Campo de texto para descrição em linguagem natural
+- Botão "Gerar Código" que aciona a IA
+- Editor de código TOYA (Monaco Editor) para visualizar e editar o código gerado
+- Validação visual do código (syntax highlighting)
+
+**Interface de Compilação:**
+- Botão "Compilar" para enviar código ao compilador
+- Visualização de tokens, AST e erros
+- Console de saída com feedback em tempo real
+
+#### 7.3.2 Backend (NestJS)
+
+O backend intermediário gerencia a comunicação entre a IDE e os serviços externos (OpenAI e Compilador).
+
+**Endpoints Principais:**
+
+**1. POST /api/ai/generate-code**
+
+Recebe descrição em linguagem natural e retorna código TOYA gerado.
+
+
+**2. POST /api/compiler/compile**
+
+Proxy para o compilador FastAPI, adiciona logging e métricas
+
+#### 7.3.3 Serviço OpenAI (LLM)
+
+O backend utiliza a API da OpenAI (GPT-4) com configuração específica para geração de código TOYA.
+
+**Construção do Contexto:**
+
+O contexto enviado para a IA inclui a documentação completa da linguagem:
+
+```typescript
+async buildContext(): Promise<string> {
+  // Carregar documentação da linguagem
+  const docsPath = path.join(__dirname, '../../../artefatos/documentacao-linguagem.md');
+  const docs = await fs.readFile(docsPath, 'utf-8');
+  
+  // Extrair seções relevantes (gramática, exemplos, funções)
+  const context = this.extractRelevantSections(docs);
+  
+  return context;
+}
+```
+
+### 7.4 Fluxo de Comunicação Detalhado
+
+#### Fase 1: Geração de Código com IA
+
+**1. Terapeuta Descreve Exercício (IDE → Backend)**
+
+```
+Entrada do usuário: "Quero um exercício onde o paciente aperta o polegar 
+5 vezes com força entre 2000 e 4000"
+
+HTTP Request:
+POST http://localhost:3000/api/ai/generate-code
+Content-Type: application/json
+
+{
+  "prompt": "Quero um exercício onde o paciente aperta o polegar 5 vezes...",
+  "userId": "terapeuta-maria"
+}
+```
+
+**2. Backend Processa e Chama OpenAI**
+
+```
+Backend monta prompt completo:
+- System prompt com regras TOYA
+- Documentação da linguagem (documentacao-linguagem.md)
+- Exemplos de código
+- Prompt do usuário
+
+OpenAI API Request:
+POST https://api.openai.com/v1/chat/completions
+{
+  "model": "gpt-4",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Você é um assistente especializado em TOYA..."
+    },
+    {
+      "role": "user",
+      "content": "Quero um exercício onde o paciente aperta..."
+    }
+  ]
+}
+```
+
+**3. OpenAI Retorna Código Gerado**
+
+```
+OpenAI Response:
+{
+  "choices": [{
+    "message": {
+      "content": "INICIA_SESSAO \"Exercício Polegar\"\n{\n    numero ex = criar_exercicio(\"Força Polegar\", polegar)\n    configurar_exercicio_forca(ex, 2000, 4000)\n    repita (5) {\n        executar_exercicio(ex)\n        esperar(2000)\n    }\n    mostrar(\"Exercício concluído!\")\n}\nFINALIZA_SESSAO"
+    }
+  }]
+}
+```
+
+**4. Backend Valida e Retorna para IDE**
+
+```
+Backend Response:
+HTTP 200 OK
+{
+  "success": true,
+  "code": "INICIA_SESSAO \"Exercício Polegar\"\n{\n    numero ex = criar_exercicio(\"Força Polegar\", polegar)\n    configurar_exercicio_forca(ex, 2000, 4000)\n    repita (5) {\n        executar_exercicio(ex)\n        esperar(2000)\n    }\n    mostrar(\"Exercício concluído!\")\n}\nFINALIZA_SESSAO",
+  "warnings": []
+}
+```
+
+#### Fase 2: Compilação e Validação
+
+**5. Terapeuta Valida e Compila (IDE → Backend → Compilador)**
+
+```
+Usuário clica em "Compilar"
+
+HTTP Request (IDE → Backend):
+POST http://localhost:3000/api/compiler/compile
+Content-Type: multipart/form-data
+
+file: exercicio.to (código gerado pela IA)
+
+Backend proxy para Compilador:
+POST http://localhost:8000/compile
+Content-Type: multipart/form-data
+
+file: exercicio.to
+```
+
+**6. Compilador Processa e Retorna**
+
+```
+Compilador Response:
+HTTP 200 OK
+{
+  "success": true,
+  "filename": "exercicio.to",
+  "lexical_analysis": {
+    "total_tokens": 42,
+    "tokens": [
+      {"tipo": "INICIA_SESSAO", "valor": "INICIA_SESSAO", "linha": 1},
+      {"tipo": "T_STRING_LITERAL", "valor": "Exercício Polegar", "linha": 1},
+      ...
+    ]
+  },
+  "syntactic_analysis": {
+    "ast": {
+      "tipo": "NoInterno",
+      "op": "sessao",
+      "filhos": {...}
+    }
+  },
+  "semantic_analysis": {
+    "tabela_simbolos": {
+      "ex": {"tipo": "numero", "valor": null}
+    }
+  },
+  "codigo_gerado": "(async () => {\n  // Sistema de Eventos TOYA\n  ...\n})();"
+}
+```
+
+**7. IDE Exibe Resultado e Prepara Execução**
+
+```
+IDE recebe código JavaScript e:
+1. Exibe feedback visual (tokens, AST)
+2. Mostra mensagens de sucesso/erro
+3. Disponibiliza código JS para execução
+4. Permite envio para luva via Web Bluetooth
+```
+
+### 7.6 Vantagens da Integração com IA
+
+**1. Acessibilidade Aumentada**
+- Terapeutas sem conhecimento de programação podem criar exercícios complexos
+- Reduz curva de aprendizado da linguagem TOYA
+
+**2. Produtividade**
+- Geração rápida de código (segundos)
+- Reduz tempo de desenvolvimento de exercícios
+
+**3. Validação Dupla**
+- IA gera código baseado em documentação
+- Compilador valida sintaxe e semântica
+
+**4. Iteração Rápida**
+- Terapeuta pode refinar descrição e gerar novamente
+- Edição manual do código gerado é possível
+
+**5. Documentação como Fonte de Verdade**
+- IA sempre usa documentação atualizada como contexto
+- Garante consistência entre documentação e código gerado
+
+### 7.7 Limitações e Considerações
+
+**1. Validação Humana Necessária**
+- Código gerado pela IA deve sempre ser validado pelo terapeuta
+- IA pode gerar código sintaticamente correto mas logicamente incorreto
+
+**2. Dependência de Serviço Externo**
+- Requer conexão com internet para OpenAI API
+- Custos associados ao uso da API
+
+**3. Variabilidade nas Respostas**
+- IA pode gerar soluções diferentes para mesma descrição
+- Temperature baixa (0.3) ajuda mas não elimina variabilidade
+
+**4. Limitações de Contexto**
+- IA tem limite de tokens para documentação
+- Descrições muito complexas podem confundir o modelo
+---
+
+## 8. Vídeo de Demonstração
 
 Para uma demonstração prática do compilador TOYA em funcionamento, assista ao vídeo abaixo:
 

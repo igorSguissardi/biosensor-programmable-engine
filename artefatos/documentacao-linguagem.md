@@ -1411,20 +1411,3 @@ INICIA_SESSAO "João Silva - Protocolo Progressivo Semana 4" {
 |---------|----------|--------------|----------------|---------|
 | **8.1 - Avaliação Inicial** | Primeira sessão, diagnóstico | Baixa | 10-15 min | Todos os pacientes novos |
 | **8.2 - Protocolo Progressivo** | Reabilitação estruturada | Média | 20-25 min | Pós-cirurgia, reabilitação |
-
----
-
-### 8.4 Extensões Possíveis dos Exemplos
-
-**Para Exemplo 8.1 (Avaliação):**
-- Adicionar cálculo de média de força
-- Comparar com valores normativos por idade/sexo
-- Gerar recomendação automática de protocolo
-
-**Para Exemplo 8.2 (Progressivo):**
-- Ajustar automaticamente intensidade se paciente não atingir meta
-- Adicionar fase de desaquecimento (cooldown)
-- Implementar sistema de pontos/gamificação
-
----
-

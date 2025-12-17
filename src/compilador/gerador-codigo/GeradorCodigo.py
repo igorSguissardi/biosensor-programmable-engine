@@ -83,6 +83,7 @@ class GeradorCodigo:
         self.diminuir_indentacao()
         self.adicionar_linha("};")
         self.adicionar_linha("")
+        self.adicionar_linha("await new Promise(resolve => setTimeout(resolve, 200)); // Garantir async")
         self.adicionar_linha("// Helper para emitir eventos")
         self.adicionar_linha("const emitEvent = (type, detail) => {")
         self.aumentar_indentacao()
@@ -710,6 +711,8 @@ class GeradorCodigo:
             return self.gerar_esperar(args)
         elif func_type == "FUNC_ENTRADA":
             return self.gerar_entrada()
+        elif func_type == "FUNC_PARA_NUMERO":
+            return self.gerar_para_numero(args)
         elif func_type == "FUNC_CONECTAR_LUVA":
             return self.gerar_conectar_luva()
         elif func_type == "FUNC_ADICIONAR_LUVA":
@@ -788,6 +791,14 @@ class GeradorCodigo:
         """
         return "(emitEvent('input:request', {}), prompt('Digite sua entrada:'))"
     
+    def gerar_para_numero(self, argumentos):
+        """
+        Transpila: para_numero(texto)
+        JavaScript: Number(texto)
+        """
+        texto = argumentos[0] if isinstance(argumentos, list) and len(argumentos) > 0 else str(argumentos)
+        return f"Number({texto})"
+    
     # -------------------------------------------------------------------------
     # 4.2 FUNÇÕES DE SESSÃO E LUVA
     # -------------------------------------------------------------------------
@@ -798,9 +809,9 @@ class GeradorCodigo:
         JavaScript: Conexão BLE real com dispositivo de sensores
         """
         # Valores padrão se não fornecidos
-        service = '"19b10000-e8f0-537e-4f6c-d104768a1214"'
-        characteristic = '"19b10001-e8f0-537e-4f6c-d104768a1214"'
-        device = '"E32ZE"'
+        service = '"19b10000-e8f0-537e-4f6c-d104768a1212"'
+        characteristic = '"19b10001-e8f0-537e-4f6c-d104768a1212"'
+        device = '"LUVA2"'
         
         return f"""await (async () => {{
   try {{

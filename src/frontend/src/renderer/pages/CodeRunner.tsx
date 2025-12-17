@@ -742,6 +742,7 @@ INICIA_SESSAO "Treino de Força" {
       setIsExecuting(true);
 
       // Usar um pequeno delay para garantir que o código TOYA tenha inicializado
+      let time = 0;
       executionIntervalRef.current = setInterval(() => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const eventEmitter = (window as any)[sessionId as string];
@@ -757,27 +758,22 @@ INICIA_SESSAO "Treino de Força" {
           }
           setupEventListeners(eventEmitter);
         }
-      }, 50);
-
-      // Timeout de segurança para parar de buscar após 5 segundos
-      setTimeout(() => {
-        if (executionIntervalRef.current) {
-          clearInterval(executionIntervalRef.current);
-          executionIntervalRef.current = null;
-        }
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        if (!(window as any)[sessionId as string]) {
+        if (!eventEmitter && time >= 5000) {
           console.error(
-            "Timeout: EventEmitter não encontrado para sessionId:",
-            sessionId
+            "Tempo esgotado esperando o event source ser definido."
           );
-          setIsExecuting(false);
           showMessage(
-            "Erro: não foi possível conectar ao código TOYA",
+            "Erro ao executar código: tempo esgotado esperando a inicialização.",
             "error"
           );
+          if (executionIntervalRef.current) {
+            clearInterval(executionIntervalRef.current);
+            executionIntervalRef.current = null;
+          }
+          setIsExecuting(false);
         }
-      }, 5000);
+        time += 50;
+      }, 50);
     } catch (error) {
       console.error("Erro ao executar script TOYA:", error);
       showMessage("Erro ao executar código", "error");

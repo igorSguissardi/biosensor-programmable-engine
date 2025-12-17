@@ -28,6 +28,7 @@ class AnalisadorSemantico:
         "FUNC_CONFIG_FORCA_ALVO": None,
         "FUNC_LER_FORCA": "numero",
         "FUNC_EXECUTAR_EXERCICIO": None,
+        "FUNC_PARA_NUMERO": "numero",
     }
 
     # Definição dos parâmetros esperados pelas funções
@@ -45,6 +46,7 @@ class AnalisadorSemantico:
         "FUNC_CONFIG_FORCA_ALVO": (4, 4, ["numero", None, "numero", "numero"]),  # dedo pode ser numero ou dedo
         "FUNC_LER_FORCA": (1, 1, None),  # numero ou dedo
         "FUNC_EXECUTAR_EXERCICIO": (1, 1, ["numero"]),
+        "FUNC_PARA_NUMERO": (1, 1, ["texto"]),
     }
 
     def __init__(self, arvoreSintatica):

@@ -29,6 +29,7 @@ class AnalisadorLexico:
         'conectar_luva': 'FUNC_CONECTAR_LUVA',
         'adicionar_luva': 'FUNC_ADICIONAR_LUVA',
         'calibrar_luva': 'FUNC_CALIBRAR_LUVA',
+        'para_numero': 'FUNC_PARA_NUMERO',
         'criar_exercicio': 'FUNC_CRIAR_EXERCICIO',
         'configurar_exercicio_forca': 'FUNC_CONFIG_EX_FORCA',
         'configurar_exercicio_tempo': 'FUNC_CONFIG_EX_TEMPO',

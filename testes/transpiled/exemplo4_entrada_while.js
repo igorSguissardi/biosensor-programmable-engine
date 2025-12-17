@@ -71,7 +71,7 @@
     (console.log("Erro: luva nao conectada"), emitEvent('output:show', { value: "Erro: luva nao conectada" }), window.log ? window.log.push("Erro: luva nao conectada") : null);
     return;
   }
-  await new Promise(resolve => setTimeout(resolve, 2000));
+  (console.log("Luva conectada com sucesso!"), emitEvent('output:show', { value: "Luva conectada com sucesso!" }), window.log ? window.log.push("Luva conectada com sucesso!") : null);
   let resposta = (emitEvent('input:request', {}), prompt('Digite sua entrada:'));
   (console.log("Usuario respondeu: "), emitEvent('output:show', { value: "Usuario respondeu: " }), window.log ? window.log.push("Usuario respondeu: ") : null);
   (console.log(resposta), emitEvent('output:show', { value: resposta }), window.log ? window.log.push(resposta) : null);

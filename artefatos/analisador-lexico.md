@@ -97,7 +97,7 @@ Reconhecimento automático de:
 De acordo com a Tabela da TOYA:
 
 **Aritméticos:**
-`+`, `-`, `*`, `/`, `//`, `%`
+`+`, `-`, `*`, `/`, `%`
 
 **Relacionais:**
 `==`, `!=`, `>`, `<`

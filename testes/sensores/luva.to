@@ -13,18 +13,16 @@ INICIA_SESSAO "Teste Completo da Luva Sensorial" {
 
     mostrar "SUCESSO: Luva conectada"
 
-    // 2. Adicionar Luva ao Sistema
-    mostrar "2. Registrando luva no sistema..."
-    numero id_luva = adicionar_luva("Luva Direita Teste", "direita")
-    mostrar "Luva registrada com ID: "
-    mostrar id_luva
-
-    // 3. Calibração
-    mostrar "3. Iniciando calibracao da luva..."
+    // 2. Leitura inicial
+    mostrar "2. Leitura inicial de referencia..."
     mostrar "Por favor, mantenha a mao relaxada"
     esperar(2000)
-    calibrar_luva()
-    mostrar "SUCESSO: Calibracao concluida"
+    numero referencia_polegar = ler_forca(polegar)
+    numero referencia_indicador = ler_forca(indicador)
+    mostrar "Referencias (polegar/indicador): "
+    mostrar referencia_polegar
+    mostrar " / "
+    mostrar referencia_indicador
 
     // 4. Teste de Leitura Individual de Cada Dedo
     mostrar "4. Testando leitura de cada sensor (dedo)..."

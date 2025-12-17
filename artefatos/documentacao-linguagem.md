@@ -215,8 +215,7 @@ Esta seção define todos os tokens reconhecidos pelo analisador léxico da ling
 | Token | Categoria | Padrão | Exemplos Válidos | Exemplos Inválidos | Observações |
 |-------|-----------|--------|------------------|-------------------|-------------|
 | `OP_SUM` | Operador binário | `+\|-` | `+`, `-` | `++`, `--`, `+=` | Soma, subtração, ou operador unário de negação |
-| `OP_MULT` | Operador binário | `\*\|/\|%` | `*`, `/`, `%` | `**`, `^`, `div`, `mod`, `//`, `///` | Multiplicação, divisão real, módulo |
-
+| `OP_MULT` | Operador binário | `\*\|/\|%` | `*`, `/`, `%` | `**`, `^`, `div`, `mod` | Multiplicação, divisão real, módulo |
 
 #### 2.2.10 Operadores Lógicos
 

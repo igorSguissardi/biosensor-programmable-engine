@@ -166,6 +166,47 @@ Por meio do histórico, é possível revisar sessões passadas, comparar ativida
 
 </div>
 
+## **4.4 Conexão e Configuração do Dispositivo Sensorial (Luva)**
+
+Antes de iniciar uma sessão terapêutica que utilize sensores, é necessário garantir que a luva sensorial esteja corretamente conectada e funcionando. Este processo foi definido a partir dos testes de usabilidade realizados com terapeutas e segue um fluxo simples, guiado pela própria plataforma.
+
+### **Passo a passo para configurar a luva**
+
+1. **Acessar a área de configurações da luva**
+   No painel lateral da plataforma, acesse a opção *Configurações da Luva*. Essa tela é dedicada exclusivamente à conexão e ao teste do dispositivo.
+
+2. **Garantir que a luva esteja conectada ao computador**
+   Antes de prosseguir, verifique se a luva está fisicamente conectada ao computador, conforme a orientação do dispositivo (por cabo ou conexão sem fio, quando disponível).
+
+3. **Escanear dispositivos disponíveis**
+   Na tela de configurações, clique no botão *Escanear Dispositivos*. A plataforma irá buscar automaticamente dispositivos compatíveis conectados ao computador.
+
+4. **Testar a luva e verificar os sensores**
+   Após a identificação da luva, o sistema exibirá os dados dos sensores em tempo real. Movimente a mão utilizando a luva e verifique se os valores dos sensores aparecem na tela. Esse teste confirma que o dispositivo está funcionando corretamente.
+
+5. **Confirmar conexão para uso na sessão**
+   Com os sensores respondendo corretamente, a luva está pronta para ser utilizada durante a execução da sessão terapêutica.
+
+<div align="center">
+<sub>Figura X – Tela de configuração e teste da luva sensorial</sub>
+
+![Configuração da luva](/artefatos/assets/manual_terapeuta/configuracao_luva.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **O que acontece se a luva não estiver conectada**
+
+Caso a luva não esteja conectada ou não seja identificada pelo sistema, a plataforma permite que a sessão seja executada em modo de simulação. Nesse modo, os exercícios podem ser visualizados e testados sem o uso do dispositivo físico, garantindo que o atendimento não precise ser interrompido.
+
+A plataforma sempre indica visualmente se a sessão está sendo executada com a luva conectada ou em modo de simulação, evitando confusão durante o atendimento.
+
+
+### Dica importante
+
+Recomenda-se realizar a configuração e o teste da luva antes do início da sessão, especialmente em atendimentos agendados. Esse cuidado reduz interrupções durante a terapia e garante que os exercícios possam ser executados conforme planejado.
+
 ## **5. Apoio da IA (Vibe Coding) para o Terapeuta**
 
 A plataforma Rehab Sense conta com um agente de inteligência artificial (IA) que atua como apoio direto ao terapeuta na criação das sessões terapêuticas. Esse agente é responsável por gerar automaticamente o código na linguagem da plataforma, estruturando o plano terapêutico completo do paciente de forma organizada e consistente.
@@ -196,8 +237,6 @@ Esse recurso reduz o tempo de planejamento e ajuda a manter maior padronização
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
 </div>
-
----
 
 ### **5.2 Boas Práticas de Uso**
 
@@ -283,3 +322,177 @@ Ao longo do manual, foram descritos os recursos que apoiam o planejamento e a co
 Reforça-se que a plataforma atua como uma ferramenta de apoio à prática clínica. Todas as decisões relacionadas à conduta terapêutica, à escolha de exercícios e à interpretação dos resultados permanecem sob responsabilidade do profissional. A tecnologia apresentada neste projeto busca ampliar as possibilidades de organização e acompanhamento, sem substituir o julgamento clínico.
 
 Dessa forma, o Rehab Sense se apresenta como uma solução funcional e acessível para o contexto terapêutico, promovendo a integração entre prática clínica e recursos digitais, sempre com foco na segurança, na usabilidade e na responsabilidade profissional.
+
+---
+
+## 9. Tutorial Guiado de Uso da Plataforma (Passo a Passo Completo)
+
+Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado como um passo a passo simples, baseado nas tarefas aplicadas nos testes de usabilidade com terapeutas. A ideia é que o terapeuta consiga seguir essa sequência como um “checklist”, desde o cadastro do paciente até a execução da sessão.
+
+### **Passo 1 — Fazer login no sistema**
+
+1. Abra o aplicativo **Rehab Sense** no computador.
+2. Informe suas credenciais (e-mail e senha).
+3. Clique em **Entrar** para acessar a plataforma.
+
+<div align="center">
+<sub>Figura X – Tela de login do Rehab Sense</sub>
+
+![Tela de login](/artefatos/assets/manual_terapeuta/login.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo 2 — Cadastrar um novo paciente**
+
+1. No menu lateral, acesse **Pacientes**.
+2. Clique em **Novo Paciente** / **Cadastrar Paciente**.
+3. Preencha os campos solicitados (os obrigatórios são indicados na tela).
+4. Clique em **Salvar**.
+5. Confirme se o paciente aparece na lista.
+
+<div align="center">
+<sub>Figura X – Cadastro de paciente</sub>
+
+![Cadastro de paciente](/artefatos/assets/manual_terapeuta/cadastro_paciente.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo 3 — Criar uma programação de exercícios (plano terapêutico)**
+
+1. Ainda em **Pacientes**, selecione o paciente desejado.
+2. Clique em **Nova Programação** / **Editar Programação**.
+3. Crie uma programação com exercícios em sequência:
+
+   * Escolha o exercício
+   * Ajuste parâmetros (tempo, repetições, etc.)
+   * Adicione à programação
+4. Salve a programação.
+5. Verifique se o plano aparece na página do paciente.
+
+<div align="center">
+<sub>Figura X – Programação de exercícios</sub>
+
+![Programação de exercícios](/artefatos/assets/manual_terapeuta/programacao_exercicios.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo 4 — Agendar uma sessão**
+
+1. No menu lateral, acesse **Agenda**.
+2. Clique em **Agendar Sessão** / **Agendar Consulta**.
+3. Preencha:
+
+   * Paciente
+   * Data e horário
+   * Observações (opcional)
+4. Confirme o agendamento.
+5. Verifique se a sessão aparece no calendário.
+
+<div align="center">
+<sub>Figura X – Agendamento de sessão</sub>
+
+![Agenda](/artefatos/assets/manual_terapeuta/agenda.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo 5 — Conectar e testar a luva antes da sessão**
+
+1. No menu lateral, acesse **Configurações da Luva**.
+2. Garanta que a luva esteja conectada ao computador.
+3. Clique em **Escanear Dispositivos**.
+4. Após detectar a luva, faça um teste rápido:
+
+   * Movimente a mão
+   * Verifique se os sensores mostram valores na tela
+5. Com os sensores respondendo, a luva está pronta para uso.
+
+<div align="center">
+<sub>Figura X – Configuração e teste da luva</sub>
+
+![Configuração da luva](/artefatos/assets/manual_terapeuta/configuracao_luva.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo 6 — Executar a sessão de terapia**
+
+1. Acesse **Agenda**.
+2. Selecione a sessão agendada.
+3. Clique em **Iniciar Sessão**.
+4. Execute os exercícios conforme a programação:
+
+   * Execute o exercício 1
+   * Se necessário, use a opção de **pular exercício**
+   * Execute o exercício 3
+5. Ao final, clique em **Finalizar Sessão**.
+6. Escreva observações clínicas (se necessário) e confirme.
+
+<div align="center">
+<sub>Figura X – Execução de sessão</sub>
+
+![Execução de sessão](/artefatos/assets/manual_terapeuta/execucao_sessao.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo 7 — Visualizar resultados e histórico**
+
+1. Vá até **Pacientes** e selecione o paciente.
+2. Acesse o **Histórico**.
+3. Visualize registros e resultados da sessão executada.
+
+<div align="center">
+<sub>Figura X – Histórico do paciente</sub>
+
+![Histórico do paciente](/artefatos/assets/manual_terapeuta/historico_paciente.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo opcional — Criar programação via IA (sem precisar escrever código)**
+
+1. Acesse o paciente e clique em **Nova Programação**.
+2. Vá para a área de **IA**.
+3. Escreva uma descrição simples do objetivo do exercício (ex.: “pinça palmar por 10 segundos, 3 repetições”).
+4. Clique em **Gerar com IA**.
+5. Revise o plano gerado e clique em **Salvar**.
+
+<div align="center">
+<sub>Figura X – Geração de plano terapêutico por IA</sub>
+
+![IA na programação](/artefatos/assets/manual_terapeuta/ia_plano_terapeutico.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+
+### **Passo opcional — Ativar acessibilidade**
+
+1. No menu lateral, acesse **Acessibilidade**.
+2. Ative:
+
+   * **Alto contraste**
+   * **Aumento de texto**
+   * **Libras** (se disponível)
+3. Retorne às telas principais e use normalmente.
+
+<div align="center">
+<sub>Figura X – Controles de acessibilidade</sub>
+
+![Acessibilidade](/artefatos/assets/manual_terapeuta/acessibilidade.png)
+
+<sup>Fonte: material produzido pelos autores (2025)</sup>
+
+</div>
+

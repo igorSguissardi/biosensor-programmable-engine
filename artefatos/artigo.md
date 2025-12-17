@@ -7,6 +7,8 @@
 ¹Inteli – Instituto de Tecnologia e Liderança  
 Av. Professor Almeida Prado, 520 – São Paulo – SP – Brasil
 
+vinicius.passos@sou.inteli.edu.br, pedro.rodrigues@sou.inteli.edu.br, giovanna.vieira@sou.inteli.edu.br, gabriel.diniz@sou.inteli.edu.br, marco.peixoto@sou.inteli.edu.br, igor.oliveira@sou.inteli.edu.br, jonathan.alves@sou.inteli.edu.br
+
 _Curso: Ciência da Computação – Módulo 8_
 
 </div>

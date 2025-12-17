@@ -136,7 +136,7 @@ Plano de Ação: Durante a próxima Sprint Review, aproveitar a presença do par
 <div align="center">
 
 <sup> Figura 1 - Persona do Paciente </sup>
-<img src="assets/entendimento-usuario/persona_paciente.png">
+<img src="../assets/entendimento-usuario/persona_paciente.png">
 <sub>Fonte: Material produzido pelos autores(2025) </sub>
 
 </div>
@@ -156,7 +156,7 @@ Plano de Ação: Durante a próxima Sprint Review, aproveitar a presença do par
 <div align="center">
 
 <sup> Figura 2 - Persona do Terapeuta </sup>
-<img src="assets/entendimento-usuario/persona_terapeuta.png">
+<img src="../assets/entendimento-usuario/persona_terapeuta.png">
 <sub>Fonte: Material produzido pelos autores(2025) </sub>
 
 </div>
@@ -216,7 +216,7 @@ Plano de Ação: Durante a próxima Sprint Review, aproveitar a presença do par
 <div align="center">
 
 <sup> Figura 4 - Jornada do Paciente Depois da Solução </sup>
-<img src="assets/entendimento-usuario/jornada_paciente_depois.png">
+<img src="../assets/entendimento-usuario/jornada_paciente_depois.png">
 <sub>Fonte: Material produzido pelos autores(2025) </sub>
 
 </div>
@@ -270,7 +270,7 @@ Plano de Ação: Durante a próxima Sprint Review, aproveitar a presença do par
 <div align="center">
 
 <sup> Figura 5 - Jornada do Terapeuta Antes da Solução </sup> 
-<img src="assets/entendimento-usuario/jornada_terapeuta_antes.png"> 
+<img src="../assets/entendimento-usuario/jornada_terapeuta_antes.png"> 
 <sub>Fonte: Material produzido pelos autores (2025)</sub>
 
 </div>
@@ -294,7 +294,7 @@ Plano de Ação: Durante a próxima Sprint Review, aproveitar a presença do par
 <div align="center">
 
 <sup> Figura 6 - Jornada do Terapeuta Depois da Solução </sup> 
-<img src="assets/entendimento-usuario/jornada_terapeuta_depois.png.png"> 
+<img src="../assets/entendimento-usuario/jornada_terapeuta_depois.png.png"> 
 <sub>Fonte: Material produzido pelos autores (2025)</sub>
 
 </div>

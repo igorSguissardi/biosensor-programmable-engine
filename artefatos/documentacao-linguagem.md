@@ -1,6 +1,6 @@
 # Documentação da Linguagem TOYA
 
-![Toya Logo](./assets/logoToya.png)
+![Toya Logo](../assets/logoToya.png)
 
 ### ***Nome**:* TOYA
 
@@ -703,7 +703,313 @@ Todos os programas TOYA devem estar contidos dentro de um bloco de sessão delim
                        | ABRE_PARENTESES <expression> FECHA_PARENTESES
 ```
 
-## 7. Conclusão
+## 7. Regras de Erro
+
+Esta seção documenta os tipos de erros detectados pelo compilador TOYA em cada fase de análise: léxica, sintática e semântica.
+
+### 7.1 Erros Léxicos
+
+Erros léxicos ocorrem durante a tokenização do código-fonte, quando o analisador encontra caracteres ou sequências inválidas.
+
+| Código | Erro | Descrição | Exemplo |
+|--------|------|-----------|---------|
+| **L001** | String não fechada | String iniciada com `"` ou `'` sem delimitador de fechamento | `texto nome = "Ana` |
+| **L002** | Número mal formatado | Número com múltiplos pontos decimais | `3.14.15` |
+| **L003** | Número termina com ponto | Número decimal incompleto | `42.` |
+| **L004** | Caractere inválido | Caractere não pertence ao alfabeto da linguagem | `@`, `#`, `$`, `` ` ``, `~`, `\` |
+| **L005** | Caractere não imprimível | Caractere de controle ou fora do range ASCII 32-126 | Caracteres de controle |
+
+**Formato da mensagem de erro léxico:**
+```
+Arquivo '<nome>' - linha <N> - coluna <N> - caractere '<char>': <mensagem>
+```
+
+**Exemplos de erros léxicos:**
+
+```to
+// L001 - String não fechada
+texto nome = "paciente
+
+// Erro: linha 1 - coluna 14 - caractere '"': String não fechada (esperado ")
+```
+
+```to
+// L002 - Número com múltiplos pontos
+numero valor = 3.14.15
+
+// Erro: linha 1 - coluna 16: Número com múltiplos pontos decimais: '3.14.'
+```
+
+```to
+// L004 - Caractere inválido
+numero total = 100 @ 50
+
+// Erro: linha 1 - coluna 20 - caractere '@': Caractere '@' não é válido na linguagem
+```
+
+---
+
+### 7.2 Erros Sintáticos
+
+Erros sintáticos ocorrem quando a estrutura do código não segue a gramática da linguagem TOYA.
+
+| Código | Erro | Descrição | Exemplo |
+|--------|------|-----------|---------|
+| **S001** | Token inesperado | Token encontrado não corresponde ao esperado pela gramática | `se condicao {` (falta parênteses) |
+| **S002** | Falta INICIA_SESSAO | Programa não começa com bloco de sessão | Código sem `INICIA_SESSAO` |
+| **S003** | Falta FINALIZA_SESSAO | Bloco de sessão não é fechado corretamente | Código sem `FINALIZA_SESSAO` |
+| **S004** | Falta delimitador | Chaves ou parênteses não fechados | `se (x > 0) { mostrar x` |
+| **S005** | Expressão inválida | Expressão mal formada ou incompleta | `numero x = ` |
+| **S006** | Tipo esperado | Esperava-se uma declaração de tipo | `x = 10` (sem tipo na declaração) |
+
+**Formato da mensagem de erro sintático:**
+```
+linha <N> - token '<valor>': Token inesperado "<TIPO>" na linha <N>, tipo esperado: "<ESPERADO>"
+```
+
+**Exemplos de erros sintáticos:**
+
+```to
+// S001 - Falta parênteses na condição do SE
+INICIA_SESSAO "Teste" {
+    se verdadeiro {
+        mostrar "ok"
+    }
+} FINALIZA_SESSAO
+
+// Erro: linha 2 - token 'verdadeiro': Token inesperado "LOGICO_LITERAL", tipo esperado: "ABRE_PARENTESES"
+```
+
+```to
+// S002 - Falta INICIA_SESSAO
+mostrar "Olá"
+FINALIZA_SESSAO
+
+// Erro: linha 1 - token 'mostrar': Token inesperado "FUNC_MOSTRAR", tipo esperado: "INICIA_SESSAO"
+```
+
+```to
+// S004 - Chave não fechada
+INICIA_SESSAO "Teste" {
+    se (verdadeiro) {
+        mostrar "dentro"
+
+} FINALIZA_SESSAO
+
+// Erro: linha 6 - token 'FINALIZA_SESSAO': Token inesperado "FINALIZA_SESSAO", tipo esperado: "FECHA_CHAVES"
+```
+
+```to
+// S005 - Expressão incompleta no repita
+INICIA_SESSAO "Teste" {
+    repita () {
+        mostrar "loop"
+    }
+} FINALIZA_SESSAO
+
+// Erro: linha 2 - token ')': Token inesperado "FECHA_PARENTESES", tipo esperado: "T_INT_LITERAL ou T_FLOAT_LITERAL"
+```
+
+---
+
+### 7.3 Erros Semânticos
+
+Erros semânticos ocorrem quando o código é sintaticamente correto, mas viola regras de significado da linguagem.
+
+#### 7.3.1 Erros de Declaração e Escopo
+
+| Código | Erro | Descrição | Exemplo |
+|--------|------|-----------|---------|
+| **SE001** | Identificador já declarado | Variável declarada mais de uma vez | `numero x = 1` seguido de `numero x = 2` |
+| **SE002** | Identificador não declarado | Uso de variável não declarada | `y = 10` (sem declarar `y` antes) |
+| **SE003** | Identificador não inicializado | Uso de variável declarada mas não inicializada | Uso antes da atribuição |
+
+**Exemplos:**
+
+```to
+// SE001 - Variável já declarada
+INICIA_SESSAO "Teste" {
+    numero forca = 100
+    numero forca = 200
+} FINALIZA_SESSAO
+
+// Erro: linha 3 - token 'forca': O identificador "forca" na linha 3 foi declarado anteriormente
+```
+
+```to
+// SE002 - Variável não declarada
+INICIA_SESSAO "Teste" {
+    mostrar valor
+} FINALIZA_SESSAO
+
+// Erro: linha 2 - token 'valor': O identificador "valor" na linha 2 não foi declarado
+```
+
+#### 7.3.2 Erros de Tipo
+
+| Código | Erro | Descrição | Exemplo |
+|--------|------|-----------|---------|
+| **SE004** | Incompatibilidade de tipo na atribuição | Tipo da expressão difere do tipo da variável | `numero x = "texto"` |
+| **SE005** | Tipo inválido em operador aritmético | Operadores `+`, `-`, `*`, `/`, `//`, `%` requerem `numero` | `"a" + "b"` |
+| **SE006** | Tipo inválido em operador lógico | Operadores `E`, `OU` requerem `logico` | `5 E 10` |
+| **SE007** | Tipo inválido em operador relacional | Operadores `>`, `<` requerem `numero`; `==`, `!=` requerem tipos iguais | `"a" > "b"` |
+| **SE008** | Tipo inválido em operador unário | Operadores `+`, `-` unários requerem `numero` | `-verdadeiro` |
+| **SE009** | Condição não é lógica | Condição de `se` ou `repita enquanto` deve ser `logico` | `se (5) { ... }` |
+
+**Exemplos:**
+
+```to
+// SE004 - Tipo incompatível na atribuição
+INICIA_SESSAO "Teste" {
+    numero forca = "alta"
+} FINALIZA_SESSAO
+
+// Erro: linha 2 - token 'forca': O identificador "forca" na linha 2 não pode receber uma expressão do tipo "texto"
+```
+
+```to
+// SE005 - Operador aritmético com tipo inválido
+INICIA_SESSAO "Teste" {
+    texto a = "hello"
+    texto b = "world"
+    texto c = a + b
+} FINALIZA_SESSAO
+
+// Erro: linha 4: Operador "+" requer operandos do tipo "numero", mas recebeu "texto" e "texto"
+```
+
+```to
+// SE006 - Operador lógico com tipo inválido
+INICIA_SESSAO "Teste" {
+    numero a = 5
+    numero b = 10
+    logico resultado = a E b
+} FINALIZA_SESSAO
+
+// Erro: linha 4: Operador "E" requer operandos do tipo "logico", mas recebeu "numero" e "numero"
+```
+
+```to
+// SE009 - Condição não é lógica
+INICIA_SESSAO "Teste" {
+    numero x = 10
+    se (x) {
+        mostrar "dentro"
+    }
+} FINALIZA_SESSAO
+
+// Erro: linha 3: A condição do "se" deve ser do tipo "logico", mas recebeu "numero"
+```
+
+#### 7.3.3 Erros de Funções Nativas
+
+| Código | Erro | Descrição | Exemplo |
+|--------|------|-----------|---------|
+| **SE010** | Número insuficiente de argumentos | Função recebeu menos argumentos que o mínimo | `adicionar_luva("luva")` |
+| **SE011** | Excesso de argumentos | Função recebeu mais argumentos que o máximo | `esperar(1000, 2000)` |
+| **SE012** | Tipo de argumento inválido | Argumento com tipo incompatível | `esperar("mil")` |
+
+**Especificação de parâmetros das funções:**
+
+| Função | Mín | Máx | Tipos Esperados |
+|--------|-----|-----|-----------------|
+| `mostrar` | 1 | 1 | Qualquer tipo |
+| `esperar` | 1 | 1 | `numero` |
+| `entrada` | 0 | 0 | — |
+| `conectar_luva` | 0 | 0 | — |
+| `adicionar_luva` | 2 | 2 | `texto`, `texto` |
+| `calibrar_luva` | 0 | 0 | — |
+| `criar_exercicio` | 2 | 10 | `texto`, `dedo`... |
+| `configurar_exercicio_forca` | 3 | 3 | `numero`, `numero`, `numero` |
+| `configurar_exercicio_tempo` | 2 | 2 | `numero`, `numero` |
+| `configurar_forca_alvo` | 4 | 4 | `numero`, `dedo`/`numero`, `numero`, `numero` |
+| `ler_forca` | 1 | 1 | `dedo` ou `numero` |
+| `executar_exercicio` | 1 | 1 | `numero` |
+
+**Exemplos:**
+
+```to
+// SE010 - Poucos argumentos
+INICIA_SESSAO "Teste" {
+    adicionar_luva("luva_direita")
+} FINALIZA_SESSAO
+
+// Erro: linha 2 - token 'adicionar_luva': A função "adicionar_luva" espera no mínimo 2 argumento(s), mas recebeu 1
+```
+
+```to
+// SE012 - Tipo de argumento inválido
+INICIA_SESSAO "Teste" {
+    esperar("mil")
+} FINALIZA_SESSAO
+
+// Erro: linha 2 - token 'esperar': Argumento 1 da função "esperar" deve ser do tipo "numero", mas recebeu "texto"
+```
+
+#### 7.3.4 Erros de Estruturas de Controle
+
+| Código | Erro | Descrição | Exemplo |
+|--------|------|-----------|---------|
+| **SE013** | Contador do repita inválido | Valor do `repita` deve ser maior que 0 | `repita (0) { ... }` |
+| **SE014** | Divisão por zero | Divisão por zero detectada estaticamente | `numero x = 10 / 0` |
+
+**Exemplos:**
+
+```to
+// SE013 - Contador inválido
+INICIA_SESSAO "Teste" {
+    repita (0) {
+        mostrar "nunca executa"
+    }
+} FINALIZA_SESSAO
+
+// Erro: linha 2: O valor do "repita" deve ser maior que 0, mas recebeu "0"
+```
+
+```to
+// SE014 - Divisão por zero
+INICIA_SESSAO "Teste" {
+    numero resultado = 100 / 0
+} FINALIZA_SESSAO
+
+// Erro: linha 2: Divisão por zero na linha 2
+```
+
+---
+
+### 7.4 Tabela Resumo de Erros
+
+| Fase | Código | Erro |
+|------|--------|------|
+| **Léxico** | L001 | String não fechada |
+| | L002 | Número mal formatado (múltiplos pontos) |
+| | L003 | Número termina com ponto |
+| | L004 | Caractere inválido |
+| | L005 | Caractere não imprimível |
+| **Sintático** | S001 | Token inesperado |
+| | S002 | Falta INICIA_SESSAO |
+| | S003 | Falta FINALIZA_SESSAO |
+| | S004 | Falta delimitador (chaves/parênteses) |
+| | S005 | Expressão inválida |
+| | S006 | Tipo esperado |
+| **Semântico** | SE001 | Identificador já declarado |
+| | SE002 | Identificador não declarado |
+| | SE003 | Identificador não inicializado |
+| | SE004 | Incompatibilidade de tipo na atribuição |
+| | SE005 | Tipo inválido em operador aritmético |
+| | SE006 | Tipo inválido em operador lógico |
+| | SE007 | Tipo inválido em operador relacional |
+| | SE008 | Tipo inválido em operador unário |
+| | SE009 | Condição não é lógica |
+| | SE010 | Número insuficiente de argumentos |
+| | SE011 | Excesso de argumentos |
+| | SE012 | Tipo de argumento inválido |
+| | SE013 | Contador do repita inválido |
+| | SE014 | Divisão por zero |
+
+---
+
+## 8. Conclusão
 
 A linguagem TOYA oferece uma sintaxe clara, em português, com palavras-chave simples, um bloco explícito de sessão (`INICIA_SESSAO` / `FINALIZA_SESSAO`) e funções nativas específicas para uso da luva e configuração de exercícios.
 
@@ -719,11 +1025,11 @@ A IDE pode ser orientada por SHAP (sugestão de exercícios padrão), mas a ling
 
 ---
 
-## 8. Usando TOYA com Vibe Coding (IA)
+## 9. Usando TOYA com Vibe Coding (IA)
 
 Esta seção fornece orientações para usar assistentes de IA (Claude, ChatGPT, Copilot, etc.) ao programar em TOYA.
 
-### 8.1 Prompt Template Inicial
+### 9.1 Prompt Template Inicial
 
 Use este template ao iniciar uma sessão com IA:
 
@@ -742,7 +1048,7 @@ REGRAS:
 TAREFA: [descreva sua tarefa]
 ```
 
-### 8.2 Melhores Práticas
+### 9.2 Melhores Práticas
 
 **✅ Faça:**
 - Especifique tipo de exercício, dedos, força alvo e repetições
@@ -754,7 +1060,7 @@ TAREFA: [descreva sua tarefa]
 - Assumir sintaxe de outras linguagens (for, while, >=, <=, true/false)
 - Esquecer bloco INICIA_SESSAO
 
-### 8.3 Templates de Prompts
+### 9.3 Templates de Prompts
 
 **Criar Exercício:**
 ```
@@ -775,7 +1081,7 @@ Converta para TOYA: "Pinça palmar 2500-3500 mN, 3s, 6 repetições, 2s interval
 Alertar se > 4000 mN". Inclua estrutura completa.
 ```
 
-### 8.4 Recursos Úteis
+### 9.4 Recursos Úteis
 
 Ao trabalhar com IA, tenha disponíveis:
 - **Tabela de Tokens** (Seção 3)

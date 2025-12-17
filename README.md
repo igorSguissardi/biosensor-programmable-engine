@@ -89,7 +89,7 @@ Para informações mais detalhadas sobre a linguagem acesse a pasta: <br>
 ---
 ## 🧤 Dispositivo Físico (Hardware)
 
-O componente físico do ecossistema **RehabSense** consiste em uma **dedais/luva sensorial inteligente**, projetada para capturar métricas precisas de força e movimento durante os exercícios de reabilitação.
+O componente físico do ecossistema **RehabSense** consiste em **dedais/luva sensorial inteligente**, projetada para capturar métricas precisas de força e movimento durante os exercícios de reabilitação.
 
 O hardware foi desenvolvido com foco em portabilidade e ergonomia, utilizando os seguintes componentes tecnológicos:
 

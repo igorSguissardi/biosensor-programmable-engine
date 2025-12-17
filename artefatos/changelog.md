@@ -5,6 +5,91 @@
 ### Contexto
 Implementações baseadas nos testes de usabilidade realizados com 6 terapeutas ocupacionais (Patrick, Isabela Duarte, Agata, Isabela M., Marília, Isabela F.). As correções abaixo foram priorizadas para resolver problemas críticos identificados durante os testes.
 
+---
+
+### Branch: hotfix/integracao-gerador
+
+#### [08/12/2025] - Componente CodeRunner: Sistema de Execução de Código TOYA
+**Commits:** `7505e61`, `27cb2d4`, `f228260`
+
+**Descrição:**
+Implementação completa do componente CodeRunner (2.461 linhas) para execução de código TOYA transpilado em JavaScript dentro da IDE Electron. O componente permite compilar, executar e monitorar sessões terapêuticas programadas na linguagem TOYA.
+
+**Funcionalidades Implementadas:**
+
+1. **Sistema de Eventos Bidirecional**
+   - Comunicação via `EventTarget` entre código TOYA e interface React
+   - Eventos suportados: `session:start`, `session:end`, `exercise:start`, `exercise:progress`, `exercise:end`, `glove:connected`, `glove:data`, `output:show`
+   - Publicação de eventos do frontend para controle: `control:action` (pause/resume/stop), `exercise:start-command`
+
+2. **Gerenciamento de Sessão**
+   - Criação dinâmica de `sessionId` único por execução
+   - Injeção de script TOYA transpilado no DOM
+   - Limpeza automática de event listeners ao finalizar sessão (`cleanupExecution`)
+   - Prevenção de memory leaks com rastreamento de listeners em `eventListenersRef`
+
+3. **Monitoramento de Exercícios**
+   - Estado `ExerciseProgress` com: repetição atual, total de repetições, força média, tempo decorrido
+   - Visualização em tempo real do progresso do exercício
+   - Indicadores visuais de status (Iniciando, Em execução, Concluído)
+
+4. **Dados dos Sensores**
+   - Interface `SensorData` para 5 dedos: polegar, indicador, médio, anelar, mínimo
+   - Atualização em tempo real via evento `glove:data`
+
+5. **Painel de Controle de Eventos Customizados**
+   - Botões configuráveis: Iniciar Exercício, Pausar, Retomar, Parar
+   - Interface `CustomEventAction` com: id, label, eventType, payload, color, icon
+   - Funções `addCustomEventAction` e `removeCustomEventAction` para extensibilidade
+
+6. **Console de Saída e Logs**
+   - Captura de mensagens `output:show` (função `mostrar()` do TOYA)
+   - Log de eventos com timestamp (`ToyaEventLog`)
+   - Funções de limpeza de console e logs
+
+**Arquivos Modificados:**
+- `src/frontend/src/renderer/pages/CodeRunner.tsx` (+2.461 linhas - componente completo)
+- `src/frontend/src/renderer/pages/RehabilitationSession.tsx` (+380 linhas, -266 linhas)
+- `src/frontend/src/renderer/pages/ResumoSessao.tsx` (+161 linhas)
+- `src/frontend/src/renderer/services/compilerService.ts` (+84 linhas)
+
+**Impacto:**
+- Terapeutas podem executar exercícios programados em TOYA diretamente na IDE
+- Feedback visual em tempo real durante sessões de reabilitação
+- Controle completo de pausa/retomada/parada de exercícios
+- Integração completa do ciclo: programação → compilação → execução → monitoramento
+
+---
+
+#### [06/12/2025] - Polyfill EventTarget e Gerador de Código
+**Commit:** `27cb2d4`
+
+**Mudanças no Gerador de Código (Python):**
+- Adicionado polyfill para método `once` no EventTarget (não disponível nativamente)
+- Implementação: `toyaEventEmitter.once = function(type, callback) { this.addEventListener(type, callback, { once: true }); }`
+- Helper `emitEvent` para disparo padronizado de eventos customizados
+- Sistema de controle de pausa via variável `__sessionPaused`
+- Integração com `exercise:start-command` para sincronização de início de exercícios
+
+**Arquivos Modificados:**
+- `src/compilador/gerador-codigo/GeradorCodigo.py` (+37 linhas)
+- `src/compilador/api/main.py` (+5 linhas)
+
+---
+
+#### [08/12/2025] - Integração do Gerador na Sessão de Reabilitação
+**Commit:** `f228260`
+
+**Mudanças:**
+- Refatoração completa do componente `RehabilitationSession`
+- Integração do código JavaScript gerado pelo compilador TOYA
+- Fluxo de execução de sessão terapêutica com código programado
+
+**Arquivos Modificados:**
+- `src/frontend/src/renderer/pages/RehabilitationSession.tsx` (+380 linhas, -266 linhas)
+
+---
+
 ### Adicionado
 
 #### [04/12/2025] - Remoção Automática de Exercícios Anteriores

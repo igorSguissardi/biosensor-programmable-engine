@@ -204,7 +204,7 @@ O componente físico do ecossistema **RehabSense** consiste em **dedais/luva sen
 
 O hardware foi desenvolvido com foco em portabilidade e ergonomia, utilizando os seguintes componentes tecnológicos:
 
-- **Sensores de Força:** Cada luva é equipada com **6 sensores FSR**, posicionados estrategicamente nas pontas dos dedos para monitorar a pressão exercida. Os sensores estão fixados sobre dedais avulsos, ligados por fios no microcontrolador.
+- **Sensores de Força:** Cada luva é equipada com **5 sensores FSR**, posicionados estrategicamente nas pontas dos dedos para monitorar a pressão exercida. Os sensores estão fixados sobre dedais avulsos, ligados por fios no microcontrolador.
 - **Processamento e Conectividade:** O controle é realizado pelo microcontrolador **ESP32-S3 Mini**, que processa os dados analógicos dos sensores e os transmite em tempo real para a IDE via **Bluetooth Low Energy (BLE)**. O microcontrolador fica dentro de um 'case' de plástico.
 - **Alimentação:** O sistema é alimentado por baterias **CR2032**, garantindo leveza e ausência de muitos fios externos durante o uso.
   

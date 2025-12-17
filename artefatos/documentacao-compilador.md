@@ -4,9 +4,322 @@
 
 Este documento apresenta a documentação completa do compilador da linguagem TOYA, abrangendo todas as fases do processo de compilação: análise léxica, análise sintática, análise semântica e geração de código.
 
-## 2. Processo de Análise
+## 2. Arquitetura do Compilador
 
-### 2.1 Analisador Léxico
+### 2.1 Visão Geral da Arquitetura
+
+O compilador TOYA implementa uma arquitetura multi-fase clássica, onde cada estágio processa a saída do anterior e produz uma representação intermediária mais refinada do programa. A arquitetura é composta por quatro fases principais que trabalham em sequência:
+
+**Pipeline de Compilação**:
+
+```
+┌───────────────────┐
+│   Código Fonte    │
+│   (arquiv.to)     │
+└─────────┬─────────┘
+          │
+          ▼
+┌─────────────────────────────┐
+│   Analisador Léxico         │
+│ - Remove comentários        │
+│ - Tokenização               │
+│ - Validação léxica          │
+└─────────┬───────────────────┘
+          │
+          ▼ Lista de Tokens
+          │
+┌─────────────────────────────┐
+│  Analisador Sintático       │
+│ - Parsing descendente       │
+│ - Constrói AST              │
+│ - Validação gramatical      │
+└─────────┬───────────────────┘
+          │
+          ▼ AST (NoInterno/NoFolha)
+          │
+┌─────────────────────────────┐
+│  Analisador Semântico       │
+│ - Tabela de símbolos        │
+│ - Verificação de tipos      │
+│ - Análise de escopo         │
+└─────────┬───────────────────┘
+          │
+          ▼ AST Validado
+          │
+┌─────────────────────────────┐
+│   Gerador de Código         │
+│ - Transpilação para JS      │
+│ - Otimizações básicas       │
+│ - Code emission             │
+└─────────┬───────────────────┘
+          │
+          ▼
+┌───────────────────┐
+│ Código JavaScript │
+│   (executável)    │
+└───────────────────┘
+```
+
+### 2.2 Estrutura de Dados e Saídas
+
+#### 2.2.1 Tokens (Analisador Léxico)
+
+**Classe**: `Token`
+
+```python
+class Token:
+    def __init__(self, tipo, valor, linha):
+        self.tipo = tipo      # Tipo do token (ex: "TIPO_NUMERO", "T_IDENTIFICADOR")
+        self.valor = valor    # Lexema original (ex: "numero", "x", "+")
+        self.linha = linha    # Número da linha no código fonte
+```
+
+**Exemplo**:
+```python
+[
+    Token(tipo="TIPO_NUMERO", valor="numero", linha=1),
+    Token(tipo="T_IDENTIFICADOR", valor="x", linha=1),
+    Token(tipo="RECEBA", valor="=", linha=1),
+    Token(tipo="T_INT_LITERAL", valor="10", linha=1)
+]
+```
+
+#### 2.2.2 AST - Árvore Sintática Abstrata (Analisador Sintático)
+
+**Classes**: `NoInterno` e `NoFolha`
+
+A AST é construída usando duas estruturas fundamentais:
+
+**NoFolha**: Representa tokens terminais
+```python
+class NoFolha:
+    def __init__(self, op, valor, linha):
+        self.op = op          # Tipo do token (ex: "T_IDENTIFICADOR")
+        self.valor = valor    # Valor do token (ex: "x")
+        self.linha = linha    # Linha no código fonte
+```
+
+**NoInterno**: Representa nós de operação com filhos
+```python
+class NoInterno:
+    def __init__(self, op, **kwargs):
+        self.op = op          # Operação (ex: "sessao", "ifStatement", "binaryOp")
+        self.d = kwargs       # Dicionário de filhos nomeados
+```
+
+**Exemplo de AST** (declaração de variável):
+```python
+NoInterno(
+    op="variableDeclaration",
+    tipo=NoFolha(op="TIPO_NUMERO", valor="numero", linha=1),
+    identificador=NoFolha(op="T_IDENTIFICADOR", valor="x", linha=1),
+    expressao=NoFolha(op="T_INT_LITERAL", valor="10", linha=1)
+)
+```
+
+#### 2.2.3 Tabela de Símbolos (Analisador Semântico)
+
+**Classe**: `NoTabela`
+
+```python
+class NoTabela:
+    def __init__(self, nome, tipo, valor=None, inicializada=False):
+        self.nome = nome              # Nome da variável/função
+        self.tipo = tipo              # Tipo (numero, texto, logico, dedo)
+        self.valor = valor            # Valor inicial (opcional)
+        self.inicializada = False     # Flag de inicialização
+```
+
+**Estrutura**:
+```python
+# Dicionário: nome_variavel -> NoTabela
+tabela = {
+    "x": NoTabela(nome="x", tipo="numero", inicializada=True),
+    "nome": NoTabela(nome="nome", tipo="texto", inicializada=False),
+    "ativo": NoTabela(nome="ativo", tipo="logico", inicializada=True)
+}
+```
+
+#### 2.2.4 Código JavaScript (Gerador de Código)
+
+**Formato Final**: String contendo código JavaScript executável
+
+**Características**:
+- Transpilação completa de TOYA para JavaScript ES6+
+- Suporte a `async/await` para operações assíncronas
+- Sistema de eventos integrado com `EventTarget`
+- Funções wrapper para interação com IDE/sistema
+
+**Exemplo de Saída**:
+```javascript
+// Sessão TOYA: "Exemplo 1"
+(async () => {
+  // Sistema de Eventos TOYA
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_"Exemplo 1"_' + Date.now();
+  window[sessionId] = toyaEventEmitter;
+  
+  // Helper para emitir eventos
+  const emitEvent = (type, detail) => {
+    const event = new CustomEvent(type, { detail: { sessionId, ...detail } });
+    toyaEventEmitter.dispatchEvent(event);
+    console.log(`[TOYA Event] ${type}:`, detail);
+  };
+  
+  emitEvent('session:start', { name: '"Exemplo 1"' });
+  
+  let __sessionPaused = false;
+  toyaEventEmitter.addEventListener('control:action', (e) => {
+    if (e.detail && e.detail.action === 'pause') __sessionPaused = true;
+    if (e.detail && (e.detail.action === 'start' || e.detail.action === 'resume')) __sessionPaused = false;
+  });
+  
+  // Código TOYA transpilado
+  let x = 10;
+  let y = 20;
+  let soma = x + y;
+  (console.log(soma), emitEvent('output:show', { value: soma }));
+  
+  // Fim da sessão
+  emitEvent('session:end', { name: '"Exemplo 1"' });
+})();
+```
+
+### 2.3 Fluxo de Execução
+
+**API RESTful** (`src/compilador/api/main.py`):
+
+O compilador é exposto através de uma API FastAPI com os seguintes endpoints:
+
+1. **POST /compile**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da compilação
+     - `filename`: Nome do arquivo compilado
+     - `lexical_analysis`: Objeto com análise léxica
+       - `total_tokens`: Número total de tokens identificados
+       - `tokens`: Array de objetos Token com `tipo`, `valor` e `linha`
+     - `syntactic_analysis`: Objeto com análise sintática
+       - `ast`: Árvore sintática em formato JSON aninhado
+         - Nós internos: `tipo: "NoInterno"`, `op`, `filhos`
+         - Nós folha: `tipo: "NoFolha"`, `op`, `valor`, `linha`
+     - `semantic_analysis`: Objeto com análise semântica
+       - `tabela_simbolos`: Dicionário com entradas para cada identificador
+         - Chave: nome do identificador
+         - Valor: objeto com `valor`, `tipo` e `d` (dicionário auxiliar)
+     - `codigo_gerado`: String com código JavaScript (disponível via endpoint específico)
+
+2. **POST /analyze**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da análise léxica
+     - `filename`: Nome do arquivo analisado
+     - `total_tokens`: Número total de tokens identificados
+     - `tokens`: Array de objetos Token com `tipo`, `valor` e `linha`
+
+3. **POST /parse**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da análise sintática
+     - `filename`: Nome do arquivo analisado
+     - `ast`: Árvore sintática em formato JSON aninhado
+       - Nós internos: `tipo: "NoInterno"`, `op`, `filhos`
+       - Nós folha: `tipo: "NoFolha"`, `op`, `valor`, `linha`
+
+4. **POST /semantic**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da análise semântica
+     - `filename`: Nome do arquivo analisado
+     - `message`: Mensagem informativa sobre o resultado da análise
+     - `tabela_simbolos`: Dicionário com entradas para cada identificador
+       - Chave: nome do identificador
+       - Valor: objeto com `nome`, `tipo` e `valor`
+
+5. **POST /generate**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: Arquivo JavaScript (`.js`) para download
+     - **Content-Type**: `application/javascript`
+     - **Content-Disposition**: `attachment; filename=<arquivo>.js`
+     - Contém código JavaScript completo e executável
+     - Sistema de eventos integrado para comunicação com IDE
+     - Suporte a operações assíncronas (Bluetooth, delays)
+
+**Fluxo Completo de Execução**:
+
+```python
+# Endpoint: POST /compile
+try:
+    # 1. Leitura do arquivo
+    conteudo = await file.read()
+    codigo_fonte = conteudo.decode('utf-8')
+    
+    # 2. Análise Léxica
+    analisador_lexico = AnalisadorLexico(codigo_fonte, file.filename)
+    tokens = analisador_lexico.getTokens()
+    # Output: Lista de objetos Token
+    
+    # 3. Análise Sintática
+    analisador_sintatico = AnalisadorSintatico(tokens)
+    ast = analisador_sintatico.programa()
+    # Output: Árvore Sintática Abstrata (NoInterno/NoFolha)
+    
+    # 4. Análise Semântica
+    analisador_semantico = AnalisadorSemantico(ast)
+    analisador_semantico.analisar()
+    # Output: Tabela de símbolos validada
+    
+    # 5. Retorno JSON consolidado
+    return {
+        "success": True,
+        "filename": file.filename,
+        "lexical_analysis": {"tokens": tokens_para_json(tokens)},
+        "syntactic_analysis": {"ast": ast_para_json(ast)},
+        "semantic_analysis": {"tabela_simbolos": tabela_para_json()}
+    }
+    
+except LexicalException as e:
+    # Erro na tokenização
+    return HTTPException(400, detail={"error": "Erro Léxico", ...})
+    
+except SyntaxException as e:
+    # Erro na análise sintática
+    return HTTPException(400, detail={"error": "Erro Sintático", ...})
+    
+except SemanticException as e:
+    # Erro na análise semântica
+    return HTTPException(400, detail={"error": "Erro Semântico", ...})
+```
+
+**Fluxo Alternativo (Geração de Código)**:
+
+```python
+gerador = GeradorCodigo(ast)
+codigo_js = gerador.gerar()
+
+return Response(
+    content=codigo_js,
+    media_type="application/javascript",
+    headers={"Content-Disposition": f"attachment; filename={filename}.js"}
+)
+```
+
+### 2.4 Tratamento de Erros
+
+Cada fase possui suas exceções customizadas:
+
+- **`LexicalException`**: Erros na tokenização (caracteres inválidos, strings não fechadas)
+- **`SyntaxException`**: Erros gramaticais (tokens inesperados, estrutura incorreta)
+- **`SemanticException`**: Erros de semântica (tipos incompatíveis, variáveis não declaradas)
+
+Todas as exceções incluem:
+- Mensagem descritiva do erro
+- Número da linha onde ocorreu
+- Contexto adicional (token ou lexema problemático)
+
+## 3. Processo de Análise
+
+### 3.1 Analisador Léxico
 
 **Input**: Arquivo de código-fonte em linguagem TOYA (`.to`)
 
@@ -57,7 +370,7 @@ Token(tipo="T_INT_LITERAL", valor="10", linha=1)
 
 ---
 
-### 2.2 Analisador Sintático
+### 3.2 Analisador Sintático
 
 **Input**: Lista de tokens gerada pelo Analisador Léxico
 
@@ -104,7 +417,7 @@ A AST é composta por dois tipos de nós:
 
 ---
 
-### 2.3 Analisador Semântico
+### 3.3 Analisador Semântico
 
 **Input**: Árvore Sintática Abstrata (AST) gerada pelo Analisador Sintático
 
@@ -202,6 +515,48 @@ Todas as variáveis recebem valores padrão baseados em seus tipos:
 **Estrutura das Sessões**:
 
 Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)** com sistema de eventos para comunicação com a aplicação.
+
+---
+
+### 3.4 Gerador de Código
+
+**Input**: AST validada pelo Analisador Semântico
+
+**Processo**:
+
+O Gerador de Código (`src/compilador/gerador-codigo/GeradorCodigo.py`) é responsável pela fase final do compilador, convertendo a AST em código JavaScript executável. Este processo é conhecido como **transpilação**, pois converte código de uma linguagem de alto nível (TOYA) para outra linguagem de alto nível (JavaScript).
+
+**Características da Transpilação**:
+
+1. **Inicialização de Variáveis**
+
+Todas as variáveis recebem valores padrão baseados em seus tipos:
+- `numero` → `0`
+- `texto` → `""`
+- `logico` → `false`
+- `dedo` → `"polegar"`
+
+2. **Estrutura das Sessões**
+
+Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)** com sistema de eventos para comunicação com a aplicação:
+
+```javascript
+(async () => {
+  // Sistema de Eventos TOYA
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_<nome>_' + Date.now();
+  
+  // Helper para emitir eventos
+  const emitEvent = (type, detail) => {
+    const event = new CustomEvent(type, { detail: { sessionId, ...detail } });
+    toyaEventEmitter.dispatchEvent(event);
+  };
+  
+  // Código transpilado aqui
+  
+  emitEvent('session:end', { name: '<nome>' });
+})();
+```
 
 **Mapeamento de Estruturas de Controle**:
 

@@ -108,11 +108,11 @@ INICIA_SESSAO "Teste Sensor Copo - Pega Cilindrica" {
     // Verificar se cada dedo está próximo da média (tolerância de 30%)
     numero tolerancia = media_final * 3 / 10
 
-    logico polegar_ok = (fp_final > media_final - tolerancia) E (fp_final < media_final + tolerancia)
-    logico indicador_ok = (fi_final > media_final - tolerancia) E (fi_final < media_final + tolerancia)
-    logico medio_ok = (fm_final > media_final - tolerancia) E (fm_final < media_final + tolerancia)
-    logico anelar_ok = (fa_final > media_final - tolerancia) E (fa_final < media_final + tolerancia)
-    logico minimo_ok = (fmn_final > media_final - tolerancia) E (fmn_final < media_final + tolerancia)
+    logico polegar_ok = (fp_final > (media_final - tolerancia)) E (fp_final < (media_final + tolerancia))
+    logico indicador_ok = (fi_final > (media_final - tolerancia)) E (fi_final < (media_final + tolerancia))
+    logico medio_ok = (fm_final > (media_final - tolerancia)) E (fm_final < (media_final + tolerancia))
+    logico anelar_ok = (fa_final > (media_final - tolerancia)) E (fa_final < (media_final + tolerancia))
+    logico minimo_ok = (fmn_final > (media_final - tolerancia)) E (fmn_final < (media_final + tolerancia))
 
     mostrar "Analise de distribuicao (media: "
     mostrar media_final

@@ -9,11 +9,11 @@
 
 <br>
 
-# 🧠 RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual
+#  RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual
 
-## 📘 Módulo: IDE Programável para Dispositivos Sensoriais
+##  Módulo: IDE Programável para Dispositivos Sensoriais
 
-## 👨‍🎓 Integrantes
+##  Integrantes
 
 <div align="center">
   <table>
@@ -30,7 +30,7 @@
 </div>
 
 
-## 👩‍🏫 Professores (Instrutores e Orientadores)
+##  Professores (Instrutores e Orientadores)
 
 - [Ana Cristina dos Santos](https://www.linkedin.com/in/anacristinadossantos/)
 - [Cristina Gramani](https://www.linkedin.com/in/cristina-gramani-79250363/)
@@ -43,7 +43,7 @@
 
 ---
 
-## 📜 Descrição do Projeto
+##  Descrição do Projeto
 
 O **RehabSense** é uma plataforma voltada à **reabilitação da função manual** por meio de dispositivos sensoriais e uma **IDE programável** que permite a terapeutas ocupacionais e fisioterapeutas **criar e personalizar atividades de treino e avaliação** de padrões de **preensão manual** em pacientes com **déficits de força muscular e coordenação motora fina**.
 
@@ -56,21 +56,23 @@ O sistema prevê a integração entre:
 
 ## Sumário
 
-- [🧠 RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual](#-rehabsense--ide-programável-para-avaliação-e-treino-de-padrões-de-preensão-manual)
-  - [📘 Módulo: IDE Programável para Dispositivos Sensoriais](#-módulo-ide-programável-para-dispositivos-sensoriais)
-  - [👨‍🎓 Integrantes](#-integrantes)
-  - [👩‍🏫 Professores (Instrutores e Orientadores)](#-professores-instrutores-e-orientadores)
-  - [📜 Descrição do Projeto](#-descrição-do-projeto)
+- [RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual](#rehabsense--ide-programável-para-avaliação-e-treino-de-padrões-de-preensão-manual)
+  - [Módulo: IDE Programável para Dispositivos Sensoriais](#módulo-ide-programável-para-dispositivos-sensoriais)
+  - [Integrantes](#integrantes)
+  - [Professores (Instrutores e Orientadores)](#professores-instrutores-e-orientadores)
+  - [Descrição do Projeto](#descrição-do-projeto)
   - [Sumário](#sumário)
-  - [📁 Estrutura de Pastas](#-estrutura-de-pastas)
-  - [📄 Documentação Acadêmica](#-documentação-acadêmica)
+  - [Documentação Principal](#documentação-principal)
+  - [Quick Start](#quick-start)
+  - [Estrutura de Pastas](#estrutura-de-pastas)
+  - [Documentação Acadêmica](#documentação-acadêmica)
       - [Link para o Artigo (PDF)](#link-para-o-artigo-pdf)
-  - [🔡 Linguagem TOYA](#-linguagem-toya)
+  - [Linguagem TOYA](#linguagem-toya)
     - [***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)](#nome-toya-therapeutic-ocupational-hyper-automate)
     - [***Extensão:*** `.to`](#extensão-to)
     - [Principais Características](#principais-características)
-  - [🧤 Dispositivo Físico (Hardware)](#-dispositivo-físico-hardware)
-  - [⚙️ Instalação, Configuração e Execução](#️-instalação-configuração-e-execução)
+  - [Dispositivo Físico (Hardware)](#dispositivo-físico-hardware)
+  - [Instalação, Configuração e Execução](#instalação-configuração-e-execução)
     - [Pré-requisitos](#pré-requisitos)
     - [Backend e Compilador (Docker)](#backend-e-compilador-docker)
       - [1. Clone o repositório](#1-clone-o-repositório)
@@ -83,14 +85,14 @@ O sistema prevê a integração entre:
       - [3. Instale as dependências](#3-instale-as-dependências)
       - [4. Execute a aplicação em modo de desenvolvimento](#4-execute-a-aplicação-em-modo-de-desenvolvimento)
     - [Fluxo Completo de Execução](#fluxo-completo-de-execução)
-  - [💻 Tecnologias Utilizadas](#-tecnologias-utilizadas)
+  - [Tecnologias Utilizadas](#tecnologias-utilizadas)
     - [Frontend](#frontend)
     - [Backend](#backend)
     - [Compilador (Analisador Léxico)](#compilador-analisador-léxico)
     - [DevOps e Infraestrutura](#devops-e-infraestrutura)
-  - [🕓 Histórico de Versões](#-histórico-de-versões)
-  - [📋 Licença / License](#-licença--license)
-## 📚 Documentação Principal
+  - [Histórico de Versões](#histórico-de-versões)
+  - [Licença / License](#licença--license)
+##  Documentação Principal
 
 <div align="center">
   <table>
@@ -125,7 +127,7 @@ O sistema prevê a integração entre:
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 Execute o projeto em 4 comandos:
 
@@ -152,7 +154,7 @@ cd src/frontend && npm install && npm start
 
 ---
 
-## 📁 Estrutura de Pastas
+##  Estrutura de Pastas
 
 ```text
 /
@@ -167,7 +169,7 @@ cd src/frontend && npm install && npm start
 
 ---
 
-## 📄 Documentação Acadêmica
+##  Documentação Acadêmica
 
 O desenvolvimento técnico e científico deste projeto é detalhado em um artigo científico localizado na pasta `/artefatos`.
 
@@ -176,7 +178,7 @@ O desenvolvimento técnico e científico deste projeto é detalhado em um artigo
 #### [Link para o Artigo (PDF)](artefatos\artigo.md) 
 ---
 
-## 🔡 Linguagem TOYA
+##  Linguagem TOYA
 
 ### ***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)
 ### ***Extensão:*** `.to`
@@ -196,7 +198,7 @@ Para informações mais detalhadas sobre a linguagem acesse a pasta: <br>
 [📄 Documentação da Linguagem TOYA](./artefatos/documentacao-linguagem.md)
 
 ---
-## 🧤 Dispositivo Físico (Hardware)
+##  Dispositivo Físico (Hardware)
 
 O componente físico do ecossistema **RehabSense** consiste em **dedais/luva sensorial inteligente**, projetada para capturar métricas precisas de força e movimento durante os exercícios de reabilitação.
 
@@ -208,7 +210,7 @@ O hardware foi desenvolvido com foco em portabilidade e ergonomia, utilizando os
   
 ---
 
-## ⚙️ Instalação, Configuração e Execução
+##  Instalação, Configuração e Execução
 
 ### Pré-requisitos
 
@@ -343,7 +345,7 @@ Isso abrirá a aplicação Electron com hot-reload ativado.
    - Faça login com as credenciais cadastradas
 ---
 
-## 💻 Tecnologias Utilizadas
+##  Tecnologias Utilizadas
 
 ### Frontend
 
@@ -389,12 +391,12 @@ Isso abrirá a aplicação Electron com hot-reload ativado.
 
 ---
 
-## 🕓 Histórico de Versões
+##  Histórico de Versões
 > Registre aqui os principais marcos e entregas (por sprint ou versão).
 
 ---
 
-## 📋 Licença / License
+##  Licença / License
 
 <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg">
 <p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">

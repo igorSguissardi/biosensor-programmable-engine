@@ -1,0 +1,241 @@
+INICIA_SESSAO "Teste Sensor Dedal - Pincas de Precisao" {
+
+    mostrar "=== Teste de Sensor Dedal - Pincas de Precisao ==="
+
+    // Configuração inicial
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "ERRO: Nao foi possivel conectar a luva"
+        retorna
+    }
+
+    adicionar_luva("Luva Teste Dedal", "direita")
+    calibrar_luva()
+
+    mostrar "Sistema calibrado. Preparando testes de pincas de precisao..."
+    esperar(1000)
+
+    // Teste 1: Pinça Palmar (Polegar + Indicador)
+    mostrar "=== Teste 1: Pinca Palmar (Polegar + Indicador) ==="
+    mostrar "Prepare-se para fazer pinca palmar..."
+    esperar(2000)
+
+    numero teste_palmar = 1
+    numero sucesso_palmar = 0
+
+    repita (3) {
+        mostrar "Tentativa "
+        mostrar teste_palmar
+        mostrar " de 3:"
+
+        numero fp = ler_forca(polegar)
+        numero fi = ler_forca(indicador)
+        numero media_palmar = (fp + fi) / 2
+
+        mostrar "  Polegar: "
+        mostrar fp
+        mostrar " mN"
+        mostrar "  Indicador: "
+        mostrar fi
+        mostrar " mN"
+        mostrar "  Media: "
+        mostrar media_palmar
+        mostrar " mN"
+
+        // Validar se ambos os dedos têm força adequada (2000-4000 mN)
+        logico polegar_ok = (fp > 2000 OU fp == 2000) E (fp < 4000 OU fp == 4000)
+        logico indicador_ok = (fi > 2000 OU fi == 2000) E (fi < 4000 OU fi == 4000)
+
+        se (polegar_ok E indicador_ok) {
+            mostrar "  Status: PINCA ADEQUADA"
+            sucesso_palmar = sucesso_palmar + 1
+        } senao {
+            mostrar "  Status: PINCA INADEQUADA"
+        }
+
+        teste_palmar = teste_palmar + 1
+        esperar(2000)
+    }
+
+    mostrar "Resultado Pinca Palmar: "
+    mostrar sucesso_palmar
+    mostrar " de 3 tentativas bem-sucedidas"
+
+    // Teste 2: Pinça Lateral (Polegar + Lateral do Indicador)
+    mostrar "=== Teste 2: Pinca Lateral (Polegar + Indicador) ==="
+    mostrar "Prepare-se para fazer pinca lateral..."
+    esperar(2000)
+
+    numero teste_lateral = 1
+    numero sucesso_lateral = 0
+
+    repita (3) {
+        mostrar "Tentativa "
+        mostrar teste_lateral
+        mostrar " de 3:"
+
+        numero fp_lat = ler_forca(polegar)
+        numero fi_lat = ler_forca(indicador)
+
+        mostrar "  Polegar: "
+        mostrar fp_lat
+        mostrar " mN"
+        mostrar "  Indicador: "
+        mostrar fi_lat
+        mostrar " mN"
+
+        // Na pinça lateral, espera-se força maior no polegar
+        se ((fp_lat > 2500 OU fp_lat == 2500) E (fi_lat > 1500 OU fi_lat == 1500)) {
+            mostrar "  Status: PINCA LATERAL ADEQUADA"
+            sucesso_lateral = sucesso_lateral + 1
+        } senao {
+            mostrar "  Status: PINCA LATERAL INADEQUADA"
+        }
+
+        teste_lateral = teste_lateral + 1
+        esperar(2000)
+    }
+
+    mostrar "Resultado Pinca Lateral: "
+    mostrar sucesso_lateral
+    mostrar " de 3 tentativas bem-sucedidas"
+
+    // Teste 3: Pinça Tripodal (Polegar + Indicador + Médio)
+    mostrar "=== Teste 3: Pinca Tripodal (Polegar + Indicador + Medio) ==="
+    mostrar "Prepare-se para fazer pinca tripodal..."
+    esperar(2000)
+
+    numero teste_tripodal = 1
+    numero sucesso_tripodal = 0
+
+    repita (3) {
+        mostrar "Tentativa "
+        mostrar teste_tripodal
+        mostrar " de 3:"
+
+        numero fp_tri = ler_forca(polegar)
+        numero fi_tri = ler_forca(indicador)
+        numero fm_tri = ler_forca(medio)
+        numero soma_tri = fp_tri + fi_tri + fm_tri
+        numero media_tri = soma_tri / 3
+
+        mostrar "  Polegar: "
+        mostrar fp_tri
+        mostrar " mN"
+        mostrar "  Indicador: "
+        mostrar fi_tri
+        mostrar " mN"
+        mostrar "  Medio: "
+        mostrar fm_tri
+        mostrar " mN"
+        mostrar "  Media: "
+        mostrar media_tri
+        mostrar " mN"
+
+        // Validar distribuição equilibrada entre os três dedos
+        logico p_ok = (fp_tri > 1800 OU fp_tri == 1800) E (fp_tri < 4000 OU fp_tri == 4000)
+        logico i_ok = (fi_tri > 1800 OU fi_tri == 1800) E (fi_tri < 4000 OU fi_tri == 4000)
+        logico m_ok = (fm_tri > 1800 OU fm_tri == 1800) E (fm_tri < 4000 OU fm_tri == 4000)
+
+        se (p_ok E i_ok E m_ok) {
+            mostrar "  Status: PINCA TRIPODAL ADEQUADA"
+            sucesso_tripodal = sucesso_tripodal + 1
+        } senao {
+            mostrar "  Status: PINCA TRIPODAL INADEQUADA"
+        }
+
+        teste_tripodal = teste_tripodal + 1
+        esperar(2000)
+    }
+
+    mostrar "Resultado Pinca Tripodal: "
+    mostrar sucesso_tripodal
+    mostrar " de 3 tentativas bem-sucedidas"
+
+    // Teste 4: Teste de Precisão e Estabilidade
+    mostrar "=== Teste 4: Precisao e Estabilidade ==="
+    mostrar "Mantenha uma pinca palmar estavel por 5 segundos..."
+    esperar(2000)
+
+    numero tempo = 1
+    numero leituras_estaveis = 0
+
+    repita (5) {
+        numero fp_est = ler_forca(polegar)
+        numero fi_est = ler_forca(indicador)
+
+        mostrar "Segundo "
+        mostrar tempo
+        mostrar ":"
+        mostrar "  Polegar: "
+        mostrar fp_est
+        mostrar " mN, Indicador: "
+        mostrar fi_est
+        mostrar " mN"
+
+        // Verificar se está na faixa de 2500-3500 mN
+        logico p_estavel = (fp_est > 2500 OU fp_est == 2500) E (fp_est < 3500 OU fp_est == 3500)
+        logico i_estavel = (fi_est > 2500 OU fi_est == 2500) E (fi_est < 3500 OU fi_est == 3500)
+
+        se (p_estavel E i_estavel) {
+            leituras_estaveis = leituras_estaveis + 1
+            mostrar "  Status: ESTAVEL"
+        } senao {
+            mostrar "  Status: INSTAVEL"
+        }
+
+        tempo = tempo + 1
+        esperar(1000)
+    }
+
+    mostrar "Leituras estaveis: "
+    mostrar leituras_estaveis
+    mostrar " de 5"
+
+    se (leituras_estaveis > 3) {
+        mostrar "Resultado: CONTROLE MOTOR EXCELENTE"
+    } senao {
+        se (leituras_estaveis > 1) {
+            mostrar "Resultado: CONTROLE MOTOR MODERADO"
+        } senao {
+            mostrar "Resultado: CONTROLE MOTOR NECESSITA TREINAMENTO"
+        }
+    }
+
+    // Resumo Final
+    mostrar "=== Resumo Final dos Testes de Pinca ==="
+    mostrar "Pinca Palmar: "
+    mostrar sucesso_palmar
+    mostrar "/3 tentativas"
+    mostrar "Pinca Lateral: "
+    mostrar sucesso_lateral
+    mostrar "/3 tentativas"
+    mostrar "Pinca Tripodal: "
+    mostrar sucesso_tripodal
+    mostrar "/3 tentativas"
+    mostrar "Estabilidade: "
+    mostrar leituras_estaveis
+    mostrar "/5 segundos"
+
+    // Cálculo de performance geral
+    numero total_testes = sucesso_palmar + sucesso_lateral + sucesso_tripodal
+    numero performance = total_testes * 100 / 9
+
+    mostrar "Performance geral: "
+    mostrar performance
+    mostrar "%"
+
+    se (performance > 79 OU performance == 79) {
+        mostrar "Avaliacao: EXCELENTE - Paciente demonstra controle fino adequado"
+    } senao {
+        se (performance > 49 OU performance == 49) {
+            mostrar "Avaliacao: BOM - Paciente apresenta evolucao positiva"
+        } senao {
+            mostrar "Avaliacao: REQUER ATENCAO - Intensificar exercicios de precisao"
+        }
+    }
+
+    mostrar "=== Teste de Sensor Dedal Concluido ==="
+
+} FINALIZA_SESSAO

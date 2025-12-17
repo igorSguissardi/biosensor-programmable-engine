@@ -1,0 +1,188 @@
+INICIA_SESSAO "Teste Sensor Copo - Pega Cilindrica" {
+
+    mostrar "=== Teste de Sensor Copo - Pega Cilindrica ==="
+
+    // Configuração inicial
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "ERRO: Nao foi possivel conectar a luva"
+        retorna
+    }
+
+    adicionar_luva("Luva Teste Copo", "direita")
+    calibrar_luva()
+
+    mostrar "Sistema calibrado. Preparando teste de pega cilindrica (copo)..."
+    esperar(1000)
+
+    // Teste 1: Validação de dedos necessários para pega cilíndrica
+    mostrar "Teste 1: Validacao de dedos para pega cilindrica"
+    mostrar "Dedos necessarios: polegar, indicador, medio, anelar, minimo"
+
+    // Teste 2: Leitura de força em repouso
+    mostrar "Teste 2: Leitura em repouso (mao aberta)"
+    esperar(2000)
+
+    numero f_polegar_repouso = ler_forca(polegar)
+    numero f_indicador_repouso = ler_forca(indicador)
+    numero f_medio_repouso = ler_forca(medio)
+    numero f_anelar_repouso = ler_forca(anelar)
+    numero f_minimo_repouso = ler_forca(minimo)
+
+    mostrar "Forcas em repouso:"
+    mostrar "  Polegar: "
+    mostrar f_polegar_repouso
+    mostrar "  Indicador: "
+    mostrar f_indicador_repouso
+    mostrar "  Medio: "
+    mostrar f_medio_repouso
+    mostrar "  Anelar: "
+    mostrar f_anelar_repouso
+    mostrar "  Minimo: "
+    mostrar f_minimo_repouso
+
+    // Teste 3: Simulação de pega de copo
+    mostrar "Teste 3: Simulando pega de copo"
+    mostrar "Por favor, segure o copo agora..."
+    esperar(3000)
+
+    numero tentativa = 1
+    repita (3) {
+        mostrar "Leitura "
+        mostrar tentativa
+        mostrar " durante pega:"
+
+        numero fp = ler_forca(polegar)
+        numero fi = ler_forca(indicador)
+        numero fm = ler_forca(medio)
+        numero fa = ler_forca(anelar)
+        numero fmn = ler_forca(minimo)
+
+        mostrar "  P: "
+        mostrar fp
+        mostrar ", I: "
+        mostrar fi
+        mostrar ", M: "
+        mostrar fm
+        mostrar ", A: "
+        mostrar fa
+        mostrar ", Min: "
+        mostrar fmn
+
+        // Calcular força média
+        numero soma = fp + fi + fm + fa + fmn
+        numero media = soma / 5
+
+        mostrar "  Media: "
+        mostrar media
+        mostrar " mN"
+
+        // Validar se a pega está adequada (força entre 1000 e 4000 mN)
+        se ((media > 1000 OU media == 1000) E (media < 4000 OU media == 4000)) {
+            mostrar "  Status: PEGA ADEQUADA"
+        } senao {
+            se (media < 1000) {
+                mostrar "  Status: FORCA INSUFICIENTE"
+            } senao {
+                mostrar "  Status: FORCA EXCESSIVA"
+            }
+        }
+
+        tentativa = tentativa + 1
+        esperar(2000)
+    }
+
+    // Teste 4: Detecção de distribuição uniforme de força
+    mostrar "Teste 4: Analise de distribuicao de forca"
+
+    numero fp_final = ler_forca(polegar)
+    numero fi_final = ler_forca(indicador)
+    numero fm_final = ler_forca(medio)
+    numero fa_final = ler_forca(anelar)
+    numero fmn_final = ler_forca(minimo)
+
+    numero soma_final = fp_final + fi_final + fm_final + fa_final + fmn_final
+    numero media_final = soma_final / 5
+
+    // Verificar se cada dedo está próximo da média (tolerância de 30%)
+    numero tolerancia = media_final * 3 / 10
+
+    logico polegar_ok = (fp_final > (media_final - tolerancia)) E (fp_final < (media_final + tolerancia))
+    logico indicador_ok = (fi_final > (media_final - tolerancia)) E (fi_final < (media_final + tolerancia))
+    logico medio_ok = (fm_final > (media_final - tolerancia)) E (fm_final < (media_final + tolerancia))
+    logico anelar_ok = (fa_final > (media_final - tolerancia)) E (fa_final < (media_final + tolerancia))
+    logico minimo_ok = (fmn_final > (media_final - tolerancia)) E (fmn_final < (media_final + tolerancia))
+
+    mostrar "Analise de distribuicao (media: "
+    mostrar media_final
+    mostrar " mN, tolerancia: "
+    mostrar tolerancia
+    mostrar " mN):"
+
+    se (polegar_ok) {
+        mostrar "  Polegar: OK"
+    } senao {
+        mostrar "  Polegar: DESBALANCEADO"
+    }
+
+    se (indicador_ok) {
+        mostrar "  Indicador: OK"
+    } senao {
+        mostrar "  Indicador: DESBALANCEADO"
+    }
+
+    se (medio_ok) {
+        mostrar "  Medio: OK"
+    } senao {
+        mostrar "  Medio: DESBALANCEADO"
+    }
+
+    se (anelar_ok) {
+        mostrar "  Anelar: OK"
+    } senao {
+        mostrar "  Anelar: DESBALANCEADO"
+    }
+
+    se (minimo_ok) {
+        mostrar "  Minimo: OK"
+    } senao {
+        mostrar "  Minimo: DESBALANCEADO"
+    }
+
+    // Teste 5: Manutenção de força
+    mostrar "Teste 5: Teste de manutencao de forca"
+    mostrar "Mantenha o copo seguro por 5 segundos..."
+
+    numero contador_estabilidade = 0
+    numero leitura_num = 1
+
+    repita (5) {
+        numero f_teste = ler_forca(polegar)
+        mostrar "Segundo "
+        mostrar leitura_num
+        mostrar ": "
+        mostrar f_teste
+        mostrar " mN"
+
+        se ((f_teste > 1500 OU f_teste == 1500) E (f_teste < 3500 OU f_teste == 3500)) {
+            contador_estabilidade = contador_estabilidade + 1
+        }
+
+        leitura_num = leitura_num + 1
+        esperar(1000)
+    }
+
+    mostrar "Leituras estaveis: "
+    mostrar contador_estabilidade
+    mostrar " de 5"
+
+    se (contador_estabilidade > 2) {
+        mostrar "Resultado: PEGA ESTAVEL - Paciente demonstra controle adequado"
+    } senao {
+        mostrar "Resultado: PEGA INSTAVEL - Requer mais treinamento"
+    }
+
+    mostrar "=== Teste de Sensor Copo Concluido ==="
+
+} FINALIZA_SESSAO

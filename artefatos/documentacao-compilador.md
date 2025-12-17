@@ -141,7 +141,7 @@ A tabela funciona como um dicionário Python onde a chave é o nome do identific
 
 4. **Divisão por Zero**
    - Detecta divisões por zero em tempo de compilação
-   - Verifica operações de divisão (`/`), divisão inteira (`//`) e módulo (`%`)
+   - Verifica operações de divisão (`/`) e módulo (`%`)
    - Reporta erro semântico quando o divisor é um literal com valor zero
 
 5. **Estruturas de Controle**

@@ -58,7 +58,6 @@ class AnalisadorLexico:
         # Operadores de multiplicação (numérico + lógico) -> OP_MULT
         '*': 'OP_MULT',
         '/': 'OP_MULT',
-        '//': 'OP_MULT',
         '%': 'OP_MULT',
         'E': 'OP_MULT',   # conjunção lógica
         'e': 'OP_MULT',   # opcional: aceita minúsculo
@@ -233,7 +232,7 @@ class AnalisadorLexico:
                     adicionar_token('T_IDENTIFICADOR', identificador, linha)
                 continue
 
-            # Operadores de 2 caracteres (//, ==, !=, etc.)
+            # Operadores de 2 caracteres (==, !=, etc.)
             if i + 1 < len(self.codigo):
                 dois_chars = self.codigo[i:i+2]
                 if dois_chars in self.simbolos:

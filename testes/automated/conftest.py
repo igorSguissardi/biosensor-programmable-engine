@@ -121,6 +121,11 @@ def rodar_semantico():
 
 
 @pytest.fixture
+def rodar_gerador():
+    return gerar_codigo
+
+
+@pytest.fixture
 def rodar_pipeline():
     def _rodar(caminho: Path):
         tokens = analisar_lexico(caminho)

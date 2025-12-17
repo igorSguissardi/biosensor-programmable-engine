@@ -7,7 +7,7 @@ INICIA_SESSAO "Treino com Feedback" {
         retorna
     }
     
-    calibrar_luva()
+    mostrar("Luva conectada com sucesso!")
     
     texto resposta = entrada()
     mostrar("Usuario respondeu: ")

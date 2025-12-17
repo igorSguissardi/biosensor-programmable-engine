@@ -767,52 +767,6 @@ A tabela funciona como um dicionário Python onde a chave é o nome do identific
 
 ---
 
-### 2.4 Gerador de Código
-
-**Input**: Árvore Sintática Abstrata (AST) validada e Tabela de Símbolos
-
-**Processo**:
-
-O Gerador de Código (`src/compilador/gerador-codigo/GeradorCodigo.py`) representa a fase final do compilador TOYA, responsável por transformar a árvore sintática validada em código JavaScript executável através de transpilação.
-
-**Abordagem de Geração**:
-
-O gerador utiliza o **padrão visitor**, percorrendo a AST de forma recursiva e gerando código JavaScript correspondente a cada construção da linguagem TOYA. Características principais:
-
-- Controle preciso de indentação para código legível
-- Contador interno para nomes únicos de variáveis temporárias
-- Implementação de **código de três endereços (TAC)** para expressões complexas
-
-**Código de Três Endereços (TAC)**:
-
-Expressões compostas são decompostas em múltiplas instruções simples. As variáveis temporárias utilizam o prefixo `_toya_t` seguido de número sequencial para evitar conflitos.
-
-Exemplo:
-```to
-// TOYA
-resultado = a + b * c
-```
-```javascript
-// JavaScript gerado
-let _toya_t0 = b * c;
-let _toya_t1 = a + _toya_t0;
-resultado = _toya_t1;
-```
-
-**Inicialização de Variáveis**:
-
-Todas as variáveis recebem valores padrão baseados em seus tipos:
-- `numero` → `0`
-- `texto` → `""`
-- `logico` → `false`
-- `dedo` → `"polegar"`
-
-**Estrutura das Sessões**:
-
-Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)** com sistema de eventos para comunicação com a aplicação.
-
----
-
 ### 4.4 Gerador de Código
 
 **Input**: AST validada pelo Analisador Semântico

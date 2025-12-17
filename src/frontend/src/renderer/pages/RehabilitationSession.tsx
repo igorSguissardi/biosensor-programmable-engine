@@ -8,6 +8,7 @@ import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import LinearProgress from "@mui/material/LinearProgress";
 import Chip from "@mui/material/Chip";
+import Switch from "@mui/material/Switch";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
@@ -35,9 +36,113 @@ interface Exercise {
   repetitions: number;
   exerciseDefId: string;
   notes?: string;
+  fingers?: number[]; // Dedos ativos para o exercício (do TOYA)
 }
 
-// Mapear nomes de exercícios para ícones
+// Mapear exercícios para dedos ativos
+const getActiveFingers = (exerciseName: string): number[] => {
+  const fingerMap: Record<string, number[]> = {
+    "Pinça Polpa-Polpa": [0, 1], // Polegar + Indicador
+    "Pinça Trípode": [0, 1, 2], // Polegar + Indicador + Médio
+    "Preensão Palmar": [0, 1, 2, 3, 4], // Todos os dedos
+    "Preensão Lateral": [0, 1], // Polegar + Indicador
+    Gancho: [1, 2, 3, 4], // Todos exceto polegar
+    "Pinça palmar": [0, 1, 2, 3, 4], // Alternativa minúscula
+  };
+  return fingerMap[exerciseName] || [0, 1, 2, 3, 4];
+};
+
+// Componente de visualização da mão com SVG real
+const HandVisualization = ({ activeFingers }: { activeFingers: number[] }) => {
+  const fingerNames = ["Polegar", "Indicador", "Médio", "Anular", "Mindinho"];
+
+  // Posições dos círculos de sensor no SVG (x, y) - [polegar, indicador, médio, anular, mindinho]
+  const sensorPositions = [
+    { cx: 390.5, cy: 296.5 }, // Polegar
+    { cx: 301.5, cy: 97.5 }, // Indicador
+    { cx: 237.5, cy: 54.5 }, // Médio
+    { cx: 173.5, cy: 76.5 }, // Anular
+    { cx: 109.5, cy: 154.5 }, // Mindinho
+  ];
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 2,
+        py: 2,
+      }}
+    >
+      <svg
+        width="100%"
+        height="300"
+        viewBox="0 0 512 512"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Mão base */}
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M236.75 0.0500133C243.88 0.0100133 245.92 0.420013 251.75 3.06001C255.46 4.75001 260.3 7.60001 262.5 9.40001C264.7 11.2 268.06 15.1 269.97 18.08C271.88 21.06 274.24 26.09 275.22 29.25C276.45 33.22 277 38.25 277 45.5C277 53.25 277.33 55.99 278.25 55.97C278.94 55.95 280.85 55.08 282.5 54.03C284.15 52.97 288.43 51.36 292 50.44C296.48 49.28 300.37 48.95 304.5 49.37C308.3 49.76 313.06 51.24 317.5 53.41C321.95 55.58 326.23 58.67 329.25 61.91C331.86 64.71 335.46 70.04 340.5 80.5L340.75 180.5C340.9 235.5 341.23 281.06 341.5 281.75C341.79 282.47 345.19 279.17 349.5 274C353.63 269.05 358.91 263.59 361.25 261.87C363.59 260.16 368.65 257.23 372.5 255.38C376.94 253.24 382.43 251.57 387.5 250.82C394.16 249.83 396.84 249.88 403.5 251.16C407.9 252 413.98 253.82 417 255.2C420.02 256.58 425.2 259.75 428.5 262.25C431.8 264.75 436.63 268.75 439.23 271.15C442.63 274.28 443.96 276.27 443.98 278.25C443.99 279.96 426.38 314.9 397.34 370.75C371.68 420.11 348.21 464.32 345.18 469C342.16 473.68 336.48 480.65 332.58 484.5C328.67 488.35 322.1 493.74 317.99 496.47C313.87 499.2 307.57 502.67 304 504.17C300.43 505.67 293.11 508.05 278 512H153L143.25 509.44C137.89 508.03 130.35 505.42 126.5 503.63C122.65 501.85 116.57 498.41 113 496C109.42 493.59 103.86 489.12 100.63 486.06C97.4 483 92.85 478.02 90.51 475C88.17 471.98 84.8 467.02 83.03 464C81.25 460.98 78.47 455.35 76.85 451.5C75.23 447.65 72.96 441.12 71.81 437C69.8 429.81 69.68 426.31 68.96 352C68.54 309.37 68.42 244.12 68.69 207C69.1 149.87 69.41 138.73 70.73 134.5C71.58 131.75 73.32 127.7 74.59 125.5C75.86 123.3 79.07 119.39 81.7 116.81C84.34 114.24 88.75 111.01 91.5 109.65C94.25 108.28 99.42 106.65 103 106.01C108.01 105.13 111.11 105.15 116.5 106.1C120.35 106.78 125.53 108.38 128 109.66C130.47 110.94 132.61 111.99 132.75 112C132.89 112 133 101.54 132.99 88.75C132.99 70.85 133.35 64.12 134.56 59.5C135.42 56.2 137.33 51.29 138.81 48.6C140.29 45.9 143.52 41.68 146 39.21C148.47 36.74 153.43 33.35 157 31.68C161.68 29.48 165.46 28.5 170.5 28.18C175.26 27.88 179.42 28.29 183.5 29.44C186.8 30.38 191.07 32.19 196.5 35.78L198.19 30.14C199.11 27.04 201.61 21.8 203.74 18.5C205.87 15.2 209.39 11.07 211.56 9.33001C213.73 7.58001 218.43 4.79001 222 3.12001C227.54 0.540013 229.72 0.0900133 236.75 0.0500133ZM221.19 23.75C218.03 26.86 215.79 30.22 214.68 33.5C213.12 38.09 212.98 47.68 212.99 149.75L213 261C208.8 265.78 207.24 266.5 204.61 266.5C202.243 266.5 200.3 265.74 198.78 264.22L196.5 261.95L195.5 62.5C191.62 54.87 189.15 51.54 187.5 50.18C185.85 48.81 183.04 47.09 181.25 46.35C179.46 45.61 175.64 45.01 172.75 45.01C169.32 45.02 165.96 45.81 163.08 47.26C160.64 48.49 157.54 50.85 156.18 52.5C154.81 54.15 152.98 57.07 152.1 59C150.68 62.11 150.44 73.67 150 162.22L149.5 261.95C145.82 265.62 143.78 266.42 141.44 266.45C138.71 266.49 137.23 265.82 135.41 263.75L133 261C133.02 152.49 132.79 142.81 131.51 139C130.68 136.52 128.54 132.75 126.75 130.61C124.96 128.46 121.7 125.78 119.5 124.64C116.69 123.19 113.56 122.56 109 122.54C103.75 122.51 101.64 123 98 125.13C95.53 126.57 92.29 129.5 90.81 131.63C89.32 133.76 87.52 136.85 86.81 138.5C85.76 140.91 85.44 167.69 85.2 274C84.99 364.69 85.25 410.13 86 418C86.73 425.69 88.09 432.49 90.1 438.5C91.75 443.45 94.99 450.87 97.3 455C100.11 460.03 104.63 465.66 111 472.09C119.43 480.6 121.68 482.26 131 486.82C137.67 490.08 144.33 492.51 149.25 493.48C155.67 494.74 167.16 495 216.25 494.98C262.32 494.97 276.95 494.66 282 493.6C285.57 492.86 291.43 491.06 295 489.62C298.57 488.17 303.93 485.53 306.91 483.74C309.88 481.96 315.77 477.12 319.98 473C324.2 468.87 329.19 463.09 331.08 460.15C332.96 457.2 354.85 415.8 379.72 368.15L424.95 281.5C418.4 275.54 413.57 272.4 410 270.68C404.4 267.98 402.39 267.55 395.5 267.53C390.37 267.52 385.71 268.15 382.5 269.28C379.75 270.25 375.36 272.61 372.75 274.52C370.14 276.44 361.14 286.34 352.75 296.53C342.15 309.4 336.74 315.22 335 315.57C333.62 315.86 331.26 315.62 329.75 315.05C328.24 314.47 326.55 313.1 326 312C325.37 310.74 324.96 286.34 324.88 245.75C324.82 210.41 324.48 159.23 324.13 132C323.58 89.08 323.28 82.1 321.88 79.5C320.99 77.85 318.74 74.98 316.88 73.12C315.02 71.26 312.26 69.12 310.75 68.37C309.24 67.62 306.09 66.73 303.75 66.4C301.41 66.06 297.59 66.29 295.25 66.9C292.89 67.51 289.15 69.67 286.84 71.75C284.56 73.81 281.64 77.75 280.35 80.5L278.02 85.5C278 227.73 277.64 259.9 277 261.5C276.45 262.87 274.65 264.68 273 265.5C271.05 266.47 269.06 266.74 267.34 266.25C265.87 265.84 263.83 264.37 262.8 263C261 260.59 260.93 256.46 260.98 150C261.01 55.81 260.8 38.76 259.55 34.5C258.75 31.75 256.38 27.51 254.29 25.08C252.21 22.64 248.7 19.84 246.5 18.85C244.25 17.83 240.32 17.07 237.5 17.11C234.75 17.15 231.04 17.59 229.25 18.09C227.46 18.59 223.83 21.14 221.19 23.75Z"
+          fill="#1A535C"
+        />
+
+        {/* Círculos de sensores */}
+        {sensorPositions.map((pos, index) => {
+          const isActive = activeFingers.includes(index);
+          return (
+            <circle
+              key={index}
+              cx={pos.cx}
+              cy={pos.cy}
+              r={isActive ? 28 : 21.5}
+              fill={isActive ? "#4ECDC4" : "#95A5A6"}
+              stroke={isActive ? "#FF6B6B" : "#7F8C8D"}
+              strokeWidth={isActive ? 4 : 2}
+              style={{
+                transition: "all 0.3s ease",
+                filter: isActive ? "drop-shadow(0 0 8px #4ECDC4)" : "none",
+              }}
+            />
+          );
+        })}
+      </svg>
+
+      {/* Legenda dos dedos */}
+      <Box
+        sx={{
+          display: "flex",
+          gap: 2,
+          flexWrap: "wrap",
+          justifyContent: "center",
+        }}
+      >
+        {fingerNames.map((name, index) => {
+          const isActive = activeFingers.includes(index);
+          return (
+            <Chip
+              key={index}
+              label={name}
+              size="small"
+              sx={{
+                backgroundColor: isActive ? "#4ECDC4" : "#E0E0E0",
+                color: isActive ? "#FFF" : "#666",
+                fontWeight: isActive ? 700 : 500,
+                fontSize: "11px",
+                transition: "all 0.3s ease",
+              }}
+            />
+          );
+        })}
+      </Box>
+    </Box>
+  );
+};
+
+// Mapear nomes de exercícios para ícones (manter para compatibilidade)
 const getExerciseIcon = (name: string): string => {
   const iconMap: Record<string, string> = {
     "Pinça Polpa-Polpa": "👌",
@@ -58,6 +163,8 @@ export default function RehabilitationSession() {
   const [isRunning, setIsRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentForce, setCurrentForce] = useState(0);
+  const [elapsedTime, setElapsedTime] = useState(0); // Tempo decorrido em ms
+  const [remainingTime, setRemainingTime] = useState(0); // Tempo restante em ms
   const [sensorData, setSensorData] = useState<
     {
       time: string;
@@ -99,20 +206,52 @@ export default function RehabilitationSession() {
   const [activePlan, setActivePlan] = useState<any>(null);
   const [showDecisionModal, setShowDecisionModal] = useState(false);
   const [decisionExerciseName, setDecisionExerciseName] = useState("");
+  const [isToyaSessionEnded, setIsToyaSessionEnded] = useState(false);
+  const [isAbsoluteValues, setIsAbsoluteValues] = useState(true); // Toggle entre valores absolutos (0-4095) e porcentagem
 
   // Refs para rastrear event listeners TOYA (padrão do CodeRunner)
-  const toyaEventListenersRef = useRef<{ type: string; listener: EventListener }[]>([]);
-  const toyaExecutionIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const toyaEventListenersRef = useRef<
+    { type: string; listener: EventListener }[]
+  >([]);
+  const toyaExecutionIntervalRef = useRef<ReturnType<
+    typeof setInterval
+  > | null>(null);
+
+  // Ref para rastrear IDs de exercícios TOYA já criados no backend (evitar duplicação)
+  const createdToyaExercisesRef = useRef<Set<string>>(new Set());
 
   const currentExercise = exercises[currentExerciseIndex];
   const totalExercises = exercises.length;
   const totalRepetitions = currentExercise?.repetitions || 1;
+
+  // Helper para formatar valor de força baseado no toggle
+  const formatForceValue = (value: number): string => {
+    if (isAbsoluteValues) {
+      return Math.round(value).toString();
+    } else {
+      // Converter de 0-4095 para 0-100%
+      const percentage = (value / 4095) * 100;
+      return `${Math.round(percentage)}%`;
+    }
+  };
+
+  // Helper para formatar força alvo
+  const formatTargetForce = (force: number): string => {
+    if (isAbsoluteValues) {
+      return Math.round(force).toString();
+    } else {
+      const percentage = (force / 4095) * 100;
+      return `${Math.round(percentage)}%`;
+    }
+  };
 
   // Refs para acessar valores atualizados dentro do callback do Bluetooth
   const isRunningRef = useRef(isRunning);
   const sessionRef = useRef<Session | null>(null);
   const currentExerciseRef = useRef<Exercise | undefined>(undefined);
   const currentRepetitionRef = useRef(currentRepetition);
+  const isExerciseActiveRef = useRef(false); // Rastreia se um exercício está ativo (entre exercise:start e exercise:end)
+  const isCompilerModeRef = useRef(isCompilerMode); // Rastreia se está em modo TOYA
 
   // Ref para evitar chamadas duplicadas (React Strict Mode)
   const sessionInitializedRef = useRef(false);
@@ -133,60 +272,721 @@ export default function RehabilitationSession() {
       toyaExecutionIntervalRef.current = null;
     }
 
-    // Remover script
+    // REMOVER SCRIPT PRIMEIRO (antes de limpar listeners)
     const existingScript = document.getElementById("toya-generated-script");
     if (existingScript) {
       existingScript.remove();
       console.log("[TOYA Cleanup] Script removido do DOM");
     }
 
-    // Limpar event emitter do window
-    if (toyaSessionId) {
-      const eventEmitter = (window as any)[toyaSessionId] as EventTarget | undefined;
-      if (eventEmitter) {
-        // Remover todos os listeners registrados
-        toyaEventListenersRef.current.forEach(({ type, listener }) => {
-          eventEmitter.removeEventListener(type, listener);
-        });
-        delete (window as any)[toyaSessionId];
-        console.log("[TOYA Cleanup] Session removida do window:", toyaSessionId);
-      }
-    }
+    // Limpar TODAS as sessões TOYA do window (não apenas a atual)
+    Object.keys(window)
+      .filter((k) => k.startsWith("toya_session_"))
+      .forEach((sessionKey) => {
+        const eventEmitter = (window as any)[sessionKey] as
+          | EventTarget
+          | undefined;
+        if (eventEmitter) {
+          // Remover todos os listeners registrados
+          toyaEventListenersRef.current.forEach(({ type, listener }) => {
+            try {
+              eventEmitter.removeEventListener(type, listener);
+            } catch (e) {
+              console.warn("[TOYA Cleanup] Erro ao remover listener:", e);
+            }
+          });
+        }
+        delete (window as any)[sessionKey];
+        console.log("[TOYA Cleanup] Sessão removida:", sessionKey);
+      });
 
     // Limpar lista de listeners
     toyaEventListenersRef.current = [];
 
+    // Limpar rastreamento de exercícios criados (evitar duplicação entre sessões)
+    createdToyaExercisesRef.current.clear();
+    console.log("[TOYA Cleanup] Rastreamento de exercícios limpo");
+
     // Limpar exercícios do window
     if ((window as any).exercicios) {
       delete (window as any).exercicios;
+      console.log("[TOYA Cleanup] window.exercicios removido");
     }
 
     // Reset da flag de injeção
     toyaCodeInjectedRef.current = false;
 
-    console.log("[TOYA Cleanup] Limpeza concluída");
+    // Limpar sessionId
+    setToyaSessionId(null);
+
+    console.log("[TOYA Cleanup] Limpeza completa concluída");
   }, [toyaSessionId]);
+
+  /**
+   * Despachar evento para o código TOYA
+   */
+  const dispatchToyaEvent = useCallback(
+    (eventType: string, detail: Record<string, unknown> = {}) => {
+      if (!toyaSessionId) {
+        console.warn(
+          "[TOYA] Tentou enviar evento mas sessão não está inicializada:",
+          eventType
+        );
+        return false;
+      }
+
+      const emitter = (window as any)[toyaSessionId];
+      if (!emitter) {
+        console.error("[TOYA] EventEmitter não encontrado:", toyaSessionId);
+        return false;
+      }
+
+      console.log(`[TOYA] Enviando evento: ${eventType}`, detail);
+      const event = new CustomEvent(eventType, { detail });
+      emitter.dispatchEvent(event);
+      return true;
+    },
+    [toyaSessionId]
+  );
 
   useEffect(() => {
     isRunningRef.current = isRunning;
-  }, [isRunning]);
+    isCompilerModeRef.current = isCompilerMode;
+  }, [isRunning, isCompilerMode]);
+
+  /**
+   * Configurar listeners para eventos TOYA
+   * Refatorado seguindo o padrão do CodeRunner (com rastreamento de listeners)
+   * IMPORTANTE: Definido ANTES do useEffect de injeção para evitar erro de referência
+   */
+  const setupToyaListeners = useCallback((sid: string) => {
+    const emitter = (window as any)[sid];
+    if (!emitter) {
+      console.error("[TOYA] EventEmitter não encontrado para:", sid);
+      return;
+    }
+
+    console.log("✓ [TOYA] Configurando listeners para sessão:", sid);
+
+    // Limpar listeners anteriores (padrão CodeRunner)
+    toyaEventListenersRef.current = [];
+
+    // Helper para adicionar listener e rastrear para limpeza posterior
+    const addListener = (type: string, handler: (e: Event) => void) => {
+      emitter.addEventListener(type, handler);
+      toyaEventListenersRef.current.push({ type, listener: handler });
+    };
+
+    // Log genérico de todos os eventos
+    const logEvent = (type: string, detail: Record<string, unknown>) => {
+      setToyaEvents((prev) => [
+        ...prev,
+        { type, timestamp: Date.now(), detail },
+      ]);
+    };
+
+    // Eventos de sessão
+    addListener("session:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("session:start", detail);
+      console.log("[TOYA] Sessão iniciada:", detail.name);
+    });
+
+    addListener("session:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("session:end", detail);
+      console.log("[TOYA] Sessão finalizada:", detail.name);
+      // Marcar que a sessão TOYA terminou para exibir botão de finalizar
+      setIsToyaSessionEnded(true);
+      setIsRunning(false);
+      isExerciseActiveRef.current = false; // Marcar exercício como inativo
+
+      // Enviar telemetria restante no buffer antes de limpar
+      setTelemetryBuffer((buffer) => {
+        if (buffer.length > 0 && sessionRef.current) {
+          console.log(
+            `📤 [TOYA] Enviando ${buffer.length} leituras finais de telemetria...`
+          );
+          sessionsService
+            .sendTelemetry(sessionRef.current.id, { readings: buffer })
+            .then(() => {
+              console.log("✓ Telemetria final enviada com sucesso");
+            })
+            .catch((err) => {
+              console.error("❌ Erro ao enviar telemetria final:", err);
+            });
+        }
+        return []; // Limpar buffer
+      });
+
+      // Limpar todos os listeners e código TOYA
+      setTimeout(() => {
+        cleanupToyaExecution();
+        console.log("[TOYA] Limpeza completa após session:end");
+      }, 100); // Pequeno delay para permitir processamento de eventos finais
+    });
+
+    // Eventos de output
+    addListener("output:show", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("output:show", detail);
+    });
+
+    addListener("input:request", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("input:request", detail);
+    });
+
+    // Eventos de luva/sensores
+    addListener("glove:connecting", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:connecting", detail);
+    });
+
+    addListener("glove:connected", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:connected", detail);
+      setIsBluetoothConnected(true);
+    });
+
+    addListener("glove:disconnected", (e: Event) => {
+      logEvent("glove:disconnected", {});
+      setIsBluetoothConnected(false);
+    });
+
+    addListener("glove:data", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      const sensors = detail.sensors as number[];
+
+      if (sensors && sensors.length >= 5) {
+        // Calcular força média de TODOS os dedos (para telemetria completa)
+        const avgForceAllFingers =
+          sensors.reduce((a, b) => a + b, 0) / sensors.length;
+
+        // Atualizar leituras em tempo real SOMENTE se exercício ativo
+        if (isExerciseActiveRef.current) {
+          const now = new Date().toLocaleTimeString("pt-BR");
+          const targetForce = currentExerciseRef.current?.force || 0;
+
+          const fingerNames = [
+            "Polegar",
+            "Indicador",
+            "Médio",
+            "Anular",
+            "Mindinho",
+          ];
+
+          setSensorData(
+            sensors.map((value, index) => ({
+              time: now,
+              value: value,
+              status: value >= targetForce * 0.9 ? "✓ OK" : "↑ Aumentar",
+              hand: "Luva",
+              finger: fingerNames[index] || `Dedo ${index + 1}`,
+            }))
+          );
+
+          // ACUMULAR FORÇA PARA CÁLCULO DE MÉTRICAS (modo TOYA)
+          // IMPORTANTE: Calcular média APENAS dos dedos ativos do exercício
+          if (isCompilerModeRef.current && currentExerciseRef.current) {
+            const activeFingers = currentExerciseRef.current.fingers || [
+              0, 1, 2, 3, 4,
+            ];
+
+            // Calcular força média apenas dos dedos ativos
+            const activeFingerForces = activeFingers.map(
+              (index) => sensors[index]
+            );
+            const avgForceActiveFingers =
+              activeFingerForces.reduce((a, b) => a + b, 0) /
+              activeFingerForces.length;
+
+            setExerciseForceData((prev) => [...prev, avgForceActiveFingers]);
+
+            // Log ocasional para debug
+            if (Math.random() < 0.01) {
+              console.log(
+                `[Métricas TOYA] Acumulando força: ${avgForceActiveFingers.toFixed(1)} (alvo: ${targetForce}) - Dedos ativos: [${activeFingers.join(", ")}]`
+              );
+            }
+          }
+        }
+
+        // TELEMETRIA: Adicionar ao buffer (SEMPRE quando há sessão ativa)
+        if (sessionRef.current) {
+          const telemetryEntry = {
+            timestamp: new Date().toISOString(),
+            payload: {
+              polegar: sensors[0],
+              indicador: sensors[1],
+              medio: sensors[2],
+              anular: sensors[3],
+              mindinho: sensors[4],
+              averageForce: avgForceAllFingers,
+              exerciseId: currentExerciseRef.current?.id,
+              exerciseDefId: currentExerciseRef.current?.exerciseDefId,
+              exerciseName: currentExerciseRef.current?.name,
+              repetition: currentRepetitionRef.current,
+              targetForce: currentExerciseRef.current?.force,
+              sessionId: sessionRef.current.id,
+            } as Record<string, unknown>,
+          };
+
+          setTelemetryBuffer((prev) => {
+            const newBuffer = [...prev, telemetryEntry];
+
+            // Log periódico
+            if (newBuffer.length % 20 === 0) {
+              console.log(
+                `✓ [TOYA Telemetria] ${newBuffer.length} leituras no buffer (força média: ${avgForceAllFingers.toFixed(1)})`
+              );
+            }
+
+            // Envia telemetria para o backend a cada 50 leituras
+            if (newBuffer.length >= 50) {
+              const sessionId = sessionRef.current?.id;
+              if (sessionId) {
+                console.log(
+                  `📤 [TOYA] Enviando ${newBuffer.length} leituras de telemetria...`
+                );
+                sessionsService
+                  .sendTelemetry(sessionId, {
+                    readings: newBuffer,
+                  })
+                  .then(() => {
+                    console.log("✓ Telemetria enviada com sucesso");
+                    setTelemetryBuffer([]);
+                  })
+                  .catch((err) => {
+                    console.error("❌ Erro ao enviar telemetria:", err);
+                  });
+              }
+            }
+
+            return newBuffer;
+          });
+        }
+      }
+    });
+
+    addListener("glove:error", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("glove:error", detail);
+
+      // Ignorar erro de "user gesture" - é esperado se o código TOYA tenta conectar sem ação do usuário
+      const errorMessage = detail.error?.message || detail.error || "";
+      if (errorMessage.includes("Must be handling a user gesture")) {
+        console.warn(
+          "[TOYA] Ignorando erro de user gesture - Bluetooth será conectado pelo nosso serviço"
+        );
+        return;
+      }
+
+      console.error("[TOYA] Erro na luva:", detail.error);
+    });
+
+    // Eventos de exercício
+    addListener("exercise:created", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:created", detail);
+      console.log("[TOYA] Exercício criado:", detail);
+
+      setExercises((prev) => {
+        // Verificar se já existe para evitar duplicatas
+        if (prev.some((ex) => ex.id === String(detail.id))) {
+          console.log("[TOYA] Exercício duplicado ignorado:", detail.id);
+          return prev;
+        }
+
+        // Buscar dados completos de window.exercicios (fonte confiável)
+        const globalExercises = (window as any).exercicios;
+        const exerciseData =
+          globalExercises && detail.id ? globalExercises[detail.id] : null;
+
+        const newExercise: Exercise = {
+          id: String(detail.id),
+          name: detail.name || exerciseData?.nome || "Exercício",
+          icon: getExerciseIcon(detail.name || exerciseData?.nome || ""),
+          force: exerciseData?.forca_alvo || detail.targetForce || 50,
+          duration: exerciseData?.tempo_execucao || detail.duration || 30,
+          repetitions: exerciseData?.repeticoes || detail.repetitions || 1,
+          exerciseDefId: detail.exerciseDefId || "",
+          notes: detail.description,
+          fingers: exerciseData?.dedos
+            ? exerciseData.dedos.map((f: number) => f - 1)
+            : detail.fingers
+              ? detail.fingers.map((f: number) => f - 1)
+              : getActiveFingers(detail.name || ""), // Converter de 1-based para 0-based
+        };
+
+        console.log("[TOYA] Exercício criado com valores:", {
+          name: newExercise.name,
+          force: newExercise.force,
+          duration: newExercise.duration,
+          repetitions: newExercise.repetitions,
+          fingers: newExercise.fingers,
+          source: exerciseData ? "window.exercicios" : "event detail",
+        });
+
+        // CRIAR SessionExercise no backend se houver sessão ativa
+        // IMPORTANTE: Verificar se já existe no backend para evitar duplicação
+        if (
+          sessionRef.current &&
+          !createdToyaExercisesRef.current.has(String(detail.id))
+        ) {
+          console.log("[TOYA] Criando SessionExercise no backend...");
+
+          // Marcar como em criação IMEDIATAMENTE para evitar corrida
+          createdToyaExercisesRef.current.add(String(detail.id));
+
+          // Buscar therapyPlanItem correspondente ao exercício (se existir)
+          const planItem = activePlan?.items?.find(
+            (item: any) => item.exerciseDef?.name === newExercise.name
+          );
+
+          if (planItem) {
+            console.log("[TOYA] TherapyPlanItem encontrado:", planItem.id);
+          } else {
+            console.log(
+              "[TOYA] Criando SessionExercise sem TherapyPlanItem (modo TOYA puro)"
+            );
+          }
+
+          sessionsService
+            .createExercise(sessionRef.current.id, {
+              theraphyPlanItemId: planItem?.id, // Opcional - pode ser undefined
+              order: prev.length + 1,
+              targetForcePct: newExercise.force,
+              durationSec: newExercise.duration,
+              repetitionsPlanned: newExercise.repetitions,
+              notes: newExercise.name || `Exercício ${prev.length + 1}`,
+            })
+            .then((createdExercise) => {
+              console.log(
+                `✓ [TOYA] SessionExercise ${createdExercise.id} criado no backend`,
+                {
+                  name: detail.name,
+                  order: prev.length + 1,
+                  targetForce:
+                    detail.targetForce || planItem?.targetForcePct || 50,
+                  duration: detail.duration || planItem?.durationSec || 30,
+                  repetitions: detail.repetitions || planItem?.repetitions || 1,
+                }
+              );
+              // Atualizar exercício com sessionExerciseId
+              setExercises((current) =>
+                current.map((ex) =>
+                  ex.id === String(detail.id)
+                    ? { ...ex, sessionExerciseId: createdExercise.id }
+                    : ex
+                )
+              );
+            })
+            .catch((err) => {
+              console.error("[TOYA] Erro ao criar SessionExercise:", err);
+            });
+        }
+
+        return [...prev, newExercise];
+      });
+    });
+
+    addListener("exercise:prepared", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:prepared", detail);
+      console.log("[TOYA] Exercício preparado:", detail.name);
+    });
+
+    addListener("exercise:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:start", detail);
+      console.log("[TOYA] Exercício iniciado:", detail.name);
+      isExerciseActiveRef.current = true; // Marca exercício como ativo
+      console.log(
+        "✓ [SensorData] isExerciseActiveRef marcado como TRUE - leituras serão exibidas"
+      );
+
+      // Resetar dados de força ao iniciar novo exercício
+      setExerciseForceData([]);
+      setExerciseStartTime(new Date());
+      console.log(
+        "[Métricas TOYA] Dados de força resetados para novo exercício"
+      );
+
+      // IMPORTANTE: Buscar dados completos de window.exercicios
+      // porque o evento exercise:start não envia targetForce/duration
+      const globalExercises = (window as any).exercicios;
+      const exerciseData =
+        globalExercises && detail.id ? globalExercises[detail.id] : null;
+
+      if (exerciseData) {
+        console.log(
+          "[TOYA] Dados completos de window.exercicios:",
+          exerciseData
+        );
+      }
+
+      // Encontrar e selecionar o exercício na lista
+      if (detail.name || detail.id) {
+        setExercises((prev) => {
+          const index = prev.findIndex(
+            (ex) => ex.name === detail.name || ex.id === String(detail.id)
+          );
+
+          if (index !== -1) {
+            setCurrentExerciseIndex(index);
+            // Atualizar com dados de window.exercicios se disponível
+            const updated = [...prev];
+            updated[index] = {
+              ...updated[index],
+              force:
+                exerciseData?.forca_alvo ||
+                detail.targetForce ||
+                updated[index].force,
+              duration:
+                exerciseData?.tempo_execucao ||
+                detail.duration ||
+                updated[index].duration,
+              repetitions:
+                exerciseData?.repeticoes ||
+                detail.repetitions ||
+                updated[index].repetitions,
+              fingers: exerciseData?.dedos
+                ? exerciseData.dedos.map((f: number) => f - 1)
+                : detail.fingers
+                  ? detail.fingers.map((f: number) => f - 1)
+                  : updated[index].fingers,
+            };
+            console.log(
+              "[TOYA] Exercício atualizado no start com dados completos:",
+              updated[index]
+            );
+            return updated;
+          } else {
+            // Criar exercício temporário com dados de window.exercicios
+            const newExercise: Exercise = {
+              id: String(detail.id) || `temp-${Date.now()}`,
+              name: detail.name || "Exercício",
+              icon: getExerciseIcon(detail.name || ""),
+              force: exerciseData?.forca_alvo || detail.targetForce || 0,
+              duration: exerciseData?.tempo_execucao || detail.duration || 0,
+              repetitions: exerciseData?.repeticoes || detail.repetitions || 1,
+              exerciseDefId: "",
+              fingers: exerciseData?.dedos
+                ? exerciseData.dedos.map((f: number) => f - 1)
+                : detail.fingers
+                  ? detail.fingers.map((f: number) => f - 1)
+                  : getActiveFingers(detail.name || ""),
+            };
+            console.log(
+              "[TOYA] Exercício criado no start com dados completos:",
+              newExercise
+            );
+            setCurrentExerciseIndex(prev.length);
+            return [...prev, newExercise];
+          }
+        });
+      }
+    });
+
+    addListener("exercise:progress", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      // Atualizar força (fonte primária em modo TOYA)
+      if (detail.averageForce !== undefined) {
+        setCurrentForce(detail.averageForce);
+        // Log ocasional para debug
+        if (Math.floor(detail.averageForce) % 50 === 0) {
+          console.log(
+            `✓ [TOYA] Força do progress: ${detail.averageForce.toFixed(1)}`
+          );
+        }
+      }
+      // Atualizar progresso e tempo baseado no evento
+      if (detail.time !== undefined && currentExerciseRef.current) {
+        const totalTimeMs = currentExerciseRef.current.duration;
+        const elapsed = detail.time; // Tempo decorrido em ms
+        const remaining = Math.max(0, totalTimeMs - elapsed);
+
+        setElapsedTime(elapsed);
+        setRemainingTime(remaining);
+
+        const progressPct = Math.min(100, (elapsed / totalTimeMs) * 100);
+        setProgress(progressPct);
+
+        // Log para debug (a cada 10% de progresso)
+        if (Math.floor(progressPct) % 10 === 0) {
+          console.log(
+            `[Progress] ${progressPct.toFixed(1)}% - ${(elapsed / 1000).toFixed(1)}s/${(totalTimeMs / 1000).toFixed(1)}s`
+          );
+        }
+      }
+    });
+
+    addListener("exercise:repetition:start", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:repetition:start", detail);
+      setCurrentRepetition(detail.repetition || 1);
+      setProgress(0);
+      setElapsedTime(0);
+      if (currentExerciseRef.current) {
+        setRemainingTime(currentExerciseRef.current.duration);
+      }
+
+      console.log(
+        `[Métricas TOYA] Repetição ${detail.repetition} iniciada - mantendo ${exerciseForceData.length} leituras acumuladas`
+      );
+
+      // Se estiver rodando, automaticamente enviar comando para continuar
+      // (o código TOYA agora aguarda este comando antes de iniciar cada repetição)
+      if (isRunningRef.current && isCompilerModeRef.current) {
+        console.log(
+          "[TOYA] Repetição iniciada - enviando comando para continuar"
+        );
+        // Pequeno delay para garantir que o listener do TOYA já está pronto
+        setTimeout(() => {
+          dispatchToyaEvent("exercise:repetition:start-command", {});
+        }, 100);
+      }
+    });
+
+    addListener("exercise:repetition:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:repetition:end", detail);
+      console.log("[TOYA] Repetição concluída:", detail.repetition);
+      // Não resetar progress aqui - deixar o próximo repetition:start fazer isso
+    });
+
+    addListener("exercise:end", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:end", detail);
+      console.log("[TOYA] Exercício finalizado:", detail.name);
+      isExerciseActiveRef.current = false; // Marca exercício como inativo
+      console.log(
+        "ℹ️ [SensorData] isExerciseActiveRef marcado como FALSE - leituras pausadas"
+      );
+      setSensorData([]); // Limpar leituras ao finalizar exercício
+      setProgress(100);
+
+      // CALCULAR E ENVIAR MÉTRICAS AO BACKEND (modo TOYA)
+      if (
+        isCompilerModeRef.current &&
+        sessionRef.current &&
+        currentExerciseRef.current?.sessionExerciseId
+      ) {
+        // Usar callback funcional para pegar o estado mais recente de exerciseForceData
+        setExerciseForceData((currentForceData) => {
+          if (currentForceData.length === 0) {
+            console.warn(
+              `[Métricas TOYA] Nenhuma leitura de força coletada para o exercício`
+            );
+            return currentForceData;
+          }
+
+          const targetForce = currentExerciseRef.current!.force; // Porcentagem alvo
+          const tolerance = 10; // Tolerância de ±10%
+
+          // Calcular força média
+          const avgForcePct = Math.round(
+            currentForceData.reduce((a, b) => a + b, 0) /
+              currentForceData.length
+          );
+
+          // Calcular taxa de sucesso (% de leituras dentro da tolerância)
+          const successReadings = currentForceData.filter(
+            (f) => Math.abs(f - targetForce) <= tolerance
+          ).length;
+          const successRatePct = Math.round(
+            (successReadings / currentForceData.length) * 100
+          );
+
+          console.log(
+            `[Métricas TOYA] Exercício concluído:`,
+            `\n  - ${currentForceData.length} leituras`,
+            `\n  - Força média: ${avgForcePct}% (alvo: ${targetForce}%)`,
+            `\n  - Taxa de sucesso: ${successRatePct}%`,
+            `\n  - Repetições: ${currentRepetitionRef.current}/${currentExerciseRef.current!.repetitions}`
+          );
+
+          // Atualizar exercício no backend
+          sessionsService
+            .updateExercise(
+              sessionRef.current!.id,
+              currentExerciseRef.current!.sessionExerciseId!,
+              {
+                repetitionsDone: currentRepetitionRef.current,
+                avgForcePct,
+                successRatePct,
+              }
+            )
+            .then(() => {
+              console.log(
+                `✓ [Métricas TOYA] SessionExercise ${currentExerciseRef.current?.sessionExerciseId} atualizado no backend`
+              );
+            })
+            .catch((err) => {
+              console.error(
+                "[Métricas TOYA] Erro ao atualizar exercício:",
+                err
+              );
+            });
+
+          // Resetar dados de força para o próximo exercício
+          return [];
+        });
+      }
+    });
+
+    addListener("exercise:decision_request", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("exercise:decision_request", detail);
+      setDecisionExerciseName(detail.name || "Exercício");
+      setShowDecisionModal(true);
+    });
+
+    addListener("control:action", (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      logEvent("control:action", detail);
+    });
+
+    console.log(
+      `✓ [TOYA] ${toyaEventListenersRef.current.length} listeners configurados`
+    );
+
+    // O código TOYA inicia automaticamente após ser injetado
+    // NÃO disparar control:action aqui para evitar re-execução após session:end
+  }, []);
 
   // Effect para injetar e iniciar o código TOYA quando a sessão começar
   // Refatorado seguindo o padrão do CodeRunner que funciona 100%
   useEffect(() => {
-    // Guard para evitar injeção duplicada (React StrictMode)
+    // Guard 1: evitar injeção duplicada (React StrictMode)
     if (toyaCodeInjectedRef.current) {
       console.log("⚠️ Código TOYA já injetado - ignorando chamada duplicada");
       return;
     }
 
+    // Guard 2: evitar injeção se já existe sessão TOYA ativa
+    const existingSession = Object.keys(window).find((k) =>
+      k.startsWith("toya_session_")
+    );
+    if (existingSession) {
+      console.log(
+        "⚠️ Sessão TOYA já existe - ignorando injeção:",
+        existingSession
+      );
+      toyaCodeInjectedRef.current = true; // Marcar como injetado para prevenir re-tentativas
+      return;
+    }
+
+    // Guard 3: Não re-injetar se a sessão TOYA já terminou
+    if (isToyaSessionEnded) {
+      console.log("⚠️ Sessão TOYA já finalizada - não re-injetar código");
+      return;
+    }
+
     // Só injetar se todas as condições forem atendidas
-    if (
-      !isRunning ||
-      !isCompilerMode ||
-      toyaSessionId ||
-      !activePlan?.generatedJsCode
-    ) {
+    // NÃO depender de isRunning - o código deve estar pronto antes do usuário apertar play
+    if (!isCompilerMode || toyaSessionId || !activePlan?.generatedJsCode) {
       return;
     }
 
@@ -209,11 +1009,23 @@ export default function RehabilitationSession() {
         delete (window as any)[k];
       });
 
-    // Remover script anterior se existir
+    // Remover TODOS os scripts TOYA anteriores (incluindo scripts VM gerados dinamicamente)
     const existingScript = document.getElementById("toya-generated-script");
     if (existingScript) {
+      console.log("🗑️ [TOYA] Removendo script existente");
       existingScript.remove();
     }
+
+    // Remover TODOS os scripts gerados dinamicamente que possam estar rodando
+    const allScripts = document.querySelectorAll(
+      'script[type="text/javascript"]'
+    );
+    allScripts.forEach((script) => {
+      if (script.textContent?.includes("__TOYA_SESSION_ID")) {
+        console.log("🗑️ [TOYA] Removendo script VM dinâmico");
+        script.remove();
+      }
+    });
 
     // Limpar exercícios do state apenas se em modo compilador puro
     // (evita conflito com exercícios carregados do backend)
@@ -221,14 +1033,21 @@ export default function RehabilitationSession() {
       setExercises([]);
     }
 
-    // PASSO 2: Criar e injetar o script (padrão CodeRunner)
+    // PASSO 2: Criar e injetar o script usando Blob URL (contorna limitações de appendChild)
     try {
+      const blob = new Blob([activePlan.generatedJsCode], { type: 'application/javascript' });
+      const blobUrl = URL.createObjectURL(blob);
       const script = document.createElement("script");
-      script.textContent = activePlan.generatedJsCode;
-      script.type = "text/javascript";
+      script.type = "module";
+      script.src = blobUrl;
       script.id = "toya-generated-script";
+      script.onload = () => URL.revokeObjectURL(blobUrl);
+      script.onerror = (e) => {
+        URL.revokeObjectURL(blobUrl);
+        console.error("❌ [TOYA] Erro ao carregar script:", e);
+      };
       document.body.appendChild(script);
-      console.log("✅ [TOYA] Script injetado no DOM");
+      console.log("✅ [TOYA] Script injetado no DOM via Blob URL");
 
       // PASSO 3: Polling para detectar sessão TOYA (padrão CodeRunner - 50ms interval)
       toyaExecutionIntervalRef.current = setInterval(() => {
@@ -257,20 +1076,23 @@ export default function RehabilitationSession() {
       const exercisesInterval = setInterval(() => {
         const globalExercises = (window as any).exercicios;
         if (globalExercises && Object.keys(globalExercises).length > 0) {
-          console.log("✓ [TOYA] Exercícios detectados:", Object.keys(globalExercises).length);
-
-          const loadedExercises: Exercise[] = Object.values(globalExercises).map(
-            (ex: any) => ({
-              id: ex.id.toString(),
-              name: ex.nome || "Exercício",
-              icon: getExerciseIcon(ex.nome || ""),
-              force: ex.forca_alvo || 0,
-              duration: ex.tempo_execucao || 0,
-              repetitions: ex.repeticoes || 1,
-              exerciseDefId: "",
-              notes: "",
-            })
+          console.log(
+            "✓ [TOYA] Exercícios detectados:",
+            Object.keys(globalExercises).length
           );
+
+          const loadedExercises: Exercise[] = Object.values(
+            globalExercises
+          ).map((ex: any) => ({
+            id: ex.id.toString(),
+            name: ex.nome || "Exercício",
+            icon: getExerciseIcon(ex.nome || ""),
+            force: ex.forca_alvo || 0,
+            duration: ex.tempo_execucao || 0,
+            repetitions: ex.repeticoes || 1,
+            exerciseDefId: "",
+            notes: "",
+          }));
 
           // Ordenar por ID
           loadedExercises.sort((a, b) => parseInt(a.id) - parseInt(b.id));
@@ -318,10 +1140,9 @@ export default function RehabilitationSession() {
     } catch (e) {
       console.error("❌ [TOYA] Erro ao executar código:", e);
       setError("Erro ao executar código do plano.");
-      setIsRunning(false);
       toyaCodeInjectedRef.current = false;
     }
-  }, [isRunning, isCompilerMode, toyaSessionId, activePlan]);
+  }, [isCompilerMode, toyaSessionId, activePlan, setupToyaListeners]);
 
   useEffect(() => {
     sessionRef.current = session;
@@ -335,13 +1156,15 @@ export default function RehabilitationSession() {
     currentRepetitionRef.current = currentRepetition;
   }, [currentRepetition]);
 
-  const overallProgress = currentExercise
-    ? Math.round(
-        (currentExerciseIndex * 100 +
-          (currentRepetition - 1) * (100 / currentExercise.repetitions)) /
-          totalExercises
-      )
-    : 0;
+  const overallProgress =
+    currentExercise && totalExercises > 0
+      ? Math.round(
+          ((currentExerciseIndex +
+            currentRepetition / currentExercise.repetitions) /
+            totalExercises) *
+            100
+        )
+      : 0;
 
   /**
    * HOOK: Inicializar Sessão
@@ -680,365 +1503,7 @@ export default function RehabilitationSession() {
     initializeSession();
   }, [id]);
 
-  /**
-   * Configurar listeners para eventos TOYA
-   * Refatorado seguindo o padrão do CodeRunner (com rastreamento de listeners)
-   */
-  const setupToyaListeners = useCallback((sid: string) => {
-    const emitter = (window as any)[sid];
-    if (!emitter) {
-      console.error("[TOYA] EventEmitter não encontrado para:", sid);
-      return;
-    }
-
-    console.log("✓ [TOYA] Configurando listeners para sessão:", sid);
-
-    // Limpar listeners anteriores (padrão CodeRunner)
-    toyaEventListenersRef.current = [];
-
-    // Helper para adicionar listener e rastrear para limpeza posterior
-    const addListener = (type: string, handler: (e: Event) => void) => {
-      emitter.addEventListener(type, handler);
-      toyaEventListenersRef.current.push({ type, listener: handler });
-    };
-
-    // Log genérico de todos os eventos
-    const logEvent = (type: string, detail: Record<string, unknown>) => {
-      setToyaEvents((prev) => [
-        ...prev,
-        { type, timestamp: Date.now(), detail },
-      ]);
-    };
-
-    // Eventos de sessão
-    addListener("session:start", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("session:start", detail);
-      console.log("[TOYA] Sessão iniciada:", detail.name);
-    });
-
-    addListener("session:end", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("session:end", detail);
-      console.log("[TOYA] Sessão finalizada:", detail.name);
-      // Não finalizar automaticamente - deixar o usuário decidir
-    });
-
-    // Eventos de output
-    addListener("output:show", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("output:show", detail);
-    });
-
-    addListener("input:request", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("input:request", detail);
-    });
-
-    // Eventos de luva/sensores
-    addListener("glove:connecting", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("glove:connecting", detail);
-    });
-
-    addListener("glove:connected", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("glove:connected", detail);
-      setIsBluetoothConnected(true);
-    });
-
-    addListener("glove:disconnected", (e: Event) => {
-      logEvent("glove:disconnected", {});
-      setIsBluetoothConnected(false);
-    });
-
-    addListener("glove:data", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      const sensors = detail.sensors as number[];
-      if (sensors && sensors.length >= 5) {
-        // Atualizar dados dos sensores via evento TOYA
-        const avgForce = sensors.reduce((a, b) => a + b, 0) / sensors.length;
-        setCurrentForce(avgForce);
-      }
-    });
-
-    addListener("glove:error", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("glove:error", detail);
-      console.error("[TOYA] Erro na luva:", detail.error);
-    });
-
-    // Eventos de exercício
-    addListener("exercise:created", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:created", detail);
-      console.log("[TOYA] Exercício criado:", detail);
-
-      setExercises((prev) => {
-        // Verificar se já existe para evitar duplicatas
-        if (prev.some((ex) => ex.id === String(detail.id))) return prev;
-
-        const newExercise: Exercise = {
-          id: String(detail.id),
-          name: detail.name || "Exercício",
-          icon: getExerciseIcon(detail.name || ""),
-          force: detail.targetForce || 0,
-          duration: detail.duration || 0,
-          repetitions: detail.repetitions || 1,
-          exerciseDefId: detail.exerciseDefId || "",
-          notes: detail.description,
-        };
-        return [...prev, newExercise];
-      });
-    });
-
-    addListener("exercise:prepared", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:prepared", detail);
-      console.log("[TOYA] Exercício preparado:", detail.name);
-    });
-
-    addListener("exercise:start", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:start", detail);
-      console.log("[TOYA] Exercício iniciado:", detail.name);
-
-      // Encontrar e selecionar o exercício na lista
-      if (detail.name || detail.id) {
-        setExercises((prev) => {
-          const index = prev.findIndex(
-            (ex) => ex.name === detail.name || ex.id === String(detail.id)
-          );
-
-          if (index !== -1) {
-            setCurrentExerciseIndex(index);
-            // Atualizar detalhes se necessário
-            if (detail.targetForce !== undefined) {
-              const updated = [...prev];
-              updated[index] = {
-                ...updated[index],
-                force: detail.targetForce,
-                duration: detail.duration || updated[index].duration,
-              };
-              return updated;
-            }
-          } else {
-            // Criar exercício temporário
-            const newExercise: Exercise = {
-              id: String(detail.id) || `temp-${Date.now()}`,
-              name: detail.name || "Exercício",
-              icon: getExerciseIcon(detail.name || ""),
-              force: detail.targetForce || 0,
-              duration: detail.duration || 0,
-              repetitions: detail.repetitions || 1,
-              exerciseDefId: "",
-            };
-            setCurrentExerciseIndex(prev.length);
-            return [...prev, newExercise];
-          }
-          return prev;
-        });
-      }
-    });
-
-    addListener("exercise:progress", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      // Atualizar força
-      if (detail.averageForce !== undefined) {
-        setCurrentForce(detail.averageForce);
-      }
-      // Atualizar progresso baseado no tempo
-      if (detail.time !== undefined && currentExerciseRef.current) {
-        const totalTimeMs = currentExerciseRef.current.duration;
-        const progressPct = Math.min(100, (detail.time / totalTimeMs) * 100);
-        setProgress(progressPct);
-      }
-    });
-
-    addListener("exercise:repetition:start", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:repetition:start", detail);
-      setCurrentRepetition(detail.repetition || 1);
-      setProgress(0);
-    });
-
-    addListener("exercise:repetition:end", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:repetition:end", detail);
-      console.log("[TOYA] Repetição concluída:", detail.repetition);
-      setCurrentRepetition((detail.repetition || 0) + 1);
-      setProgress(0);
-    });
-
-    addListener("exercise:end", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:end", detail);
-      console.log("[TOYA] Exercício finalizado:", detail.name);
-      setProgress(100);
-    });
-
-    addListener("exercise:decision_request", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("exercise:decision_request", detail);
-      setDecisionExerciseName(detail.name || "Exercício");
-      setShowDecisionModal(true);
-    });
-
-    addListener("control:action", (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      logEvent("control:action", detail);
-    });
-
-    console.log(`✓ [TOYA] ${toyaEventListenersRef.current.length} listeners configurados`);
-  }, []);
-
-  /**
-   * HOOK: Conectar ao Bluetooth e Registrar Callback
-   *
-   * Registra um callback para receber dados dos sensores da luva em tempo real
-   */
-  useEffect(() => {
-    console.log("Registrando callback de sensor Bluetooth");
-
-    let sensorCallCount = 0;
-    const handleSensorUpdate = (data: SensorData) => {
-      sensorCallCount++;
-
-      // Log a cada 5 chamadas para verificar se está recebendo dados
-      if (sensorCallCount % 5 === 0) {
-        console.log(
-          `✓ Callback de sensor chamado ${sensorCallCount} vezes, isRunning: ${isRunningRef.current}`
-        );
-      }
-
-      setLatestSensorData(data);
-      setIsBluetoothConnected(true);
-
-      // Calcula força média de todos os dedos
-      const averageForce =
-        (data.polegar +
-          data.indicador +
-          data.medio +
-          data.anular +
-          data.mindinho) /
-        5;
-
-      setCurrentForce(averageForce);
-
-      // Log quando isRunning for true
-      if (isRunningRef.current && sensorCallCount % 5 === 0) {
-        console.log(
-          `✓ Sensor ATIVO - averageForce: ${averageForce.toFixed(1)}%`
-        );
-      }
-
-      // Armazena dados de força para cálculo de média do exercício
-      if (isRunningRef.current) {
-        setExerciseForceData((prev) => {
-          const newData = [...prev, averageForce];
-          if (newData.length % 10 === 0) {
-            // Log a cada 10 leituras
-            console.log(
-              `✓ Dados de força coletados: ${newData.length} leituras, média atual: ${Math.round(newData.reduce((a, b) => a + b, 0) / newData.length)}%`
-            );
-          }
-          return newData;
-        });
-      }
-
-      // Adiciona ao buffer de telemetria (armazenamento local)
-      if (sessionRef.current && isRunningRef.current) {
-        const telemetryEntry = {
-          timestamp: new Date().toISOString(),
-          payload: {
-            polegar: data.polegar,
-            indicador: data.indicador,
-            medio: data.medio,
-            anular: data.anular,
-            mindinho: data.mindinho,
-            rawPolegar: data.rawValues.polegar,
-            rawIndicador: data.rawValues.indicador,
-            rawMedio: data.rawValues.medio,
-            rawAnular: data.rawValues.anular,
-            rawMindinho: data.rawValues.mindinho,
-            averageForce,
-            exerciseId: currentExerciseRef.current?.id,
-            exerciseDefId: currentExerciseRef.current?.exerciseDefId,
-            exerciseName: currentExerciseRef.current?.name,
-            repetition: currentRepetitionRef.current,
-            targetForce: currentExerciseRef.current?.force,
-            sessionId: sessionRef.current.id,
-          } as Record<string, unknown>,
-        };
-
-        setTelemetryBuffer((prev) => {
-          const newBuffer = [...prev, telemetryEntry];
-          if (newBuffer.length % 10 === 0) {
-            console.log(
-              `✓ Telemetria adicionada ao buffer: ${newBuffer.length} leituras (avg força: ${averageForce.toFixed(1)}%)`
-            );
-          }
-
-          // Envia telemetria para o backend a cada 50 leituras para evitar perda de dados
-          if (newBuffer.length >= 50) {
-            const sessionId = sessionRef.current?.id;
-            if (sessionId) {
-              console.log(
-                `📤 Enviando ${newBuffer.length} leituras de telemetria para o backend...`
-              );
-              sessionsService
-                .sendTelemetry(sessionId, {
-                  readings: newBuffer,
-                })
-                .then(() => {
-                  console.log("✓ Telemetria enviada com sucesso");
-                  // Limpa o buffer após envio bem-sucedido
-                  setTelemetryBuffer([]);
-                })
-                .catch((err) => {
-                  console.error("❌ Erro ao enviar telemetria:", err);
-                  // Mantém o buffer em caso de erro para tentar novamente depois
-                });
-            }
-          }
-
-          return newBuffer;
-        });
-
-        // Atualiza UI com dados da luva - mostra os 5 dedos
-        const now = new Date().toLocaleTimeString("pt-BR");
-        const targetForce = currentExerciseRef.current?.force || 0;
-
-        const fingerData = [
-          { name: "Polegar", value: data.polegar },
-          { name: "Indicador", value: data.indicador },
-          { name: "Médio", value: data.medio },
-          { name: "Anular", value: data.anular },
-          { name: "Mindinho", value: data.mindinho },
-        ];
-
-        setSensorData(
-          fingerData.map((finger) => ({
-            time: now,
-            value: finger.value,
-            status: finger.value >= targetForce * 0.9 ? "✓ OK" : "↑ Aumentar",
-            hand: "Luva",
-            finger: finger.name,
-          }))
-        );
-      }
-    };
-
-    // Registra callback
-    bluetoothService.onSensorUpdate(handleSensorUpdate);
-    console.log("Callback de sensor registrado com sucesso");
-
-    // Cleanup: remove callback ao desmontar
-    return () => {
-      console.log("Removendo callback de sensor");
-      bluetoothService.offSensorUpdate(handleSensorUpdate);
-    };
-  }, []); // Array vazio - callback registrado apenas uma vez, usando refs para acessar valores atualizados
+  // Callback de Bluetooth REMOVIDO - TOYA controla 100% via eventos glove:data
 
   /**
    * HOOK: Cleanup do TOYA ao desmontar componente (padrão CodeRunner)
@@ -1046,9 +1511,37 @@ export default function RehabilitationSession() {
   useEffect(() => {
     return () => {
       console.log("[TOYA] Componente desmontando - executando cleanup");
-      cleanupToyaExecution();
+      // Limpar diretamente sem depender da função no array de dependências
+      // para evitar loop infinito de re-execução
+
+      // Parar intervals
+      if (toyaExecutionIntervalRef.current) {
+        clearInterval(toyaExecutionIntervalRef.current);
+        toyaExecutionIntervalRef.current = null;
+      }
+
+      // Remover script do DOM PRIMEIRO
+      const existingScript = document.getElementById("toya-generated-script");
+      if (existingScript) {
+        existingScript.remove();
+      }
+
+      // Limpar TODAS as sessões TOYA do window
+      Object.keys(window)
+        .filter((k) => k.startsWith("toya_session_"))
+        .forEach((sessionKey) => {
+          delete (window as any)[sessionKey];
+        });
+
+      // Limpar exercicios
+      if ((window as any).exercicios) {
+        delete (window as any).exercicios;
+      }
+
+      // Resetar flag de código injetado
+      toyaCodeInjectedRef.current = false;
     };
-  }, [cleanupToyaExecution]);
+  }, []); // Array vazio - executar apenas ao desmontar o componente
 
   /**
    * HOOK: Controlar Exercício em Execução
@@ -1233,11 +1726,24 @@ export default function RehabilitationSession() {
 
     // Passar para o próximo exercício
     if (currentExerciseIndex < totalExercises - 1) {
+      // Marcar como inativo temporariamente ao trocar
+      isExerciseActiveRef.current = false;
+      setSensorData([]); // Limpar dados de sensor ao trocar
+
       setCurrentExerciseIndex((prev) => prev + 1);
       setCurrentRepetition(1);
       setProgress(0);
       setCurrentForce(0);
       setExerciseForceData([]); // Limpar dados de força do exercício anterior
+
+      // Em modo não-TOYA, se estava rodando, manter como ativo
+      if (!isCompilerMode && isRunningRef.current) {
+        isExerciseActiveRef.current = true;
+      }
+    } else {
+      // Último exercício completo - marcar como inativo
+      isExerciseActiveRef.current = false;
+      setSensorData([]);
     }
   };
 
@@ -1256,65 +1762,59 @@ export default function RehabilitationSession() {
   };
 
   const handlePlayPause = async () => {
-    // Verificar conexão com a luva antes de iniciar (opcional em modo compilador)
-    if (!isRunning && !isBluetoothConnected && !isCompilerMode) {
-      alert("Por favor, conecte a luva antes de iniciar a sessão.");
-      return;
-    }
-
     // Se estiver em modo compilador com sessão TOYA ativa
     if (isCompilerMode && toyaSessionId) {
-      const emitter = (window as any)[toyaSessionId];
-      if (emitter) {
-        if (isRunning) {
-          // Pausar execução
-          console.log("[TOYA] Enviando sinal de pause");
-          const pauseEvent = new CustomEvent("control:action", { detail: { action: "pause" } });
-          emitter.dispatchEvent(pauseEvent);
-          setIsRunning(false);
-        } else {
-          // Iniciar ou retomar execução
-          // O código TOYA aguarda o evento 'exercise:start-command' para iniciar o exercício
-          // (conforme GeradorCodigo.py linha 983-988)
-          console.log("[TOYA] Enviando sinal de start + exercise:start-command");
-
-          // Primeiro enviar control:action para retomar se estava pausado
-          const startEvent = new CustomEvent("control:action", { detail: { action: "start" } });
-          emitter.dispatchEvent(startEvent);
-
-          // Depois enviar exercise:start-command para iniciar o exercício
-          // Este é o evento que o código TOYA aguarda na função executar_exercicio()
-          const exerciseStartEvent = new CustomEvent("exercise:start-command", { detail: {} });
-          emitter.dispatchEvent(exerciseStartEvent);
-
-          setIsRunning(true);
+      if (isRunning) {
+        // Pausar execução
+        dispatchToyaEvent("control:action", { action: "pause" });
+        setIsRunning(false);
+      } else {
+        // Iniciar sessão no backend se ainda estiver CREATED
+        if (session && session.status === "CREATED") {
+          try {
+            console.log("[TOYA] Iniciando sessão no backend...");
+            await sessionsService.startSession(session.id);
+            // Atualizar estado local da sessão
+            setSession({
+              ...session,
+              status: "RUNNING",
+              startedAt: new Date().toISOString(),
+            });
+            console.log("✓ Sessão iniciada no backend");
+          } catch (error) {
+            console.error("Erro ao iniciar sessão:", error);
+            setError("Erro ao iniciar sessão. Por favor, tente novamente.");
+            return;
+          }
         }
-        return; // Retorna para não executar a lógica padrão abaixo
+
+        // Iniciar próximo exercício ou repetição
+        // O código TOYA aguarda o evento 'exercise:start-command' para iniciar o primeiro exercício
+        // e 'exercise:repetition:start-command' para cada repetição
+        console.log("[TOYA] Enviando comando de início...");
+
+        // Enviar ambos os eventos para garantir que o código continue
+        // O TOYA só vai responder ao evento que está aguardando no momento
+        dispatchToyaEvent("exercise:start-command", {});
+        dispatchToyaEvent("exercise:repetition:start-command", {});
+
+        setIsRunning(true);
       }
+      return; // Em modo compilador, não executar a lógica padrão abaixo
     }
 
-    // Iniciar sessão no backend na primeira vez
-    if (!isRunning && session && session.status === "CREATED") {
-      try {
-        console.log("Iniciando sessão no backend:", session.id);
-        const startedSession = await sessionsService.startSession(session.id);
-        console.log("Sessão iniciada com sucesso:", startedSession);
-        setSession(startedSession); // Usar a sessão retornada pelo backend com startedAt
-      } catch (err) {
-        console.error("Erro ao iniciar sessão:", err);
-        alert("Erro ao iniciar sessão. Por favor, tente novamente.");
-        return; // Não permitir continuar se falhar
-      }
-    }
-
-    setIsRunning(!isRunning);
-    if (!isRunning && progress === 100) {
-      setProgress(0);
-    }
+    // Todas as sessões usam código TOYA agora - não há mais modo legado
+    console.warn(
+      "[TOYA] Modo legado não está mais disponível - use apenas código TOYA"
+    );
   };
 
   const handleFinishSession = async () => {
     if (!session) return;
+
+    // Marcar exercício como inativo ao finalizar
+    isExerciseActiveRef.current = false;
+    setSensorData([]);
 
     try {
       console.log(
@@ -1545,6 +2045,21 @@ export default function RehabilitationSession() {
           >
             Voltar
           </Button>
+          <Button
+            variant="outlined"
+            onClick={() => navigate(`/pacientes/${id}`)}
+            sx={{
+              color: "#1A535C",
+              borderColor: "#1A535C",
+              "&:hover": {
+                backgroundColor: "#1A535C",
+                color: "#FFF",
+                borderColor: "#1A535C",
+              },
+            }}
+          >
+            🔄 Recarregar
+          </Button>
         </Box>
 
         <Box
@@ -1582,7 +2097,9 @@ export default function RehabilitationSession() {
           <Box sx={{ display: "flex", gap: 1 }}>
             <Chip
               label={
-                isBluetoothConnected ? "🔗 Luva Conectada" : "📱 Modo Simulado"
+                isBluetoothConnected
+                  ? "🔗 Luva Conectada"
+                  : "⏳ Aguardando Luva"
               }
               sx={{
                 backgroundColor: isBluetoothConnected ? "#4ECDC4" : "#FFB515",
@@ -1663,9 +2180,12 @@ export default function RehabilitationSession() {
               >
                 {currentExercise ? (
                   <>
-                    <Typography sx={{ fontSize: "80px", mb: 2 }}>
-                      {currentExercise.icon}
-                    </Typography>
+                    <HandVisualization
+                      activeFingers={
+                        currentExercise.fingers ||
+                        getActiveFingers(currentExercise.name)
+                      }
+                    />
                     <Typography
                       sx={{
                         fontFamily: "Inter, sans-serif",
@@ -1743,16 +2263,63 @@ export default function RehabilitationSession() {
                   >
                     Progresso da repetição
                   </Typography>
-                  <Typography
+                  <Box
                     sx={{
-                      fontFamily: "Roboto, sans-serif",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      color: "#1A535C",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 2,
+                      width: "100%",
                     }}
                   >
-                    {Math.round(progress)}%
-                  </Typography>
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto, sans-serif",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        color: "#1A535C",
+                      }}
+                    >
+                      {Math.round(progress)}%
+                      {currentExercise &&
+                        ` • ${(elapsedTime / 1000).toFixed(1)}s / ${(currentExercise.duration / 1000).toFixed(1)}s`}
+                    </Typography>
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        ml: "auto",
+                      }}
+                    >
+                      <Typography
+                        variant="caption"
+                        sx={{ fontSize: "11px", color: "#999" }}
+                      >
+                        0-4095
+                      </Typography>
+                      <Switch
+                        checked={!isAbsoluteValues}
+                        onChange={(e) => setIsAbsoluteValues(!e.target.checked)}
+                        size="small"
+                        sx={{
+                          "& .MuiSwitch-switchBase.Mui-checked": {
+                            color: "#4ECDC4",
+                          },
+                          "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                            {
+                              backgroundColor: "#4ECDC4",
+                            },
+                        }}
+                      />
+                      <Typography
+                        variant="caption"
+                        sx={{ fontSize: "11px", color: "#999" }}
+                      >
+                        %
+                      </Typography>
+                    </Box>
+                  </Box>
                 </Box>
                 <LinearProgress
                   variant="determinate"
@@ -1767,6 +2334,19 @@ export default function RehabilitationSession() {
                     },
                   }}
                 />
+                <Typography
+                  sx={{
+                    fontFamily: "Roboto, sans-serif",
+                    fontSize: "11px",
+                    color: "#999",
+                    mt: 0.5,
+                    textAlign: "center",
+                  }}
+                >
+                  {currentExercise && currentExercise.duration > 0
+                    ? `Tempo restante: ${(remainingTime / 1000).toFixed(1)}s / ${(currentExercise.duration / 1000).toFixed(1)}s`
+                    : "Aguardando início..."}
+                </Typography>
               </Box>
 
               {/* Force Display */}
@@ -1800,7 +2380,9 @@ export default function RehabilitationSession() {
                           color: "#1A1A1A",
                         }}
                       >
-                        {currentExercise ? `${currentExercise.force}%` : "-"}
+                        {currentExercise && currentExercise.force > 0
+                          ? formatTargetForce(currentExercise.force)
+                          : "Aguardando..."}
                       </Typography>
                     </CardContent>
                   </Card>
@@ -1836,7 +2418,7 @@ export default function RehabilitationSession() {
                               : "#C23400",
                         }}
                       >
-                        {Math.round(currentForce)}%
+                        {formatForceValue(currentForce)}
                       </Typography>
                     </CardContent>
                   </Card>
@@ -2004,7 +2586,7 @@ export default function RehabilitationSession() {
             </Box>
 
             {/* Finalize Button */}
-            {isSessionComplete && (
+            {isToyaSessionEnded && (
               <Button
                 variant="contained"
                 fullWidth
@@ -2336,7 +2918,9 @@ export default function RehabilitationSession() {
             {/* Decision Modal */}
             <Dialog
               open={showDecisionModal}
-              onClose={() => {}} // Prevent closing by clicking outside
+              onClose={() => {
+                console.log("Fechamento do modal de decisão prevenido");
+              }} // Prevent closing by clicking outside
               aria-labelledby="alert-dialog-title"
               aria-describedby="alert-dialog-description"
             >

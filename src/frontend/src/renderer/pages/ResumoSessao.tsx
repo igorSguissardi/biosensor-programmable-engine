@@ -8,16 +8,23 @@ import TextField from "@mui/material/TextField";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import { CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
-import { sessionsService, SessionSummary } from "../services/sessionsService";
+import {
+  sessionsService,
+  SessionSummary,
+  TelemetryReading,
+} from "../services/sessionsService";
 import {
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Cell,
+  Legend,
 } from "recharts";
 
 // Ícone de voltar
@@ -53,9 +60,12 @@ const ExercisePerformanceChart = ({
   const chartData = exercises.map((exercise, index) => ({
     name:
       exercise.therapyPlanItem?.exerciseDef?.name?.substring(0, 12) ||
+      exercise.notes?.substring(0, 12) ||
       `Ex ${index + 1}`,
     fullName:
-      exercise.therapyPlanItem?.exerciseDef?.name || `Exercício ${index + 1}`,
+      exercise.therapyPlanItem?.exerciseDef?.name ||
+      exercise.notes ||
+      `Exercício ${index + 1}`,
     successRate: exercise.successRatePct || 0,
     repetitions: `${exercise.repetitionsDone}/${exercise.repetitionsPlanned}`,
     completionRate:
@@ -127,6 +137,138 @@ const ExercisePerformanceChart = ({
           ))}
         </Bar>
       </BarChart>
+    </ResponsiveContainer>
+  );
+};
+
+// Componente de Gráfico de Série Temporal por Dedo
+interface TelemetryTimeSeriesProps {
+  telemetryData: TelemetryReading[];
+}
+
+const TelemetryTimeSeries = ({ telemetryData }: TelemetryTimeSeriesProps) => {
+  if (!telemetryData || telemetryData.length === 0) {
+    return (
+      <Typography sx={{ textAlign: "center", color: "#7F8C8D", py: 4 }}>
+        Nenhum dado de telemetria disponível
+      </Typography>
+    );
+  }
+
+  // Processar dados de telemetria para o gráfico
+  // Agrupar dados por intervalo de tempo para evitar sobrecarga
+  const samplingInterval = Math.max(1, Math.floor(telemetryData.length / 100)); // Máximo 100 pontos
+  const chartData = telemetryData
+    .filter((_, index) => index % samplingInterval === 0)
+    .map((reading, index) => {
+      const timestamp = new Date(reading.timestamp);
+      const timeLabel = timestamp.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+
+      return {
+        time: timeLabel,
+        timeIndex: index,
+        polegar: reading.payload.polegar || 0,
+        indicador: reading.payload.indicador || 0,
+        medio: reading.payload.medio || 0,
+        anular: reading.payload.anular || 0,
+        mindinho: reading.payload.mindinho || 0,
+      };
+    });
+
+  const fingerColors = {
+    polegar: "#FF6B6B",
+    indicador: "#4ECDC4",
+    medio: "#45B7D1",
+    anular: "#96CEB4",
+    mindinho: "#FFEAA7",
+  };
+
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <LineChart
+        data={chartData}
+        margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+      >
+        <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
+        <XAxis
+          dataKey="time"
+          stroke="#7F8C8D"
+          angle={-45}
+          textAnchor="end"
+          height={80}
+          style={{ fontFamily: "Roboto, sans-serif", fontSize: "10px" }}
+          interval="preserveStartEnd"
+        />
+        <YAxis
+          stroke="#7F8C8D"
+          domain={[0, 4095]}
+          label={{
+            value: "Força (0-4095)",
+            angle: -90,
+            position: "insideLeft",
+            style: { fontFamily: "Roboto, sans-serif", fontSize: "12px" },
+          }}
+          style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+        />
+        <Tooltip
+          contentStyle={{
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "12px",
+            borderRadius: "8px",
+            border: "1px solid #E8E8E8",
+          }}
+        />
+        <Legend
+          wrapperStyle={{
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "12px",
+          }}
+        />
+        <Line
+          type="monotone"
+          dataKey="polegar"
+          stroke={fingerColors.polegar}
+          strokeWidth={2}
+          dot={false}
+          name="Polegar"
+        />
+        <Line
+          type="monotone"
+          dataKey="indicador"
+          stroke={fingerColors.indicador}
+          strokeWidth={2}
+          dot={false}
+          name="Indicador"
+        />
+        <Line
+          type="monotone"
+          dataKey="medio"
+          stroke={fingerColors.medio}
+          strokeWidth={2}
+          dot={false}
+          name="Médio"
+        />
+        <Line
+          type="monotone"
+          dataKey="anular"
+          stroke={fingerColors.anular}
+          strokeWidth={2}
+          dot={false}
+          name="Anular"
+        />
+        <Line
+          type="monotone"
+          dataKey="mindinho"
+          stroke={fingerColors.mindinho}
+          strokeWidth={2}
+          dot={false}
+          name="Mindinho"
+        />
+      </LineChart>
     </ResponsiveContainer>
   );
 };
@@ -287,6 +429,35 @@ export default function ResumoSessao() {
       // Carregar observações existentes
       if (data.observations && data.observations.length > 0) {
         setObservations(data.observations.map((obs) => obs.text).join("\n\n"));
+      }
+
+      // Log de dados carregados
+      console.log("✓ Resumo da sessão carregado:", {
+        exercises: data.exercises?.length || 0,
+        telemetry: data.telemetry?.length || 0,
+        status: data.status,
+        duration: data.totalDurationSec,
+        successRate: data.successRatePct,
+      });
+
+      if (data.telemetry && data.telemetry.length > 0) {
+        console.log(
+          `✓ Carregados ${data.telemetry.length} pontos de telemetria`
+        );
+      }
+
+      if (data.exercises && data.exercises.length > 0) {
+        console.log(
+          `✓ Carregados ${data.exercises.length} exercícios:`,
+          data.exercises.map((ex) => ({
+            name: ex.therapyPlanItem?.exerciseDef?.name,
+            reps: `${ex.repetitionsDone}/${ex.repetitionsPlanned}`,
+            success: `${ex.successRatePct}%`,
+            avgForce: `${ex.avgForcePct}%`,
+          }))
+        );
+      } else {
+        console.warn("⚠️ Nenhum exercício encontrado no resumo da sessão");
       }
     } catch (err) {
       console.error("Erro ao carregar resumo da sessão:", err);
@@ -571,6 +742,43 @@ export default function ResumoSessao() {
           />
         </Paper>
 
+        {/* Gráfico de Série Temporal por Dedo */}
+        <Paper
+          elevation={0}
+          sx={{
+            padding: "32px",
+            backgroundColor: "#FFFFFF",
+            borderRadius: "12px",
+            border: "1px solid #E8E8E8",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{
+              fontFamily: "Montserrat, sans-serif",
+              color: "#2C3E50",
+              fontWeight: 600,
+              fontSize: "18px",
+              marginBottom: "8px",
+            }}
+          >
+            Força por Dedo ao Longo do Tempo
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{
+              fontFamily: "Roboto, sans-serif",
+              color: "#7F8C8D",
+              fontSize: "14px",
+              marginBottom: "24px",
+            }}
+          >
+            Série temporal das leituras de força de cada dedo durante a sessão
+          </Typography>
+          <TelemetryTimeSeries telemetryData={summary.telemetry || []} />
+        </Paper>
+
         {/* Gráfico de Performance por Exercício */}
         <Paper
           elevation={0}
@@ -680,7 +888,8 @@ export default function ResumoSessao() {
                         }}
                       >
                         {exercise.therapyPlanItem?.exerciseDef?.name ||
-                          `Exercício ${exercise.order + 1}`}
+                          exercise.notes ||
+                          `Exercício ${exercise.order}`}
                       </Typography>
                       <Typography
                         variant="body2"

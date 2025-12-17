@@ -98,12 +98,40 @@ class GeradorCodigo:
         self.adicionar_linha(f"emitEvent('session:start', {{ name: '{nome_sessao.valor}' }});")
         self.adicionar_linha("")
 
-        # Variável de controle de pausa
+        # Variável de controle de pausa e sessão ativa
         self.adicionar_linha("let __sessionPaused = false;")
+        self.adicionar_linha("let __sessionActive = true;")
         self.adicionar_linha("toyaEventEmitter.addEventListener('control:action', (e) => {")
         self.aumentar_indentacao()
         self.adicionar_linha("if (e.detail && e.detail.action === 'pause') __sessionPaused = true;")
         self.adicionar_linha("if (e.detail && (e.detail.action === 'start' || e.detail.action === 'resume')) __sessionPaused = false;")
+        self.diminuir_indentacao()
+        self.adicionar_linha("});")
+        self.adicionar_linha("")
+        self.adicionar_linha("// Listener para parar Bluetooth no session:end")
+        self.adicionar_linha("toyaEventEmitter.addEventListener('session:end', async () => {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("__sessionActive = false;")
+        self.adicionar_linha("if (window.sensorCharacteristic) {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("try {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("await window.sensorCharacteristic.stopNotifications();")
+        self.adicionar_linha("console.log('[TOYA] Notifica\u00e7\u00f5es Bluetooth paradas');")
+        self.diminuir_indentacao()
+        self.adicionar_linha("} catch (e) { console.warn('[TOYA] Erro ao parar notifica\u00e7\u00f5es:', e); }")
+        self.diminuir_indentacao()
+        self.adicionar_linha("}")
+        self.adicionar_linha("if (window.bleServer) {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("try {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("window.bleServer.disconnect();")
+        self.adicionar_linha("console.log('[TOYA] Bluetooth desconectado');")
+        self.diminuir_indentacao()
+        self.adicionar_linha("} catch (e) { console.warn('[TOYA] Erro ao desconectar:', e); }")
+        self.diminuir_indentacao()
+        self.adicionar_linha("}")
         self.diminuir_indentacao()
         self.adicionar_linha("});")
         self.adicionar_linha("")
@@ -836,6 +864,7 @@ class GeradorCodigo:
     const bleServiceFound = await window.bleServer.getPrimaryService(bleService);
     window.sensorCharacteristic = await bleServiceFound.getCharacteristic(sensorCharacteristic);
     window.sensorCharacteristic.addEventListener('characteristicvaluechanged', (event) => {{
+      if (!__sessionActive) return; // Não processar eventos se sessão terminou
       const value = event.target.value;
       const decoder = new TextDecoder('utf-8');
       const decodedValue = decoder.decode(value);

@@ -258,23 +258,17 @@ export class SessionsService {
     dto: CreateSessionExerciseDto,
   ) {
     const therapist = await this.assertUser(userId);
-    const session = await this.assertSession(sessionId, therapist.id);
-
-    // Buscar o TherapyPlanItem correspondente ao exerciseDefId no plano da sessão
-    if (!session.planId) {
-      throw new BadRequestException(
-        'Session must have a plan to add exercises',
-      );
-    }
+    await this.assertSession(sessionId, therapist.id);
 
     return this.prisma.sessionExercise.create({
       data: {
         sessionId,
-        therapyPlanItemId: dto.theraphyPlanItemId,
+        therapyPlanItemId: dto.theraphyPlanItemId || null,
         order: dto.order,
         targetForcePct: dto.targetForcePct,
         durationSec: dto.durationSec,
         repetitionsPlanned: dto.repetitionsPlanned,
+        notes: dto.notes || null,
       },
       include: {
         therapyPlanItem: true,
@@ -409,7 +403,13 @@ export class SessionsService {
       include: {
         exercises: {
           orderBy: { order: 'asc' },
-          include: { therapyPlanItem: true },
+          include: {
+            therapyPlanItem: {
+              include: {
+                exerciseDef: true,
+              },
+            },
+          },
         },
         patient: true,
         therapist: true,

@@ -54,6 +54,43 @@ O sistema prevê a integração entre:
 
 ---
 
+## Sumário
+
+- [🧠 RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual](#-rehabsense--ide-programável-para-avaliação-e-treino-de-padrões-de-preensão-manual)
+  - [📘 Módulo: IDE Programável para Dispositivos Sensoriais](#-módulo-ide-programável-para-dispositivos-sensoriais)
+  - [👨‍🎓 Integrantes](#-integrantes)
+  - [👩‍🏫 Professores (Instrutores e Orientadores)](#-professores-instrutores-e-orientadores)
+  - [📜 Descrição do Projeto](#-descrição-do-projeto)
+  - [Sumário](#sumário)
+  - [📁 Estrutura de Pastas](#-estrutura-de-pastas)
+  - [📄 Documentação Acadêmica](#-documentação-acadêmica)
+      - [Link para o Artigo (PDF)](#link-para-o-artigo-pdf)
+  - [🔡 Linguagem TOYA](#-linguagem-toya)
+    - [***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)](#nome-toya-therapeutic-ocupational-hyper-automate)
+    - [***Extensão:*** `.to`](#extensão-to)
+    - [Principais Características](#principais-características)
+  - [🧤 Dispositivo Físico (Hardware)](#-dispositivo-físico-hardware)
+  - [⚙️ Instalação, Configuração e Execução](#️-instalação-configuração-e-execução)
+    - [Pré-requisitos](#pré-requisitos)
+    - [Backend e Compilador (Docker)](#backend-e-compilador-docker)
+      - [1. Clone o repositório](#1-clone-o-repositório)
+      - [2. Configure as variáveis de ambiente](#2-configure-as-variáveis-de-ambiente)
+      - [3. Suba os containers](#3-suba-os-containers)
+      - [4. Verifique se os serviços estão rodando](#4-verifique-se-os-serviços-estão-rodando)
+    - [Frontend (Electron)](#frontend-electron)
+      - [1. Navegue até a pasta do frontend](#1-navegue-até-a-pasta-do-frontend)
+      - [2. Configure as variáveis de ambiente](#2-configure-as-variáveis-de-ambiente-1)
+      - [3. Instale as dependências](#3-instale-as-dependências)
+      - [4. Execute a aplicação em modo de desenvolvimento](#4-execute-a-aplicação-em-modo-de-desenvolvimento)
+    - [Fluxo Completo de Execução](#fluxo-completo-de-execução)
+  - [💻 Tecnologias Utilizadas](#-tecnologias-utilizadas)
+    - [Frontend](#frontend)
+    - [Backend](#backend)
+    - [Compilador (Analisador Léxico)](#compilador-analisador-léxico)
+    - [DevOps e Infraestrutura](#devops-e-infraestrutura)
+  - [🕓 Histórico de Versões](#-histórico-de-versões)
+  - [📋 Licença / License](#-licença--license)
+
 ## 📁 Estrutura de Pastas
 
 ```text

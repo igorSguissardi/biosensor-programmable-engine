@@ -72,6 +72,7 @@ O sistema prevê a integração entre:
     - [***Extensão:*** `.to`](#extensão-to)
     - [Principais Características](#principais-características)
   - [Dispositivo Físico (Hardware)](#dispositivo-físico-hardware)
+  - [Software (IDE RehabSense)](#software-ide-rehabsense)
   - [Instalação, Configuração e Execução](#instalação-configuração-e-execução)
     - [Pré-requisitos](#pré-requisitos)
     - [Backend e Compilador (Docker)](#backend-e-compilador-docker)
@@ -209,6 +210,18 @@ O hardware foi desenvolvido com foco em portabilidade e ergonomia, utilizando os
 - **Alimentação:** O sistema é alimentado por baterias **CR2032**, garantindo leveza e ausência de muitos fios externos durante o uso.
   
 ---
+
+## Software (IDE RehabSense)
+
+O componente de software da solução é a **IDE RehabSense**, uma plataforma desktop integrada responsável pelo gerenciamento completo do ciclo de reabilitação. Ela permite que terapeutas e fisioterapeutas criem, validem e executem programas de exercícios personalizados utilizando a linguagem de domínio específico **TOYA**.
+
+A aplicação foi estruturada para atender tanto demandas clínicas quanto técnicas, dividida nos seguintes módulos:
+
+- **Interface Terapêutica:** Ambiente visual e guiado onde profissionais de saúde podem criar exercícios através  da descrição do exercício para uma inteligência artificial, de **blocos lógicos**, ou edição direta de código, com foco em usabilidade e redução de carga cognitiva
+- **Compilador Integrado:** O sistema processa a linguagem TOYA em tempo real, realizando análises léxicas, sintáticas e semânticas para garantir que apenas exercícios livres de erros sejam executados pelos pacientes.
+- **Controle e Monitoramento:** A camada de execução conecta o software às luvas sensoriais, recebendo dados de pressão para fornecer feedbacks visuais imediatos e registrar o progresso da sessão.
+- **Código Runner:** Um módulo dedicado para desenvolvedores que expõe a estrutura interna do compilador (tokens, árvore sintática e tabela de símbolos), facilitando a depuração e a evolução contínua da linguagem sem interferir na experiência clínica.
+- **Persistência e Gestão de Dados:** O sistema integra-se a bancos de dados PostgreSQL e MongoDB para garantir o armazenamento seguro do histórico de pacientes, métricas de desempenho e registros de cada sessão, permitindo auditoria e acompanhamento contínuo do progresso terapêutico.
 
 ##  Instalação, Configuração e Execução
 

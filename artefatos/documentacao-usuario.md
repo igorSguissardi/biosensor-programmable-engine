@@ -31,9 +31,14 @@ Para utilizar a plataforma, o terapeuta precisa de:
 
 * Computador ou notebook
 * Sistema operacional compatível com o aplicativo (Windows, macOS ou Linux)
-* Conexão com a internet para login, sincronização e uso de recursos de apoio
 
-Não é necessário conhecimento técnico ou configuração avançada para instalar e utilizar o sistema.
+A plataforma funciona localmente no computador da clínica. A conexão com a internet não é obrigatória para o uso diário da ferramenta, criação de sessões ou execução dos exercícios.
+
+A internet é utilizada apenas em cenários específicos, como:
+* Primeiro acesso e autenticação (quando aplicável)
+* Atualizações do sistema
+* Uso opcional de recursos de apoio, como agentes de IA, quando configurados
+
 
 <div align="center">
 <sub>Figura 2 – Aplicativo Rehab Sense executando em ambiente desktop</sub>
@@ -46,17 +51,17 @@ Não é necessário conhecimento técnico ou configuração avançada para insta
 
 ### **2.2 Instalação do Aplicativo**
 
-O Rehab Sense é distribuído como um aplicativo desktop.
+O Rehab Sense é distribuído como um aplicativo desktop. O passo a passo completo de instalação e execução do sistema está documentado no arquivo README do projeto, disponível em:
 
-Para instalar:
+**[README – Instruções de Instalação e Execução](../README.md)**
 
-1. Faça o download do instalador fornecido pela equipe do projeto.
-2. Execute o arquivo de instalação.
-3. Siga as instruções exibidas na tela até a conclusão do processo.
+De forma resumida, o processo consiste em:
 
-Após a instalação, o aplicativo ficará disponível no computador e poderá ser aberto diretamente pelo atalho criado no sistema.
+1. Fazer o download do projeto conforme indicado no README.
+2. Seguir as instruções específicas para o sistema operacional utilizado.
+3. Executar o aplicativo localmente no computador da clínica.
 
-Não é necessário instalar dependências adicionais ou realizar configurações manuais.
+Não é necessário instalar dependências externas manualmente nem realizar configurações técnicas avançadas. Todo o sistema foi projetado para rodar localmente, de forma simples e segura.
 
 ### **2.3 Acesso à Plataforma**
 
@@ -166,7 +171,7 @@ Por meio do histórico, é possível revisar sessões passadas, comparar ativida
 
 </div>
 
-## **4.4 Conexão e Configuração do Dispositivo Sensorial (Luva)**
+## **4.3 Conexão e Configuração do Dispositivo Sensorial (Luva)**
 
 Antes de iniciar uma sessão terapêutica que utilize sensores, é necessário garantir que a luva sensorial esteja corretamente conectada e funcionando. Este processo foi definido a partir dos testes de usabilidade realizados com terapeutas e segue um fluxo simples, guiado pela própria plataforma.
 
@@ -303,15 +308,70 @@ Os registros de sessões podem ser consultados a qualquer momento por meio do hi
 
 ## **7. Privacidade e Segurança**
 
-A plataforma Rehab Sense foi desenvolvida com foco na organização e no acompanhamento terapêutico, respeitando princípios básicos de privacidade e uso responsável das informações. Os dados registrados no sistema são utilizados exclusivamente para apoiar o trabalho clínico do terapeuta.
+A plataforma Rehab Sense foi desenvolvida com foco na segurança, na privacidade e no uso responsável das informações clínicas.
 
-Recomenda-se que o profissional adote as seguintes boas práticas durante o uso da plataforma:
+### **7.1 Armazenamento dos Dados**
 
-* Evitar inserir informações que identifiquem diretamente o paciente, quando isso não for necessário para o acompanhamento terapêutico.
-* Utilizar a plataforma de forma ética e responsável, seguindo os mesmos cuidados já adotados no atendimento clínico tradicional.
-* Manter suas credenciais de acesso em sigilo e evitar o compartilhamento de contas.
+Todos os dados registrados na plataforma (como pacientes, sessões, exercícios e observações clínicas) são armazenados localmente no computador da clínica onde o sistema está instalado.
 
-Essas orientações contribuem para a proteção das informações registradas e para o uso consciente da ferramenta no contexto clínico.
+Nenhuma informação é enviada automaticamente para a internet, servidores externos ou serviços em nuvem.
+
+Isso significa que:
+* Os dados permanecem sob controle direto da clínica.
+* Não há dependência de serviços externos para o funcionamento do sistema.
+* O uso pode ocorrer mesmo sem conexão com a internet.
+
+### **7.2 Boas Práticas de Uso**
+
+Recomenda-se que o terapeuta:
+
+* Evite inserir informações excessivamente sensíveis quando não forem necessárias.
+* Utilize a plataforma de forma ética e responsável, seguindo as mesmas práticas já adotadas no atendimento clínico tradicional.
+* Mantenha suas credenciais de acesso em sigilo.
+* Garanta que o computador utilizado esteja protegido por senha e acesso restrito.
+
+Essas medidas ajudam a preservar a confidencialidade das informações e o uso seguro da plataforma no contexto clínico.
+
+### **7.3 Cuidados de Uso e Manutenção**
+
+Para garantir o bom funcionamento da plataforma, recomenda-se:
+
+* Utilizar o sistema sempre no mesmo computador da clínica.
+* Evitar desligar o computador durante a execução de uma sessão.
+* Finalizar corretamente as sessões antes de encerrar o aplicativo.
+* Manter backups periódicos dos dados locais, conforme as práticas da clínica.
+* Atualizar o sistema apenas seguindo as orientações fornecidas no README.
+
+Esses cuidados ajudam a preservar a integridade dos dados e a estabilidade do sistema.
+
+### **7.4 Sugestões de Atividades Terapêuticas**
+
+A plataforma permite criar diferentes tipos de atividades terapêuticas, como:
+
+* Exercícios de coordenação motora fina.
+* Atividades de repetição com controle de tempo.
+* Exercícios baseados em força, precisão ou ritmo.
+* Sessões estruturadas com aquecimento, atividade principal e encerramento.
+
+Essas atividades podem ser criadas manualmente, reutilizadas de sessões anteriores ou geradas com apoio da IA, sempre respeitando o contexto clínico e os objetivos do paciente.
+
+### **7.5 Resolução de Problemas (Troubleshooting)**
+
+Abaixo estão algumas situações comuns e como resolvê-las:
+
+* **A sessão não inicia:**
+  Verifique se existe uma programação associada ao paciente e se a sessão foi corretamente agendada.
+
+* **A luva não aparece conectada:**
+  Acesse a área de configurações da luva, clique em *Escanear Dispositivos* e teste novamente.
+
+* **Erro ao validar um exercício:**
+  Revise as informações do exercício ou utilize o recurso de correção automática com apoio da IA.
+
+* **O sistema parece não responder:**
+  Feche o aplicativo e abra novamente. Como o sistema roda localmente, isso normalmente resolve.
+
+Se o problema persistir, recomenda-se consultar o README ou entrar em contato com a equipe responsável pelo projeto.
 
 ## 8. Considerações Finais
 

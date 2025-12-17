@@ -1035,7 +1035,9 @@ export default function RehabilitationSession() {
 
     // PASSO 2: Criar e injetar o script usando Blob URL (contorna limitações de appendChild)
     try {
-      const blob = new Blob([activePlan.generatedJsCode], { type: 'application/javascript' });
+      const blob = new Blob([activePlan.generatedJsCode], {
+        type: "application/javascript",
+      });
       const blobUrl = URL.createObjectURL(blob);
       const script = document.createElement("script");
       script.type = "module";

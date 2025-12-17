@@ -1,0 +1,168 @@
+INICIA_SESSAO "Teste Sensor Botao - Pressao de Dedo" {
+
+    mostrar "=== Teste de Sensor Botao - Pressao de Dedo ==="
+
+    // Configuração inicial
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "ERRO: Nao foi possivel conectar a luva"
+        retorna
+    }
+
+    adicionar_luva("Luva Teste Botao", "direita")
+    calibrar_luva()
+
+    mostrar "Sistema calibrado. Preparando teste de pressao de botao..."
+    esperar(1000)
+
+    // Teste 1: Validação de dedo indicador para pressão
+    mostrar "Teste 1: Validacao de dedo para pressao de botao"
+    mostrar "Dedo utilizado: indicador"
+
+    // Teste 2: Leitura de força em repouso
+    mostrar "Teste 2: Leitura em repouso (dedo relaxado)"
+    esperar(2000)
+
+    numero f_indicador_repouso = ler_forca(indicador)
+
+    mostrar "Forca em repouso:"
+    mostrar "  Indicador: "
+    mostrar f_indicador_repouso
+    mostrar " mN"
+
+    // Teste 3: Simulação de pressão de botão
+    mostrar "Teste 3: Simulando pressao de botao"
+    mostrar "Por favor, pressione o botao com o indicador..."
+    esperar(3000)
+
+    numero tentativa = 1
+    numero pressoes_validas = 0
+
+    repita (5) {
+        mostrar "Pressao "
+        mostrar tentativa
+        mostrar ":"
+
+        numero f_atual = ler_forca(indicador)
+
+        mostrar "  Indicador: "
+        mostrar f_atual
+        mostrar " mN"
+
+        // Validar se a pressão está adequada (entre 800 e 2500 mN)
+        se ((f_atual > 800 OU f_atual == 800) E (f_atual < 2500 OU f_atual == 2500)) {
+            mostrar "  Status: PRESSAO ADEQUADA"
+            pressoes_validas = pressoes_validas + 1
+        } senao {
+            se (f_atual < 800) {
+                mostrar "  Status: PRESSAO INSUFICIENTE"
+            } senao {
+                mostrar "  Status: PRESSAO EXCESSIVA"
+            }
+        }
+
+        tentativa = tentativa + 1
+        esperar(1500)
+    }
+
+    mostrar "Pressoes validas: "
+    mostrar pressoes_validas
+    mostrar " de 5"
+
+    // Teste 4: Teste de velocidade de resposta
+    mostrar "Teste 4: Teste de velocidade de resposta"
+    mostrar "Pressione o botao rapidamente 3 vezes..."
+    esperar(2000)
+
+    numero resposta_num = 1
+    numero respostas_rapidas = 0
+
+    repita (3) {
+        numero f_antes = ler_forca(indicador)
+        esperar(500)
+        numero f_depois = ler_forca(indicador)
+
+        numero diferenca = f_depois - f_antes
+
+        mostrar "Tentativa "
+        mostrar resposta_num
+        mostrar ":"
+        mostrar "  Diferenca de forca: "
+        mostrar diferenca
+        mostrar " mN"
+
+        // Verificar se houve mudança significativa (> 500 mN)
+        se (diferenca > 500 OU diferenca < (0 - 500)) {
+            mostrar "  Status: RESPOSTA DETECTADA"
+            respostas_rapidas = respostas_rapidas + 1
+        } senao {
+            mostrar "  Status: SEM RESPOSTA SIGNIFICATIVA"
+        }
+
+        resposta_num = resposta_num + 1
+        esperar(1000)
+    }
+
+    mostrar "Respostas detectadas: "
+    mostrar respostas_rapidas
+    mostrar " de 3"
+
+    // Teste 5: Teste de controle motor fino
+    mostrar "Teste 5: Teste de controle motor fino"
+    mostrar "Mantenha pressao constante no botao por 5 segundos..."
+    esperar(2000)
+
+    numero tempo = 1
+    numero leituras_estaveis = 0
+    numero forca_alvo = 1500
+
+    repita (5) {
+        numero f_controle = ler_forca(indicador)
+        numero diferenca_alvo = f_controle - forca_alvo
+
+        mostrar "Segundo "
+        mostrar tempo
+        mostrar ": "
+        mostrar f_controle
+        mostrar " mN"
+
+        // Verificar se está próximo do alvo (tolerância de 300 mN)
+        se ((diferenca_alvo > (0 - 300) OU diferenca_alvo == (0 - 300)) E (diferenca_alvo < 300 OU diferenca_alvo == 300)) {
+            mostrar "  Status: CONTROLE ESTAVEL"
+            leituras_estaveis = leituras_estaveis + 1
+        } senao {
+            mostrar "  Status: VARIACAO DETECTADA"
+        }
+
+        tempo = tempo + 1
+        esperar(1000)
+    }
+
+    mostrar "Leituras estaveis: "
+    mostrar leituras_estaveis
+    mostrar " de 5"
+
+    // Resultado Final
+    mostrar "=== Resultado Final do Teste de Botao ==="
+
+    numero total_pontos = pressoes_validas + respostas_rapidas + leituras_estaveis
+    numero pontuacao = total_pontos * 100 / 13
+
+    mostrar "Pontuacao total: "
+    mostrar pontuacao
+    mostrar "%"
+
+    se (pontuacao > 79 OU pontuacao == 79) {
+        mostrar "Avaliacao: EXCELENTE - Controle motor fino adequado"
+    } senao {
+        se (pontuacao > 49 OU pontuacao == 49) {
+            mostrar "Avaliacao: BOM - Paciente em evolucao"
+        } senao {
+            mostrar "Avaliacao: REQUER ATENCAO - Intensificar treino de precisao"
+        }
+    }
+
+    mostrar "=== Teste de Sensor Botao Concluido ==="
+
+} FINALIZA_SESSAO

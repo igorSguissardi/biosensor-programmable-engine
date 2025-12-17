@@ -1,0 +1,130 @@
+INICIA_SESSAO "Teste Completo da Luva Sensorial" {
+
+    mostrar "=== Iniciando Teste Completo da Luva ==="
+
+    // 1. Teste de Conexão
+    mostrar "1. Testando conexao com a luva..."
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "ERRO: Falha na conexao com a luva"
+        retorna
+    }
+
+    mostrar "SUCESSO: Luva conectada"
+
+    // 2. Adicionar Luva ao Sistema
+    mostrar "2. Registrando luva no sistema..."
+    numero id_luva = adicionar_luva("Luva Direita Teste", "direita")
+    mostrar "Luva registrada com ID: "
+    mostrar id_luva
+
+    // 3. Calibração
+    mostrar "3. Iniciando calibracao da luva..."
+    mostrar "Por favor, mantenha a mao relaxada"
+    esperar(2000)
+    calibrar_luva()
+    mostrar "SUCESSO: Calibracao concluida"
+
+    // 4. Teste de Leitura Individual de Cada Dedo
+    mostrar "4. Testando leitura de cada sensor (dedo)..."
+    esperar(1000)
+
+    mostrar "- Testando polegar..."
+    numero forca_polegar = ler_forca(polegar)
+    mostrar "Forca lida no polegar: "
+    mostrar forca_polegar
+    mostrar " mN"
+
+    mostrar "- Testando indicador..."
+    numero forca_indicador = ler_forca(indicador)
+    mostrar "Forca lida no indicador: "
+    mostrar forca_indicador
+    mostrar " mN"
+
+    mostrar "- Testando medio..."
+    numero forca_medio = ler_forca(medio)
+    mostrar "Forca lida no medio: "
+    mostrar forca_medio
+    mostrar " mN"
+
+    mostrar "- Testando anelar..."
+    numero forca_anelar = ler_forca(anelar)
+    mostrar "Forca lida no anelar: "
+    mostrar forca_anelar
+    mostrar " mN"
+
+    mostrar "- Testando minimo..."
+    numero forca_minimo = ler_forca(minimo)
+    mostrar "Forca lida no minimo: "
+    mostrar forca_minimo
+    mostrar " mN"
+
+    // 5. Teste de Leitura Contínua
+    mostrar "5. Teste de leitura continua (5 amostras)..."
+    numero contador = 1
+
+    repita (5) {
+        mostrar "Amostra "
+        mostrar contador
+        mostrar ":"
+
+        numero f1 = ler_forca(polegar)
+        numero f2 = ler_forca(indicador)
+        numero media = (f1 + f2) / 2
+
+        mostrar "  Polegar: "
+        mostrar f1
+        mostrar " mN, Indicador: "
+        mostrar f2
+        mostrar " mN, Media: "
+        mostrar media
+        mostrar " mN"
+
+        contador = contador + 1
+        esperar(1000)
+    }
+
+    // 6. Teste de Validação de Limites
+    mostrar "6. Teste de validacao de limites de forca..."
+    numero forca_teste = ler_forca(polegar)
+
+    se (forca_teste > 5000) {
+        mostrar "ALERTA: Forca acima do limite seguro (> 5000 mN)"
+    } senao {
+        se (forca_teste < 100) {
+            mostrar "AVISO: Forca muito baixa (< 100 mN)"
+        } senao {
+            mostrar "Forca dentro dos limites normais"
+        }
+    }
+
+    // 7. Teste de Todos os Dedos Simultaneamente
+    mostrar "7. Leitura de todos os dedos simultaneamente..."
+    numero fp = ler_forca(polegar)
+    numero fi = ler_forca(indicador)
+    numero fm = ler_forca(medio)
+    numero fa = ler_forca(anelar)
+    numero fmin = ler_forca(minimo)
+    numero soma_total = fp + fi + fm + fa + fmin
+    numero media_total = soma_total / 5
+
+    mostrar "Leituras simultaneas:"
+    mostrar "  Polegar: "
+    mostrar fp
+    mostrar "  Indicador: "
+    mostrar fi
+    mostrar "  Medio: "
+    mostrar fm
+    mostrar "  Anelar: "
+    mostrar fa
+    mostrar "  Minimo: "
+    mostrar fmin
+    mostrar "  Soma total: "
+    mostrar soma_total
+    mostrar "  Media geral: "
+    mostrar media_total
+
+    mostrar "=== Teste da Luva Concluido com Sucesso ==="
+
+} FINALIZA_SESSAO

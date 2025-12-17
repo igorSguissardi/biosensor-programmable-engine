@@ -1,0 +1,20 @@
+INICIA_SESSAO "Teste Basico" {
+
+    mostrar "Iniciando teste basico"
+
+    logico conectado = conectar_luva()
+
+    se (conectado) {
+        mostrar "Luva conectada"
+        calibrar_luva()
+
+        numero forca = ler_forca(polegar)
+        mostrar "Forca do polegar: "
+        mostrar forca
+    } senao {
+        mostrar "Falha na conexao"
+    }
+
+    mostrar "Teste concluido"
+
+} FINALIZA_SESSAO

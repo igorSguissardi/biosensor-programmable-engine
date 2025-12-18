@@ -1,5 +1,7 @@
 # **Manual do Terapeuta – Plataforma Rehab Sense**
 
+[**Vídeo Versão Final da IDE**](https://youtu.be/T36iQX24BMo)
+
 ## **1. Introdução**
 
 O Rehab Sense é uma plataforma digital desenvolvida para apoiar o trabalho do terapeuta no planejamento, na execução e no registro de sessões terapêuticas. Seu objetivo principal é facilitar a organização das atividades clínicas, oferecendo um ambiente estruturado, visual e intuitivo para criação de exercícios, acompanhamento de pacientes e registro das sessões realizadas.

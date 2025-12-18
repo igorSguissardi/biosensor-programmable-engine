@@ -223,6 +223,8 @@ A aplicação foi estruturada para atender tanto demandas clínicas quanto técn
 - **Código Runner:** Um módulo dedicado para desenvolvedores que expõe a estrutura interna do compilador (tokens, árvore sintática e tabela de símbolos), facilitando a depuração e a evolução contínua da linguagem sem interferir na experiência clínica.
 - **Persistência e Gestão de Dados:** O sistema integra-se a bancos de dados PostgreSQL e MongoDB para garantir o armazenamento seguro do histórico de pacientes, métricas de desempenho e registros de cada sessão, permitindo auditoria e acompanhamento contínuo do progresso terapêutico.
 
+#### [Link para o Vídeo da Versão Final da IDE](https://youtu.be/T36iQX24BMo) 
+
 ##  Instalação, Configuração e Execução
 
 ### Pré-requisitos

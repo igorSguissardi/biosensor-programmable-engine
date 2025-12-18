@@ -317,6 +317,16 @@ Todas as exceções incluem:
 - Número da linha onde ocorreu
 - Contexto adicional (token ou lexema problemático)
 
+### 2.5. **Saídas intermediárias do compilador**
+
+O compilador TOYA produz diferentes representações intermediárias ao longo do pipeline, utilizadas tanto para validação quanto para integração com a IDE e com o Vibe Coding:
+
+- **Tokens (Python)**: lista de objetos `Token(tipo, valor, linha)` gerada pelo analisador léxico.
+- **AST (Python)**: árvore sintática abstrata formada por nós `NoInterno` e `NoFolha`.
+- **Tabela de Símbolos (Python)**: dicionário `nome → NoTabela`, contendo tipo, valor e estado de inicialização.
+- **Representações em JSON**: serialização de tokens, AST e tabela de símbolos retornada pela API.
+- **Código JavaScript**: saída final do compilador, executável no ambiente Web/Electron.
+
 ## 3. Implementação em Python
 
 ### 3.1 Organização de Pastas e Módulos
@@ -662,6 +672,26 @@ Token(tipo="T_IDENTIFICADOR", valor="x", linha=1)
 Token(tipo="RECEBA", valor="=", linha=1)
 Token(tipo="T_INT_LITERAL", valor="10", linha=1)
 ```
+#### Mapeamento entre a especificação da linguagem e o lexer
+
+O contrato entre a documentação da linguagem TOYA e o analisador léxico é estabelecido por meio da tabela interna de símbolos e das regras de reconhecimento de lexemas. Cada palavra-chave, operador ou literal definido na especificação da linguagem corresponde diretamente a um tipo de token no código do lexer.
+
+Exemplos:
+- Palavras-chave da linguagem (`numero`, `texto`, `se`, `repita`) são mapeadas para tokens do tipo `TIPO_*` ou palavras reservadas.
+- Identificadores são reconhecidos como `T_IDENTIFICADOR`.
+- Literais são classificados em tokens específicos (`T_INT_LITERAL`, `T_STRING_LITERAL`, `T_BOOL_LITERAL`).
+- Operadores e delimitadores possuem tokens dedicados (`OP_SUM`, `ABRE_CHAVES`, etc.).
+
+Qualquer alteração na especificação da linguagem deve ser refletida diretamente nesta tabela para manter a consistência entre documentação e compilador.
+
+#### Pontos de extensão do analisador léxico
+
+Para adicionar um novo token à linguagem TOYA, o mantenedor deve:
+
+1. Definir o novo lexema e o tipo de token correspondente, seguindo a convenção de nomenclatura do projeto.
+2. Adicionar o lexema à tabela de símbolos do lexer, caso seja uma palavra reservada.
+3. Implementar a regra de reconhecimento caso se trate de um novo literal ou operador.
+4. Criar testes automatizados que validem o reconhecimento correto do token e um caso de erro léxico associado.
 
 ---
 
@@ -710,6 +740,29 @@ A AST é composta por dois tipos de nós:
 - **`NoFolha`**: Representa tokens terminais (literais, identificadores)
 - **`NoInterno`**: Representa estruturas da gramática (expressões, statements)
 
+#### Tratamento de erros sintáticos
+
+O analisador sintático utiliza uma estratégia de falha imediata (fail-fast). Quando um token inesperado é encontrado, uma exceção `SyntaxException` é lançada imediatamente, interrompendo o processo de análise.
+
+As mensagens de erro incluem:
+- Linha onde o erro ocorreu
+- Token encontrado
+- Token esperado pela gramática
+
+Essa abordagem simplifica a manutenção do parser e facilita a identificação precisa da origem do erro, sendo adequada ao contexto educacional e de uso terapêutico da linguagem TOYA.
+
+
+#### Recuperação de erros (estado atual)
+
+Nesta versão, o analisador sintático **não implementa recuperação de erros**: ao encontrar o primeiro token inesperado, ele lança uma `SyntaxException` e interrompe a análise (estratégia *fail-fast*). Essa decisão prioriza mensagens precisas e simplifica a manutenção do parser.
+
+#### Fonte do formato da mensagem de erro
+
+O formato padrão das mensagens de erro é centralizado no método `lancarErro(tipoEsperado)` (ou equivalente), que monta a exceção com:
+- **linha** do erro (proveniente do token corrente),
+- **token encontrado** (`tokenCorrente.tipo` e/ou `tokenCorrente.valor`),
+- **token esperado** (argumento `tipoEsperado`),
+- e uma mensagem descritiva curta para uso direto na IDE/API.
 ---
 
 ### 4.3 Analisador Semântico
@@ -764,6 +817,17 @@ A tabela funciona como um dicionário Python onde a chave é o nome do identific
    - Outras funções (ex: `esperar`) exigem tipos específicos
 
 **Output**: Tabela de Símbolos validada e exceções `SemanticException` em caso de erros
+
+#### Relação entre regras semânticas e a documentação da linguagem
+
+As regras semânticas implementadas no compilador TOYA refletem diretamente as restrições descritas na documentação da linguagem. Cada validação semântica corresponde a uma regra explícita da linguagem, garantindo que o comportamento definido teoricamente seja respeitado na implementação.
+
+Exemplos de regras mapeadas:
+- Tipagem estática de variáveis
+- Proibição de uso antes da declaração
+- Compatibilidade de tipos em operações
+- Restrições específicas de estruturas de controle (`repita`, `se`)
+- Validação de argumentos de funções nativas
 
 ---
 
@@ -838,7 +902,16 @@ Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIF
 
 **Output**: Código JavaScript completo e executável
 
----
+#### Ambiente de execução do código gerado
+
+O código JavaScript produzido pelo compilador TOYA foi projetado para execução em ambientes Web modernos ou aplicações Electron. Ele assume a disponibilidade das seguintes funcionalidades:
+
+- Suporte a JavaScript ES6 ou superior
+- APIs nativas como `EventTarget`, `CustomEvent`, `console.log`
+- Execução assíncrona com `async/await`
+- Suporte à Web Bluetooth API para integração com sensores (quando disponível)
+
+Não há dependências externas obrigatórias no código gerado, o que simplifica sua execução e distribuição.
 
 ## 5. Fluxo de Compilação Completo
 
@@ -1218,7 +1291,7 @@ IDE recebe código JavaScript e:
 4. Permite envio para luva via Web Bluetooth
 ```
 
-### 7.6 Vantagens da Integração com IA
+### 7.5 Vantagens da Integração com IA
 
 **1. Acessibilidade Aumentada**
 - Terapeutas sem conhecimento de programação podem criar exercícios complexos
@@ -1240,7 +1313,7 @@ IDE recebe código JavaScript e:
 - IA sempre usa documentação atualizada como contexto
 - Garante consistência entre documentação e código gerado
 
-### 7.7 Limitações e Considerações
+### 7.6 Limitações e Considerações
 
 **1. Validação Humana Necessária**
 - Código gerado pela IA deve sempre ser validado pelo terapeuta
@@ -1257,6 +1330,42 @@ IDE recebe código JavaScript e:
 **4. Limitações de Contexto**
 - IA tem limite de tokens para documentação
 - Descrições muito complexas podem confundir o modelo
+
+### 7.7. Formato de diagnostics retornado à IDE
+
+Além do retorno completo de `/compile` (tokens, AST, tabela de símbolos e JavaScript), a IDE pode trabalhar com um formato padronizado de diagnóstico para exibição rápida de erros e feedback ao terapeuta, independentemente da fase em que o erro ocorreu.
+
+**Contrato sugerido de diagnóstico (sucesso/erro):**
+```json
+{
+  "success": false,
+  "stage": "lexico | sintatico | semantico | geracao",
+  "message": "Mensagem curta e descritiva para o usuário",
+  "filename": "exercicio.to",
+  "line": 12,
+  "column": 8,
+  "token": {
+    "tipo": "T_IDENTIFICADOR",
+    "valor": "contador"
+  },
+  "details": {
+    "expected": "FECHA_CHAVES",
+    "found": "FINALIZA_SESSAO"
+  }
+}
+``` 
+Observações:
+
+* stage permite que a IDE categorize e colore o erro (ex.: “Erro Sintático”).
+
+* line e column facilitam highlight no editor (Monaco Editor).
+
+* details é opcional e varia por fase (ex.: expected/found em sintaxe; tipoEsperado/tipoRecebido em semântica).
+
+* Quando success=true, o payload pode incluir o retorno completo de /compile ou um subconjunto (ex.: apenas codigo_gerado).
+
+
+
 ---
 
 ## 8. Vídeo de Demonstração
@@ -1456,3 +1565,246 @@ raise SemanticException(
 2. Caso complexo (expressões aninhadas)
 3. Caso de borda (valores extremos)
 4. Erros léxico, sintático e semântico
+
+## 10. Testes
+
+A validação do compilador TOYA é realizada principalmente por meio de uma suíte de testes automatizados baseada em **pytest**, projetada para exercitar o pipeline completo (léxico → sintático → semântico → geração de código), além de cobrir cenários de erro esperado e aplicações associadas a sensores. Esses testes são a principal referência para manutenção contínua do compilador, pois garantem que alterações em qualquer módulo não quebrem o contrato de entrada/saída entre as fases e preservem o comportamento esperado do sistema.
+
+A suíte automatizada encontra-se em [`testes/automated/`](../testes/automated) e está organizada por responsabilidades, com arquivos dedicados a cada etapa do compilador e a testes de integração end-to-end. Em complemento, o diretório [`testes/`](../testes) contém os programas de entrada em TOYA (`.to`) utilizados pelos testes, incluindo casos válidos, casos de erro e aplicações com sensores. As evidências de execução (logs e transpilados) são armazenadas em [`testes/logs_execucao/`](../testes/logs_execucao) e [`testes/transpiled/`](../testes/transpiled), respectivamente, permitindo auditoria e rastreabilidade entre entrada, processamento e saída.
+
+### 10.1. Como executar os testes automatizados
+
+A partir da raiz do repositório, recomenda-se ativar o ambiente virtual utilizado no projeto e, em seguida, executar a suíte completa:
+
+```bash
+source src/compilador/venv/bin/activate
+PYTHONPATH=src pytest testes/automated -vv -s
+```
+
+Caso deseje preservar a saída completa do pytest em arquivo (incluindo métricas de tokens, símbolos e linhas de JavaScript geradas nos casos de sensores/aplicações), é possível redirecionar a execução:
+
+```bash
+PYTHONPATH=src pytest testes/automated -vv -s | tee testes/logs_execucao/execucoes_pytest.txt
+```
+
+Além da suíte do pytest, existe um script auxiliar para geração de logs intermediários e artefatos de inspeção (tokens, árvore sintática, tabela de símbolos e erros), útil durante depuração e manutenção:
+
+```bash
+python3 testes/executar_testes.py
+```
+
+### 10.2. Estrutura e objetivo dos arquivos de teste
+
+Os testes estão divididos em arquivos com escopo claro, facilitando manutenção e isolamento de regressões:
+
+* [`test_analisador_lexico.py`](../testes/automated/test_analisador_lexico.py): valida tokenização e erros léxicos (ex.: string não fechada, número mal formatado, caractere inválido), garantindo mensagens com localização (linha/coluna) quando aplicável.
+* [`test_analisador_sintatico.py`](../testes/automated/test_analisador_sintatico.py): valida a construção da AST e a detecção de erros sintáticos (tokens inesperados, estrutura incorreta, ausências de palavras-chave obrigatórias como `RECEBA`, e fechamento incorreto de blocos).
+* [`test_analisador_semantico.py`](../testes/automated/test_analisador_semantico.py): valida regras semânticas e tipagem (declaração prévia, redeclaração, incompatibilidade de tipos em operações e atribuições, divisão por zero literal, regras específicas como `repita` com valores inválidos).
+* [`test_gerador_codigo.py`](../testes/automated/test_gerador_codigo.py): valida a geração de JavaScript para casos válidos, verificando a consistência do código gerado (estrutura de sessão, eventos e presença dos blocos essenciais).
+* [`test_compilador_pipeline.py`](../testes/automated/test_compilador_pipeline.py): testes de integração do pipeline completo, garantindo que programas válidos atravessem todas as fases e que erros em cada etapa sejam corretamente propagados e reportados.
+* [`test_sensores_aplicacoes.py`](../testes/automated/test_sensores_aplicacoes.py): valida programas relacionados a sensores e aplicações completas, exercitando o pipeline end-to-end em cenários mais extensos e realistas (ex.: `sensores/luva.to`, `sensores/copo.to`, `sensores/dedal.to`, `sensores/botao.to`, e aplicações em `aplicacoes/`).
+
+### 10.3. Conjunto mínimo de casos de teste (sucesso e erros esperados)
+
+Para garantir cobertura mínima e evitar regressões, recomenda-se manter ao menos:
+
+1. **Casos de sucesso (pipeline completo)**: programas válidos que percorrem léxico, sintático, semântico e geração de código, produzindo JavaScript sem exceções. Exemplos típicos incluem programas em `testes/exemplo1_menor_tres.to`, `testes/exemplo2_pa.to`, `testes/exemplo4_entrada_while.to` e exemplos adicionais de sessão e operadores.
+2. **Erro léxico**: pelo menos um caso com string não fechada, número mal formatado e caractere inválido (ex.: `testes/pseudocodigos/04_string_nao_fechada_errado.to`, `05_numero_mal_formatado_errado.to`, `06_caractere_invalido_errado.to`).
+3. **Erro sintático**: casos com token inesperado ou estrutura incompleta (ex.: ausência de fechamento de chaves, ausência de `RECEBA`), como em `testes/exemplo1_menor_tres_erro.to`, `testes/exemplo2_pa_erro.to` e `testes/exemplo3_contem_digito_erro.to`.
+4. **Erro semântico**: casos envolvendo variáveis não declaradas, redeclaração e incompatibilidade de tipos (ex.: `testes/exemplo6_erro_semantico_variaveis.to`, `testes/exemplo8_erro_declaracao_duplicada.to`, `testes/exemplo5_erro_semantico_tipo.to`).
+5. **Sensores/aplicações**: ao menos um caso realista com sensores (ex.: `testes/sensores/luva.to`) e um caso de aplicação com loop (ex.: `testes/aplicacoes/exemplo3_loops.to`), garantindo que a complexidade do domínio RehabSense continue suportada.
+
+### 10.4. Artefatos e evidências geradas
+
+Os testes produzem evidências úteis para manutenção e auditoria do pipeline:
+
+* **Log consolidado do pytest** (quando redirecionado): `testes/logs_execucao/execucoes_pytest.txt`, contendo a lista de testes executados, status e métricas reportadas.
+* **Logs intermediários gerados pelo script auxiliar**: `testes/logs_execucao/tokens.txt`, `arvore_sintatica.txt`, `notabela.txt`, `erros.txt`.
+* **Código transpilado para casos válidos**: arquivos `.js` em `testes/transpiled/`, permitindo inspeção direta da saída final do gerador de código.
+
+Essa organização de testes foi definida para permitir que qualquer alteração em tokens, gramática, regras semânticas ou mapeamento para JavaScript seja validada rapidamente, mantendo o compilador estável e garantindo integração completa com o restante do ecossistema do RehabSense.
+
+### 10.5. Detalhamento dos Testes do Compilador
+
+### 10.5.1 Testes positivos
+
+Os testes positivos validam programas TOYA corretos que percorrem todo o pipeline do compilador, desde a análise léxica até a geração de código JavaScript. Esses testes garantem que construções válidas da linguagem produzam uma AST consistente, passem pelas validações semânticas e resultem em código executável.
+
+### 10.5.2 Testes negativos
+
+Os testes negativos verificam se o compilador identifica corretamente erros léxicos, sintáticos e semânticos. Cada erro esperado é validado por meio de exceções específicas e mensagens descritivas, assegurando que o usuário receba feedback claro e preciso.
+
+### 10.5.3 Logs de execução
+
+A execução dos testes automatizados pode gerar logs consolidados, permitindo auditoria do pipeline completo. Esses logs registram métricas como número de tokens, símbolos na tabela e linhas de código JavaScript geradas.
+
+### 10.5.4 Tokens.txt
+
+O arquivo `tokens.txt` contém a listagem sequencial de tokens gerados pelo analisador léxico, sendo utilizado para inspeção manual e comparação em casos de regressão.
+
+### 10.5.5 erros.txt
+
+O arquivo `erros.txt` registra mensagens de erro léxico, sintático e semântico capturadas durante execuções de teste, auxiliando na padronização e verificação das mensagens emitidas pelo compilador.
+
+### 10.5.6 arvore_sintatica.txt
+
+O arquivo `arvore_sintatica.txt` contém uma representação textual da AST gerada pelo analisador sintático, sendo utilizado para depuração e validação estrutural da gramática.
+
+#### 10.5.7 notabela.txt
+
+O arquivo `notabela.txt` contém um dump textual da tabela de símbolos produzida pela análise semântica, incluindo os identificadores declarados, seus tipos e o estado de inicialização. É útil para validar regras de declaração/uso e detectar regressões em verificações semânticas.
+
+---
+
+## 11. Exemplos de Entrada/Saída
+
+Esta seção apresenta exemplos mínimos e rastreáveis de programas TOYA e seus resultados esperados após compilação. O objetivo é ajudar mantenedores a validar rapidamente o comportamento do pipeline (tokens/AST/tabela/JS) e fornecer referências claras para debugging.
+
+### 11.1 Exemplo 1 — Variáveis e saída (mostrar)
+
+**Entrada (TOYA):**
+```to
+INICIA_SESSAO "Exemplo 1" {
+    numero x = 10
+    numero y = 20
+    numero soma = x + y
+    mostrar(soma)
+}
+FINALIZA_SESSAO
+```
+
+#### Saída esperada (JavaScript — trecho relevante):
+
+```js
+(async () => {
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_Exemplo 1_' + Date.now();
+
+  const emitEvent = (type, detail) => {
+    const event = new CustomEvent(type, { detail: { sessionId, ...detail } });
+    toyaEventEmitter.dispatchEvent(event);
+  };
+
+  emitEvent('session:start', { name: 'Exemplo 1' });
+
+  let x = 10;
+  let y = 20;
+  let soma = x + y;
+  (console.log(soma), emitEvent('output:show', { value: soma }));
+
+  emitEvent('session:end', { name: 'Exemplo 1' });
+})();
+```
+
+### 11.2 Exemplo 2 — Condicional (se / senao)
+
+
+**Entrada (TOYA):**
+```to
+INICIA_SESSAO "Exemplo 2" {
+    numero a = 5
+    se (a > 3) {
+        mostrar("maior que 3")
+    } senao {
+        mostrar("menor ou igual a 3")
+    }
+}
+FINALIZA_SESSAO
+```
+
+#### Saída esperada (JavaScript — trecho relevante):
+
+```js
+let a = 5;
+
+if (a > 3) {
+  (console.log("maior que 3"), emitEvent('output:show', { value: "maior que 3" }));
+} else {
+  (console.log("menor ou igual a 3"), emitEvent('output:show', { value: "menor ou igual a 3" }));
+}
+
+```
+
+### 11.3 Exemplo 3 — Loop (repita)
+
+
+**Entrada (TOYA):**
+```to
+INICIA_SESSAO "Exemplo 3" {
+    repita (3) {
+        mostrar("ok")
+    }
+}
+FINALIZA_SESSAO
+
+```
+
+#### Saída esperada (JavaScript — trecho relevante):
+
+```js
+for (let i = 0; i < 3; i++) {
+  (console.log("ok"), emitEvent('output:show', { value: "ok" }));
+}
+```
+
+### 11.4 Exemplo 4 — Sensor (luva) e execução assíncrona (visão de alto nível)
+
+**Entrada (TOYA):**
+```to
+INICIA_SESSAO "Exemplo 4" {
+    conectar_luva()
+    numero f = ler_forca(polegar)
+    mostrar(f)
+}
+FINALIZA_SESSAO
+
+
+```
+
+#### Saída esperada (JavaScript — trecho relevante):
+
+```js
+// conectar_luva() -> fluxo assíncrono via Web Bluetooth (quando disponível)
+await conectar_luva();
+
+// ler_forca(polegar) -> leitura do sensor mapeado em window.sensor0..window.sensor4
+let f = ler_forca("polegar");
+
+(console.log(f), emitEvent('output:show', { value: f }));
+
+```
+---
+
+## 12. Decisões Técnicas Fundamentais
+
+O projeto do compilador da linguagem TOYA foi guiado por decisões técnicas que priorizam clareza arquitetural, facilidade de manutenção e alinhamento com o contexto educacional e terapêutico do sistema RehabSense. As escolhas realizadas refletem um equilíbrio entre rigor conceitual de compiladores e pragmatismo de implementação.
+
+A opção por um analisador léxico manual, em vez do uso de geradores automáticos ou bibliotecas baseadas em expressões regulares, foi motivada pela necessidade de controle fino sobre mensagens de erro e pela facilidade de extensão da linguagem. Essa abordagem permite associar diretamente cada token às regras descritas na documentação da linguagem, além de simplificar a depuração e a evolução do léxico.
+
+O parser descendente recursivo foi escolhido por sua correspondência direta com a gramática da linguagem TOYA e por favorecer legibilidade e manutenibilidade do código. Cada produção gramatical é implementada como um método explícito, o que facilita tanto a compreensão por novos mantenedores quanto a adição de novas construções sintáticas, sem dependência de ferramentas externas ou etapas de geração intermediária.
+
+A representação intermediária por meio de uma AST própria, composta por nós `NoInterno` e `NoFolha`, foi adotada para manter a separação clara entre sintaxe e semântica. Essa estrutura permite que a análise semântica e a geração de código operem de forma independente da gramática concreta, favorecendo reutilização e evolução futura do compilador.
+
+Na análise semântica, a decisão por uma tipagem estática com verificação em tempo de compilação foi essencial para garantir segurança e previsibilidade na execução dos exercícios terapêuticos. Essa escolha reduz erros em tempo de execução e assegura que inconsistências de tipo, uso indevido de variáveis ou violações de regras da linguagem sejam detectadas antecipadamente.
+
+A transpilação para JavaScript foi adotada como estratégia de geração de código por permitir integração direta com ambientes Web e Electron, além de facilitar a comunicação com sensores via Web Bluetooth e o uso de eventos assíncronos. Essa escolha elimina a necessidade de runtimes específicos e torna o sistema mais portátil e acessível.
+
+Por fim, a exposição do compilador por meio de uma API FastAPI viabiliza a integração com a IDE e com o sistema de Vibe Coding (IA), desacoplando o compilador do frontend e permitindo que ele seja utilizado como um serviço independente. Essa decisão favorece escalabilidade, testabilidade e integração com outros componentes do ecossistema RehabSense.
+
+---
+
+## 13. Limitações Atuais
+
+Apesar de atender plenamente aos requisitos funcionais do projeto, o compilador TOYA apresenta algumas limitações inerentes às escolhas técnicas e ao escopo definido para esta versão.
+
+Atualmente, o analisador sintático adota uma estratégia de falha imediata, interrompendo a análise ao encontrar o primeiro erro. Embora isso facilite a implementação e gere mensagens de erro precisas, não há mecanismos de recuperação sintática que permitam identificar múltiplos erros em uma única execução.
+
+A análise semântica realiza verificações estáticas fundamentais, porém não contempla validações de ordem mais dinâmica, como coerência lógica entre exercícios consecutivos ou validação de limites fisiológicos personalizados por paciente. Essas verificações são intencionalmente delegadas a camadas superiores do sistema ou à supervisão humana.
+
+O código JavaScript gerado não passa por otimizações avançadas, como eliminação de código morto ou redução de temporários. A geração prioriza legibilidade, rastreabilidade e integração com eventos e sensores, em detrimento de desempenho bruto — decisão considerada adequada ao domínio terapêutico do projeto.
+
+Além disso, parte das funcionalidades geradas depende de recursos específicos do ambiente de execução, como suporte à Web Bluetooth API e permissões do navegador ou do Electron. Em ambientes que não oferecem essas APIs, a execução completa dos exercícios pode ser limitada ou exigir simulações.
+
+No contexto da integração com Vibe Coding, embora o compilador valide rigorosamente sintaxe e semântica, a correção conceitual dos exercícios gerados por IA ainda requer validação humana. A IA pode produzir código sintaticamente correto, mas que não represente fielmente o objetivo terapêutico desejado.
+
+Essas limitações foram consideradas aceitáveis para a versão atual do projeto e abrem caminho para evoluções futuras, como recuperação de erros mais robusta, análises semânticas contextuais mais ricas e otimizações adicionais no processo de geração de código.

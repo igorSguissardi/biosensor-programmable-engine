@@ -77,13 +77,7 @@ const __TOYA_SESSION_ID = 'toya_session_"Carlos"_1765035918051';
     (console.log("Erro: nao foi possivel conectar a luva."), emitEvent('output:show', { value: "Erro: nao foi possivel conectar a luva." }), window.log ? window.log.push("Erro: nao foi possivel conectar a luva.") : null);
     return;
   }
-  let luva_direita = (() => {
-  const luvaId = Math.floor(Math.random() * 1000);
-  return luvaId;
-})();
-  (console.log("Luva conectada. Iniciando calibracao..."), emitEvent('output:show', { value: "Luva conectada. Iniciando calibracao..." }), window.log ? window.log.push("Luva conectada. Iniciando calibracao...") : null);
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  (console.log("Calibracao concluida para o paciente Carlos."), emitEvent('output:show', { value: "Calibracao concluida para o paciente Carlos." }), window.log ? window.log.push("Calibracao concluida para o paciente Carlos.") : null);
+  (console.log("Luva conectada com sucesso!"), emitEvent('output:show', { value: "Luva conectada com sucesso!" }), window.log ? window.log.push("Luva conectada com sucesso!") : null);
   let ex1 = (() => {
   if (!window.exercicios) window.exercicios = {};
   const exercicioId = Math.floor(Math.random() * 1000);
@@ -139,15 +133,6 @@ const __TOYA_SESSION_ID = 'toya_session_"Carlos"_1765035918051';
   
   console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
   
-  emitEvent('exercise:prepared', { id: exercicio.id, name: exercicio.nome, repetitions: repeticoes, timePerRep: tempoExecucao });
-  console.log('[TOYA DEBUG] Esperando evento de início do exercício...');
-  await new Promise(resolve => {
-    toyaEventEmitter.once('exercise:start-command', () => {
-      console.log('[TOYA DEBUG] Evento de início recebido.');
-      resolve();
-    });
-  })
-
   emitEvent('exercise:start', { id: exercicio.id, name: exercicio.nome, repetitions: repeticoes });
   
   for (let rep = 1; rep <= repeticoes; rep++) {
@@ -262,15 +247,6 @@ const __TOYA_SESSION_ID = 'toya_session_"Carlos"_1765035918051';
   
   console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
   
-  emitEvent('exercise:prepared', { id: exercicio.id, name: exercicio.nome, repetitions: repeticoes, timePerRep: tempoExecucao });
-  console.log('[TOYA DEBUG] Esperando evento de início do exercício...');
-  await new Promise(resolve => {
-    toyaEventEmitter.once('exercise:start-command', () => {
-      console.log('[TOYA DEBUG] Evento de início recebido.');
-      resolve();
-    });
-  })
-
   emitEvent('exercise:start', { id: exercicio.id, name: exercicio.nome, repetitions: repeticoes });
   
   for (let rep = 1; rep <= repeticoes; rep++) {

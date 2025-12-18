@@ -8,11 +8,7 @@ INICIA_SESSAO "Carlos" {
         retorna
     }
 
-    numero luva_direita = adicionar_luva("luva_direita", "direita")
-
-    mostrar "Luva conectada. Iniciando calibracao..."
-    calibrar_luva()
-    mostrar "Calibracao concluida para o paciente Carlos."
+    mostrar "Luva conectada com sucesso!"
 
     // 2. Criacao do EX1 - Pinca palmar
     // Dedos 1 = polegar, 2 = indicador

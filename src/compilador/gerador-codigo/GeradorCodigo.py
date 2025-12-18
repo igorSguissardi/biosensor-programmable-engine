@@ -499,9 +499,14 @@ class GeradorCodigo:
         Gera:
           let _t0 = -x;
         E retorna "_t0"
+        
+        Para a expressão: nao x
+        Gera:
+          let _t0 = !x;
+        E retorna "_t0"
         """
         operador = no_unary_op.get("operador")
-        operando = no_unary_op.get("operando")
+        operando = no_unary_op.get("expressao")  # Campo correto do nó unaryOp
         
         if not (operador and operando):
             return "null"
@@ -516,6 +521,8 @@ class GeradorCodigo:
             self.adicionar_linha(f"let {temp} = -{operando_code};")
         elif op == "+":
             self.adicionar_linha(f"let {temp} = +{operando_code};")
+        elif op in ["nao", "NAO"]:
+            self.adicionar_linha(f"let {temp} = !{operando_code};")
         
         return temp
     
@@ -700,10 +707,10 @@ class GeradorCodigo:
     
     def visitar_unary_op(self, no_unary_op):
         """
-        Visita uma operação unária (ex: -x)
+        Visita uma operação unária (ex: -x, nao x)
         """
         operador = no_unary_op.get("operador")
-        operando = no_unary_op.get("operando")
+        operando = no_unary_op.get("expressao")  # Campo correto do nó unaryOp
         
         if operador and operando:
             op = operador.valor
@@ -713,6 +720,8 @@ class GeradorCodigo:
                 return f"(-{operando_code})"
             elif op == "+":
                 return f"(+{operando_code})"
+            elif op in ["nao", "NAO"]:
+                return f"(!{operando_code})"
         
         return "null"
     
@@ -743,10 +752,6 @@ class GeradorCodigo:
             return self.gerar_para_numero(args)
         elif func_type == "FUNC_CONECTAR_LUVA":
             return self.gerar_conectar_luva()
-        elif func_type == "FUNC_ADICIONAR_LUVA":
-            return self.gerar_adicionar_luva(args)
-        elif func_type == "FUNC_CALIBRAR_LUVA":
-            return self.gerar_calibrar_luva()
         elif func_type == "FUNC_CRIAR_EXERCICIO":
             return self.gerar_criar_exercicio(args)
         elif func_type == "FUNC_CONFIG_EX_FORCA":
@@ -783,16 +788,16 @@ class GeradorCodigo:
     # -------------------------------------------------------------------------
     # 4.1 FUNÇÕES DE NÚCLEO (CORE)
     # -------------------------------------------------------------------------
-    # FUNÇÕES NATIVAS IMPLEMENTADAS (cumprindo requisito mínimo):
+    # FUNÇÕES NATIVAS IMPLEMENTADAS:
     # 1. mostrar() - Saída de dados (equivalente a print())
     # 2. entrada() - Entrada de dados do teclado (equivalente a input())
-    # 3. ler_forca() - Leitura de dados do sensor (força dos dedos)
-    # 4. esperar() - Função de delay/pausa
-    # 5. conectar_luva() - Conexão Bluetooth com dispositivo de sensores
-    # 6. adicionar_luva() - Registro de luva no sistema
-    # 7. calibrar_luva() - Calibração de sensores
-    # 8. criar_exercicio() - Criação de exercícios de fisioterapia
-    # 9. configurar_exercicio_forca() - Configuração de parâmetros
+    # 3. esperar() - Função de delay/pausa
+    # 4. conectar_luva() - Conexão Bluetooth com dispositivo de sensores
+    # 5. ler_forca() - Leitura de dados do sensor (força dos dedos)
+    # 6. criar_exercicio() - Criação de exercícios de fisioterapia
+    # 7. configurar_exercicio_forca() - Configuração de parâmetros de força
+    # 8. configurar_exercicio_tempo() - Configuração de tempo
+    # 9. configurar_forca_alvo() - Configuração de força por dedo
     # 10. executar_exercicio() - Execução de rotinas de exercício
     # -------------------------------------------------------------------------
     
@@ -887,27 +892,8 @@ class GeradorCodigo:
   }}
 }})()"""
     
-    def gerar_adicionar_luva(self, argumentos):
-        """
-        Transpila: adicionar_luva(nome, mao)
-        JavaScript: IIFE para registrar luva
-        """
-        nome = argumentos[0] if len(argumentos) > 0 else '"default"'
-        mao = argumentos[1] if len(argumentos) > 1 else '"direita"'
-        return f"""(() => {{
-  const luvaId = Math.floor(Math.random() * 1000);
-  return luvaId;
-}})()"""
-    
-    def gerar_calibrar_luva(self, argumentos=[]):
-        """
-        Transpila: calibrar_luva()
-        JavaScript: await delay para calibração
-        """
-        return "await new Promise(resolve => setTimeout(resolve, 2000))"
-    
     # -------------------------------------------------------------------------
-    # 4.3 FUNÇÕES DE CRIAÇÃO E CONFIGURAÇÃO DE EXERCÍCIOS
+    # 4.2 FUNÇÕES DE CRIAÇÃO E CONFIGURAÇÃO DE EXERCÍCIOS
     # -------------------------------------------------------------------------
     
     def gerar_criar_exercicio(self, argumentos):

@@ -1,1077 +1,1242 @@
-# Documentação do Compilador TOYA
+# Documentação do Compilador - Linguagem TOYA
 
-![Toya Logo](./assets/logoToya.png)
+## 1. Introdução
 
-Este documento descreve a arquitetura interna do compilador da linguagem **TOYA**, incluindo os analisadores léxico e sintático implementados em Python, o fluxo de compilação, testes e instruções para estender o código.
+Este documento apresenta a documentação completa do compilador da linguagem TOYA, abrangendo todas as fases do processo de compilação: análise léxica, análise sintática, análise semântica e geração de código.
 
-**Vídeo do Compilador:**
-[Link do Vídeo](https://drive.google.com/file/u/1/d/1PCwqavGhNv1oBoc2dCaH_sIB5_lXJrcX/view?usp=sharing)
+## 2. Arquitetura do Compilador
 
----
+### 2.1 Visão Geral da Arquitetura
 
-## 1. Visão Geral da Arquitetura
+O compilador TOYA implementa uma arquitetura multi-fase clássica, onde cada estágio processa a saída do anterior e produz uma representação intermediária mais refinada do programa. A arquitetura é composta por quatro fases principais que trabalham em sequência:
 
-O compilador TOYA está organizado em módulos independentes que trabalham sequencialmente para transformar código-fonte `.to` em uma estrutura executável.
-
-### 1.1 Estrutura de Diretórios
+**Pipeline de Compilação**:
 
 ```
-src/compilador/
-├── analisador-lexico/
-│   ├── AnalisadorLexico.py          # Tokenizador
-│   ├── ClassesAuxiliares.py         # Token, LexicalException
-│   └── test_all_cases.py            # Testes do léxico
-│
-├── analisador-sintatico/
-│   ├── AnalisadorSintatico.py       # Parser (análise sintática)
-│   ├── ClassesAuxiliares.py         # NoFolha, NoInterno, SyntaxException
-│   └── test_all_cases.py            # Testes do sintático
-│
-└── api/
-    └── main.py                       # API FastAPI para compilação
-
-testes/
-├── exemplo1_menor_tres.to            # Programa correto 1
-├── exemplo3_contem_digito.to         # Programa correto 2
-├── exemplo1_menor_tres_erro.to       # Programa com erro sintático 1
-├── exemplo3_contem_digito_erro.to    # Programa com erro sintático 2
-├── 04_string_nao_fechada_errado.to   # Programa com erro léxico 1
-├── 05_numero_mal_formatado_errado.to # Programa com erro léxico 2
-├── 06_caractere_invalido_errado.to   # Programa com erro léxico 3
-└── logs_execucao/
-    ├── tokens.txt                    # Saída dos tokens
-    ├── arvore_sintatica.txt          # Saída das ASTs
-    └── erros.txt                     # Saída dos erros
+┌───────────────────┐
+│   Código Fonte    │
+│   (arquiv.to)     │
+└─────────┬─────────┘
+          │
+          ▼
+┌─────────────────────────────┐
+│   Analisador Léxico         │
+│ - Remove comentários        │
+│ - Tokenização               │
+│ - Validação léxica          │
+└─────────┬───────────────────┘
+          │
+          ▼ Lista de Tokens
+          │
+┌─────────────────────────────┐
+│  Analisador Sintático       │
+│ - Parsing descendente       │
+│ - Constrói AST              │
+│ - Validação gramatical      │
+└─────────┬───────────────────┘
+          │
+          ▼ AST (NoInterno/NoFolha)
+          │
+┌─────────────────────────────┐
+│  Analisador Semântico       │
+│ - Tabela de símbolos        │
+│ - Verificação de tipos      │
+│ - Análise de escopo         │
+└─────────┬───────────────────┘
+          │
+          ▼ AST Validado
+          │
+┌─────────────────────────────┐
+│   Gerador de Código         │
+│ - Transpilação para JS      │
+│ - Otimizações básicas       │
+│ - Code emission             │
+└─────────┬───────────────────┘
+          │
+          ▼
+┌───────────────────┐
+│ Código JavaScript │
+│   (executável)    │
+└───────────────────┘
 ```
 
-### 1.2 Pipeline de Compilação
+### 2.2 Estrutura de Dados e Saídas
 
-O compilador TOYA segue um pipeline clássico de 3 fases:
+#### 2.2.1 Tokens (Analisador Léxico)
 
-```
-┌─────────────────┐
-│  Código .to     │
-│  (fonte)        │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────────────────────┐
-│  FASE 1: Analisador Léxico      │
-│  - Remove comentários           │
-│  - Tokeniza caractere a caracter│
-│  - Gera lista de Tokens         │
-└────────┬────────────────────────┘
-         │
-         ▼
-    [Token List]
-         │
-         ▼
-┌─────────────────────────────────┐
-│  FASE 2: Analisador Sintático   │
-│  - Valida gramática             │
-│  - Constrói AST                 │
-│  - Reporta erros sintáticos     │
-└────────┬────────────────────────┘
-         │
-         ▼
-    [AST - Árvore Sintática]
-         │
-         ▼
-┌─────────────────────────────────┐
-│  FASE 3: Analisador Semântico   │
-│  (A SER IMPLEMENTADO)           │
-│  - Validação de tipos           │
-│  - Escopo de variáveis          │
-│  - Verificação de funções       │
-└────────┬────────────────────────┘
-         │
-         ▼
-    [Código Validado]
-```
-
-### 1.3 Componentes Principais
-
-| Componente                          | Arquivo                           | Responsabilidade                                    |
-| :---------------------------------- | :-------------------------------- | :-------------------------------------------------- |
-| **Token**                           | `ClassesAuxiliares.py`            | Representa um token (tipo, valor, linha)            |
-| **LexicalException**                | `ClassesAuxiliares.py`            | Exceção léxica com linha, coluna, arquivo           |
-| **AnalisadorLexico**                | `AnalisadorLexico.py`             | Tokenização do código-fonte                         |
-| **NoFolha**                         | `ClassesAuxiliares.py`            | Nó terminal da AST (literais, identificadores)      |
-| **NoInterno**                       | `ClassesAuxiliares.py`            | Nó não-terminal da AST (estruturas gramaticais)     |
-| **SyntaxException**                 | `ClassesAuxiliares.py`            | Exceção sintática com linha e token                 |
-| **AnalisadorSintatico**             | `AnalisadorSintatico.py`          | Análise sintática e construção da AST               |
-| **API FastAPI**                     | `api/main.py`                     | Interface HTTP para compilação                      |
-
----
-
-## 2. Analisador Léxico
-
-O analisador léxico (ou scanner) é responsável pela primeira fase da compilação: transformar o código-fonte em uma sequência de tokens.
-
-### 2.1 Localização
-
-```
-src/compilador/analisador-lexico/AnalisadorLexico.py
-```
-
-### 2.2 Funcionamento Interno
-
-O processo de análise léxica ocorre em **4 etapas principais**:
-
-#### **Etapa 1: Remoção de Comentários**
-
-A função `removeComentarios()` processa:
-
-* **Comentários de linha**: `// comentário` → substituído por `\n`
-* **Comentários de bloco**: `/* comentário */` → removido, preservando quebras de linha internas
-
-Isso garante que a contagem de linhas usada nos erros permaneça correta.
-
-**Exemplo:**
-```python
-def removeComentarios(self):
-    codigo = self.codigoFonte
-    # Remove /* ... */
-    codigo = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), codigo, flags=re.DOTALL)
-    # Remove // ...
-    codigo = re.sub(r'//.*', '', codigo)
-    return codigo
-```
-
-#### **Etapa 2: Percurso Caractere a Caractere**
-
-O método `getTokens()` percorre o código inteiro mantendo:
-
-* **Posição global** do caractere
-* **Número da linha** atual
-* **Coluna atual** na linha
-* **Início da linha** para calcular coluna real
-
-Cada categoria de token é reconhecida em blocos distintos.
-
-#### **Etapa 3: Reconhecimento de Tokens**
-
-##### **a) Strings**
-
-Aceita aspas simples ou duplas:
-
-* `"texto"` → `T_STRING_LITERAL`
-* `'texto'` → `T_STRING_LITERAL`
-
-**Erros tratados:**
-* String não fechada antes do fim do arquivo
-
-##### **b) Números**
-
-Suporta inteiros e decimais:
-
-* `123` → `T_INT_LITERAL`
-* `1.23` → `T_FLOAT_LITERAL`
-
-**Erros tratados:**
-* Múltiplos pontos decimais: `123.45.67`
-* Float que termina em ponto: `123.`
-
-##### **c) Identificadores e Palavras-chave**
-
-Reconhecimento automático de:
-
-* **Estrutura**: `INICIA_SESSAO`, `FINALIZA_SESSAO`
-* **Controle de fluxo**: `se`, `senao`, `repita`, `retorna`
-* **Tipos**: `numero`, `texto`, `logico`, `dedo`
-* **Funções nativas**: `mostrar`, `conectar_luva`, `criar_exercicio`, etc.
-* **Operadores lógicos**: `E`, `OU`
-* **Literais especiais**: `verdadeiro`, `falso`, `polegar`, `indicador`, `medio`, `anelar`, `minimo`
-
-> Se não for palavra reservada → vira `T_IDENTIFICADOR`.
-
-##### **d) Operadores**
-
-**Aritméticos:**
-* `+`, `-` → `OP_SUM`
-* `*`, `/`, `//`, `%` → `OP_MULT`
-
-**Relacionais:**
-* `==` → `IGUAL`
-* `!=` → `DIFERENTE`
-* `>` → `MAIOR`
-* `<` → `MENOR`
-
-**Lógicos:**
-* `E` → `OP_MULT` (conjunção tem alta precedência)
-* `ou` → `OP_SUM` (disjunção tem baixa precedência)
-
-**Atribuição:**
-* `=` → `RECEBA`
-
-**Delimitadores:**
-* `(` → `ABRE_PARENTESES`
-* `)` → `FECHA_PARENTESES`
-* `{` → `ABRE_CHAVES`
-* `}` → `FECHA_CHAVES`
-* `,` → `VIRGULA`
-
-##### **e) Token Final**
-
-O último token é sempre:
-
-```python
-Token(tipo="T_EOF", valor="EOF", linha=<linha_final>)
-```
-
-#### **Etapa 4: Gestão de Erros Léxicos**
-
-Quando encontra um símbolo inválido (ex.: `@`, `&&`, `ß`, `&`, `` ` ``), ou strings/números malformados, lança:
-
-```python
-LexicalException(
-    message="Descrição do erro",
-    linha=<num>,
-    coluna=<num>,
-    arquivo=<nome>,
-    caractere=<caractere>
-)
-```
-
-**Exemplo de mensagem:**
-```
-Arquivo '06_caractere_invalido_errado.to' - linha 7 - coluna 19 - caractere '@':
-Caractere '@' não é válido na linguagem
-```
-
-### 2.3 Classe Token
+**Classe**: `Token`
 
 ```python
 class Token:
     def __init__(self, tipo, valor, linha):
-        self.tipo = tipo      # Ex: "TIPO_NUMERO", "T_IDENTIFICADOR", "OP_SUM"
-        self.valor = valor    # Ex: "numero", "contador", "+"
-        self.linha = linha    # Número da linha onde foi encontrado
+        self.tipo = tipo      # Tipo do token (ex: "TIPO_NUMERO", "T_IDENTIFICADOR")
+        self.valor = valor    # Lexema original (ex: "numero", "x", "+")
+        self.linha = linha    # Número da linha no código fonte
 ```
 
-### 2.4 Exemplo de Saída
-
-**Código de entrada:**
-```to
-INICIA_SESSAO "Exemplo" {
-    numero a = 10
-}
-```
-
-**Tokens gerados:**
-```
-Token(tipo="INICIA_SESSAO", valor="INICIA_SESSAO", linha=1)
-Token(tipo="T_STRING_LITERAL", valor='"Exemplo"', linha=1)
-Token(tipo="ABRE_CHAVES", valor="{", linha=1)
-Token(tipo="TIPO_NUMERO", valor="numero", linha=2)
-Token(tipo="T_IDENTIFICADOR", valor="a", linha=2)
-Token(tipo="RECEBA", valor="=", linha=2)
-Token(tipo="T_INT_LITERAL", valor="10", linha=2)
-Token(tipo="FECHA_CHAVES", valor="}", linha=3)
-Token(tipo="T_EOF", valor="EOF", linha=3)
-```
-
----
-
-## 3. Analisador Sintático
-
-O analisador sintático (ou parser) valida a estrutura gramatical do programa e constrói a Árvore Sintática Abstrata (AST).
-
-### 3.1 Localização
-
-```
-src/compilador/analisador-sintatico/AnalisadorSintatico.py
-```
-
-### 3.2 Funcionamento Interno
-
-O parser implementa um **analisador sintático descendente recursivo**, onde cada função corresponde a uma regra de produção da gramática TOYA.
-
-#### **Métodos Auxiliares**
-
-##### **a) `__init__(listaTokens)`**
-
-Inicializa o parser com:
-* Lista de tokens do analisador léxico
-* Posição inicial (`-1`)
-* Token corrente (`None`)
-
+**Exemplo**:
 ```python
-def __init__(self, listaTokens):
-    self.tokens = listaTokens
-    self.tokenCorrente = None
-    self.posicao = -1
-    self.proximoToken()
+[
+    Token(tipo="TIPO_NUMERO", valor="numero", linha=1),
+    Token(tipo="T_IDENTIFICADOR", valor="x", linha=1),
+    Token(tipo="RECEBA", valor="=", linha=1),
+    Token(tipo="T_INT_LITERAL", valor="10", linha=1)
+]
 ```
 
-##### **b) `proximoToken()`**
+#### 2.2.2 AST - Árvore Sintática Abstrata (Analisador Sintático)
 
-Avança para o próximo token da lista e atualiza `tokenCorrente`.
+**Classes**: `NoInterno` e `NoFolha`
 
-```python
-def proximoToken(self):
-    if self.posicao <= len(self.tokens)-2:
-        self.posicao += 1
-        self.tokenCorrente = self.tokens[self.posicao]
-```
+A AST é construída usando duas estruturas fundamentais:
 
-##### **c) `comparar(tipoEsperado)`**
-
-Verifica se o token atual corresponde ao tipo esperado:
-* **Sucesso**: avança para o próximo token e retorna o token validado
-* **Falha**: lança `SyntaxException`
-
-```python
-def comparar(self, tipoEsperado):
-    tokenRetorno = self.tokenCorrente
-    if self.tokenCorrente.tipo == tipoEsperado.upper():
-        self.proximoToken()
-    else:
-        self.lancarErro(tipoEsperado)
-    return tokenRetorno
-```
-
-##### **d) `lancarErro(tipoEsperado)`**
-
-Gera mensagens de erro sintático detalhadas com linha e tipo esperado vs encontrado.
-
-```python
-def lancarErro(self, tipoEsperado=None):
-    if tipoEsperado:
-        mensagem = f'Token inesperado "{self.tokenCorrente.tipo}" na linha {self.tokenCorrente.linha}, tipo esperado: "{tipoEsperado}"'
-    else:
-        mensagem = f'Token inesperado "{self.tokenCorrente.tipo}" na linha {self.tokenCorrente.linha}'
-
-    raise SyntaxException(
-        message=mensagem,
-        linha=self.tokenCorrente.linha,
-        token=self.tokenCorrente.valor
-    )
-```
-
-#### **Métodos da Gramática**
-
-Cada método implementa uma regra de produção da gramática TOYA:
-
-##### **a) `programa()`**
-
-Ponto de entrada da análise sintática.
-
-```python
-def programa(self):
-    """
-    <programa> ::= <sessao>
-    """
-    return self.sessao()
-```
-
-##### **b) `sessao()`**
-
-Valida estrutura obrigatória `INICIA_SESSAO ... FINALIZA_SESSAO`.
-
-```python
-def sessao(self):
-    """
-    <sessao> ::= INICIA_SESSAO T_STRING_LITERAL ABRE_CHAVES <statement_list> FECHA_CHAVES FINALIZA_SESSAO
-    """
-    self.comparar("INICIA_SESSAO")
-    token_nome_sessao = self.comparar("T_STRING_LITERAL")
-    self.comparar("ABRE_CHAVES")
-    statement_list = self.statementList()
-    self.comparar("FECHA_CHAVES")
-    self.comparar("FINALIZA_SESSAO")
-
-    return NoInterno(
-        op="sessao",
-        nome=NoFolha(op="T_STRING_LITERAL", valor=token_nome_sessao.valor, linha=token_nome_sessao.linha),
-        statementList=statement_list
-    )
-```
-
-##### **c) `statementList()`**
-
-Processa lista de instruções (pode ser vazia).
-
-```python
-def statementList(self):
-    """
-    <statement_list> ::= <statement> <statement_list> | ε
-    """
-    if self.tokenCorrente.tipo in ["FECHA_CHAVES", "FINALIZA_SESSAO", "T_EOF"]:
-        return None
-
-    statement = self.statement()
-    statement_list_tail = self.statementList()
-
-    return NoInterno(op="statementList", statement=statement, prox=statement_list_tail)
-```
-
-##### **d) `statement()`**
-
-Identifica tipo de instrução e delega para método específico.
-
-```python
-def statement(self):
-    """
-    <statement> ::= <variable_declaration>
-                  | <assignment_statement>
-                  | <if_statement>
-                  | <repeat_statement>
-                  | <return_statement>
-                  | <function_call_statement>
-    """
-    # Decisão baseada no token corrente
-    if self.tokenCorrente.tipo in ["TIPO_NUMERO", "TIPO_TEXTO", "TIPO_LOGICO", "TIPO_DEDO"]:
-        return self.variableDeclaration()
-    elif self.tokenCorrente.tipo == "T_IDENTIFICADOR":
-        return self.assignmentStatement()
-    elif self.tokenCorrente.tipo == "SE":
-        return self.ifStatement()
-    elif self.tokenCorrente.tipo == "REPITA":
-        return self.repeatStatement()
-    elif self.tokenCorrente.tipo == "RETORNA":
-        return self.returnStatement()
-    elif self.tokenCorrente.tipo.startswith("FUNC_"):
-        return self.functionCallStatement()
-    else:
-        self.lancarErro()
-```
-
-##### **e) `variableDeclaration()`**
-
-Processa declarações de variáveis com tipo explícito.
-
-```python
-def variableDeclaration(self):
-    """
-    <variable_declaration> ::= <type> T_IDENTIFICADOR RECEBA <expression>
-    """
-    tipo = self.type()
-    id_token = self.comparar("T_IDENTIFICADOR")
-    self.comparar("RECEBA")
-    expressao = self.expression()
-
-    return NoInterno(
-        op="variableDeclaration",
-        tipo=tipo,
-        id=NoFolha(op="T_IDENTIFICADOR", valor=id_token.valor, linha=id_token.linha),
-        expressao=expressao
-    )
-```
-
-##### **f) `ifStatement()`**
-
-Constrói estruturas condicionais (`se` / `senao`).
-
-```python
-def ifStatement(self):
-    """
-    <if_statement> ::= SE ABRE_PARENTESES <expression> FECHA_PARENTESES
-                       ABRE_CHAVES <statement_list> FECHA_CHAVES [<else_part>]
-    """
-    self.comparar("SE")
-    self.comparar("ABRE_PARENTESES")
-    condicao = self.expression()
-    self.comparar("FECHA_PARENTESES")
-    self.comparar("ABRE_CHAVES")
-    corpo = self.statementList()
-    self.comparar("FECHA_CHAVES")
-
-    else_part = None
-    if self.tokenCorrente.tipo == "SENAO":
-        else_part = self.elsePart()
-
-    return NoInterno(
-        op="ifStatement",
-        condicao=condicao,
-        corpo=corpo,
-        elsePart=else_part
-    )
-```
-
-##### **g) `repeatStatement()`**
-
-Valida estruturas de repetição.
-
-```python
-def repeatStatement(self):
-    """
-    <repeat_statement> ::= REPITA ABRE_PARENTESES <expression> FECHA_PARENTESES
-                           ABRE_CHAVES <statement_list> FECHA_CHAVES
-    """
-    self.comparar("REPITA")
-    self.comparar("ABRE_PARENTESES")
-    condicao = self.expression()
-    self.comparar("FECHA_PARENTESES")
-    self.comparar("ABRE_CHAVES")
-    corpo = self.statementList()
-    self.comparar("FECHA_CHAVES")
-
-    return NoInterno(
-        op="repeatStatement",
-        condicao=condicao,
-        corpo=corpo
-    )
-```
-
-##### **h) `expression()`**
-
-Processa expressões aritméticas, relacionais e lógicas respeitando precedência de operadores.
-
-```python
-def expression(self):
-    """
-    <expression> ::= <sum_expression>
-
-    Precedência (da menor para maior):
-    1. Relacionais: ==, !=, >, <
-    2. Soma/Subtração/OU: +, -, ou
-    3. Multiplicação/Divisão/E: *, /, //, %, E
-    4. Unário: -x, +x
-    5. Primário: literais, identificadores, chamadas de função, (expressão)
-    """
-    return self.sumExpression()
-```
-
-##### **i) `coreFunction()`**
-
-Valida chamadas de funções nativas (`mostrar`, `esperar`, etc.).
-
-```python
-def coreFunction(self):
-    """
-    <core_function> ::= FUNC_MOSTRAR ABRE_PARENTESES <expression> FECHA_PARENTESES
-                      | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
-    """
-    func_token = self.tokenCorrente
-    if func_token.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR"]:
-        self.proximoToken()
-        self.comparar("ABRE_PARENTESES")
-        arg = self.expression()
-        self.comparar("FECHA_PARENTESES")
-
-        return NoInterno(
-            op="coreFunction",
-            funcao=NoFolha(op=func_token.tipo, valor=func_token.valor, linha=func_token.linha),
-            argumentos=arg
-        )
-```
-
-### 3.3 Estrutura da AST
-
-A AST é composta por dois tipos de nós:
-
-#### **NoFolha** (Nó Terminal)
-
-Representa tokens terminais (literais, identificadores).
-
+**NoFolha**: Representa tokens terminais
 ```python
 class NoFolha:
     def __init__(self, op, valor, linha):
-        self.op = op          # Tipo do token (ex: "T_INT_LITERAL")
-        self.valor = valor    # Valor (ex: "10")
-        self.linha = linha    # Linha de origem
+        self.op = op          # Tipo do token (ex: "T_IDENTIFICADOR")
+        self.valor = valor    # Valor do token (ex: "x")
+        self.linha = linha    # Linha no código fonte
 ```
 
-#### **NoInterno** (Nó Não-Terminal)
-
-Representa estruturas da gramática (expressões, statements).
-
+**NoInterno**: Representa nós de operação com filhos
 ```python
 class NoInterno:
     def __init__(self, op, **kwargs):
-        self.op = op          # Tipo da operação (ex: "sessao", "ifStatement")
-        # Atributos dinâmicos baseados na estrutura
-        for key, value in kwargs.items():
-            setattr(self, key, value)
+        self.op = op          # Operação (ex: "sessao", "ifStatement", "binaryOp")
+        self.d = kwargs       # Dicionário de filhos nomeados
 ```
 
-#### **Exemplo de AST**
-
-**Código:**
-```to
-INICIA_SESSAO "Exemplo" {
-    numero a = 10
-    se (a > 5) {
-        mostrar "Maior que 5"
-    }
-}
-```
-
-**AST gerada:**
-```
-NoInterno(op="sessao",
-  nome=NoFolha(op="T_STRING_LITERAL", valor='"Exemplo"', linha=1),
-  statementList=
-    NoInterno(op="statementList",
-      statement=
-        NoInterno(op="variableDeclaration",
-          tipo=NoFolha(op="TIPO_NUMERO", ...),
-          id=NoFolha(op="T_IDENTIFICADOR", valor="a", ...),
-          expressao=NoFolha(op="T_INT_LITERAL", valor="10", ...)
-        ),
-      prox=
-        NoInterno(op="statementList",
-          statement=
-            NoInterno(op="ifStatement",
-              condicao=
-                NoInterno(op="relationalExpression",
-                  esquerda=NoFolha(op="T_IDENTIFICADOR", valor="a", ...),
-                  operador=NoFolha(op="MAIOR", valor=">", ...),
-                  direita=NoFolha(op="T_INT_LITERAL", valor="5", ...)
-                ),
-              corpo=
-                NoInterno(op="statementList",
-                  statement=
-                    NoInterno(op="coreFunction",
-                      funcao=NoFolha(op="FUNC_MOSTRAR", ...),
-                      argumentos=NoFolha(op="T_STRING_LITERAL", valor='"Maior que 5"', ...)
-                    ),
-                  prox=None
-                ),
-              elsePart=None
-            ),
-          prox=None
-        )
-    )
+**Exemplo de AST** (declaração de variável):
+```python
+NoInterno(
+    op="variableDeclaration",
+    tipo=NoFolha(op="TIPO_NUMERO", valor="numero", linha=1),
+    identificador=NoFolha(op="T_IDENTIFICADOR", valor="x", linha=1),
+    expressao=NoFolha(op="T_INT_LITERAL", valor="10", linha=1)
 )
 ```
 
----
+#### 2.2.3 Tabela de Símbolos (Analisador Semântico)
 
-## 4. Fluxo de Compilação
-
-### 4.1 Uso Básico
+**Classe**: `NoTabela`
 
 ```python
-from analisador_lexico.AnalisadorLexico import AnalisadorLexico
-from analisador_sintatico.AnalisadorSintatico import AnalisadorSintatico
+class NoTabela:
+    def __init__(self, nome, tipo, valor=None, inicializada=False):
+        self.nome = nome              # Nome da variável/função
+        self.tipo = tipo              # Tipo (numero, texto, logico, dedo)
+        self.valor = valor            # Valor inicial (opcional)
+        self.inicializada = False     # Flag de inicialização
+```
 
-# 1. Ler código-fonte
-with open("programa.to", "r") as f:
-    codigo = f.read()
+**Estrutura**:
+```python
+# Dicionário: nome_variavel -> NoTabela
+tabela = {
+    "x": NoTabela(nome="x", tipo="numero", inicializada=True),
+    "nome": NoTabela(nome="nome", tipo="texto", inicializada=False),
+    "ativo": NoTabela(nome="ativo", tipo="logico", inicializada=True)
+}
+```
 
-# 2. Análise Léxica
+#### 2.2.4 Código JavaScript (Gerador de Código)
+
+**Formato Final**: String contendo código JavaScript executável
+
+**Características**:
+- Transpilação completa de TOYA para JavaScript ES6+
+- Suporte a `async/await` para operações assíncronas
+- Sistema de eventos integrado com `EventTarget`
+- Funções wrapper para interação com IDE/sistema
+
+**Exemplo de Saída**:
+```javascript
+// Sessão TOYA: "Exemplo 1"
+(async () => {
+  // Sistema de Eventos TOYA
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_"Exemplo 1"_' + Date.now();
+  window[sessionId] = toyaEventEmitter;
+  
+  // Helper para emitir eventos
+  const emitEvent = (type, detail) => {
+    const event = new CustomEvent(type, { detail: { sessionId, ...detail } });
+    toyaEventEmitter.dispatchEvent(event);
+    console.log(`[TOYA Event] ${type}:`, detail);
+  };
+  
+  emitEvent('session:start', { name: '"Exemplo 1"' });
+  
+  let __sessionPaused = false;
+  toyaEventEmitter.addEventListener('control:action', (e) => {
+    if (e.detail && e.detail.action === 'pause') __sessionPaused = true;
+    if (e.detail && (e.detail.action === 'start' || e.detail.action === 'resume')) __sessionPaused = false;
+  });
+  
+  // Código TOYA transpilado
+  let x = 10;
+  let y = 20;
+  let soma = x + y;
+  (console.log(soma), emitEvent('output:show', { value: soma }));
+  
+  // Fim da sessão
+  emitEvent('session:end', { name: '"Exemplo 1"' });
+})();
+```
+
+### 2.3 Fluxo de Execução
+
+**API RESTful** (`src/compilador/api/main.py`):
+
+O compilador é exposto através de uma API FastAPI com os seguintes endpoints:
+
+1. **POST /compile**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da compilação
+     - `filename`: Nome do arquivo compilado
+     - `lexical_analysis`: Objeto com análise léxica
+       - `total_tokens`: Número total de tokens identificados
+       - `tokens`: Array de objetos Token com `tipo`, `valor` e `linha`
+     - `syntactic_analysis`: Objeto com análise sintática
+       - `ast`: Árvore sintática em formato JSON aninhado
+         - Nós internos: `tipo: "NoInterno"`, `op`, `filhos`
+         - Nós folha: `tipo: "NoFolha"`, `op`, `valor`, `linha`
+     - `semantic_analysis`: Objeto com análise semântica
+       - `tabela_simbolos`: Dicionário com entradas para cada identificador
+         - Chave: nome do identificador
+         - Valor: objeto com `valor`, `tipo` e `d` (dicionário auxiliar)
+     - `codigo_gerado`: String com código JavaScript (disponível via endpoint específico)
+
+2. **POST /analyze**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da análise léxica
+     - `filename`: Nome do arquivo analisado
+     - `total_tokens`: Número total de tokens identificados
+     - `tokens`: Array de objetos Token com `tipo`, `valor` e `linha`
+
+3. **POST /parse**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da análise sintática
+     - `filename`: Nome do arquivo analisado
+     - `ast`: Árvore sintática em formato JSON aninhado
+       - Nós internos: `tipo: "NoInterno"`, `op`, `filhos`
+       - Nós folha: `tipo: "NoFolha"`, `op`, `valor`, `linha`
+
+4. **POST /semantic**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: JSON contendo:
+     - `success`: Booleano indicando sucesso da análise semântica
+     - `filename`: Nome do arquivo analisado
+     - `message`: Mensagem informativa sobre o resultado da análise
+     - `tabela_simbolos`: Dicionário com entradas para cada identificador
+       - Chave: nome do identificador
+       - Valor: objeto com `nome`, `tipo` e `valor`
+
+5. **POST /generate**
+   - **Input**: Arquivo `.to` (multipart/form-data)
+   - **Output**: Arquivo JavaScript (`.js`) para download
+     - **Content-Type**: `application/javascript`
+     - **Content-Disposition**: `attachment; filename=<arquivo>.js`
+     - Contém código JavaScript completo e executável
+     - Sistema de eventos integrado para comunicação com IDE
+     - Suporte a operações assíncronas (Bluetooth, delays)
+
+**Fluxo Completo de Execução**:
+
+```python
+# Endpoint: POST /compile
 try:
-    lexico = AnalisadorLexico(codigo, "programa.to")
-    tokens = lexico.getTokens()
+    # 1. Leitura do arquivo
+    conteudo = await file.read()
+    codigo_fonte = conteudo.decode('utf-8')
+    
+    # 2. Análise Léxica
+    analisador_lexico = AnalisadorLexico(codigo_fonte, file.filename)
+    tokens = analisador_lexico.getTokens()
+    # Output: Lista de objetos Token
+    
+    # 3. Análise Sintática
+    analisador_sintatico = AnalisadorSintatico(tokens)
+    ast = analisador_sintatico.programa()
+    # Output: Árvore Sintática Abstrata (NoInterno/NoFolha)
+    
+    # 4. Análise Semântica
+    analisador_semantico = AnalisadorSemantico(ast)
+    analisador_semantico.analisar()
+    # Output: Tabela de símbolos validada
+    
+    # 5. Retorno JSON consolidado
+    return {
+        "success": True,
+        "filename": file.filename,
+        "lexical_analysis": {"tokens": tokens_para_json(tokens)},
+        "syntactic_analysis": {"ast": ast_para_json(ast)},
+        "semantic_analysis": {"tabela_simbolos": tabela_para_json()}
+    }
+    
 except LexicalException as e:
-    print(f"Erro léxico: {e}")
-    exit(1)
-
-# 3. Análise Sintática
-try:
-    sintatico = AnalisadorSintatico(tokens)
-    ast = sintatico.programa()
+    # Erro na tokenização
+    return HTTPException(400, detail={"error": "Erro Léxico", ...})
+    
 except SyntaxException as e:
-    print(f"Erro sintático: {e}")
-    exit(1)
-
-# 4. AST pronta para fase semântica (a ser implementada)
-print("Compilação bem-sucedida!")
+    # Erro na análise sintática
+    return HTTPException(400, detail={"error": "Erro Sintático", ...})
+    
+except SemanticException as e:
+    # Erro na análise semântica
+    return HTTPException(400, detail={"error": "Erro Semântico", ...})
 ```
 
-### 4.2 Tratamento de Erros
-
-#### **Erros Léxicos**
+**Fluxo Alternativo (Geração de Código)**:
 
 ```python
-class LexicalException(Exception):
-    def __init__(self, message, linha, coluna, arquivo, caractere):
-        self.message = message
-        self.linha = linha
-        self.coluna = coluna
-        self.arquivo = arquivo
-        self.caractere = caractere
-        super().__init__(self.message)
+gerador = GeradorCodigo(ast)
+codigo_js = gerador.gerar()
+
+return Response(
+    content=codigo_js,
+    media_type="application/javascript",
+    headers={"Content-Disposition": f"attachment; filename={filename}.js"}
+)
 ```
 
-**Exemplo de erro:**
-```
-Arquivo 'teste.to' - linha 5 - coluna 12 - caractere '@':
-Caractere '@' não é válido na linguagem
-```
+### 2.4 Tratamento de Erros
 
-#### **Erros Sintáticos**
+Cada fase possui suas exceções customizadas:
 
-```python
-class SyntaxException(Exception):
-    def __init__(self, message, linha, token):
-        self.message = message
-        self.linha = linha
-        self.token = token
-        super().__init__(self.message)
-```
+- **`LexicalException`**: Erros na tokenização (caracteres inválidos, strings não fechadas)
+- **`SyntaxException`**: Erros gramaticais (tokens inesperados, estrutura incorreta)
+- **`SemanticException`**: Erros de semântica (tipos incompatíveis, variáveis não declaradas)
 
-**Exemplo de erro:**
+Todas as exceções incluem:
+- Mensagem descritiva do erro
+- Número da linha onde ocorreu
+- Contexto adicional (token ou lexema problemático)
+
+## 3. Processo de Análise
+
+### 3.1 Analisador Léxico
+
+**Input**: Arquivo de código-fonte em linguagem TOYA (`.to`)
+
+**Processo**:
+
+O Analisador Léxico (`src/compilador/analisador-lexico/AnalisadorLexico.py`) é responsável pela primeira fase da compilação, transformando o código-fonte em uma sequência de tokens.
+
+**Funções Principais**:
+
+1. **`__init__(codigoFonte, nomeArquivo)`**
+   - Inicializa o analisador com o código-fonte
+   - Remove comentários antes da tokenização
+
+2. **`removeComentarios()`**
+   - Remove comentários de linha (`// ...`) e de bloco (`/* ... */`)
+   - Preserva quebras de linha para manter numeração correta
+
+3. **`getTokens()`**
+   - Método principal que percorre o código caractere por caractere
+   - Identifica e classifica tokens conforme a tabela de símbolos
+   - Processa:
+     - Palavras-chave (estrutura, controle, tipos)
+     - Literais (strings, números, lógicos, dedos)
+     - Operadores (aritméticos, relacionais, lógicos)
+     - Delimitadores (chaves, parênteses, vírgulas)
+     - Identificadores
+   - Gera exceções `LexicalException` para erros léxicos
+
+4. **`_get_erro_msg_detalhada(char, posicao)`**
+   - Gera mensagens de erro descritivas para caracteres inválidos
+
+**Output**: Lista de objetos `Token`, cada um contendo:
+- **tipo**: Classificação do token (ex: `TIPO_NUMERO`, `T_IDENTIFICADOR`, `OP_SUM`)
+- **valor**: Lexema original do código (ex: `"numero"`, `"contador"`, `"+"`)
+- **linha**: Número da linha onde o token foi encontrado
+
+**Exemplo de Tokenização**:
+```to
+numero x = 10
 ```
-Token inesperado "ABRE_CHAVES" na linha 14, tipo esperado: "FECHA_PARENTESES"
+Gera os tokens:
+```
+Token(tipo="TIPO_NUMERO", valor="numero", linha=1)
+Token(tipo="T_IDENTIFICADOR", valor="x", linha=1)
+Token(tipo="RECEBA", valor="=", linha=1)
+Token(tipo="T_INT_LITERAL", valor="10", linha=1)
 ```
 
 ---
 
-## 5. Execução e Testes
+### 3.2 Analisador Sintático
 
-### 5.1 Execução Local (CLI)
+**Input**: Lista de tokens gerada pelo Analisador Léxico
 
-#### **Testar apenas o Analisador Léxico:**
+**Processo**:
 
-```bash
-cd src/compilador/analisador-lexico
-python3 test_all_cases.py
+O Analisador Sintático (`src/compilador/analisador-sintatico/AnalisadorSintatico.py`) valida a estrutura gramatical do programa e constrói a Árvore Sintática Abstrata (AST).
+
+**Funções Principais**:
+
+1. **`__init__(listaTokens)`**
+   - Inicializa o parser com a lista de tokens
+   - Posiciona no primeiro token
+
+2. **`proximoToken()`**
+   - Avança para o próximo token da lista
+   - Atualiza `tokenCorrente`
+
+3. **`comparar(tipoEsperado)`**
+   - Verifica se o token atual corresponde ao tipo esperado
+   - Lança `SyntaxException` em caso de incompatibilidade
+   - Retorna o token validado
+
+4. **`lancarErro(tipoEsperado)`**
+   - Gera mensagens de erro sintático detalhadas
+   - Inclui linha e tipo esperado vs encontrado
+
+5. **Métodos da Gramática** (implementam produções da gramática TOYA):
+   - **`programa()`**: Ponto de entrada da análise
+   - **`sessao()`**: Valida estrutura `INICIA_SESSAO ... FINALIZA_SESSAO`
+   - **`statementList()`**: Processa lista de instruções
+   - **`statement()`**: Identifica tipo de instrução (declaração, atribuição, controle)
+   - **`variableDeclaration()`**: Processa declarações de variáveis
+   - **`assignmentStatement()`**: Valida atribuições
+   - **`ifStatement()`**: Constrói estruturas condicionais
+   - **`repeatStatement()`**: Valida estruturas de repetição
+   - **`expression()`**: Processa expressões aritméticas e lógicas
+   - **`coreFunction()`**: Valida chamadas de funções nativas
+
+**Output**: Árvore Sintática Abstrata (AST)
+
+A AST é composta por dois tipos de nós:
+- **`NoFolha`**: Representa tokens terminais (literais, identificadores)
+- **`NoInterno`**: Representa estruturas da gramática (expressões, statements)
+
+---
+
+### 3.3 Analisador Semântico
+
+**Input**: Árvore Sintática Abstrata (AST) gerada pelo Analisador Sintático
+
+**Processo**:
+
+O Analisador Semântico (`src/compilador/analisador-semantico/AnalisadorSemantico.py`) representa a terceira fase do compilador TOYA, responsável por validar a corretude semântica do programa. Enquanto o analisador sintático garante que o código segue as regras de sintaxe da linguagem, o analisador semântico verifica se o código faz sentido do ponto de vista lógico e de tipos.
+
+**Estruturas de Dados**:
+
+A **Tabela de Símbolos** é implementada através da classe `NoTabela` (definida em `ClassesAuxiliares.py`), que armazena informações essenciais sobre cada identificador:
+- **nome**: Nome do identificador
+- **tipo**: Tipo da variável (`numero`, `texto`, `logico`, `dedo`)
+- **valor**: Valor atual armazenado
+
+A tabela funciona como um dicionário Python onde a chave é o nome do identificador e o valor é um objeto `NoTabela` contendo seus metadados.
+
+**Validações Realizadas**:
+
+1. **Declarações Duplicadas**
+   - Verifica se uma variável já existe na tabela de símbolos antes de registrá-la
+   - Lança exceção semântica informando a linha da duplicação
+   - TOYA utiliza tipagem estática: variáveis não podem ser redeclaradas no mesmo escopo
+
+2. **Variáveis Não Declaradas**
+   - Consulta a tabela de símbolos sempre que um identificador é utilizado
+   - Garante que todas as referências são a variáveis previamente declaradas
+   - Evita erros em tempo de execução por referências a variáveis inexistentes
+
+3. **Compatibilidade de Tipos**
+   - Operações aritméticas: ambos operandos devem ser do tipo `numero`
+   - Operações lógicas: ambos operandos devem ser do tipo `logico`
+   - Operadores de igualdade (`==`, `!=`): permitem comparação entre tipos iguais
+   - Operadores relacionais (`<`, `>`, `<=`, `>=`): exigem operandos numéricos
+
+4. **Divisão por Zero**
+   - Detecta divisões por zero em tempo de compilação
+   - Verifica operações de divisão (`/`) e módulo (`%`)
+   - Reporta erro semântico quando o divisor é um literal com valor zero
+
+5. **Estruturas de Controle**
+   - Condições de `se` e `repita enquanto`: devem resultar em tipo `logico`
+   - Expressão de `repita` (repetição fixa): deve ser do tipo `numero`
+   - Valores literais em loops: devem ser maiores que zero
+
+6. **Funções Nativas**
+   - Valida quantidade de argumentos (mínimo e máximo aceitos)
+   - Verifica tipos esperados para cada parâmetro
+   - Algumas funções (ex: `mostrar`) aceitam qualquer tipo
+   - Outras funções (ex: `esperar`) exigem tipos específicos
+
+**Output**: Tabela de Símbolos validada e exceções `SemanticException` em caso de erros
+
+---
+
+### 2.4 Gerador de Código
+
+**Input**: Árvore Sintática Abstrata (AST) validada e Tabela de Símbolos
+
+**Processo**:
+
+O Gerador de Código (`src/compilador/gerador-codigo/GeradorCodigo.py`) representa a fase final do compilador TOYA, responsável por transformar a árvore sintática validada em código JavaScript executável através de transpilação.
+
+**Abordagem de Geração**:
+
+O gerador utiliza o **padrão visitor**, percorrendo a AST de forma recursiva e gerando código JavaScript correspondente a cada construção da linguagem TOYA. Características principais:
+
+- Controle preciso de indentação para código legível
+- Contador interno para nomes únicos de variáveis temporárias
+- Implementação de **código de três endereços (TAC)** para expressões complexas
+
+**Código de Três Endereços (TAC)**:
+
+Expressões compostas são decompostas em múltiplas instruções simples. As variáveis temporárias utilizam o prefixo `_toya_t` seguido de número sequencial para evitar conflitos.
+
+Exemplo:
+```to
+// TOYA
+resultado = a + b * c
+```
+```javascript
+// JavaScript gerado
+let _toya_t0 = b * c;
+let _toya_t1 = a + _toya_t0;
+resultado = _toya_t1;
 ```
 
-O script:
-* Processa **todos os `.to`** em `/testes`
-* Gera logs em `/testes/logs/*.log`
-* Imprime saída no terminal
+**Inicialização de Variáveis**:
 
-#### **Testar Léxico + Sintático:**
+Todas as variáveis recebem valores padrão baseados em seus tipos:
+- `numero` → `0`
+- `texto` → `""`
+- `logico` → `false`
+- `dedo` → `"polegar"`
+
+**Estrutura das Sessões**:
+
+Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)** com sistema de eventos para comunicação com a aplicação.
+
+---
+
+### 3.4 Gerador de Código
+
+**Input**: AST validada pelo Analisador Semântico
+
+**Processo**:
+
+O Gerador de Código (`src/compilador/gerador-codigo/GeradorCodigo.py`) é responsável pela fase final do compilador, convertendo a AST em código JavaScript executável. Este processo é conhecido como **transpilação**, pois converte código de uma linguagem de alto nível (TOYA) para outra linguagem de alto nível (JavaScript).
+
+**Características da Transpilação**:
+
+1. **Inicialização de Variáveis**
+
+Todas as variáveis recebem valores padrão baseados em seus tipos:
+- `numero` → `0`
+- `texto` → `""`
+- `logico` → `false`
+- `dedo` → `"polegar"`
+
+2. **Estrutura das Sessões**
+
+Sessões TOYA são convertidas para **funções assíncronas auto-invocadas (IIFE)** com sistema de eventos para comunicação com a aplicação:
+
+```javascript
+(async () => {
+  // Sistema de Eventos TOYA
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_<nome>_' + Date.now();
+  
+  // Helper para emitir eventos
+  const emitEvent = (type, detail) => {
+    const event = new CustomEvent(type, { detail: { sessionId, ...detail } });
+    toyaEventEmitter.dispatchEvent(event);
+  };
+  
+  // Código transpilado aqui
+  
+  emitEvent('session:end', { name: '<nome>' });
+})();
+```
+
+**Mapeamento de Estruturas de Controle**:
+
+| TOYA | JavaScript |
+|------|------------|
+| `se/senao` | `if/else` |
+| `repita (n)` | `for (let i = 0; i < n; i++)` |
+| `repita enquanto` | `while` |
+
+**Mapeamento de Operadores**:
+
+| TOYA | JavaScript |
+|------|------------|
+| `+`, `-`, `*`, `/` | `+`, `-`, `*`, `/` |
+| `//` (divisão inteira) | `Math.floor(a / b)` |
+| `%` | `%` |
+| `E` | `&&` |
+| `OU` | `\|\|` |
+| `==`, `!=` | `===`, `!==` |
+
+**Funções Nativas Implementadas**:
+
+1. **`mostrar`**: Transpilada para `console.log` + emissão de evento
+2. **`entrada`**: Utiliza `prompt` do navegador
+3. **`esperar`**: Implementada com Promises assíncronas
+4. **`conectar_luva`**: Utiliza Web Bluetooth API para conexão com dispositivos BLE
+5. **`ler_forca`**: Mapeia nomes de dedos para índices de sensores (`window.sensor0` a `window.sensor4`)
+6. **`criar_exercicio`**: Registra exercício em `window.exercicios`
+7. **`executar_exercicio`**: Gera loop assíncrono com leitura periódica de sensores
+
+**Output**: Código JavaScript completo e executável
+
+---
+
+## 3. Fluxo de Compilação Completo
+
+O processo completo de compilação de um programa TOYA integra todas as fases do compilador em um fluxo sequencial. Primeiro, o código-fonte é lido de um arquivo com extensão `.to` e fornecido ao analisador léxico, que produz uma lista de tokens. Esta lista é então passada ao analisador sintático, que constrói a árvore sintática abstrata (AST). A AST é validada pelo analisador semântico, que também constrói a tabela de símbolos. Finalmente, o gerador de código recebe a AST validada e a tabela de símbolos para produzir código JavaScript executável.
+
+**Fase 1 - Análise Léxica**: O código-fonte é lido e convertido em uma sequência de tokens. Comentários são removidos e caracteres inválidos geram `LexicalException`.
+
+**Fase 2 - Análise Sintática**: A lista de tokens é validada contra a gramática TOYA. A AST é construída verificando delimitadores, precedência de operadores e estruturas bem formadas. Erros geram `SyntaxException`.
+
+**Fase 3 - Análise Semântica**: A AST é percorrida para validar tipos, declarações e escopo. A tabela de símbolos é construída progressivamente. Erros como variáveis não declaradas ou incompatibilidades de tipo geram `SemanticException`.
+
+**Fase 4 - Geração de Código**: A AST validada e a tabela de símbolos são utilizadas para produzir código JavaScript completo, incluindo conexão Bluetooth, sistema de eventos e todas as funções nativas.
+
+---
+
+## 4. Tratamento de Erros
+
+O compilador TOYA implementa três categorias de exceções:
+
+### 4.1 LexicalException
+
+Captura erros na primeira fase de compilação.
+
+**Informações armazenadas**:
+- Mensagem de erro descritiva
+- Número da linha
+- Número da coluna
+- Nome do arquivo
+- Caractere problemático
+
+**Exemplo**:
+```
+Erro Léxico no arquivo "programa.to" linha 5, coluna 12: Caractere inválido '@'
+```
+
+### 4.2 SyntaxException
+
+Captura erros na validação gramatical.
+
+**Informações armazenadas**:
+- Mensagem de erro
+- Número da linha
+- Token inesperado
+- Token esperado
+
+**Exemplo**:
+```
+Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
+```
+
+### 4.3 SemanticException
+
+Captura erros de significado e tipos.
+
+**Informações armazenadas**:
+- Mensagem de erro formatada
+- Número da linha (quando aplicável)
+- Token relacionado (quando aplicável)
+
+**Exemplos**:
+```
+Erro Semântico na linha 5: Variável "contador" já foi declarada anteriormente
+Erro Semântico na linha 8: Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
+```
+
+---
+
+## 5. Testes do Compilador
+
+Esta seção apresenta os testes realizados para validar o funcionamento do compilador TOYA em todas as suas fases.
+
+### 5.1 Testes Positivos
+
+Testes que validam programas sintaticamente e semanticamente corretos.
+
+#### Exemplo 1: Encontrar o Menor de Três Números
+
+**Arquivo**: `testes/exemplo1_menor_tres.to`
+
+```to
+INICIA_SESSAO "Exemplo 1: Encontrar o menor entre três números" {
+    mostrar "=== Encontrar o Menor de Três Números ==="
+    mostrar "Digite o primeiro valor:"
+    numero a = 10
+
+    mostrar "Digite o segundo valor:"
+    numero b = 5
+
+    mostrar "Digite o terceiro valor:"
+    numero c = 8
+
+    numero menor = a
+
+    se (b < menor) {
+        menor = b
+    }
+
+    se (c < menor) {
+        menor = c
+    }
+
+    mostrar "O menor valor é:"
+    mostrar menor
+} FINALIZA_SESSAO
+```
+
+**Resultado**: ✅ Compilação bem-sucedida (56 tokens, AST válida, 4 símbolos na tabela)
+
+---
+
+#### Exemplo 2: Soma de Progressão Aritmética
+
+**Arquivo**: `testes/exemplo2_pa.to`
+
+```to
+INICIA_SESSAO "Exemplo 2: Soma de Progressão Aritmética" {
+    mostrar "=== Cálculo da Soma de PA ==="
+
+    numero a1 = 2
+    numero r = 3
+    numero n = 5
+
+    numero soma = 0
+    numero termo_atual = a1
+    numero contador = 0
+
+    repita (5) {
+        soma = soma + termo_atual
+        termo_atual = termo_atual + r
+        contador = contador + 1
+    }
+
+    mostrar "A soma da PA é:"
+    mostrar soma
+} FINALIZA_SESSAO
+```
+
+**Resultado**: ✅ Compilação bem-sucedida (63 tokens, 6 símbolos na tabela)
+
+---
+
+#### Exemplo 3: Sessão Completa com Luva
+
+**Arquivo**: `testes/exemplo16_exemplo_sessao.to`
+
+```to
+INICIA_SESSAO "Carlos" {
+    // 1. Conexao e preparacao da luva
+    logico conectado = conectar_luva()
+
+    se (conectado == falso) {
+        mostrar "Erro: nao foi possivel conectar a luva."
+        retorna
+    }
+
+    numero luva_direita = adicionar_luva("luva_direita", "direita")
+    mostrar "Luva conectada. Iniciando calibracao..."
+    calibrar_luva()
+
+    // 2. Criacao do exercicio
+    numero ex1 = criar_exercicio("Pinca palmar", 1, 2)
+    configurar_exercicio_forca(ex1, 3000, 4)
+    configurar_exercicio_tempo(ex1, 5000)
+    configurar_forca_alvo(ex1, 1, 2500, 3500)
+    configurar_forca_alvo(ex1, 2, 2500, 3500)
+
+    // 3. Execucao do exercicio
+    mostrar "Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"
+    executar_exercicio(ex1)
+    mostrar "EX1 concluido."
+
+    mostrar("Sessao finalizada para o paciente Carlos.")
+} FINALIZA_SESSAO
+```
+
+**Resultado**: ✅ Compilação bem-sucedida (149 tokens, validação de funções nativas)
+
+---
+
+### 5.2 Testes Negativos
+
+Testes que validam a detecção correta de erros em cada fase do compilador.
+
+#### 5.2.1 Erros Sintáticos
+
+| Arquivo | Erro Esperado | Resultado |
+|---------|---------------|-----------|
+| `exemplo1_menor_tres_erro.to` | Chave não fechada | ✅ `Token inesperado "FINALIZA_SESSAO", esperado: "FECHA_CHAVES"` |
+| `exemplo2_pa_erro.to` | Operador faltante | ✅ `Token inesperado "T_IDENTIFICADOR", esperado: "RECEBA"` |
+| `exemplo3_contem_digito_erro.to` | Parêntese não fechado | ✅ `Token inesperado "T_IDENTIFICADOR", esperado: "T_INT_LITERAL"` |
+
+**Exemplo de teste sintático** (`exemplo1_menor_tres_erro.to`):
+```to
+INICIA_SESSAO "Exemplo 1 com ERRO: falta fechar chaves do SE" {
+    numero menor = a
+
+    se (b < menor) {
+        menor = b
+    // ERRO: falta fechar a chave do primeiro SE
+
+    se (c < menor) {
+        menor = c
+    }
+
+    mostrar menor
+} FINALIZA_SESSAO
+```
+
+---
+
+#### 5.2.2 Erros Semânticos - Declarações
+
+| Arquivo | Tipo de Erro | Resultado |
+|---------|--------------|-----------|
+| `exemplo6_erro_semantico_variaveis.to` | Variável não declarada | ✅ `"valor_nao_declarado" não foi declarado` |
+| `exemplo8_erro_declaracao_duplicada.to` | Declaração duplicada | ✅ `"idade" foi declarado anteriormente` |
+| `exemplo9_erro_variavel_nao_inicializada.to` | Variável não inicializada | ✅ `"resultado" não foi declarado` |
+
+**Exemplo** (`exemplo8_erro_declaracao_duplicada.to`):
+```to
+INICIA_SESSAO "Teste: Declaracao Duplicada" {
+    numero idade = 25
+    texto nome = "Carlos"
+
+    numero idade = 30  // ERRO: 'idade' já foi declarada
+
+    mostrar("Fim do teste")
+} FINALIZA_SESSAO
+```
+
+---
+
+#### 5.2.3 Erros Semânticos - Tipos
+
+| Arquivo | Tipo de Erro | Resultado |
+|---------|--------------|-----------|
+| `exemplo5_erro_semantico_tipo.to` | Soma numero + texto | ✅ `Operador "+" requer "numero", recebeu "texto"` |
+| `exemplo10_erro_tipos_incompativeis_aritmetica.to` | Multiplicação numero * texto | ✅ `Operador "*" requer "numero", recebeu "texto"` |
+| `exemplo11_erro_tipos_incompativeis_logica.to` | Operador OU com tipos inválidos | ✅ `Operador "OU" requer "logico", recebeu "numero"` |
+| `exemplo12_erro_atribuicao_tipo_incompativel.to` | Atribuição de tipo incompatível | ✅ `"idade" não pode receber expressão do tipo "logico"` |
+| `exemplo13_erro_comparacao_tipos_diferentes.to` | Comparação numero == texto | ✅ `Operador "==" requer tipos iguais` |
+
+**Exemplo** (`exemplo5_erro_semantico_tipo.to`):
+```to
+INICIA_SESSAO "Exemplo 5: Erro de Tipo" {
+    numero idade = 25
+    texto nome = "Maria"
+
+    numero resultado = idade + nome  // ERRO: tipos incompatíveis
+
+    se (nome > idade) {  // ERRO: comparação inválida
+        mostrar("Erro")
+    }
+} FINALIZA_SESSAO
+```
+
+---
+
+#### 5.2.4 Erros Semânticos - Divisão por Zero
+
+| Arquivo | Tipo de Erro | Resultado |
+|---------|--------------|-----------|
+| `exemplo7_erro_divisao_por_zero.to` | Divisão literal por zero | ✅ `Divisão por zero na linha 4` |
+| `exemplo14_erro_divisao_zero_expressao.to` | Divisão em expressão | ✅ `Divisão por zero na linha 7` |
+
+**Exemplo** (`exemplo14_erro_divisao_zero_expressao.to`):
+```to
+INICIA_SESSAO "Teste: Divisao por Zero" {
+    numero x = 100
+    numero y = 20
+
+    numero resultado = (x + y) / 0  // ERRO: divisão por zero
+} FINALIZA_SESSAO
+```
+
+---
+
+### 5.3 Logs de Execução
+
+Os testes geram logs detalhados em `testes/logs_execucao/`:
+
+| Arquivo | Descrição |
+|---------|-----------|
+| `tokens.txt` | Lista completa de tokens gerados pelo analisador léxico |
+| `arvore_sintatica.txt` | AST em formato hierárquico |
+| `notabela.txt` | Tabela de símbolos com tipos e valores |
+| `erros.txt` | Registro de erros de compilação |
+
+#### Script de Processamento
+
+O arquivo `testes/processar_exemplos.py` automatiza a execução dos testes:
 
 ```bash
 cd testes
-python3 processar_exemplos.py
+python processar_exemplos.py
 ```
 
-Gera três arquivos consolidados:
-1. `logs_execucao/tokens.txt` - Todos os tokens
-2. `logs_execucao/arvore_sintatica.txt` - ASTs dos programas corretos
-3. `logs_execucao/erros.txt` - Erros encontrados
-
-### 5.2 Execução via API FastAPI
-
-```bash
-cd src/compilador/api
-uvicorn main:app --reload
+**Saída esperada**:
 ```
+====================================================================================================
+PROCESSAMENTO DE EXEMPLOS - LINGUAGEM TOYA
+====================================================================================================
 
-**Endpoint: POST /analyze**
+Processando: exemplo1_menor_tres.to
+  ✓ Análise concluída com sucesso!
+    - Tokens: 56
+    - Símbolos na tabela: 4
 
-Recebe código `.to` e retorna:
-* **Sucesso**: lista de tokens + AST
-* **Erro**: estrutura JSON com detalhes do erro
+Processando: exemplo8_erro_declaracao_duplicada.to
+  ✗ ERRO SEMÂNTICO: linha 7 - token 'idade': O identificador "idade" foi declarado anteriormente
 
-**Exemplo de requisição:**
-```json
-POST http://localhost:8000/analyze
-Content-Type: application/json
+====================================================================================================
+RESUMO DO PROCESSAMENTO
+====================================================================================================
+  ✓ Processados com sucesso: 6
+  ✗ Erros encontrados: 12
+  Total de arquivos: 18
 
-{
-  "code": "INICIA_SESSAO \"Teste\" {\n  numero x = 10\n} FINALIZA_SESSAO"
-}
+Logs salvos em: testes/logs_execucao/
 ```
-
-**Exemplo de resposta (sucesso):**
-```json
-{
-  "status": "success",
-  "tokens": [...],
-  "ast": {...}
-}
-```
-
-**Exemplo de resposta (erro):**
-```json
-{
-  "status": "error",
-  "error_type": "SyntaxException",
-  "message": "Token inesperado 'ABRE_CHAVES' na linha 2, tipo esperado: 'FECHA_PARENTESES'",
-  "linha": 2,
-  "token": "{"
-}
-```
-
-### 5.3 Casos de Teste Oficiais
-
-A pasta `/testes` contém programas TOYA para validação:
-
-#### **Programas Corretos**
-
-| Arquivo                         | Objetivo                                                                 |
-| :------------------------------ | :----------------------------------------------------------------------- |
-| `exemplo1_menor_tres.to`        | Testa declarações, condicionais (`se`) e atribuições                     |
-| `exemplo3_contem_digito.to`     | Testa operadores lógicos, estruturas aninhadas, tipos múltiplos          |
-| `01_sessao_simples_correto.to`  | Sessão mínima com `mostrar`                                              |
-| `02_exercicio_ex1_correto.to`   | Exercício com vírgulas (testa `VIRGULA`)                                 |
-| `03_modo_livre_correto.to`      | Exercício manual com operador `E`                                        |
-
-#### **Programas com Erros**
-
-| Arquivo                              | Tipo de Erro         | Descrição                                       |
-| :----------------------------------- | :------------------- | :---------------------------------------------- |
-| `exemplo1_menor_tres_erro.to`        | Sintático            | Falta fechar chave do bloco `se`                |
-| `exemplo3_contem_digito_erro.to`     | Sintático            | Falta fechar parêntese em `repita`              |
-| `04_string_nao_fechada_errado.to`    | Léxico               | String sem aspas de fechamento                  |
-| `05_numero_mal_formatado_errado.to`  | Léxico               | Float com múltiplos pontos (`123.45.67`)        |
-| `06_caractere_invalido_errado.to`    | Léxico               | Caractere proibido `@`                          |
-
-Esses casos cobrem:
-* Sessões simples
-* Criação e execução de exercícios
-* Leitura de força
-* Operadores lógicos e relacionais
-* Vírgulas em funções variádicas
-* Strings malformadas
-* Números inválidos
-* Caracteres proibidos
-* Erros de delimitadores (`{`, `}`, `(`, `)`)
 
 ---
 
-## 6. Como Estender o Compilador
+### 5.4 Arquivo tokens.txt
 
-Esta seção explica como adicionar novas funcionalidades ao compilador TOYA.
-
-### 6.1 Adicionar Novo Token
-
-#### **Passo 1: Atualizar `documentacao-linguagem.md`**
-
-Adicione o novo lexema e token correspondente na Seção 3 (Tabela de Tokens).
-
-**Exemplo:** Adicionar operador `>=` (maior ou igual)
-
-| Categoria    | Lexema | Token Correspondente |
-| :----------- | :----- | :------------------- |
-| *Relacional* | `>=`   | `MAIOR_IGUAL`        |
-
-#### **Passo 2: Modificar `AnalisadorLexico.py`**
-
-Adicione lógica de reconhecimento no método `getTokens()`:
-
-```python
-# No bloco de operadores relacionais
-elif char == '>':
-    if posicao + 1 < len(codigo) and codigo[posicao + 1] == '=':
-        tokens.append(Token("MAIOR_IGUAL", ">=", linha))
-        posicao += 2  # Pula 2 caracteres
-    else:
-        tokens.append(Token("MAIOR", ">", linha))
-        posicao += 1
-```
-
-#### **Passo 3: Atualizar Gramática (se necessário)**
-
-Se o novo token requer nova regra gramatical, atualize `documentacao-linguagem.md` Seção 6:
+Exemplo de saída do analisador léxico para `exemplo1_menor_tres.to`:
 
 ```
-<relational_operator> ::= IGUAL
-                        | DIFERENTE
-                        | MAIOR
-                        | MAIOR_IGUAL    # NOVO
-                        | MENOR
-                        | MENOR_IGUAL    # NOVO
+====================================================================================================
+TOKENS GERADOS PELO ANALISADOR LÉXICO - exemplo1_menor_tres.to
+Data/Hora: 2025-12-05 11:37:20
+====================================================================================================
+
+Token   1: (INICIA_SESSAO INICIA_SESSAO 1)
+Token   2: (T_STRING_LITERAL "Exemplo 1: Encontrar o menor entre três números" 1)
+Token   3: (ABRE_CHAVES { 1)
+Token   4: (FUNC_MOSTRAR mostrar 2)
+Token   5: (T_STRING_LITERAL "=== Encontrar o Menor de Três Números ===" 2)
+Token   6: (FUNC_MOSTRAR mostrar 3)
+Token   7: (T_STRING_LITERAL "Digite o primeiro valor:" 3)
+Token   8: (TIPO_NUMERO numero 4)
+Token   9: (T_IDENTIFICADOR a 4)
+Token  10: (RECEBA = 4)
+Token  11: (T_INT_LITERAL 10 4)
+...
+Token  54: (FECHA_CHAVES } 24)
+Token  55: (FINALIZA_SESSAO FINALIZA_SESSAO 24)
+Token  56: (T_EOF EOF 24)
+
+====================================================================================================
+Total de tokens: 56
+====================================================================================================
 ```
 
-#### **Passo 4: Modificar `AnalisadorSintatico.py`**
+---
 
-Adicione o token nos métodos relevantes:
+### 5.5 Arquivo erros.txt
 
-```python
-def relationalOperator(self):
-    if self.tokenCorrente.tipo in ["IGUAL", "DIFERENTE", "MAIOR", "MAIOR_IGUAL", "MENOR", "MENOR_IGUAL"]:
-        op = self.tokenCorrente
-        self.proximoToken()
-        return NoFolha(op=op.tipo, valor=op.valor, linha=op.linha)
-    else:
-        self.lancarErro("operador relacional")
-```
-
-### 6.2 Adicionar Nova Estrutura de Controle
-
-**Exemplo:** Adicionar estrutura `enquanto` (while)
-
-#### **Passo 1: Definir palavra-chave**
-
-**`documentacao-linguagem.md` - Seção 3.1:**
-
-| Categoria               | Lexema    | Token Correspondente |
-| :---------------------- | :-------- | :------------------- |
-| *Estrutura de controle* | `enquanto` | `ENQUANTO`           |
-
-#### **Passo 2: Adicionar ao léxico**
-
-**`AnalisadorLexico.py`:**
-
-```python
-# No dicionário de palavras-chave
-palavras_chave = {
-    "INICIA_SESSAO": "INICIA_SESSAO",
-    "FINALIZA_SESSAO": "FINALIZA_SESSAO",
-    "se": "SE",
-    "senao": "SENAO",
-    "repita": "REPITA",
-    "enquanto": "ENQUANTO",  # NOVO
-    "retorna": "RETORNA",
-    # ...
-}
-```
-
-#### **Passo 3: Atualizar gramática**
-
-**`documentacao-linguagem.md` - Seção 6:**
+Exemplo de registro de erros de compilação:
 
 ```
-<statement> ::= <variable_declaration>
-              | <assignment_statement>
-              | <if_statement>
-              | <repeat_statement>
-              | <while_statement>        # NOVO
-              | <return_statement>
-              | <function_call_statement>
+====================================================================================================
+ERRO DE COMPILAÇÃO - exemplo8_erro_declaracao_duplicada.to
+Data/Hora: 2025-12-05 11:37:20
+====================================================================================================
 
-<while_statement> ::= ENQUANTO ABRE_PARENTESES <expression> FECHA_PARENTESES
-                      ABRE_CHAVES <statement_list> FECHA_CHAVES
+linha 7 - token 'idade': O identificador "idade" na linha 7 foi declarado anteriormente
+
+====================================================================================================
+
+====================================================================================================
+ERRO DE COMPILAÇÃO - exemplo10_erro_tipos_incompativeis_aritmetica.to
+Data/Hora: 2025-12-05 11:37:20
+====================================================================================================
+
+linha 7: Operador "*" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
+
+====================================================================================================
+
+====================================================================================================
+ERRO DE COMPILAÇÃO - exemplo7_erro_divisao_por_zero.to
+Data/Hora: 2025-12-05 11:37:20
+====================================================================================================
+
+linha 4: Divisão por zero na linha 4
+
+====================================================================================================
 ```
 
-#### **Passo 4: Implementar no parser**
+---
 
-**`AnalisadorSintatico.py`:**
+### 5.6 Arquivo arvore_sintatica.txt
 
-```python
-def statement(self):
-    # Adicionar na decisão
-    if self.tokenCorrente.tipo == "ENQUANTO":
-        return self.whileStatement()
-    # ... resto do código
-
-def whileStatement(self):
-    """
-    <while_statement> ::= ENQUANTO ABRE_PARENTESES <expression> FECHA_PARENTESES
-                          ABRE_CHAVES <statement_list> FECHA_CHAVES
-    """
-    self.comparar("ENQUANTO")
-    self.comparar("ABRE_PARENTESES")
-    condicao = self.expression()
-    self.comparar("FECHA_PARENTESES")
-    self.comparar("ABRE_CHAVES")
-    corpo = self.statementList()
-    self.comparar("FECHA_CHAVES")
-
-    return NoInterno(
-        op="whileStatement",
-        condicao=condicao,
-        corpo=corpo
-    )
-```
-
-### 6.3 Adicionar Nova Função Nativa
-
-**Exemplo:** Adicionar função `parar_luva()`
-
-#### **Passo 1: Documentar função**
-
-**`documentacao-linguagem.md` - Seção 4.2:**
-
-| Função       | Assinatura                  | Descrição                           |
-| :----------- | :-------------------------- | :---------------------------------- |
-| `parar_luva` | `parar_luva()` <br> *Retorno:* — | Desconecta a luva da sessão atual. |
-
-#### **Passo 2: Adicionar token**
-
-**`documentacao-linguagem.md` - Seção 3.3:**
-
-| Categoria       | Lexema       | Token Correspondente |
-| :-------------- | :----------- | :------------------- |
-| *Sessão / Luva* | `parar_luva` | `FUNC_PARAR_LUVA`    |
-
-#### **Passo 3: Adicionar ao léxico**
-
-**`AnalisadorLexico.py`:**
-
-```python
-palavras_chave = {
-    # ...
-    "parar_luva": "FUNC_PARAR_LUVA",  # NOVO
-    # ...
-}
-```
-
-#### **Passo 4: Atualizar gramática**
-
-**`documentacao-linguagem.md` - Seção 6:**
+Exemplo de AST gerada para um programa válido:
 
 ```
-<session_function> ::= FUNC_CONECTAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
-                     | FUNC_ADICIONAR_LUVA ABRE_PARENTESES <argument_list> FECHA_PARENTESES
-                     | FUNC_CALIBRAR_LUVA ABRE_PARENTESES FECHA_PARENTESES
-                     | FUNC_PARAR_LUVA ABRE_PARENTESES FECHA_PARENTESES    # NOVO
-```
+====================================================================================================
+ÁRVORE SINTÁTICA ABSTRATA (AST) - exemplo3_contem_digito.to
+Data/Hora: 2025-12-05 11:37:20
+====================================================================================================
 
-#### **Passo 5: Implementar no parser**
-
-**`AnalisadorSintatico.py`:**
-
-```python
-def sessionFunction(self):
-    func_token = self.tokenCorrente
-    if func_token.tipo == "FUNC_CONECTAR_LUVA":
-        # ... código existente
-    elif func_token.tipo == "FUNC_PARAR_LUVA":  # NOVO
-        self.proximoToken()
-        self.comparar("ABRE_PARENTESES")
-        self.comparar("FECHA_PARENTESES")
-        return NoInterno(
-            op="sessionFunction",
-            funcao=NoFolha(op=func_token.tipo, valor=func_token.valor, linha=func_token.linha),
-            argumentos=None
+NoInterno(op="sessao",
+nome=
+    NoFolha(op="T_STRING_LITERAL", valor="Exemplo 3: Verificar se número contém dígito", linha=1),
+statementList=
+    NoInterno(op="statementList",
+    statement=
+        NoInterno(op="coreFunction",
+        funcao=
+            NoFolha(op="FUNC_MOSTRAR", valor="mostrar", linha=2),
+        argumentList=
+            NoInterno(op="argumentList",
+            expression=
+                NoFolha(op="T_STRING_LITERAL", valor="=== Verificar Dígito em Número ===", linha=2),
+            prox=
+                None
+            )
+        ),
+    prox=
+        NoInterno(op="statementList",
+        statement=
+            NoInterno(op="variableDeclaration",
+            tipo=
+                NoFolha(op="TIPO_NUMERO", valor="numero", linha=4),
+            id=
+                NoFolha(op="T_IDENTIFICADOR", valor="x", linha=4),
+            expressao=
+                NoFolha(op="T_INT_LITERAL", valor="12345", linha=4)
+            ),
+        prox=
+            NoInterno(op="statementList",
+            statement=
+                NoInterno(op="ifStatement",
+                expression=
+                    NoInterno(op="binaryOp",
+                    operador=
+                        NoFolha(op="MENOR", valor="<", linha=9),
+                    esquerda=
+                        NoFolha(op="T_IDENTIFICADOR", valor="y", linha=9),
+                    direita=
+                        NoFolha(op="T_INT_LITERAL", valor="0", linha=9)
+                    ),
+                statementList=
+                    ...
+                )
+            )
         )
+    )
+)
+
+====================================================================================================
+FIM DA ÁRVORE SINTÁTICA
+====================================================================================================
 ```
 
-### 6.4 Adicionar Validação Semântica (Futuro)
+---
 
-Quando o analisador semântico for implementado, ele deve:
+### 5.7 Resumo dos Testes
 
-1. **Verificar tipos**
-   - Garantir que operações aritméticas usam `numero`
-   - Validar que condicionais usam `logico`
+| Categoria | Total | Sucesso | Falha Esperada |
+|-----------|-------|---------|----------------|
+| Testes Positivos | 6 | 6 ✅ | - |
+| Erros Sintáticos | 3 | - | 3 ✅ |
+| Erros Semânticos (Declarações) | 3 | - | 3 ✅ |
+| Erros Semânticos (Tipos) | 5 | - | 5 ✅ |
+| Erros Semânticos (Divisão por Zero) | 2 | - | 2 ✅ |
+| **Total** | **19** | **6** | **13** |
 
-2. **Validar escopo de variáveis**
-   - Verificar se variável foi declarada antes do uso
-   - Detectar redeclarações no mesmo escopo
+Todos os testes passaram conforme esperado, validando o funcionamento correto do compilador TOYA em suas quatro fases de análise.
 
-3. **Validar chamadas de função**
-   - Verificar número e tipo de argumentos
-   - Validar retorno de funções
+---
 
-**Estrutura sugerida:**
+## 6. Decisões Técnicas Fundamentais
+
+Esta seção documenta as principais decisões arquiteturais e de design tomadas durante o desenvolvimento do compilador TOYA.
+
+### 6.1 Escolha da Linguagem de Implementação
+
+| Decisão | Python 3.12 |
+|---------|-------------|
+| **Justificativa** | Facilidade de prototipagem, suporte nativo a estruturas de dados complexas (dicionários, listas), manipulação de strings e expressões regulares |
+| **Trade-off** | Performance inferior a linguagens compiladas (C/C++, Rust), porém adequada para o escopo do projeto |
+| **Alternativas consideradas** | Java (verboso demais), JavaScript (conflito com target de transpilação), Rust (curva de aprendizado) |
+
+### 6.2 Arquitetura do Compilador
+
+| Decisão | Pipeline em 4 fases separadas |
+|---------|-------------------------------|
+| **Justificativa** | Modularidade, testabilidade independente, facilidade de manutenção e extensão |
+| **Implementação** | Cada fase é uma classe independente (`AnalisadorLexico`, `AnalisadorSintatico`, `AnalisadorSemantico`, `GeradorCodigo`) |
+| **Trade-off** | Overhead de comunicação entre fases vs. facilidade de debug e evolução incremental |
+
+```
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│    Léxico    │───►│   Sintático  │───►│   Semântico  │───►│   Gerador    │
+│  (Tokens)    │    │    (AST)     │    │   (Tabela)   │    │ (JavaScript) │
+└──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
+```
+
+### 6.3 Tabela de Símbolos com Dicionário Python
+
+| Decisão | Dicionário Python (`dict`) como estrutura principal |
+|---------|-----------------------------------------------------|
+| **Justificativa** | Acesso O(1) por nome, implementação nativa eficiente, facilidade de serialização |
+| **Estrutura** | `{ "nome_variavel": NoTabela(nome, tipo, valor) }` |
+| **Trade-off** | Escopo único (sem suporte a escopos aninhados) vs. simplicidade de implementação |
+
+### 6.4 Transpilação para JavaScript
+
+| Decisão | JavaScript como linguagem-alvo (transpilação) |
+|---------|-----------------------------------------------|
+| **Justificativa** | Execução direta no navegador (Electron), integração com Web Bluetooth API, ecossistema de eventos do DOM |
+| **Alternativas consideradas** | Bytecode customizado (complexidade excessiva), WebAssembly (incompatível com APIs do navegador) |
+| **Benefícios** | Debug facilitado, execução assíncrona nativa (`async/await`), integração com sensores BLE |
+
+### 6.5 Código de Três Endereços (TAC)
+
+| Decisão | Geração de código intermediário com TAC |
+|---------|----------------------------------------|
+| **Justificativa** | Simplificação de expressões complexas, facilita otimizações futuras, código gerado mais legível |
+| **Implementação** | Variáveis temporárias `_toya_t0`, `_toya_t1`, etc. |
+| **Exemplo** | `a + b * c` → `_toya_t0 = b * c; _toya_t1 = a + _toya_t0;` |
 
 ```python
-class AnalisadorSemantico:
-    def __init__(self, ast):
-        self.ast = ast
-        self.tabela_simbolos = {}  # {nome_var: tipo}
-        self.erros = []
-
-    def analisar(self):
-        self.visitarSessao(self.ast)
-        if self.erros:
-            raise SemanticException(self.erros)
-
-    def visitarVariableDeclaration(self, node):
-        nome = node.id.valor
-        tipo = node.tipo.valor
-
-        # Verificar redeclaração
-        if nome in self.tabela_simbolos:
-            self.erros.append(f"Variável '{nome}' já foi declarada")
-
-        # Adicionar à tabela de símbolos
-        self.tabela_simbolos[nome] = tipo
-
-        # Validar tipo da expressão de inicialização
-        tipo_expr = self.inferirTipo(node.expressao)
-        if tipo_expr != tipo:
-            self.erros.append(f"Tipo incompatível na declaração de '{nome}'")
+def gerar_temp(self):
+    temp_name = f"_toya_t{self.temp_counter}"
+    self.temp_counter += 1
+    return temp_name
 ```
 
+### 6.6 Sistema de Tipos Estático
+
+| Decisão | Tipagem estática explícita obrigatória |
+|---------|----------------------------------------|
+| **Tipos suportados** | `numero`, `texto`, `logico`, `dedo` |
+| **Justificativa** | Detecção de erros em tempo de compilação, segurança para contexto clínico |
+| **Trade-off** | Menor flexibilidade vs. maior confiabilidade |
+
+### 6.7 Padrão Visitor para Geração de Código
+
+| Decisão | Padrão Visitor para percorrer a AST |
+|---------|-------------------------------------|
+| **Justificativa** | Separação clara entre estrutura (AST) e operações (geração de código) |
+| **Implementação** | Métodos `visitar_*` para cada tipo de nó |
+| **Extensibilidade** | Novos nós podem ser adicionados sem modificar visitadores existentes |
+
+### 6.8 API REST com FastAPI
+
+| Decisão | FastAPI para exposição do compilador |
+|---------|--------------------------------------|
+| **Justificativa** | Performance assíncrona, documentação automática (Swagger), validação de tipos com Pydantic |
+| **Endpoints** | `/analyze`, `/parse`, `/semantic`, `/compile`, `/generate` |
+| **Trade-off** | Dependência de servidor Python vs. possibilidade de compilação client-side |
+
+### 6.9 Funções Nativas Integradas
+
+| Decisão | 12 funções nativas específicas para reabilitação |
+|---------|--------------------------------------------------|
+| **Categorias** | Core (`mostrar`, `esperar`, `entrada`), Luva (`conectar_luva`, `calibrar_luva`), Exercícios (`criar_exercicio`, `executar_exercicio`) |
+| **Justificativa** | Abstração do hardware para terapeutas, código TOYA focado no domínio clínico |
+| **Implementação** | Transpilação direta para JavaScript com Web Bluetooth API |
+
+### 6.10 Tratamento de Erros com Exceções Tipadas
+
+| Decisão | Três tipos de exceções especializadas |
+|---------|---------------------------------------|
+| **Exceções** | `LexicalException`, `SyntaxException`, `SemanticException` |
+| **Justificativa** | Mensagens de erro específicas por fase, facilita debug e feedback ao usuário |
+| **Informações** | Linha, coluna, token problemático, arquivo fonte |
+
 ---
 
-## 7. Referências
+## 7. Limitações Atuais
 
-* **Documentação da Linguagem:** `artefatos/documentacao-linguagem.md`
-* **Código-fonte do Léxico:** `src/compilador/analisador-lexico/AnalisadorLexico.py`
-* **Código-fonte do Sintático:** `src/compilador/analisador-sintatico/AnalisadorSintatico.py`
-* **Testes:** `testes/` e `testes/logs_execucao/`
-* **Vídeo demonstrativo:** [Link do Vídeo](https://drive.google.com/file/u/1/d/1PCwqavGhNv1oBoc2dCaH_sIB5_lXJrcX/view?usp=sharing)
+Esta seção documenta as limitações conhecidas do compilador TOYA na versão atual (Sprint 4).
+
+### 7.1 Limitações de Linguagem
+
+| Limitação | Descrição | Impacto | Workaround |
+|-----------|-----------|---------|------------|
+| **Escopo único** | Não há suporte a escopos aninhados (funções, blocos internos) | Todas as variáveis são globais dentro da sessão | Usar nomes únicos com prefixos descritivos |
+| **Sem funções definidas pelo usuário** | Apenas funções nativas são suportadas | Código repetitivo não pode ser abstraído | Repetir código ou usar `repita` |
+| **Sem arrays/listas** | Tipo de dado de coleção não implementado | Impossível armazenar múltiplos valores | Usar variáveis individuais (`x1`, `x2`, `x3`) |
+| **Sem estruturas/objetos** | Tipos compostos não suportados | Dados complexos precisam de múltiplas variáveis | Convenção de nomes (`paciente_nome`, `paciente_idade`) |
+| **Sem operadores `>=` e `<=`** | Apenas `>`, `<`, `==`, `!=` implementados | Comparações "maior ou igual" requerem lógica adicional | Usar `(x > 5) OU (x == 5)` |
+
+### 7.2 Limitações de Análise Semântica
+
+| Limitação | Descrição | Impacto |
+|-----------|-----------|---------|
+| **Divisão por zero apenas literal** | Detecta `x / 0` mas não `x / y` onde `y = 0` | Erros de divisão por zero em runtime |
+| **Sem análise de fluxo** | Não detecta variáveis não inicializadas em caminhos condicionais | `se (cond) { x = 1 }; mostrar x` pode falhar |
+| **Sem verificação de alcançabilidade** | Código após `retorna` não gera warning | Código morto não é detectado |
+| **Sem inferência de tipos** | Tipos devem ser explícitos em todas as declarações | Verbosidade no código TOYA |
+
+### 7.3 Limitações de Geração de Código
+
+| Limitação | Descrição | Impacto |
+|-----------|-----------|---------|
+| **Sem otimizações** | Código gerado não passa por otimizador | JavaScript mais verboso que necessário |
+| **Variáveis temporárias excessivas** | TAC gera muitas variáveis intermediárias | Performance ligeiramente reduzida |
+| **Sem minificação** | Código JavaScript não é compactado | Arquivos maiores que o necessário |
+| **Dependência de `window`** | Variáveis globais usam objeto `window` | Incompatível com Node.js/Workers |
+
+### 7.4 Limitações de Hardware/Bluetooth
+
+| Limitação | Descrição | Impacto |
+|-----------|-----------|---------|
+| **Dispositivo fixo** | UUID do serviço BLE hardcoded | Apenas funciona com luva específica (E32ZE) |
+| **Sem reconexão automática** | Perda de conexão requer reinício da sessão | Sessões interrompidas precisam recomeçar |
+| **5 sensores fixos** | Mapeamento `sensor0` a `sensor4` hardcoded | Não suporta luvas com mais/menos sensores |
+| **Sem calibração persistente** | Calibração perdida ao desconectar | Recalibração necessária a cada conexão |
+
+### 7.5 Limitações de API
+
+| Limitação | Descrição | Impacto |
+|-----------|-----------|---------|
+| **Sem cache** | Cada requisição recompila do zero | Latência em compilações repetidas |
+| **Sem compilação incremental** | Alteração mínima recompila tudo | Ineficiente para edição iterativa |
+| **Limite de tamanho** | Códigos muito grandes podem timeout | Sessões extensas podem falhar |
+| **Sem rate limiting** | API vulnerável a sobrecarga | Possível DoS em produção |
+
+### 7.6 Limitações de Erros
+
+| Limitação | Descrição | Impacto |
+|-----------|-----------|---------|
+| **Apenas primeiro erro** | Compilação para no primeiro erro encontrado | Múltiplos erros requerem correções iterativas |
+| **Sem sugestões de correção** | Mensagens indicam problema mas não solução | Usuários iniciantes podem ter dificuldade |
+| **Sem modo de recuperação** | Parser não tenta continuar após erro sintático | Menos informação sobre erros subsequentes |
+
+### 7.7 Tabela Resumo de Limitações
+
+| Categoria | Críticas | Altas | Médias | Baixas |
+|-----------|----------|-------|--------|--------|
+| Linguagem | 0 | 2 | 3 | 0 |
+| Semântica | 0 | 1 | 3 | 0 |
+| Geração | 0 | 0 | 2 | 2 |
+| Hardware | 1 | 2 | 1 | 0 |
+| API | 0 | 1 | 2 | 1 |
+| Erros | 0 | 1 | 1 | 1 |
+| **Total** | **1** | **7** | **12** | **4** |
+
 
 ---
+
+## 8. Vídeo de Demonstração
+
+Para uma demonstração prática do compilador TOYA em funcionamento, assista ao vídeo abaixo:
+
+**Link do vídeo**: [https://youtu.be/MOGKi3wSjt0](https://youtu.be/MOGKi3wSjt0)

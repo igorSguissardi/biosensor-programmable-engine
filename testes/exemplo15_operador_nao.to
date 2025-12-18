@@ -1,0 +1,40 @@
+INICIA_SESSAO "Teste Operador NAO" {
+
+    // Teste de negação lógica simples
+    logico verdade = verdadeiro
+    logico mentira = falso
+
+    mostrar "Teste 1: nao verdadeiro"
+    logico resultado1 = nao verdade
+    mostrar resultado1  // deve mostrar falso
+
+    mostrar "Teste 2: nao falso"
+    logico resultado2 = nao mentira
+    mostrar resultado2  // deve mostrar verdadeiro
+
+    // Teste com expressões
+    numero x = 10
+    
+    mostrar "Teste 3: nao (x > 5)"
+    logico resultado3 = nao (x > 5)
+    mostrar resultado3  // deve mostrar falso (pois 10 > 5 é verdadeiro)
+
+    mostrar "Teste 4: nao (x < 5)"
+    logico resultado4 = nao (x < 5)
+    mostrar resultado4  // deve mostrar verdadeiro (pois 10 < 5 é falso)
+
+    // Teste com NAO maiúsculo
+    mostrar "Teste 5: NAO (x == 10)"
+    logico resultado5 = NAO (x == 10)
+    mostrar resultado5  // deve mostrar falso
+
+    // Teste combinado com outros operadores lógicos
+    mostrar "Teste 6: nao (x > 5) OU (x < 20)"
+    logico resultado6 = nao (x > 5) OU (x < 20)
+    mostrar resultado6  // deve mostrar verdadeiro
+
+    mostrar "Teste 7: (nao (x < 5)) E (x > 8)"
+    logico resultado7 = (nao (x < 5)) E (x > 8)
+    mostrar resultado7  // deve mostrar verdadeiro
+
+} FINALIZA_SESSAO

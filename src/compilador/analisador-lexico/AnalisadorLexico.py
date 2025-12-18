@@ -27,9 +27,6 @@ class AnalisadorLexico:
         'esperar': 'FUNC_ESPERAR',
         'entrada': 'FUNC_ENTRADA',
         'conectar_luva': 'FUNC_CONECTAR_LUVA',
-        'adicionar_luva': 'FUNC_ADICIONAR_LUVA',
-        'calibrar_luva': 'FUNC_CALIBRAR_LUVA',
-        'para_numero': 'FUNC_PARA_NUMERO',
         'criar_exercicio': 'FUNC_CRIAR_EXERCICIO',
         'configurar_exercicio_forca': 'FUNC_CONFIG_EX_FORCA',
         'configurar_exercicio_tempo': 'FUNC_CONFIG_EX_TEMPO',
@@ -48,6 +45,10 @@ class AnalisadorLexico:
         'anelar': 'DEDO_LITERAL',
         'minimo': 'DEDO_LITERAL',
 
+        # Operadores de negação lógica -> OP_NAO
+        'nao': 'OP_NAO',
+        'NAO': 'OP_NAO',
+
         # Operadores de soma (numérico + lógico) -> OP_SUM
         '+': 'OP_SUM',
         '-': 'OP_SUM',
@@ -57,7 +58,6 @@ class AnalisadorLexico:
         # Operadores de multiplicação (numérico + lógico) -> OP_MULT
         '*': 'OP_MULT',
         '/': 'OP_MULT',
-        '//': 'OP_MULT',
         '%': 'OP_MULT',
         'E': 'OP_MULT',   # conjunção lógica
         'e': 'OP_MULT',   # opcional: aceita minúsculo
@@ -232,7 +232,7 @@ class AnalisadorLexico:
                     adicionar_token('T_IDENTIFICADOR', identificador, linha)
                 continue
 
-            # Operadores de 2 caracteres (//, ==, !=, etc.)
+            # Operadores de 2 caracteres (==, !=, etc.)
             if i + 1 < len(self.codigo):
                 dois_chars = self.codigo[i:i+2]
                 if dois_chars in self.simbolos:

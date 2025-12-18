@@ -9,7 +9,7 @@ Nesta etapa, a IDE deixa de ser apenas uma interface de autoria de exercícios e
 <div align="center">
 <sub>Figura 1 – Visão geral da IDE do Rehab Sense</sub>
 
-![Visão geral da IDE](/artefatos/assets/ide_versao_final/visao_geral_ide.png)
+![Visão geral da IDE](/assets/ide_versao_final/visao_geral_ide.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -37,7 +37,7 @@ Do ponto de vista de usabilidade, foram implementadas correções de affordance 
 <div align="center">
 <sub>Figura 2 – Ajustes de usabilidade e affordance na versão final da IDE</sub>
 
-![Melhorias de usabilidade](/artefatos/assets/ide_versao_final/melhorias_usabilidade.png)
+![Melhorias de usabilidade](/assets/ide_versao_final/melhorias_usabilidade.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -63,7 +63,7 @@ Em conjunto, essa arquitetura estabelece uma base sólida para a IDE final, prom
 <div align="center">
 <sub>Figura 3 – Arquitetura geral da solução e integração entre módulos</sub>
 
-![Arquitetura da solução](/artefatos/assets/ide_versao_final/arquitetura_geral.png)
+![Arquitetura da solução](/assets/ide_versao_final/arquitetura_geral.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -86,7 +86,7 @@ Um dos principais avanços foi a simplificação do fluxo de criação de exerc�
 <div align="center">
 <sub>Figura 4 – Tela de Programação de Exercícios com fluxo simplificado</sub>
 
-![Programação de exercícios](/artefatos/assets/ide_versao_final/programacao_exercicios.png)
+![Programação de exercícios](/assets/ide_versao_final/programacao_exercicios.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -96,7 +96,7 @@ Outro ponto central foi a separação explícita entre a interface do terapeuta 
 <div align="center">
 <sub>Figura 5 – Código Runner como ambiente técnico separado da interface clínica</sub>
 
-![Código Runner](/artefatos/assets/ide_versao_final/codigo_runner.png)
+![Código Runner](/assets/ide_versao_final/codigo_runner.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -108,7 +108,7 @@ Por fim, o Dashboard passou a exercer um papel mais ativo como ponto de entrada 
 <div align="center">
 <sub>Figura 6 – Dashboard da IDE com acesso rápido às principais funcionalidades</sub>
 
-![Dashboard da IDE](/artefatos/assets/ide_versao_final/dashboard.png)
+![Dashboard da IDE](/assets/ide_versao_final/dashboard.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>
@@ -126,7 +126,7 @@ A IDE também passou a apresentar uma **indicação clara e consistente dos esta
 <div align="center">
 <sub>Figura X – Feedback visual de compilação e estados do sistema</sub>
 
-![Feedback de compilação e execução](/artefatos/assets/ide_versao_final/feedback_execucao.png)
+![Feedback de compilação e execução](/assets/ide_versao_final/feedback_execucao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -147,7 +147,7 @@ No que diz respeito à interação, a IDE mantém uma **navegação simples e di
 <div align="center">
 <sub>Figura Y – Recursos de acessibilidade: alto contraste e tipografia ampliada</sub>
 
-![Recursos de acessibilidade](/artefatos/assets/ide_versao_final/acessibilidade.png)
+![Recursos de acessibilidade](/assets/ide_versao_final/acessibilidade.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -229,7 +229,7 @@ Em conjunto, essas funcionalidades consolidam o Código Runner como uma ferramen
 <div align="center">
 <sub>Figura X – Código Runner da IDE com visualização dos artefatos do compilador</sub>
 
-![Código Runner com tokens, AST e tabela de símbolos](/artefatos/assets/ide_versao_final/codigo_runner.png)
+![Código Runner com tokens, AST e tabela de símbolos](/assets/ide_versao_final/tokens.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 </div>

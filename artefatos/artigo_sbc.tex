@@ -1,0 +1,320 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+
+\sloppy
+
+\title{IDE Programável com Dispositivos Sensoriais para Reabilitação Personalizada da Preensão Manual}
+
+\author{Vinicius T. Passos\inst{1}, Pedro P. Rodrigues\inst{1}, Giovanna Britto\inst{1},\\
+        Gabriel S. Diniz\inst{1}, Marco Ruas\inst{1}, Igor P. S. Oliveira\inst{1}, Jonathan Teodoro\inst{1}}
+
+\address{Inteli -- Instituto de Tecnologia e Liderança\\
+  Av. Professor Almeida Prado, 520 -- São Paulo -- SP -- Brasil
+  \email{vinicius.passos@sou.inteli.edu.br, pedro.rodrigues@sou.inteli.edu.br,}
+  \email{giovanna.vieira@sou.inteli.edu.br, gabriel.diniz@sou.inteli.edu.br,}
+  \email{marco.peixoto@sou.inteli.edu.br, igor.oliveira@sou.inteli.edu.br,}
+  \email{jonathan.alves@sou.inteli.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Hand function rehabilitation is essential for patients with neurological, orthopedic, or traumatic motor deficits. This paper presents RehabSense, a low-cost platform integrating sensory gloves with a programmable Integrated Development Environment (IDE) for personalized hand grasp rehabilitation. The system enables therapists to create custom therapeutic protocols using a domain-specific language in Brazilian Portuguese. Results demonstrate technical feasibility with real-time force capture per finger and usability validation with success rates above 85\%. The solution represents a cost-effective alternative (\$100-200 vs. \$10,000+ competitors) with potential to expand access to evidence-based rehabilitation.
+\end{abstract}
+
+\begin{resumo}
+A reabilitação da função manual é essencial para pacientes com déficits motores neurológicos, ortopédicos ou traumáticos. Este artigo apresenta o RehabSense, plataforma de baixo custo que integra luvas sensoriais a um Ambiente de Desenvolvimento Integrado (IDE) programável para reabilitação personalizada de padrões de preensão manual. O sistema permite que terapeutas criem protocolos terapêuticos customizados utilizando linguagem específica de domínio em português brasileiro. Os resultados demonstram viabilidade técnica com captura de força por dedo em tempo real e validação de usabilidade com taxa de sucesso superior a 85\%. A solução representa alternativa economicamente acessível (\$100-200 vs. \$10.000+ de concorrentes) e código aberto, com potencial para ampliar acesso à reabilitação baseada em evidências.
+\end{resumo}
+
+\section{Introdução}
+
+O RehabSense é uma plataforma que combina dispositivos sensoriais vestíveis com um ambiente de desenvolvimento integrado (IDE) programável, permitindo que profissionais de saúde criem, executem e monitorem exercícios de reabilitação personalizados para padrões de preensão manual. Este trabalho apresenta o desenvolvimento dessa solução, posicionando-a no contexto das tecnologias assistivas para reabilitação.
+
+A reabilitação da capacidade manual é uma área crítica da medicina física, com impacto direto na qualidade de vida e independência funcional de pacientes com déficits motores. A integração de tecnologias digitais que possibilitem tanto a quantificação objetiva quanto a interpretação clínica contextualizada permanece como um desafio significativo na prática contemporânea.
+
+O mercado de tecnologias assistivas para reabilitação manual ainda apresenta lacunas que dificultam sua adoção em larga escala. Soluções comerciais como o Rapael Smart Glove (Neofect), o MusicGlove (Flint Rehab) e sistemas robóticos como o Syrebo, embora integrem sensores inerciais e gamificação, possuem custos elevados e interfaces proprietárias que limitam a personalização terapêutica. Sua instrumentação baseia-se predominantemente em sensores de movimento e flexão, sem mensuração precisa de força ou pressão por dedo.
+
+No Brasil, o cenário é agravado pela dependência na importação e atendimento médico privado, escassez de desenvolvimento nacional e pela falta de ferramentas que permitam a terapeutas personalizar protocolos conforme as necessidades clínicas de cada paciente \cite{brasil2025}.
+
+Este trabalho tem como objetivo desenvolver o RehabSense com os seguintes objetivos específicos: (1) mapear requisitos funcionais relacionados aos seis padrões de preensão do protocolo SHAP; (2) desenvolver um protótipo de hardware de baixo custo baseado no microcontrolador ESP32-C3-SUPER-MINI com 10 sensores FSR para captura de dados em tempo real; (3) implementar comunicação via Bluetooth Low Energy (BLE); (4) criar uma IDE que permita aos terapeutas programar atividades terapêuticas customizadas sem necessidade de conhecimento técnico avançado; (5) elaborar rotinas de coleta e análise de dados para registro da evolução clínica e geração de relatórios de progresso.
+
+Este artigo está estruturado da seguinte forma: a Seção 2 apresenta os materiais e métodos empregados; a Seção 3 discute trabalhos relacionados e soluções comerciais existentes; a Seção 4 apresentará os resultados obtidos; e a Seção 5 sintetizará as conclusões e perspectivas futuras.
+
+\section{Materiais e Métodos}
+
+Esta seção descreve a metodologia do RehabSense, abrangendo o protótipo de hardware, a IDE programável e os procedimentos de validação. A plataforma foi desenvolvida seguindo uma arquitetura modular que permite integração entre dispositivos sensoriais e software de análise.
+
+\subsection{Materiais e Ferramentas}
+
+\textbf{Linguagens de Programação:} C/C++ para firmware do ESP32-C3 (aquisição via ADC, filtragem, calibração, BLE GATT e gerenciamento de energia); TypeScript para backend (NestJS) e aplicação desktop (Electron + React); SQL para persistência relacional dos dados (PostgreSQL) via Prisma ORM; Python para desenvolvimento do transpilador que converte instruções da linguagem customizada para o firmware; e uma Linguagem Programável Customizada desenvolvida pela equipe para criação de exercícios personalizados na IDE.
+
+\textbf{Bibliotecas e Frameworks:} No firmware foram utilizados ESP-IDF/Arduino Core e stack BLE (GATT/ATT) para telemetria de 12 canais FSR. Na aplicação desktop (IDE RehabSense) utilizou-se Electron + Vite + React, Material UI, TailwindCSS e styled-components. O backend foi implementado com NestJS, Prisma ORM e JWT para autenticação, utilizando PostgreSQL para dados relacionais.
+
+\textbf{Hardware:} ESP32-C3-SUPER-MINI com ADCs para 12 canais analógicos e BLE 5.0; 12 sensores FSR 402 distribuídos nas luvas têxteis; interface de comunicação com entradas analógicas e enlace BLE entre luvas e IDE desktop; alimentação via bateria CR2032 (3V, $\sim$220 mAh).
+
+\subsection{Procedimentos de Desenvolvimento e Análise}
+
+O protótipo compreende três frentes integradas. No firmware do ESP32-C3-SUPER-MINI-PLUS, foram implementados módulos para aquisição de dados sensoriais, calibração dos sensores e comunicação sem fio com a aplicação desktop. Na aplicação desktop (Electron + React), o cliente realiza varredura/pareamento, apresenta visualização em tempo real dos 12 canais e fornece configuração de exercícios. No backend (NestJS), foram disponibilizadas APIs para gestão de usuários, pacientes, planos e sessões.
+
+O fluxo de coleta inicia-se nos 10 sensores FSR 402 nas luvas, cujos sinais são transmitidos ao microcontrolador e posteriormente ao cliente da IDE via comunicação sem fio. No backend, os dados brutos são pré-processados com extração de características como pico e média de força, tempo até o pico e taxas de subida/descida. A arquitetura do sistema é apresentada na Figura \ref{fig:arquitetura}.
+
+\begin{figure}[H]
+\centering
+\caption{Arquitetura final do sistema RehabSense}
+\includegraphics[width=0.9\textwidth]{arquitetura-sistema/arquitetura.png}
+\\{\small Fonte: Autores (2025)}
+\label{fig:arquitetura}
+\end{figure}
+
+A validação cobre hardware, software e experiência do usuário. No firmware, foram realizados testes de bancada com cargas conhecidas para verificar calibração, estabilidade e latência BLE. No backend, testes unitários e de integração asseguram consistência de entidades e contratos de API. Na IDE, foram conduzidos testes funcionais e avaliações de usabilidade com terapeutas.
+
+\subsection{Coleta e Avaliação de Resultados}
+
+A coleta de dados inicia-se nos sensores FSR das luvas, cujos sinais são digitalizados e transformados em unidades de pressão calibradas no firmware. A telemetria é transmitida em tempo real ao cliente desktop, com mecanismos que garantem confiabilidade mesmo em cenários de interrupção de conexão.
+
+No software RehabSense, o cliente estabelece e mantém a conexão com o dispositivo, realizando reconexões automáticas quando necessário. O motor de processamento analisa padrões temporais e espaciais para identificar gestos e extrair métricas, enquanto a interface fornece feedback visual em tempo real. O sistema de armazenamento persiste as informações e as sincroniza com o backend para análises retrospectivas.
+
+\section{Trabalhos Relacionados}
+
+Esta seção apresenta uma revisão de trabalhos relevantes na área de reabilitação manual com tecnologias sensoriais. Foi realizada busca sistemática em bases de dados acadêmicas (PubMed, IEEE Xplore, Scopus, SciELO) por artigos publicados entre 2010 e 2025.
+
+\subsection{Sistema de Acompanhamento de Força de Preensão}
+
+Kurillo et al. \cite{kurillo2005,kurillo2004} desenvolveram um sistema de rastreamento de força de preensão com objeto instrumentado acoplado a tarefa de rastreamento visual. O sistema permite que pacientes apliquem força sobre um dispositivo sensorizado enquanto realizam tarefas de rastreamento de trajetória, recebendo feedback em tempo real. O protocolo foi testado em pacientes com distrofia muscular, demonstrando que o rastreamento senoidal quantifica controle fino de força e destreza manual.
+
+Este trabalho estabelece fundamentos importantes para mensuração objetiva de força de preensão com feedback visual integrado. A principal limitação reside em ser um sistema de laboratório não-vestível, capturando dados de apenas um ponto de aplicação de força. O RehabSense avança ao distribuir 10 sensores FSR em luva vestível, permitindo captura simultânea de força dedo-a-dedo com portabilidade.
+
+\subsection{Luvas Robóticas Assistivas para Reabilitação Domiciliar}
+
+Radder et al. \cite{radder2019} conduziram estudo piloto randomizado controlado com 91 adultos idosos investigando a luva assistiva soft-robótica ironHand. O grupo com uso terapêutico demonstrou melhoras significativas em força de preensão não-assistida ($\Delta$ = 3 kgf, p $\leq$ 0.039), com elevada usabilidade (SUS = 73/100). Kottink et al. \cite{kottink2022} descreveram protocolo de ensaio clínico multicêntrico com a mesma plataforma.
+
+Estes estudos validam o conceito de reabilitação assistiva portátil integrando feedback sensorial contínuo. As limitações incluem custo elevado do sistema soft-robótico, interface de software com possível rigidez em customização e medição de força global sem discriminação dedo-a-dedo.
+
+\subsection{Tecnologias Vestíveis para Captura de Atividade}
+
+Kim et al. \cite{kim2022} conduziram revisão sistemática de 47 artigos sobre sensores vestíveis para avaliação de membro superior após AVC, identificando três aplicações principais: identificação de movimento funcional, categorização de limitações motoras e quantificação de uso do braço parético. Demers et al. \cite{demers2024} verificaram viabilidade de sensores vestíveis comerciais em 30 pessoas com AVC crônico, demonstrando elevada aderência (87.6\%) e satisfação (SUS = 85.4/100).
+
+\subsection{Síntese Comparativa}
+
+A Tabela \ref{tab:comparativo} apresenta comparação entre o RehabSense e soluções comerciais existentes.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre RehabSense e soluções comerciais}
+\label{tab:comparativo}
+\small
+\begin{tabular}{p{3cm}p{2.5cm}p{2.5cm}p{2.5cm}p{2.5cm}}
+\toprule
+\textbf{Característica} & \textbf{RehabSense} & \textbf{Rapael Smart Glove} & \textbf{MusicGlove} & \textbf{Syrebo} \\
+\midrule
+Princípio Tecnológico & Sensoriamento de Pressão (FSR 402) & Sensoriamento de Movimento (IMUs) & Sensoriamento de Contato & Assistência Pneumática \\
+Personalização & Alta (IDE Programável) & Média & Baixa & Baixa \\
+Mensuração de Força & Multidedo (12 canais) & Global & Não mensura & Não mensura \\
+Custo Estimado & \$100-200 USD & >\$10.000 USD & \$369-3.200 USD & \$95-12.000+ USD \\
+\bottomrule
+\end{tabular}
+\\[0.5em]{\small Fonte: Autores (2025)}
+\end{table}
+
+\subsection{Impacto de Custo e Escalabilidade}
+
+O custo de tecnologias assistivas constitui barreira crítica para democratização do acesso à reabilitação, particularmente em países como o Brasil, onde o SUS atende aproximadamente 75\% da população \cite{brasil2025}.
+
+O investimento inicial para equipar 5 Centros Especializados em Reabilitação com 10 unidades RehabSense cada (50 unidades totais) seria aproximadamente \$2.500 USD, contra \$350.000-450.000 USD para sistemas comerciais equivalentes --- redução de 99.4\% em custo de aquisição.
+
+\section{Resultados e Discussão}
+
+Esta seção apresenta os resultados obtidos no desenvolvimento do RehabSense, organizados em três frentes: o protótipo físico do hardware, a aplicação desktop (IDE) e a validação funcional integrada do sistema.
+
+\subsection{Protótipo do Hardware}
+
+O protótipo da luva sensorizada foi desenvolvido utilizando uma base têxtil de lycra, material escolhido por sua elasticidade e conforto durante uso prolongado. A estrutura física integra 10 sensores de força resistivos (FSR 402) distribuídos estrategicamente para capturar os padrões de preensão manual definidos pelo protocolo SHAP.
+
+A disposição dos sensores segue a anatomia funcional da mão: um sensor na falange distal de cada dedo (polegar, indicador, médio, anelar e mínimo), totalizando 5 sensores por luva. Essa configuração permite identificar diferentes tipos de preensão, incluindo pinça fina, preensão cilíndrica, preensão esférica e preensão lateral. A Figura \ref{fig:prototipo} apresenta o protótipo finalizado.
+
+\begin{figure}[H]
+\centering
+\caption{Protótipo da luva sensorizada RehabSense}
+\includegraphics[width=0.4\textwidth]{prototipo.jpg}
+\\{\small Fonte: Autores (2025)}
+\label{fig:prototipo}
+\end{figure}
+
+\subsection{Linguagem TOYA e Compilador}
+
+Um dos componentes mais inovadores do RehabSense é a criação da linguagem de programação TOYA (Therapeutic Ocupational hYper Automate), desenvolvida especificamente para o contexto de terapia ocupacional. A linguagem foi projetada com sintaxe em português brasileiro, utilizando palavras-chave simples e intuitivas que refletem o vocabulário clínico dos terapeutas.
+
+A TOYA implementa tipagem estática com quatro tipos básicos (\texttt{numero}, \texttt{texto}, \texttt{logico} e \texttt{dedo}), estruturas de controle essenciais (\texttt{se}, \texttt{senao}, \texttt{repita}, \texttt{repita enquanto}) e um conjunto de funções nativas específicas para manipulação da luva sensorial e criação de exercícios.
+
+O compilador desenvolvido para a linguagem TOYA implementa todas as fases clássicas de compilação: análise léxica, análise sintática, análise semântica e geração de código. A Tabela \ref{tab:transpilacao} apresenta exemplos de mapeamento entre código TOYA e JavaScript gerado.
+
+\begin{table}[H]
+\centering
+\caption{Exemplos de transpilação TOYA $\rightarrow$ JavaScript}
+\label{tab:transpilacao}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Código TOYA} & \textbf{JavaScript Gerado} \\
+\midrule
+\texttt{numero forca = 3.5} & \texttt{let forca = 3.5;} \\
+\texttt{texto nome = "Ana"} & \texttt{let nome = "Ana";} \\
+\texttt{logico ok = verdadeiro} & \texttt{let ok = true;} \\
+\texttt{se (forca > 3000) \{ ... \}} & \texttt{if (forca > 3000) \{ ... \}} \\
+\texttt{repita (5) \{ ... \}} & \texttt{for (let \_i = 0; \_i < 5; \_i++) \{ ... \}} \\
+\texttt{ler\_forca(polegar)} & \texttt{await lerForca(1)} \\
+\texttt{mostrar("Texto")} & \texttt{console.log("Texto")} \\
+\bottomrule
+\end{tabular}
+\\[0.5em]{\small Fonte: Autores (2025)}
+\end{table}
+
+A validação do compilador foi realizada através de uma suíte de 14 casos de teste abrangendo cenários corretos e errados. O compilador demonstrou precisão de 100\% na identificação de erros léxicos, sintáticos e semânticos.
+
+\subsection{Aplicação Desktop (IDE RehabSense)}
+
+A IDE RehabSense foi desenvolvida como aplicação desktop multiplataforma utilizando Electron e React. A interface foi projetada para atender às necessidades de terapeutas ocupacionais e fisioterapeutas, priorizando usabilidade e clareza na apresentação das informações.
+
+A tela principal da aplicação apresenta a visualização em tempo real dos 10 canais de sensores, exibindo os valores de pressão através de gráficos dinâmicos e indicadores visuais por dedo. A Figura \ref{fig:ide} apresenta a interface principal durante uma sessão de monitoramento.
+
+\begin{figure}[H]
+\centering
+\caption{Interface principal da IDE RehabSense com visualização em tempo real}
+\includegraphics[width=0.9\textwidth]{tela-sensores.png}
+\\{\small Fonte: Autores (2025)}
+\label{fig:ide}
+\end{figure}
+
+O módulo de criação de exercícios permite que terapeutas programem atividades personalizadas utilizando a linguagem TOYA. A Figura \ref{fig:exercicios} ilustra a interface de programação de exercícios.
+
+\begin{figure}[H]
+\centering
+\caption{Interface de criação e programação de exercícios}
+\includegraphics[width=0.9\textwidth]{ide.png}
+\\{\small Fonte: Autores (2025)}
+\label{fig:exercicios}
+\end{figure}
+
+\subsection{Validação Funcional Integrada}
+
+A validação funcional foi conduzida através de testes de integração entre hardware e software, simulando cenários reais de uso clínico. Foram executados exercícios baseados nos padrões de preensão do protocolo SHAP, com coleta simultânea de dados dos 5 sensores.
+
+A Figura \ref{fig:sessao} apresenta o registro temporal de uma sessão de exercício de pinça, demonstrando a resposta dos sensores durante a execução do movimento.
+
+\begin{figure}[H]
+\centering
+\caption{Registro temporal dos 5 sensores durante exercício de preensão cilíndrica}
+\includegraphics[width=0.9\textwidth]{prototipo-uso.png}
+\\{\small Fonte: Autores (2025)}
+\label{fig:sessao}
+\end{figure}
+
+\subsection{Testes de Usabilidade}
+
+Para avaliar a adequação da IDE às necessidades dos profissionais de saúde, foram conduzidos testes de usabilidade com 6 participantes simulando a persona de terapeutas ocupacionais. O protocolo adotado foi baseado em tarefas (Task-Based Usability Testing). A Tabela \ref{tab:usabilidade} apresenta a síntese dos resultados obtidos.
+
+\begin{table}[H]
+\centering
+\caption{Resultados dos testes de usabilidade por tarefa}
+\label{tab:usabilidade}
+\small
+\begin{tabular}{p{3.5cm}p{2cm}p{7cm}}
+\toprule
+\textbf{Tarefa} & \textbf{Taxa de Sucesso} & \textbf{Principais Observações} \\
+\midrule
+Cadastro de paciente & 100\% & Alta carga cognitiva; ausência de indicadores de campos obrigatórios \\
+Criação de programação & 100\% & Parâmetro ``Força Alvo'' não utilizado \\
+Agendamento de sessão & 100\% & Fluxo intuitivo; bug permitia datas passadas \\
+Configuração da luva & 100\% & Tarefa concluída sem dificuldades \\
+Execução de sessão & 85\% & Botão ``Iniciar'' com aparência de desabilitado \\
+Criação via código/IA & 100\% & Funcionalidade difícil de localizar \\
+Acessibilidade & 100\% & Alto contraste funcional; avatar de Libras com problemas \\
+\bottomrule
+\end{tabular}
+\\[0.5em]{\small Fonte: Autores (2025)}
+\end{table}
+
+\subsection{Discussão dos Resultados}
+
+Os resultados obtidos demonstram a viabilidade técnica da plataforma RehabSense para captura e análise de dados de preensão manual. O protótipo físico atende aos requisitos de conforto e vestibilidade, aspectos críticos para adesão do paciente ao tratamento.
+
+A IDE desenvolvida oferece interface intuitiva que não requer conhecimento técnico avançado, alinhando-se ao objetivo de empoderar terapeutas na criação de protocolos personalizados. Os testes de usabilidade confirmaram a adequação geral dos fluxos principais, com taxa de sucesso superior a 85\% em todas as tarefas avaliadas.
+
+A criação da linguagem TOYA e seu compilador também representa uma contribuição ao campo das tecnologias assistivas. A decisão de desenvolver uma linguagem específica de domínio (DSL) em português brasileiro reduz drasticamente a barreira de entrada para profissionais de saúde.
+
+\section{Conclusão}
+
+Este trabalho apresentou o desenvolvimento do RehabSense, uma plataforma de baixo custo para reabilitação personalizada da preensão manual que integra dispositivos sensoriais vestíveis a um ambiente de desenvolvimento integrado programável.
+
+\subsection{Principais Avanços e Aprendizados}
+
+O protótipo físico da luva sensorizada foi finalizado com sucesso, incorporando 5 sensores FSR 402 distribuídos nas falanges distais de cada dedo. A escolha do microcontrolador ESP32-C3-SUPER-MINI mostrou-se adequada, oferecendo capacidade de processamento suficiente para aquisição de dados em tempo real e comunicação BLE estável.
+
+A linguagem TOYA (Therapeutic Ocupational hYper Automate) representa um avanço significativo como linguagem específica de domínio em português brasileiro. O compilador desenvolvido alcançou precisão de 100\% na detecção de erros através de 14 casos de teste abrangentes.
+
+\subsection{Limitações Identificadas}
+
+Algumas limitações foram identificadas durante o desenvolvimento. Os testes de usabilidade foram conduzidos com participantes simulando a persona de terapeutas, sendo necessária validação com profissionais em contexto real de prática clínica. A comunicação BLE apresenta limitações de alcance que restringem a distância entre a luva e o computador durante as sessões.
+
+\subsection{Trabalhos Futuros}
+
+As próximas etapas contemplam a validação clínica da plataforma em ambiente real de reabilitação. Planeja-se a implementação de algoritmos de reconhecimento automático de padrões de preensão baseados em técnicas de aprendizado de máquina. A expansão do sistema para incluir uma segunda luva possibilitará avaliação bilateral e exercícios de coordenação entre as mãos.
+
+Por fim, a disponibilização do projeto como código aberto visa fomentar a replicação e adaptação da solução por outras instituições, contribuindo para a democratização do acesso a tecnologias de reabilitação no contexto brasileiro e em outros países de renda média e baixa. O código-fonte completo do projeto está disponível em: \url{https://github.com/Inteli-College/2025-2B-T11-CC08-G03}.
+
+\bibliographystyle{sbc}
+\begin{thebibliography}{9}
+
+\bibitem{kurillo2005}
+KURILLO, G.; BAJD, T.; KAMNIK, R.; ŽIGMAN, M.
+\newblock A kinematic model for determination of contact forces in the human hand during precision grasping.
+\newblock {\em Mechanism and Machine Theory}, v. 40, n. 3, p. 298--318, 2005.
+
+\bibitem{kurillo2004}
+KURILLO, G.; ZUPAN, A.; BAJD, T.
+\newblock Force tracking system for the assessment of grip force control in patients with neuromuscular diseases.
+\newblock {\em Clinical Biomechanics}, v. 19, n. 10, p. 1014--1021, 2004.
+
+\bibitem{radder2019}
+RADDER, B.; PRANGE-LASONDER, G. B.; KOTTINK, A. I. R. et al.
+\newblock Home rehabilitation supported by a wearable soft-robotic device for improving hand function in older adults: a pilot randomized controlled trial.
+\newblock {\em PLOS ONE}, v. 14, n. 8, e0220544, 2019.
+
+\bibitem{kottink2022}
+KOTTINK, A. I. R.; PRANGE-LASONDER, G. B.; SCHURER, J. M. et al.
+\newblock Therapeutic effect of a soft robotic glove for activities of daily living in people with impaired hand strength: protocol for a multicenter clinical trial.
+\newblock {\em JMIR Research Protocols}, v. 11, n. 4, p. e34200, 2022.
+
+\bibitem{kim2022}
+KIM, G. J.; PARNANDI, A.; EVA, S.; SCHAMBRA, H.
+\newblock The use of wearable sensors to assess and treat the upper extremity after stroke: a scoping review.
+\newblock {\em Disability and Rehabilitation}, v. 44, n. 20, p. 6119--6138, 2022.
+
+\bibitem{demers2024}
+DEMERS, M.; FUNG, K.; SUBRAMANIAN, S. K. et al.
+\newblock Wearable technology to capture arm use of people with stroke in home and community settings: feasibility and early insights.
+\newblock {\em Physical Therapy}, v. 104, n. 2, 2024.
+
+\bibitem{brasil2025}
+BRASIL precisa fortalecer indústria nacional de dispositivos médicos.
+\newblock {\em Portal Omni Hospitalar}, 31 out. 2025.
+\newblock Disponível em: https://omnihospitalar.com.br/2025/10/31/industria-dispositivos-medicos/.
+
+\bibitem{conforto2008}
+CONFORTO, A. B.; PAULO, R. B.; PATROCLO, C. B. et al.
+\newblock Stroke management in a Brazilian public hospital.
+\newblock {\em Arquivos de Neuro-Psiquiatria}, v. 66, n. 2B, p. 308--311, 2008.
+
+\end{thebibliography}
+
+\end{document}

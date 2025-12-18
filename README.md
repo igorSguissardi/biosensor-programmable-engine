@@ -1,36 +1,36 @@
 <p align="center">
   <a href="https://www.inteli.edu.br/">
-    <img src="assets/readme/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" width="35%" style="margin-right: 30px;">
+    <img src="assets/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" width="35%" style="margin-right: 30px;">
   </a>
   <a href="https://www.fm.usp.br/fmusp/">
-    <img src="assets/readme/fmusp.png" alt="FMUSP - Faculdade de Medicina da USP" width="35%">
+    <img src="assets/fmusp.png" alt="FMUSP - Faculdade de Medicina da USP" width="35%">
   </a>
 </p>
 
 <br>
 
-# 🧠 RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual
+#  RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual
 
-## 📘 Módulo: IDE Programável para Dispositivos Sensoriais
+##  Módulo: IDE Programável para Dispositivos Sensoriais
 
-## 👨‍🎓 Integrantes
+##  Integrantes
 
 <div align="center">
   <table>
     <tr>
-     <td align="center"><a href="https://www.linkedin.com/in/gabriel-scarpelin-diniz-425258144/"><img width="100px" style="" src="assets/readme/scarpelin.png" alt=""/><br><sub><b>Gabriel Scarpelin</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/giovanna-britto/"><img style=""src="assets/readme/giovanna.png" alt="" width="100px"><br><sub><b>Giovanna Britto</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/igor-passo/"><img style="" src="assets/readme/igor.png" alt="" width="100px"/><br><sub><b> Igor Oliveira</b></sub></a></td>
-        <td align="center"><a href="https://www.linkedin.com/in/jonathanteoalves/"><img style="" width="100px" src="assets/readme/jonathan.png"  alt=""/><br><sub><b>Jonathan Alves</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/marcoruas/"><img style="" width="100px" src="assets/readme/marco.png" alt=""/><br><sub><b>Marco Peixoto</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/pedro-pinheiro-rodrigues-b129b62b7/"><img width="100px" style="" src="assets/readme/pedro.png" alt=""/><br><sub><b>Pedro Pinheiro</b></sub></a></td>
-      <td align="center"><a href="https://www.linkedin.com/in/vinicius-testa-passos/"><img style="" width="100px" src="assets/readme/vinicius.png" alt=""/><br><sub><b>Vinicius Testa</b></sub></a></td>
+     <td align="center"><a href="https://www.linkedin.com/in/gabriel-scarpelin-diniz-425258144/"><img width="100px" style="" src="assets/scarpelin.png" alt=""/><br><sub><b>Gabriel Scarpelin</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/giovanna-britto/"><img style=""src="assets/giovanna.png" alt="" width="100px"><br><sub><b>Giovanna Britto</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/igor-passo/"><img style="" src="assets/igor.png" alt="" width="100px"/><br><sub><b> Igor Oliveira</b></sub></a></td>
+        <td align="center"><a href="https://www.linkedin.com/in/jonathanteoalves/"><img style="" width="100px" src="assets/jonathan.png"  alt=""/><br><sub><b>Jonathan Alves</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/marcoruas/"><img style="" width="100px" src="assets/marco.png" alt=""/><br><sub><b>Marco Peixoto</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/pedro-pinheiro-rodrigues-b129b62b7/"><img width="100px" style="" src="assets/pedro.png" alt=""/><br><sub><b>Pedro Pinheiro</b></sub></a></td>
+      <td align="center"><a href="https://www.linkedin.com/in/vinicius-testa-passos/"><img style="" width="100px" src="assets/vinicius.png" alt=""/><br><sub><b>Vinicius Testa</b></sub></a></td>
     </tr>
   </table>
 </div>
 
 
-## 👩‍🏫 Professores (Instrutores e Orientadores)
+##  Professores (Instrutores e Orientadores)
 
 - [Ana Cristina dos Santos](https://www.linkedin.com/in/anacristinadossantos/)
 - [Cristina Gramani](https://www.linkedin.com/in/cristina-gramani-79250363/)
@@ -43,7 +43,7 @@
 
 ---
 
-## 📜 Descrição do Projeto
+##  Descrição do Projeto
 
 O **RehabSense** é uma plataforma voltada à **reabilitação da função manual** por meio de dispositivos sensoriais e uma **IDE programável** que permite a terapeutas ocupacionais e fisioterapeutas **criar e personalizar atividades de treino e avaliação** de padrões de **preensão manual** em pacientes com **déficits de força muscular e coordenação motora fina**.
 
@@ -54,7 +54,108 @@ O sistema prevê a integração entre:
 
 ---
 
-## 📁 Estrutura de Pastas
+## Sumário
+
+- [RehabSense – IDE Programável para Avaliação e Treino de Padrões de Preensão Manual](#rehabsense--ide-programável-para-avaliação-e-treino-de-padrões-de-preensão-manual)
+  - [Módulo: IDE Programável para Dispositivos Sensoriais](#módulo-ide-programável-para-dispositivos-sensoriais)
+  - [Integrantes](#integrantes)
+  - [Professores (Instrutores e Orientadores)](#professores-instrutores-e-orientadores)
+  - [Descrição do Projeto](#descrição-do-projeto)
+  - [Sumário](#sumário)
+  - [Documentação Principal](#documentação-principal)
+  - [Quick Start](#quick-start)
+  - [Estrutura de Pastas](#estrutura-de-pastas)
+  - [Documentação Acadêmica](#documentação-acadêmica)
+      - [Link para o Artigo (PDF)](#link-para-o-artigo-pdf)
+  - [Linguagem TOYA](#linguagem-toya)
+    - [***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)](#nome-toya-therapeutic-ocupational-hyper-automate)
+    - [***Extensão:*** `.to`](#extensão-to)
+    - [Principais Características](#principais-características)
+  - [Dispositivo Físico (Hardware)](#dispositivo-físico-hardware)
+  - [Software (IDE RehabSense)](#software-ide-rehabsense)
+  - [Instalação, Configuração e Execução](#instalação-configuração-e-execução)
+    - [Pré-requisitos](#pré-requisitos)
+    - [Backend e Compilador (Docker)](#backend-e-compilador-docker)
+      - [1. Clone o repositório](#1-clone-o-repositório)
+      - [2. Configure as variáveis de ambiente](#2-configure-as-variáveis-de-ambiente)
+      - [3. Suba os containers](#3-suba-os-containers)
+      - [4. Verifique se os serviços estão rodando](#4-verifique-se-os-serviços-estão-rodando)
+    - [Frontend (Electron)](#frontend-electron)
+      - [1. Navegue até a pasta do frontend](#1-navegue-até-a-pasta-do-frontend)
+      - [2. Configure as variáveis de ambiente](#2-configure-as-variáveis-de-ambiente-1)
+      - [3. Instale as dependências](#3-instale-as-dependências)
+      - [4. Execute a aplicação em modo de desenvolvimento](#4-execute-a-aplicação-em-modo-de-desenvolvimento)
+    - [Fluxo Completo de Execução](#fluxo-completo-de-execução)
+  - [Tecnologias Utilizadas](#tecnologias-utilizadas)
+    - [Frontend](#frontend)
+    - [Backend](#backend)
+    - [Compilador (Analisador Léxico)](#compilador-analisador-léxico)
+    - [DevOps e Infraestrutura](#devops-e-infraestrutura)
+  - [Histórico de Versões](#histórico-de-versões)
+  - [Licença / License](#licença--license)
+##  Documentação Principal
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="25%">
+        <a href="artefatos/documentacao-linguagem.md">
+          <img src="https://img.shields.io/badge/📖_Linguagem-TOYA-blue?style=for-the-badge" alt="Linguagem"/>
+        </a>
+        <br><sub>Especificação completa da linguagem TOYA: tipos, tokens, gramática e regras de erro</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href="artefatos/documentacao-compilador.md">
+          <img src="https://img.shields.io/badge/⚙️_Compilador-API-green?style=for-the-badge" alt="Compilador"/>
+        </a>
+        <br><sub>Analisadores léxico, sintático, semântico e gerador de código</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href="artefatos/documentacao-ide.md">
+          <img src="https://img.shields.io/badge/🖥️_IDE-Desktop-purple?style=for-the-badge" alt="IDE"/>
+        </a>
+        <br><sub>Interface desktop Electron para terapeutas e gestão de sessões</sub>
+      </td>
+      <td align="center" width="25%">
+        <a href="artefatos/arquitetura-sistema.md">
+          <img src="https://img.shields.io/badge/🔧_Hardware-Luva-orange?style=for-the-badge" alt="Hardware"/>
+        </a>
+        <br><sub>Arquitetura do sistema e integração com dispositivo sensorial</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
+##  Quick Start
+
+Execute o projeto em 4 comandos:
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/Inteli-College/2025-2B-T11-CC08-G03.git
+cd 2025-2B-T11-CC08-G03
+
+# 2. Suba o Backend e Compilador (Docker)
+cd src/backend && docker-compose up -d
+
+# 3. Inicie o Frontend (em outro terminal)
+cd src/frontend && npm install && npm start
+```
+
+| Serviço | URL |
+|---------|-----|
+| Frontend | Abre automaticamente (Electron) |
+| Backend API | http://localhost:3000 |
+| Compilador API | http://localhost:8000 |
+| Docs Compilador | http://localhost:8000/docs |
+
+> **Pré-requisitos:** Docker, Node.js v18+, npm e Git instalados.
+
+---
+
+##  Estrutura de Pastas
 
 ```text
 /
@@ -69,7 +170,60 @@ O sistema prevê a integração entre:
 
 ---
 
-## ⚙️ Instalação, Configuração e Execução
+##  Documentação Acadêmica
+
+O desenvolvimento técnico e científico deste projeto é detalhado em um artigo científico localizado na pasta `/artefatos`.
+
+> **Nota de Formatação:** O artigo final foi redigido seguindo o **padrão da SBC (Sociedade Brasileira de Computação)**, utilizando o template oficial para publicações científicas.
+
+#### [Link para o Artigo (PDF)](artefatos\artigo.md) 
+---
+
+##  Linguagem TOYA
+
+### ***Nome:*** TOYA (*Therapeutic Ocupational hYper Automate*)
+### ***Extensão:*** `.to`
+
+A **TOYA** é uma linguagem de domínio específico (DSL) desenvolvida em **português**, priorizando a legibilidade com frases curtas e poucos símbolos, com o objetivo de ser utilizada por profissionais que não dominam programação. Ela foi projetada para descrever rotinas e avaliações terapêuticas, servindo como ponte entre o raciocínio clínico e a programação de dispositivos IoT (luvas sensoriais).
+
+A linguagem funciona em dois cenários: gerada automaticamente pela IDE (orientada por padrões de preenção SHAP) ou escrita livremente pelo terapeuta para personalizar exercícios.
+
+### Principais Características
+
+* **Tipagem Estática Explícita:** Possui quatro tipos básicos: `numero`, `texto`, `logico` e `dedo`.
+* **Estrutura de Sessão:** Todo código deve estar contido em um bloco `INICIA_SESSAO` ... `FINALIZA_SESSAO`.
+* **Controle de Fluxo Simplificado:** Utiliza estruturas como `se`, `senao`, `repita`, `retorna` e `enquanto`.
+* **Integração Nativa com Hardware:** Possui funções específicas para controle da luva, como `conectar_luva()`, `calibrar_luva()` e `ler_forca(dedo)`.
+
+Para informações mais detalhadas sobre a linguagem acesse a pasta: <br>
+[📄 Documentação da Linguagem TOYA](./artefatos/documentacao-linguagem.md)
+
+---
+##  Dispositivo Físico (Hardware)
+
+O componente físico do ecossistema **RehabSense** consiste em **dedais/luva sensorial inteligente**, projetada para capturar métricas precisas de força e movimento durante os exercícios de reabilitação.
+
+O hardware foi desenvolvido com foco em portabilidade e ergonomia, utilizando os seguintes componentes tecnológicos:
+
+- **Sensores de Força:** Cada luva é equipada com **5 sensores FSR**, posicionados estrategicamente nas pontas dos dedos para monitorar a pressão exercida. Os sensores estão fixados sobre dedais avulsos, ligados por fios no microcontrolador.
+- **Processamento e Conectividade:** O controle é realizado pelo microcontrolador **ESP32-S3 Mini**, que processa os dados analógicos dos sensores e os transmite em tempo real para a IDE via **Bluetooth Low Energy (BLE)**. O microcontrolador fica dentro de um 'case' de plástico.
+- **Alimentação:** O sistema é alimentado por baterias **CR2032**, garantindo leveza e ausência de muitos fios externos durante o uso.
+  
+---
+
+## Software (IDE RehabSense)
+
+O componente de software da solução é a **IDE RehabSense**, uma plataforma desktop integrada responsável pelo gerenciamento completo do ciclo de reabilitação. Ela permite que terapeutas e fisioterapeutas criem, validem e executem programas de exercícios personalizados utilizando a linguagem de domínio específico **TOYA**.
+
+A aplicação foi estruturada para atender tanto demandas clínicas quanto técnicas, dividida nos seguintes módulos:
+
+- **Interface Terapêutica:** Ambiente visual e guiado onde profissionais de saúde podem criar exercícios através  da descrição do exercício para uma inteligência artificial, de **blocos lógicos**, ou edição direta de código, com foco em usabilidade e redução de carga cognitiva
+- **Compilador Integrado:** O sistema processa a linguagem TOYA em tempo real, realizando análises léxicas, sintáticas e semânticas para garantir que apenas exercícios livres de erros sejam executados pelos pacientes.
+- **Controle e Monitoramento:** A camada de execução conecta o software às luvas sensoriais, recebendo dados de pressão para fornecer feedbacks visuais imediatos e registrar o progresso da sessão.
+- **Código Runner:** Um módulo dedicado para desenvolvedores que expõe a estrutura interna do compilador (tokens, árvore sintática e tabela de símbolos), facilitando a depuração e a evolução contínua da linguagem sem interferir na experiência clínica.
+- **Persistência e Gestão de Dados:** O sistema integra-se a bancos de dados PostgreSQL e MongoDB para garantir o armazenamento seguro do histórico de pacientes, métricas de desempenho e registros de cada sessão, permitindo auditoria e acompanhamento contínuo do progresso terapêutico.
+
+##  Instalação, Configuração e Execução
 
 ### Pré-requisitos
 
@@ -204,7 +358,7 @@ Isso abrirá a aplicação Electron com hot-reload ativado.
    - Faça login com as credenciais cadastradas
 ---
 
-## 💻 Tecnologias Utilizadas
+##  Tecnologias Utilizadas
 
 ### Frontend
 
@@ -250,12 +404,12 @@ Isso abrirá a aplicação Electron com hot-reload ativado.
 
 ---
 
-## 🕓 Histórico de Versões
+##  Histórico de Versões
 > Registre aqui os principais marcos e entregas (por sprint ou versão).
 
 ---
 
-## 📋 Licença / License
+##  Licença / License
 
 <img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg">
 <p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/">

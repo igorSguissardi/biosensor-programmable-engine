@@ -1,3 +1,5 @@
+import time
+
 class GeradorCodigo:
     def __init__(self, arvoreSintatica):
         self.saida = ""
@@ -7,6 +9,8 @@ class GeradorCodigo:
         self.temp_counter = 0
         # Lista para armazenar declarações de variáveis temporárias
         self.temp_declarations = []
+
+        self.session_id = None
         
     # -------------------------------------------------------------------------
     # MÉTODOS AUXILIARES
@@ -58,18 +62,28 @@ class GeradorCodigo:
         """
         nome_sessao = no_sessao.get("nome")
         statement_list = no_sessao.get("statementList")
+
+        # Gera o ID da sessão com um timestamp único
+        self.session_id = f"toya_session_{nome_sessao.valor}_{int(time.time() * 1000)}"
         
         # Cabeçalho da sessão
-        self.adicionar_linha("// Sessão TOYA: " + nome_sessao.valor)
         self.adicionar_linha("(async () => {")
         self.aumentar_indentacao()
-        
+        self.adicionar_linha("const __TOYA_SESSION_ID = '" + self.session_id + "';")
         # Inicializar EventEmitter
         self.adicionar_linha("// Sistema de Eventos TOYA")
         self.adicionar_linha("const toyaEventEmitter = new EventTarget();")
-        self.adicionar_linha(f"const sessionId = 'toya_session_{nome_sessao.valor}_' + Date.now();")
+        self.adicionar_linha(f"const sessionId = __TOYA_SESSION_ID;")
         self.adicionar_linha("window[sessionId] = toyaEventEmitter;")
         self.adicionar_linha("")
+        self.adicionar_linha("// Polyfill para método 'once' (EventTarget não possui nativamente)")
+        self.adicionar_linha("toyaEventEmitter.once = function(type, callback) {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("this.addEventListener(type, callback, { once: true });")
+        self.diminuir_indentacao()
+        self.adicionar_linha("};")
+        self.adicionar_linha("")
+        self.adicionar_linha("await new Promise(resolve => setTimeout(resolve, 200)); // Garantir async")
         self.adicionar_linha("// Helper para emitir eventos")
         self.adicionar_linha("const emitEvent = (type, detail) => {")
         self.aumentar_indentacao()
@@ -84,12 +98,40 @@ class GeradorCodigo:
         self.adicionar_linha(f"emitEvent('session:start', {{ name: '{nome_sessao.valor}' }});")
         self.adicionar_linha("")
 
-        # Variável de controle de pausa
+        # Variável de controle de pausa e sessão ativa
         self.adicionar_linha("let __sessionPaused = false;")
+        self.adicionar_linha("let __sessionActive = true;")
         self.adicionar_linha("toyaEventEmitter.addEventListener('control:action', (e) => {")
         self.aumentar_indentacao()
         self.adicionar_linha("if (e.detail && e.detail.action === 'pause') __sessionPaused = true;")
         self.adicionar_linha("if (e.detail && (e.detail.action === 'start' || e.detail.action === 'resume')) __sessionPaused = false;")
+        self.diminuir_indentacao()
+        self.adicionar_linha("});")
+        self.adicionar_linha("")
+        self.adicionar_linha("// Listener para parar Bluetooth no session:end")
+        self.adicionar_linha("toyaEventEmitter.addEventListener('session:end', async () => {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("__sessionActive = false;")
+        self.adicionar_linha("if (window.sensorCharacteristic) {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("try {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("await window.sensorCharacteristic.stopNotifications();")
+        self.adicionar_linha("console.log('[TOYA] Notifica\u00e7\u00f5es Bluetooth paradas');")
+        self.diminuir_indentacao()
+        self.adicionar_linha("} catch (e) { console.warn('[TOYA] Erro ao parar notifica\u00e7\u00f5es:', e); }")
+        self.diminuir_indentacao()
+        self.adicionar_linha("}")
+        self.adicionar_linha("if (window.bleServer) {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("try {")
+        self.aumentar_indentacao()
+        self.adicionar_linha("window.bleServer.disconnect();")
+        self.adicionar_linha("console.log('[TOYA] Bluetooth desconectado');")
+        self.diminuir_indentacao()
+        self.adicionar_linha("} catch (e) { console.warn('[TOYA] Erro ao desconectar:', e); }")
+        self.diminuir_indentacao()
+        self.adicionar_linha("}")
         self.diminuir_indentacao()
         self.adicionar_linha("});")
         self.adicionar_linha("")
@@ -105,6 +147,10 @@ class GeradorCodigo:
         # Rodapé da sessão
         self.adicionar_linha("")
         self.adicionar_linha("// Fim da sessão")
+        # Limpar todos os listeners associados à sessão, se houver, limpar todos os envios e variáveis globais
+        self.adicionar_linha("delete window[sessionId];")
+        self.adicionar_linha("")
+        self.adicionar_linha("// Emitir evento de fim de sessão")
         self.adicionar_linha(f"emitEvent('session:end', {{ name: '{nome_sessao.valor}' }});")
         self.diminuir_indentacao()
         self.adicionar_linha("})();")
@@ -702,6 +748,8 @@ class GeradorCodigo:
             return self.gerar_esperar(args)
         elif func_type == "FUNC_ENTRADA":
             return self.gerar_entrada()
+        elif func_type == "FUNC_PARA_NUMERO":
+            return self.gerar_para_numero(args)
         elif func_type == "FUNC_CONECTAR_LUVA":
             return self.gerar_conectar_luva()
         elif func_type == "FUNC_CRIAR_EXERCICIO":
@@ -776,6 +824,14 @@ class GeradorCodigo:
         """
         return "(emitEvent('input:request', {}), prompt('Digite sua entrada:'))"
     
+    def gerar_para_numero(self, argumentos):
+        """
+        Transpila: para_numero(texto)
+        JavaScript: Number(texto)
+        """
+        texto = argumentos[0] if isinstance(argumentos, list) and len(argumentos) > 0 else str(argumentos)
+        return f"Number({texto})"
+    
     # -------------------------------------------------------------------------
     # 4.2 FUNÇÕES DE SESSÃO E LUVA
     # -------------------------------------------------------------------------
@@ -786,9 +842,9 @@ class GeradorCodigo:
         JavaScript: Conexão BLE real com dispositivo de sensores
         """
         # Valores padrão se não fornecidos
-        service = '"19b10000-e8f0-537e-4f6c-d104768a1214"'
-        characteristic = '"19b10001-e8f0-537e-4f6c-d104768a1214"'
-        device = '"E32ZE"'
+        service = '"19b10000-e8f0-537e-4f6c-d104768a1212"'
+        characteristic = '"19b10001-e8f0-537e-4f6c-d104768a1212"'
+        device = '"LUVA2"'
         
         return f"""await (async () => {{
   try {{
@@ -813,6 +869,7 @@ class GeradorCodigo:
     const bleServiceFound = await window.bleServer.getPrimaryService(bleService);
     window.sensorCharacteristic = await bleServiceFound.getCharacteristic(sensorCharacteristic);
     window.sensorCharacteristic.addEventListener('characteristicvaluechanged', (event) => {{
+      if (!__sessionActive) return; // Não processar eventos se sessão terminou
       const value = event.target.value;
       const decoder = new TextDecoder('utf-8');
       const decodedValue = decoder.decode(value);
@@ -947,6 +1004,15 @@ class GeradorCodigo:
   
   console.log('[TOYA DEBUG] Iniciando exercício:', exercicio.nome, 'repeticoes:', repeticoes, 'tempo:', tempoExecucao);
   
+  emitEvent('exercise:prepared', {{ id: exercicio.id, name: exercicio.nome, repetitions: repeticoes, timePerRep: tempoExecucao }});
+  console.log('[TOYA DEBUG] Esperando evento de início do exercício...');
+  await new Promise(resolve => {{
+    toyaEventEmitter.once('exercise:start-command', () => {{
+      console.log('[TOYA DEBUG] Evento de início recebido.');
+      resolve();
+    }});
+  }})
+
   emitEvent('exercise:start', {{ id: exercicio.id, name: exercicio.nome, repetitions: repeticoes }});
   
   for (let rep = 1; rep <= repeticoes; rep++) {{

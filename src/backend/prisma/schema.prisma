@@ -173,7 +173,7 @@ model Session {
 model SessionExercise {
   id                 String  @id @default(uuid())
   sessionId          String
-  therapyPlanItemId  String
+  therapyPlanItemId  String?
   order              Int
   targetForcePct     Int
   durationSec        Int
@@ -183,8 +183,8 @@ model SessionExercise {
   successRatePct     Int?
   notes              String?
 
-  session         Session         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  therapyPlanItem TherapyPlanItem @relation(fields: [therapyPlanItemId], references: [id], onDelete: SetNull)
+  session         Session          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  therapyPlanItem TherapyPlanItem? @relation(fields: [therapyPlanItemId], references: [id], onDelete: SetNull)
 }
 
 model SessionObservation {

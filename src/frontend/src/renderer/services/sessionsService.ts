@@ -99,11 +99,12 @@ export interface CreateObservationData {
 }
 
 export interface CreateSessionExerciseData {
-  theraphyPlanItemId: string;
+  theraphyPlanItemId?: string; // Opcional para exercícios TOYA sem TherapyPlanItem
   order: number;
   targetForcePct: number;
   durationSec: number;
   repetitionsPlanned: number;
+  notes?: string; // Nome/descrição do exercício (útil para TOYA)
 }
 
 export interface UpdateSessionExerciseData {
@@ -132,6 +133,7 @@ export interface SessionSummary {
   };
   exercises: SessionExercise[];
   observations: SessionObservation[];
+  telemetry?: TelemetryReading[];
 }
 
 export interface PaginatedSessions {
@@ -179,10 +181,7 @@ class SessionsService {
   /**
    * Listar todas as sessões com paginação
    */
-  async listSessions(
-    page: number = 1,
-    pageSize: number = 10
-  ): Promise<PaginatedSessions> {
+  async listSessions(page = 1, pageSize = 10): Promise<PaginatedSessions> {
     const token = authService.getAccessToken();
     if (!token) {
       throw new Error("Token de acesso não encontrado");
@@ -316,9 +315,7 @@ class SessionsService {
   /**
    * Obter próximo exercício
    */
-  async getNextExercise(
-    id: string
-  ): Promise<{
+  async getNextExercise(id: string): Promise<{
     hasNext: boolean;
     message: string;
     nextExercise: SessionExercise | null;
@@ -603,6 +600,41 @@ class SessionsService {
       const errorMessage = await getErrorMessage(
         response,
         "Erro ao adicionar observação"
+      );
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
+  /**
+   * Obter dados de telemetria da sessão
+   */
+  async getTelemetry(sessionId: string): Promise<TelemetryReading[]> {
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error("Token de acesso não encontrado");
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/sessions/${sessionId}/telemetry`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await authService.refreshAccessToken();
+        return this.getTelemetry(sessionId);
+      }
+      const errorMessage = await getErrorMessage(
+        response,
+        "Erro ao buscar telemetria"
       );
       throw new Error(errorMessage);
     }

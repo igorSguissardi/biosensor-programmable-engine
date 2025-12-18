@@ -289,7 +289,7 @@ class AnalisadorSintatico:
                           | <exercise_function>
         """
         
-        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA"]:
+        if self.tokenCorrente.tipo in ["FUNC_MOSTRAR", "FUNC_ESPERAR", "FUNC_ENTRADA", "FUNC_PARA_NUMERO"]:
             return self.coreFunction()
         elif self.tokenCorrente.tipo == "FUNC_CONECTAR_LUVA":
             return self.sessionFunction()
@@ -304,6 +304,7 @@ class AnalisadorSintatico:
                           | FUNC_ESPERAR <expression>
                           | FUNC_ESPERAR ABRE_PARENTESES <expression> FECHA_PARENTESES
                           | FUNC_ENTRADA ABRE_PARENTESES FECHA_PARENTESES
+                          | FUNC_PARA_NUMERO ABRE_PARENTESES <expression> FECHA_PARENTESES
         """
         if self.tokenCorrente.tipo == "FUNC_MOSTRAR":
             func_token = self.comparar("FUNC_MOSTRAR")
@@ -341,6 +342,18 @@ class AnalisadorSintatico:
                 op="coreFunction",
                 funcao=NoFolha(op="FUNC_ENTRADA", valor=func_token.valor, linha=func_token.linha),
                 argumentList=None
+            )
+        
+        elif self.tokenCorrente.tipo == "FUNC_PARA_NUMERO":
+            func_token = self.comparar("FUNC_PARA_NUMERO")
+            self.comparar("ABRE_PARENTESES")
+            arg = self.expression()
+            self.comparar("FECHA_PARENTESES")
+
+            return NoInterno(
+                op="coreFunction",
+                funcao=NoFolha(op="FUNC_PARA_NUMERO", valor=func_token.valor, linha=func_token.linha),
+                argumentList=NoInterno(op="argumentList", expression=arg, prox=None)
             )
 
 

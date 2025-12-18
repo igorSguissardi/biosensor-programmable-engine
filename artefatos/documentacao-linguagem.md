@@ -1,6 +1,6 @@
 # Documentação da Linguagem TOYA
 
-![Toya Logo](./assets/logoToya.png)
+![Toya Logo](../assets/logoToya.png)
 
 ---
 

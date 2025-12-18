@@ -23,12 +23,7 @@ INICIA_SESSAO "Carlos" {
 
     // Opcional: faixa de força detalhada por dedo
     configurar_forca_alvo(ex1, 1, 2500, 3500)   // polegar
-    configurar_forca_alvo(ex1, 2, 2500, 3500)   // indicador
-
-    // 3. Execucao do exercicio 1
-    mostrar "Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"
-    executar_exercicio(ex1)
-    mostrar "EX1 concluido."
+    configurar_forca_alvo(ex1, 4, 2500, 3500)   // anelar
 
     numero ex2 = criar_exercicio("Pinca palmar 2", 1, 2)
 
@@ -45,6 +40,11 @@ INICIA_SESSAO "Carlos" {
 
     // 3. Execucao do exercicio 1
     mostrar "Iniciando EX1: Pinca palmar (4 repeticoes, alvo 3000)"
+    executar_exercicio(ex1)
+    mostrar "EX1 concluido."
+
+    // 3. Execucao do exercicio 2
+    mostrar "Iniciando EX2: Pinca palmar (4 repeticoes, alvo 3000)"
     executar_exercicio(ex2)
     mostrar "EX2 concluido."
 

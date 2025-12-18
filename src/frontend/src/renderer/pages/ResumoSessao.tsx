@@ -8,8 +8,24 @@ import TextField from "@mui/material/TextField";
 import Checkbox from "@mui/material/Checkbox";
 import CircularProgress from "@mui/material/CircularProgress";
 import { CheckCircle, Clock, Target, TrendingUp } from "lucide-react";
-import { sessionsService, SessionSummary } from "../services/sessionsService";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import {
+  sessionsService,
+  SessionSummary,
+  TelemetryReading,
+} from "../services/sessionsService";
+import {
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  Legend,
+} from "recharts";
 
 // Ícone de voltar
 const ArrowBackIcon = () => (
@@ -26,10 +42,12 @@ const ArrowBackIcon = () => (
 
 // Componente de Gráfico de Barras para Performance por Exercício
 interface ExercisePerformanceChartProps {
-  exercises: SessionSummary['exercises'];
+  exercises: SessionSummary["exercises"];
 }
 
-const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) => {
+const ExercisePerformanceChart = ({
+  exercises,
+}: ExercisePerformanceChartProps) => {
   if (!exercises || exercises.length === 0) {
     return (
       <Typography sx={{ textAlign: "center", color: "#7F8C8D", py: 4 }}>
@@ -40,13 +58,23 @@ const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) 
 
   // Preparar dados para o gráfico
   const chartData = exercises.map((exercise, index) => ({
-    name: exercise.therapyPlanItem?.exerciseDef?.name?.substring(0, 12) || `Ex ${index + 1}`,
-    fullName: exercise.therapyPlanItem?.exerciseDef?.name || `Exercício ${index + 1}`,
+    name:
+      exercise.therapyPlanItem?.exerciseDef?.name?.substring(0, 12) ||
+      exercise.notes?.substring(0, 12) ||
+      `Ex ${index + 1}`,
+    fullName:
+      exercise.therapyPlanItem?.exerciseDef?.name ||
+      exercise.notes ||
+      `Exercício ${index + 1}`,
     successRate: exercise.successRatePct || 0,
     repetitions: `${exercise.repetitionsDone}/${exercise.repetitionsPlanned}`,
-    completionRate: exercise.repetitionsPlanned > 0
-      ? ((exercise.repetitionsDone / exercise.repetitionsPlanned) * 100).toFixed(0)
-      : 0
+    completionRate:
+      exercise.repetitionsPlanned > 0
+        ? (
+            (exercise.repetitionsDone / exercise.repetitionsPlanned) *
+            100
+          ).toFixed(0)
+        : 0,
   }));
 
   // Função para determinar cor da barra
@@ -58,7 +86,10 @@ const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) 
 
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
+      <BarChart
+        data={chartData}
+        margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+      >
         <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
         <XAxis
           dataKey="name"
@@ -71,7 +102,12 @@ const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) 
         <YAxis
           stroke="#7F8C8D"
           domain={[0, 100]}
-          label={{ value: 'Taxa de Sucesso (%)', angle: -90, position: 'insideLeft', style: { fontFamily: "Roboto, sans-serif", fontSize: "12px" } }}
+          label={{
+            value: "Taxa de Sucesso (%)",
+            angle: -90,
+            position: "insideLeft",
+            style: { fontFamily: "Roboto, sans-serif", fontSize: "12px" },
+          }}
           style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
         />
         <Tooltip
@@ -79,11 +115,11 @@ const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) 
             fontFamily: "Roboto, sans-serif",
             fontSize: "12px",
             borderRadius: "8px",
-            border: "1px solid #E8E8E8"
+            border: "1px solid #E8E8E8",
           }}
           formatter={(value: number, name: string) => {
-            if (name === 'successRate') {
-              return [`${value.toFixed(0)}%`, 'Taxa de Sucesso'];
+            if (name === "successRate") {
+              return [`${value.toFixed(0)}%`, "Taxa de Sucesso"];
             }
             return [value, name];
           }}
@@ -105,11 +141,143 @@ const ExercisePerformanceChart = ({ exercises }: ExercisePerformanceChartProps) 
   );
 };
 
+// Componente de Gráfico de Série Temporal por Dedo
+interface TelemetryTimeSeriesProps {
+  telemetryData: TelemetryReading[];
+}
+
+const TelemetryTimeSeries = ({ telemetryData }: TelemetryTimeSeriesProps) => {
+  if (!telemetryData || telemetryData.length === 0) {
+    return (
+      <Typography sx={{ textAlign: "center", color: "#7F8C8D", py: 4 }}>
+        Nenhum dado de telemetria disponível
+      </Typography>
+    );
+  }
+
+  // Processar dados de telemetria para o gráfico
+  // Agrupar dados por intervalo de tempo para evitar sobrecarga
+  const samplingInterval = Math.max(1, Math.floor(telemetryData.length / 100)); // Máximo 100 pontos
+  const chartData = telemetryData
+    .filter((_, index) => index % samplingInterval === 0)
+    .map((reading, index) => {
+      const timestamp = new Date(reading.timestamp);
+      const timeLabel = timestamp.toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+
+      return {
+        time: timeLabel,
+        timeIndex: index,
+        polegar: reading.payload.polegar || 0,
+        indicador: reading.payload.indicador || 0,
+        medio: reading.payload.medio || 0,
+        anular: reading.payload.anular || 0,
+        mindinho: reading.payload.mindinho || 0,
+      };
+    });
+
+  const fingerColors = {
+    polegar: "#FF6B6B",
+    indicador: "#4ECDC4",
+    medio: "#45B7D1",
+    anular: "#96CEB4",
+    mindinho: "#FFEAA7",
+  };
+
+  return (
+    <ResponsiveContainer width="100%" height={400}>
+      <LineChart
+        data={chartData}
+        margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+      >
+        <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
+        <XAxis
+          dataKey="time"
+          stroke="#7F8C8D"
+          angle={-45}
+          textAnchor="end"
+          height={80}
+          style={{ fontFamily: "Roboto, sans-serif", fontSize: "10px" }}
+          interval="preserveStartEnd"
+        />
+        <YAxis
+          stroke="#7F8C8D"
+          domain={[0, 4095]}
+          label={{
+            value: "Força (0-4095)",
+            angle: -90,
+            position: "insideLeft",
+            style: { fontFamily: "Roboto, sans-serif", fontSize: "12px" },
+          }}
+          style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+        />
+        <Tooltip
+          contentStyle={{
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "12px",
+            borderRadius: "8px",
+            border: "1px solid #E8E8E8",
+          }}
+        />
+        <Legend
+          wrapperStyle={{
+            fontFamily: "Roboto, sans-serif",
+            fontSize: "12px",
+          }}
+        />
+        <Line
+          type="monotone"
+          dataKey="polegar"
+          stroke={fingerColors.polegar}
+          strokeWidth={2}
+          dot={false}
+          name="Polegar"
+        />
+        <Line
+          type="monotone"
+          dataKey="indicador"
+          stroke={fingerColors.indicador}
+          strokeWidth={2}
+          dot={false}
+          name="Indicador"
+        />
+        <Line
+          type="monotone"
+          dataKey="medio"
+          stroke={fingerColors.medio}
+          strokeWidth={2}
+          dot={false}
+          name="Médio"
+        />
+        <Line
+          type="monotone"
+          dataKey="anular"
+          stroke={fingerColors.anular}
+          strokeWidth={2}
+          dot={false}
+          name="Anular"
+        />
+        <Line
+          type="monotone"
+          dataKey="mindinho"
+          stroke={fingerColors.mindinho}
+          strokeWidth={2}
+          dot={false}
+          name="Mindinho"
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+};
+
 // Componente Timeline da Sessão
 interface TimelineProps {
   startedAt?: string;
   endedAt?: string;
-  exercises: SessionSummary['exercises'];
+  exercises: SessionSummary["exercises"];
 }
 
 const SessionTimeline = ({ startedAt, endedAt, exercises }: TimelineProps) => {
@@ -140,7 +308,14 @@ const SessionTimeline = ({ startedAt, endedAt, exercises }: TimelineProps) => {
         }}
       />
 
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative" }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          position: "relative",
+        }}
+      >
         {/* Start marker */}
         <Box sx={{ textAlign: "center", zIndex: 1 }}>
           <Box
@@ -153,11 +328,20 @@ const SessionTimeline = ({ startedAt, endedAt, exercises }: TimelineProps) => {
               mb: 1,
             }}
           />
-          <Typography variant="caption" sx={{ color: "#7F8C8D", display: "block" }}>
+          <Typography
+            variant="caption"
+            sx={{ color: "#7F8C8D", display: "block" }}
+          >
             Início
           </Typography>
-          <Typography variant="caption" sx={{ color: "#2C3E50", fontWeight: 600 }}>
-            {new Date(startedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+          <Typography
+            variant="caption"
+            sx={{ color: "#2C3E50", fontWeight: 600 }}
+          >
+            {new Date(startedAt).toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </Typography>
         </Box>
 
@@ -169,12 +353,18 @@ const SessionTimeline = ({ startedAt, endedAt, exercises }: TimelineProps) => {
                 width: "12px",
                 height: "12px",
                 borderRadius: "50%",
-                backgroundColor: exercise.successRatePct && exercise.successRatePct >= 70 ? "#4ECDC4" : "#FFB515",
+                backgroundColor:
+                  exercise.successRatePct && exercise.successRatePct >= 70
+                    ? "#4ECDC4"
+                    : "#FFB515",
                 margin: "0 auto",
                 mb: 1,
               }}
             />
-            <Typography variant="caption" sx={{ color: "#7F8C8D", display: "block", fontSize: "10px" }}>
+            <Typography
+              variant="caption"
+              sx={{ color: "#7F8C8D", display: "block", fontSize: "10px" }}
+            >
               Ex {index + 1}
             </Typography>
           </Box>
@@ -192,11 +382,20 @@ const SessionTimeline = ({ startedAt, endedAt, exercises }: TimelineProps) => {
               mb: 1,
             }}
           />
-          <Typography variant="caption" sx={{ color: "#7F8C8D", display: "block" }}>
+          <Typography
+            variant="caption"
+            sx={{ color: "#7F8C8D", display: "block" }}
+          >
             Fim
           </Typography>
-          <Typography variant="caption" sx={{ color: "#2C3E50", fontWeight: 600 }}>
-            {new Date(endedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+          <Typography
+            variant="caption"
+            sx={{ color: "#2C3E50", fontWeight: 600 }}
+          >
+            {new Date(endedAt).toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
           </Typography>
         </Box>
       </Box>
@@ -226,14 +425,45 @@ export default function ResumoSessao() {
       setError(null);
       const data = await sessionsService.getSessionSummary(id);
       setSummary(data);
-      
+
       // Carregar observações existentes
       if (data.observations && data.observations.length > 0) {
-        setObservations(data.observations.map(obs => obs.text).join('\n\n'));
+        setObservations(data.observations.map((obs) => obs.text).join("\n\n"));
+      }
+
+      // Log de dados carregados
+      console.log("✓ Resumo da sessão carregado:", {
+        exercises: data.exercises?.length || 0,
+        telemetry: data.telemetry?.length || 0,
+        status: data.status,
+        duration: data.totalDurationSec,
+        successRate: data.successRatePct,
+      });
+
+      if (data.telemetry && data.telemetry.length > 0) {
+        console.log(
+          `✓ Carregados ${data.telemetry.length} pontos de telemetria`
+        );
+      }
+
+      if (data.exercises && data.exercises.length > 0) {
+        console.log(
+          `✓ Carregados ${data.exercises.length} exercícios:`,
+          data.exercises.map((ex) => ({
+            name: ex.therapyPlanItem?.exerciseDef?.name,
+            reps: `${ex.repetitionsDone}/${ex.repetitionsPlanned}`,
+            success: `${ex.successRatePct}%`,
+            avgForce: `${ex.avgForcePct}%`,
+          }))
+        );
+      } else {
+        console.warn("⚠️ Nenhum exercício encontrado no resumo da sessão");
       }
     } catch (err) {
       console.error("Erro ao carregar resumo da sessão:", err);
-      setError(err instanceof Error ? err.message : "Erro ao carregar resumo da sessão");
+      setError(
+        err instanceof Error ? err.message : "Erro ao carregar resumo da sessão"
+      );
     } finally {
       setLoading(false);
     }
@@ -270,7 +500,14 @@ export default function ResumoSessao() {
 
   if (loading) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "100vh",
+        }}
+      >
         <CircularProgress sx={{ color: "#1A535C" }} />
       </Box>
     );
@@ -278,7 +515,9 @@ export default function ResumoSessao() {
 
   if (error || !summary) {
     return (
-      <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+      <Box
+        sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}
+      >
         <Typography variant="h6" sx={{ color: "#EE3F00", textAlign: "center" }}>
           {error || "Sessão não encontrada"}
         </Typography>
@@ -292,7 +531,9 @@ export default function ResumoSessao() {
   }
 
   return (
-    <Box sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}>
+    <Box
+      sx={{ padding: "32px", backgroundColor: "#F7F7F7", minHeight: "100vh" }}
+    >
       {/* Botão Voltar */}
       <Button
         startIcon={<ArrowBackIcon />}
@@ -332,7 +573,9 @@ export default function ResumoSessao() {
             fontSize: "14px",
           }}
         >
-          {summary.status === "COMPLETED" ? "Sessão Finalizada com Sucesso" : "Sessão em andamento"}
+          {summary.status === "COMPLETED"
+            ? "Sessão Finalizada com Sucesso"
+            : "Sessão em andamento"}
         </Typography>
       </Box>
 
@@ -419,7 +662,10 @@ export default function ResumoSessao() {
                     fontSize: "24px",
                   }}
                 >
-                  {summary.exercises?.filter(ex => ex.repetitionsDone >= ex.repetitionsPlanned).length || 0}/{summary.exercises?.length || 0}
+                  {summary.exercises?.filter(
+                    (ex) => ex.repetitionsDone >= ex.repetitionsPlanned
+                  ).length || 0}
+                  /{summary.exercises?.length || 0}
                 </Typography>
               </Box>
             </Box>
@@ -496,6 +742,43 @@ export default function ResumoSessao() {
           />
         </Paper>
 
+        {/* Gráfico de Série Temporal por Dedo */}
+        <Paper
+          elevation={0}
+          sx={{
+            padding: "32px",
+            backgroundColor: "#FFFFFF",
+            borderRadius: "12px",
+            border: "1px solid #E8E8E8",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{
+              fontFamily: "Montserrat, sans-serif",
+              color: "#2C3E50",
+              fontWeight: 600,
+              fontSize: "18px",
+              marginBottom: "8px",
+            }}
+          >
+            Força por Dedo ao Longo do Tempo
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{
+              fontFamily: "Roboto, sans-serif",
+              color: "#7F8C8D",
+              fontSize: "14px",
+              marginBottom: "24px",
+            }}
+          >
+            Série temporal das leituras de força de cada dedo durante a sessão
+          </Typography>
+          <TelemetryTimeSeries telemetryData={summary.telemetry || []} />
+        </Paper>
+
         {/* Gráfico de Performance por Exercício */}
         <Paper
           elevation={0}
@@ -570,9 +853,13 @@ export default function ResumoSessao() {
                     border: "1px solid #E8E8E8",
                   }}
                 >
-                  <Box sx={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                  <Box
+                    sx={{ display: "flex", alignItems: "center", gap: "12px" }}
+                  >
                     <Checkbox
-                      checked={exercise.repetitionsDone >= exercise.repetitionsPlanned}
+                      checked={
+                        exercise.repetitionsDone >= exercise.repetitionsPlanned
+                      }
                       disabled
                       sx={{
                         color: "#E8E8E8",
@@ -580,7 +867,11 @@ export default function ResumoSessao() {
                           color: "#4ECDC4",
                         },
                         "&.Mui-disabled": {
-                          color: exercise.repetitionsDone >= exercise.repetitionsPlanned ? "#4ECDC4" : "#E8E8E8",
+                          color:
+                            exercise.repetitionsDone >=
+                            exercise.repetitionsPlanned
+                              ? "#4ECDC4"
+                              : "#E8E8E8",
                         },
                       }}
                     />
@@ -596,7 +887,9 @@ export default function ResumoSessao() {
                           marginBottom: "4px",
                         }}
                       >
-                        {exercise.therapyPlanItem?.exerciseDef?.name || `Exercício ${exercise.order + 1}`}
+                        {exercise.therapyPlanItem?.exerciseDef?.name ||
+                          exercise.notes ||
+                          `Exercício ${exercise.order}`}
                       </Typography>
                       <Typography
                         variant="body2"
@@ -606,7 +899,8 @@ export default function ResumoSessao() {
                           fontSize: "14px",
                         }}
                       >
-                        Força: {exercise.targetForcePct}% • Repetições: {exercise.repetitionsDone}/{exercise.repetitionsPlanned}
+                        Força: {exercise.targetForcePct}% • Repetições:{" "}
+                        {exercise.repetitionsDone}/{exercise.repetitionsPlanned}
                       </Typography>
                     </Box>
                   </Box>
@@ -715,7 +1009,7 @@ export default function ResumoSessao() {
             onClick={handleSave}
             disabled={saving}
             sx={{
-              backgroundColor: "#7F8C8D",
+              backgroundColor: "#1A535C",
               color: "#FFFFFF",
               fontFamily: "Roboto, sans-serif",
               fontWeight: 500,
@@ -725,7 +1019,7 @@ export default function ResumoSessao() {
               borderRadius: "8px",
               boxShadow: "0 2px 4px rgba(127, 140, 141, 0.2)",
               "&:hover": {
-                backgroundColor: "#6C7A7B",
+                backgroundColor: "#083d45ff",
                 boxShadow: "0 4px 8px rgba(127, 140, 141, 0.3)",
               },
             }}

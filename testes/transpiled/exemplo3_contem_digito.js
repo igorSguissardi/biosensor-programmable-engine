@@ -1,9 +1,15 @@
 // Sessão TOYA: "Exemplo 3: Verificar se número contém dígito"
+const __TOYA_SESSION_ID = 'toya_session_"Exemplo 3: Verificar se número contém dígito"_1765035918040';
 (async () => {
   // Sistema de Eventos TOYA
   const toyaEventEmitter = new EventTarget();
-  const sessionId = 'toya_session_"Exemplo 3: Verificar se número contém dígito"_' + Date.now();
+  const sessionId = __TOYA_SESSION_ID;
   window[sessionId] = toyaEventEmitter;
+  
+  // Polyfill para método 'once' (EventTarget não possui nativamente)
+  toyaEventEmitter.once = function(type, callback) {
+    this.addEventListener(type, callback, { once: true });
+  };
   
   // Helper para emitir eventos
   const emitEvent = (type, detail) => {

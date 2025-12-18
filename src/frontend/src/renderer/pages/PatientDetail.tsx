@@ -14,11 +14,27 @@ import {
   TextField,
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
-import { patientsService, Patient, PatientSessionsSummary } from "../services/patientsService";
+import {
+  patientsService,
+  Patient,
+  PatientSessionsSummary,
+} from "../services/patientsService";
 import { sessionsService, Session } from "../services/sessionsService";
 import { plansService, Plan } from "../services/plansService";
-import { appointmentsService, Appointment } from "../services/appointmentsService";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import {
+  appointmentsService,
+  Appointment,
+} from "../services/appointmentsService";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
 
 // Ícones SVG inline
 const ArrowLeftIcon = () => (
@@ -153,7 +169,6 @@ const EditIcon = () => (
   </svg>
 );
 
-
 export default function PatientDetail() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -163,7 +178,8 @@ export default function PatientDetail() {
   const [nextAppointment, setNextAppointment] = useState<Appointment | null>(
     null
   );
-  const [sessionsSummary, setSessionsSummary] = useState<PatientSessionsSummary | null>(null);
+  const [sessionsSummary, setSessionsSummary] =
+    useState<PatientSessionsSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openEditModal, setOpenEditModal] = useState(false);
@@ -230,7 +246,8 @@ export default function PatientDetail() {
 
       // Carregar resumo completo das sessões do paciente
       try {
-        const summary = await patientsService.getPatientSessionsSummary(patientId);
+        const summary =
+          await patientsService.getPatientSessionsSummary(patientId);
         setSessionsSummary(summary);
       } catch (err) {
         console.error("Erro ao carregar resumo das sessões:", err);
@@ -284,7 +301,9 @@ export default function PatientDetail() {
     try {
       // 1. Verificar se o paciente tem um plano ativo
       if (!currentPlan) {
-        alert("O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão.");
+        alert(
+          "O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão."
+        );
         return;
       }
 
@@ -293,28 +312,36 @@ export default function PatientDetail() {
       const todayStr = today.toISOString().split("T")[0];
 
       try {
-        const appointments = await appointmentsService.listWeeklyAppointments(todayStr, id);
+        const appointments = await appointmentsService.listWeeklyAppointments(
+          todayStr,
+          id
+        );
 
         // Verificar se há um agendamento para hoje
-        const todayAppointment = appointments.find(apt => {
+        const todayAppointment = appointments.find((apt) => {
           const aptDate = new Date(apt.date).toISOString().split("T")[0];
           return aptDate === todayStr && apt.patientId === id;
         });
 
         if (!todayAppointment) {
-          alert("Não há agendamento para este paciente hoje. Agende uma consulta na agenda antes de iniciar a sessão.");
+          alert(
+            "Não há agendamento para este paciente hoje. Agende uma consulta na agenda antes de iniciar a sessão."
+          );
           return;
         }
       } catch (err) {
         console.error("Erro ao verificar agendamentos:", err);
-        alert("Erro ao verificar agendamentos. Verifique se há uma consulta agendada para hoje.");
+        alert(
+          "Erro ao verificar agendamentos. Verifique se há uma consulta agendada para hoje."
+        );
         return;
       }
 
       // Se passou nas validações, navegar para a página de sessão
       navigate(`/pacientes/${id}/sessao`);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Erro ao iniciar sessão";
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro ao iniciar sessão";
       alert(errorMessage);
     }
   };
@@ -372,17 +399,17 @@ export default function PatientDetail() {
 
   // Usar estatísticas do resumo completo se disponível, caso contrário usar dados das últimas 4 sessões
   const totalSessions = sessionsSummary?.totalSessions ?? sessions.length;
-  const completedSessions = sessionsSummary?.totalSessions ?? sessions.filter(
-    (s) => s.status === "COMPLETED"
-  ).length;
-  const averageSuccessRate = sessionsSummary?.avgSuccessRate ?? (
-    sessions.length > 0
+  const completedSessions =
+    sessionsSummary?.totalSessions ??
+    sessions.filter((s) => s.status === "COMPLETED").length;
+  const averageSuccessRate =
+    sessionsSummary?.avgSuccessRate ??
+    (sessions.length > 0
       ? Math.round(
           sessions.reduce((acc, s) => acc + (s.successRatePct || 0), 0) /
             sessions.length
         )
-      : 0
-  );
+      : 0);
   const totalDuration = sessionsSummary?.totalDuration;
 
   if (loading) {
@@ -534,67 +561,6 @@ export default function PatientDetail() {
             marginBottom: "32px",
           }}
         >
-          {/* Card 1 - Progresso Total */}
-          <Paper
-            elevation={0}
-            sx={{
-              padding: "24px",
-              backgroundColor: "#FFFFFF",
-              borderRadius: "12px",
-              border: "1px solid #E8E8E8",
-              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-              transition: "all 0.3s ease",
-              "&:hover": {
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-                transform: "translateY(-2px)",
-              },
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "16px",
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{
-                  fontFamily: "Roboto, sans-serif",
-                  color: "#7F8C8D",
-                  fontWeight: 500,
-                  fontSize: "14px",
-                }}
-              >
-                Progresso Total
-              </Typography>
-              <TrendingUpIcon />
-            </Box>
-            <Typography
-              variant="h3"
-              sx={{
-                fontFamily: "Montserrat, sans-serif",
-                color: "#4ECDC4",
-                fontWeight: 700,
-                fontSize: "36px",
-                marginBottom: "8px",
-              }}
-            >
-              {averageSuccessRate}%
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                fontFamily: "Roboto, sans-serif",
-                color: "#7F8C8D",
-                fontSize: "12px",
-              }}
-            >
-              Taxa média de sucesso
-            </Typography>
-          </Paper>
-
           {/* Card 2 - Sessões Realizadas */}
           <Paper
             elevation={0}
@@ -783,29 +749,38 @@ export default function PatientDetail() {
             {/* Gráfico de linhas */}
             {sessionsSummary && sessionsSummary.progressData.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={sessionsSummary.progressData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                <LineChart
+                  data={sessionsSummary.progressData}
+                  margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke="#E8E8E8" />
                   <XAxis
                     dataKey="date"
                     stroke="#7F8C8D"
-                    style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+                    style={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                    }}
                   />
                   <YAxis
                     stroke="#7F8C8D"
-                    style={{ fontFamily: "Roboto, sans-serif", fontSize: "12px" }}
+                    style={{
+                      fontFamily: "Roboto, sans-serif",
+                      fontSize: "12px",
+                    }}
                   />
                   <Tooltip
                     contentStyle={{
                       fontFamily: "Roboto, sans-serif",
                       fontSize: "12px",
                       borderRadius: "8px",
-                      border: "1px solid #E8E8E8"
+                      border: "1px solid #E8E8E8",
                     }}
                   />
                   <Legend
                     wrapperStyle={{
                       fontFamily: "Roboto, sans-serif",
-                      fontSize: "12px"
+                      fontSize: "12px",
                     }}
                   />
                   <Line
@@ -1071,7 +1046,7 @@ export default function PatientDetail() {
                   {patient.medicalConditions}
                 </Typography>
               </Box>
-            )}  
+            )}
 
             {patient.phone && (
               <Box>
@@ -1379,7 +1354,13 @@ export default function PatientDetail() {
                   >
                     Exercícios do Plano ({currentPlan.items.length})
                   </Typography>
-                  <Box sx={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "8px",
+                    }}
+                  >
                     {currentPlan.items.map((item, index) => (
                       <Box
                         key={item.id}
@@ -1430,7 +1411,8 @@ export default function PatientDetail() {
                               fontSize: "12px",
                             }}
                           >
-                            {item.repetitions}x • {item.durationSec}s • {item.targetForcePct}% força
+                            {item.repetitions}x • {item.durationSec}s •{" "}
+                            {item.targetForcePct}% força
                             {item.notes && ` • ${item.notes}`}
                           </Typography>
                         </Box>

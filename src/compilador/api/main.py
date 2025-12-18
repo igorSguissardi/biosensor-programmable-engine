@@ -97,6 +97,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Toya-Session-Id"],
 )
 
 
@@ -458,12 +459,14 @@ async def generate_code(file: UploadFile = File(...)):
         # Geração de código
         gerador = GeradorCodigo(ast)
         codigo_js = gerador.gerar()
+        session_id = gerador.session_id
 
         return Response(
             content=codigo_js,
             media_type="application/javascript",
             headers={
-                "Content-Disposition": f"attachment; filename={file.filename.replace('.to', '.js')}"
+                "Content-Disposition": f"attachment; filename={file.filename.replace('.to', '.js')}",
+                "X-TOYA-Session-ID": session_id
             }
         )
 

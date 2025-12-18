@@ -10,10 +10,7 @@ INICIA_SESSAO "Teste Sensor Copo - Pega Cilindrica" {
         retorna
     }
 
-    adicionar_luva("Luva Teste Copo", "direita")
-    calibrar_luva()
-
-    mostrar "Sistema calibrado. Preparando teste de pega cilindrica (copo)..."
+    mostrar "Sistema conectado. Preparando teste de pega cilindrica (copo)..."
     esperar(1000)
 
     // Teste 1: Validação de dedos necessários para pega cilíndrica

@@ -34,4 +34,6 @@ temp/
 
 __pycache__
 
-/src/compilador/.venv
+/src/compilador/venv
+
+/testes/venv

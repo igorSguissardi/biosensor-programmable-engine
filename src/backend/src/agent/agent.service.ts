@@ -205,8 +205,6 @@ IMPORTANT RULES:
         __dirname,
         '..',
         '..',
-        '..',
-        '..',
         'artefatos',
         'documentacao-linguagem.md',
       );

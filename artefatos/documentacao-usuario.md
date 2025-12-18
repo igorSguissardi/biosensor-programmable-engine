@@ -1,5 +1,7 @@
 # **Manual do Terapeuta – Plataforma Rehab Sense**
 
+[**Vídeo Versão Final da IDE**](https://youtu.be/T36iQX24BMo)
+
 ## **1. Introdução**
 
 O Rehab Sense é uma plataforma digital desenvolvida para apoiar o trabalho do terapeuta no planejamento, na execução e no registro de sessões terapêuticas. Seu objetivo principal é facilitar a organização das atividades clínicas, oferecendo um ambiente estruturado, visual e intuitivo para criação de exercícios, acompanhamento de pacientes e registro das sessões realizadas.
@@ -12,14 +14,6 @@ O Rehab Sense também pode ser integrado a dispositivos sensoriais, como a luva 
 
 Este manual foi elaborado para orientar o uso da plataforma no dia a dia, apresentando os principais fluxos de forma simples, direta e sem termos técnicos. Não é necessário conhecimento prévio em programação ou tecnologia para utilizar o sistema.
 
-<div align="center">
-<sub>Figura 1 – Visão geral da plataforma Rehab Sense</sub>
-
-![Visão geral da plataforma](/artefatos/assets/manual_terapeuta/visao_geral_plataforma.png)
-
-<sup>Fonte: material produzido pelos autores (2025)</sup>
-
-</div>
 
 ## **2. Instalação e Acesso**
 
@@ -31,19 +25,14 @@ Para utilizar a plataforma, o terapeuta precisa de:
 
 * Computador ou notebook
 * Sistema operacional compatível com o aplicativo (Windows, macOS ou Linux)
+* Conexão com a internet para login, sincronização e uso de recursos de apoio
 
-A plataforma funciona localmente no computador da clínica. A conexão com a internet não é obrigatória para o uso diário da ferramenta, criação de sessões ou execução dos exercícios.
-
-A internet é utilizada apenas em cenários específicos, como:
-* Primeiro acesso e autenticação (quando aplicável)
-* Atualizações do sistema
-* Uso opcional de recursos de apoio, como agentes de IA, quando configurados
-
+Não é necessário conhecimento técnico ou configuração avançada para instalar e utilizar o sistema.
 
 <div align="center">
-<sub>Figura 2 – Aplicativo Rehab Sense executando em ambiente desktop</sub>
+<sub>Figura 1 – Aplicativo Rehab Sense executando em ambiente desktop</sub>
 
-![Aplicativo desktop](/artefatos/assets/manual_terapeuta/app_desktop.png)
+![Aplicativo desktop](/assets/manual_terapeuta/app_desktop.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -51,17 +40,17 @@ A internet é utilizada apenas em cenários específicos, como:
 
 ### **2.2 Instalação do Aplicativo**
 
-O Rehab Sense é distribuído como um aplicativo desktop. O passo a passo completo de instalação e execução do sistema está documentado no arquivo README do projeto, disponível em:
+O Rehab Sense é distribuído como um aplicativo desktop.
 
-**[README – Instruções de Instalação e Execução](../README.md)**
+Para instalar:
 
-De forma resumida, o processo consiste em:
+1. Faça o download do instalador fornecido pela equipe do projeto.
+2. Execute o arquivo de instalação.
+3. Siga as instruções exibidas na tela até a conclusão do processo.
 
-1. Fazer o download do projeto conforme indicado no README.
-2. Seguir as instruções específicas para o sistema operacional utilizado.
-3. Executar o aplicativo localmente no computador da clínica.
+Após a instalação, o aplicativo ficará disponível no computador e poderá ser aberto diretamente pelo atalho criado no sistema.
 
-Não é necessário instalar dependências externas manualmente nem realizar configurações técnicas avançadas. Todo o sistema foi projetado para rodar localmente, de forma simples e segura.
+Não é necessário instalar dependências adicionais ou realizar configurações manuais.
 
 ### **2.3 Acesso à Plataforma**
 
@@ -74,9 +63,9 @@ Após a instalação:
 A partir desse momento, o terapeuta já pode acessar pacientes, criar sessões e utilizar todas as funcionalidades disponíveis na IDE.
 
 <div align="center">
-<sub>Figura 3 – Tela inicial do aplicativo após login</sub>
+<sub>Figura 2 – Tela inicial do aplicativo após login</sub>
 
-![Tela inicial do aplicativo](/artefatos/assets/manual_terapeuta/tela_inicial.png)
+![Tela inicial do aplicativo](/assets/manual_terapeuta/tela_inicial.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -99,9 +88,9 @@ A “linguagem” da plataforma pode ser entendida apenas como uma forma organiz
   O script de sessão corresponde ao conjunto de exercícios, atividades e orientações que compõem uma sessão terapêutica. Ele organiza a sequência das ações que serão realizadas, ajudando o terapeuta a manter um fluxo lógico durante o atendimento e a registrar de forma estruturada o que foi aplicado ao paciente.
 
 <div align="center">
-<sub>Figura 4 – Exemplo de estrutura de um script de sessão na plataforma</sub>
+<sub>Figura 3 – Exemplo de estrutura de um script de sessão na plataforma</sub>
 
-![Script de sessão](/artefatos/assets/manual_terapeuta/script_sessao.png)
+![Script de sessão](/assets/manual_terapeuta/script_sessao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -126,9 +115,9 @@ Para ajudar na familiarização com a plataforma, recomenda-se seguir o passo a 
 Esse fluxo inicial ajuda o terapeuta a compreender a lógica da plataforma e a se sentir mais seguro antes de utilizá-la em atendimentos reais.
 
 <div align="center">
-<sub>Figura 5 – Criação de um paciente fictício e primeira sessão</sub>
+<sub>Figura 4 – Criação de um paciente fictício e primeira sessão</sub>
 
-![Criação de paciente e sessão](/artefatos/assets/manual_terapeuta/criacao_paciente_sessao.png)
+![Criação de paciente e sessão](/assets/manual_terapeuta/criacao_paciente_sessao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -147,9 +136,9 @@ A plataforma permite adicionar exercícios à sessão por meio de blocos prontos
 O registro pode ser feito tanto no momento da execução da sessão quanto logo após o atendimento, garantindo que as informações fiquem documentadas de forma clara e consistente.
 
 <div align="center">
-<sub>Figura 6 – Registro de uma nova sessão terapêutica</sub>
+<sub>Figura 5 – Registro de uma nova sessão terapêutica</sub>
 
-![Registro de sessão](/artefatos/assets/manual_terapeuta/registro_sessao.png)
+![Registro de sessão](/assets/manual_terapeuta/registro_sessao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -163,15 +152,15 @@ A plataforma mantém um histórico organizado das sessões realizadas para cada 
 Por meio do histórico, é possível revisar sessões passadas, comparar atividades aplicadas em diferentes momentos e consultar observações registradas anteriormente. Essa visualização contínua contribui para uma tomada de decisão mais informada e para a construção de um acompanhamento terapêutico consistente.
 
 <div align="center">
-<sub>Figura 8 – Histórico de sessões do paciente</sub>
+<sub>Figura 6 – Histórico de sessões do paciente</sub>
 
-![Histórico do paciente](/artefatos/assets/manual_terapeuta/historico_paciente.png)
+![Histórico do paciente](/assets/manual_terapeuta/historico_paciente.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
 </div>
 
-## **4.3 Conexão e Configuração do Dispositivo Sensorial (Luva)**
+## **4.4 Conexão e Configuração do Dispositivo Sensorial (Luva)**
 
 Antes de iniciar uma sessão terapêutica que utilize sensores, é necessário garantir que a luva sensorial esteja corretamente conectada e funcionando. Este processo foi definido a partir dos testes de usabilidade realizados com terapeutas e segue um fluxo simples, guiado pela própria plataforma.
 
@@ -193,9 +182,9 @@ Antes de iniciar uma sessão terapêutica que utilize sensores, é necessário g
    Com os sensores respondendo corretamente, a luva está pronta para ser utilizada durante a execução da sessão terapêutica.
 
 <div align="center">
-<sub>Figura X – Tela de configuração e teste da luva sensorial</sub>
+<sub>Figura 7 – Tela de configuração e teste da luva sensorial</sub>
 
-![Configuração da luva](/artefatos/assets/manual_terapeuta/configuracao_luva.png)
+![Configuração da luva](/assets/manual_terapeuta/configuracao_luva.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -235,9 +224,9 @@ O agente de IA tem como principal função auxiliar na criação estruturada das
 Esse recurso reduz o tempo de planejamento e ajuda a manter maior padronização e clareza na estrutura das sessões.
 
 <div align="center">
-<sub>Figura 9 – Geração automática de plano terapêutico com apoio da IA</sub>
+<sub>Figura 8 – Geração automática de plano terapêutico com apoio da IA</sub>
 
-![Geração de plano terapêutico pela IA](/artefatos/assets/manual_terapeuta/ia_plano_terapeutico.png)
+![Geração de plano terapêutico pela IA](/assets/manual_terapeuta/ia_plano_terapeutico.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -255,9 +244,9 @@ Mesmo com o apoio da IA, o terapeuta mantém total controle sobre o plano gerado
 Essas práticas garantem que a tecnologia seja utilizada de forma responsável e alinhada à prática profissional.
 
 <div align="center">
-<sub>Figura 10 – Revisão e edição do plano terapêutico gerado pela IA</sub>
+<sub>Figura 9 – Revisão e edição do plano terapêutico gerado pela IA</sub>
 
-![Revisão do plano terapêutico](/artefatos/assets/manual_terapeuta/ia_revisao_plano.png)
+![Revisão do plano terapêutico](/assets/manual_terapeuta/ia_revisao_plano.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -280,9 +269,9 @@ O agente analisa o erro identificado, compreende o contexto da sessão e propõe
 O objetivo desse segundo agente é reduzir frustrações e barreiras técnicas, garantindo que ajustes manuais no plano terapêutico não impeçam a continuidade do atendimento. Assim, mesmo sem conhecimento técnico em programação, o terapeuta pode experimentar pequenas alterações com segurança, contando com o suporte automático da plataforma.
 
 <div align="center">
-<sub>Figura 11 – Correção automática de erro no código com apoio da IA</sub>
+<sub>Figura 10 – Correção automática de erro no código com apoio da IA</sub>
 
-![Correção automática de código pela IA](/artefatos/assets/manual_terapeuta/ia_correcao_codigo.png)
+![Correção automática de código pela IA](/assets/manual_terapeuta/ia_correcao_codigo.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -308,70 +297,15 @@ Os registros de sessões podem ser consultados a qualquer momento por meio do hi
 
 ## **7. Privacidade e Segurança**
 
-A plataforma Rehab Sense foi desenvolvida com foco na segurança, na privacidade e no uso responsável das informações clínicas.
+A plataforma Rehab Sense foi desenvolvida com foco na organização e no acompanhamento terapêutico, respeitando princípios básicos de privacidade e uso responsável das informações. Os dados registrados no sistema são utilizados exclusivamente para apoiar o trabalho clínico do terapeuta.
 
-### **7.1 Armazenamento dos Dados**
+Recomenda-se que o profissional adote as seguintes boas práticas durante o uso da plataforma:
 
-Todos os dados registrados na plataforma (como pacientes, sessões, exercícios e observações clínicas) são armazenados localmente no computador da clínica onde o sistema está instalado.
+* Evitar inserir informações que identifiquem diretamente o paciente, quando isso não for necessário para o acompanhamento terapêutico.
+* Utilizar a plataforma de forma ética e responsável, seguindo os mesmos cuidados já adotados no atendimento clínico tradicional.
+* Manter suas credenciais de acesso em sigilo e evitar o compartilhamento de contas.
 
-Nenhuma informação é enviada automaticamente para a internet, servidores externos ou serviços em nuvem.
-
-Isso significa que:
-* Os dados permanecem sob controle direto da clínica.
-* Não há dependência de serviços externos para o funcionamento do sistema.
-* O uso pode ocorrer mesmo sem conexão com a internet.
-
-### **7.2 Boas Práticas de Uso**
-
-Recomenda-se que o terapeuta:
-
-* Evite inserir informações excessivamente sensíveis quando não forem necessárias.
-* Utilize a plataforma de forma ética e responsável, seguindo as mesmas práticas já adotadas no atendimento clínico tradicional.
-* Mantenha suas credenciais de acesso em sigilo.
-* Garanta que o computador utilizado esteja protegido por senha e acesso restrito.
-
-Essas medidas ajudam a preservar a confidencialidade das informações e o uso seguro da plataforma no contexto clínico.
-
-### **7.3 Cuidados de Uso e Manutenção**
-
-Para garantir o bom funcionamento da plataforma, recomenda-se:
-
-* Utilizar o sistema sempre no mesmo computador da clínica.
-* Evitar desligar o computador durante a execução de uma sessão.
-* Finalizar corretamente as sessões antes de encerrar o aplicativo.
-* Manter backups periódicos dos dados locais, conforme as práticas da clínica.
-* Atualizar o sistema apenas seguindo as orientações fornecidas no README.
-
-Esses cuidados ajudam a preservar a integridade dos dados e a estabilidade do sistema.
-
-### **7.4 Sugestões de Atividades Terapêuticas**
-
-A plataforma permite criar diferentes tipos de atividades terapêuticas, como:
-
-* Exercícios de coordenação motora fina.
-* Atividades de repetição com controle de tempo.
-* Exercícios baseados em força, precisão ou ritmo.
-* Sessões estruturadas com aquecimento, atividade principal e encerramento.
-
-Essas atividades podem ser criadas manualmente, reutilizadas de sessões anteriores ou geradas com apoio da IA, sempre respeitando o contexto clínico e os objetivos do paciente.
-
-### **7.5 Resolução de Problemas (Troubleshooting)**
-
-Abaixo estão algumas situações comuns e como resolvê-las:
-
-* **A sessão não inicia:**
-  Verifique se existe uma programação associada ao paciente e se a sessão foi corretamente agendada.
-
-* **A luva não aparece conectada:**
-  Acesse a área de configurações da luva, clique em *Escanear Dispositivos* e teste novamente.
-
-* **Erro ao validar um exercício:**
-  Revise as informações do exercício ou utilize o recurso de correção automática com apoio da IA.
-
-* **O sistema parece não responder:**
-  Feche o aplicativo e abra novamente. Como o sistema roda localmente, isso normalmente resolve.
-
-Se o problema persistir, recomenda-se consultar o README ou entrar em contato com a equipe responsável pelo projeto.
+Essas orientações contribuem para a proteção das informações registradas e para o uso consciente da ferramenta no contexto clínico.
 
 ## 8. Considerações Finais
 
@@ -396,9 +330,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 3. Clique em **Entrar** para acessar a plataforma.
 
 <div align="center">
-<sub>Figura X – Tela de login do Rehab Sense</sub>
+<sub>Figura 11 – Tela de login do Rehab Sense</sub>
 
-![Tela de login](/artefatos/assets/manual_terapeuta/login.png)
+![Tela de login](/assets/manual_terapeuta/app_desktop.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -413,9 +347,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 5. Confirme se o paciente aparece na lista.
 
 <div align="center">
-<sub>Figura X – Cadastro de paciente</sub>
+<sub>Figura 12 – Cadastro de paciente</sub>
 
-![Cadastro de paciente](/artefatos/assets/manual_terapeuta/cadastro_paciente.png)
+![Cadastro de paciente](/assets/manual_terapeuta/criacao_paciente_sessao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -434,9 +368,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 5. Verifique se o plano aparece na página do paciente.
 
 <div align="center">
-<sub>Figura X – Programação de exercícios</sub>
+<sub>Figura 13 – Programação de exercícios</sub>
 
-![Programação de exercícios](/artefatos/assets/manual_terapeuta/programacao_exercicios.png)
+![Programação de exercícios](/assets/manual_terapeuta/script_sessao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -455,9 +389,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 5. Verifique se a sessão aparece no calendário.
 
 <div align="center">
-<sub>Figura X – Agendamento de sessão</sub>
+<sub>Figura 14 – Agendamento de sessão</sub>
 
-![Agenda](/artefatos/assets/manual_terapeuta/agenda.png)
+![Agenda](/assets/manual_terapeuta/agenda.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -475,9 +409,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 5. Com os sensores respondendo, a luva está pronta para uso.
 
 <div align="center">
-<sub>Figura X – Configuração e teste da luva</sub>
+<sub>Figura 15 – Configuração e teste da luva</sub>
 
-![Configuração da luva](/artefatos/assets/manual_terapeuta/configuracao_luva.png)
+![Configuração da luva](/assets/manual_terapeuta/configuracao_luva.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -497,9 +431,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 6. Escreva observações clínicas (se necessário) e confirme.
 
 <div align="center">
-<sub>Figura X – Execução de sessão</sub>
+<sub>Figura 16 – Execução de sessão</sub>
 
-![Execução de sessão](/artefatos/assets/manual_terapeuta/execucao_sessao.png)
+![Execução de sessão](/assets/manual_terapeuta/execucao_sessao.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -512,9 +446,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 3. Visualize registros e resultados da sessão executada.
 
 <div align="center">
-<sub>Figura X – Histórico do paciente</sub>
+<sub>Figura 17 – Histórico do paciente</sub>
 
-![Histórico do paciente](/artefatos/assets/manual_terapeuta/historico_paciente.png)
+![Histórico do paciente](/assets/manual_terapeuta/historico_paciente.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -529,9 +463,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 5. Revise o plano gerado e clique em **Salvar**.
 
 <div align="center">
-<sub>Figura X – Geração de plano terapêutico por IA</sub>
+<sub>Figura 18 – Geração de plano terapêutico por IA</sub>
 
-![IA na programação](/artefatos/assets/manual_terapeuta/ia_plano_terapeutico.png)
+![IA na programação](/assets/manual_terapeuta/ia_plano_terapeutico.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
@@ -548,9 +482,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 3. Retorne às telas principais e use normalmente.
 
 <div align="center">
-<sub>Figura X – Controles de acessibilidade</sub>
+<sub>Figura 19 – Controles de acessibilidade</sub>
 
-![Acessibilidade](/artefatos/assets/manual_terapeuta/acessibilidade.png)
+![Acessibilidade](/assets/manual_terapeuta/acessibilidade.png)
 
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 

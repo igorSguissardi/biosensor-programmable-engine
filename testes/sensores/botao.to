@@ -10,10 +10,7 @@ INICIA_SESSAO "Teste Sensor Botao - Pressao de Dedo" {
         retorna
     }
 
-    adicionar_luva("Luva Teste Botao", "direita")
-    calibrar_luva()
-
-    mostrar "Sistema calibrado. Preparando teste de pressao de botao..."
+    mostrar "Sistema conectado. Preparando teste de pressao de botao..."
     esperar(1000)
 
     // Teste 1: Validação de dedo indicador para pressão

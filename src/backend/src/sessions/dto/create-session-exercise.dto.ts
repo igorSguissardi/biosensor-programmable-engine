@@ -2,9 +2,13 @@ import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateSessionExerciseDto {
-  @ApiProperty({ description: 'ID of the exercise definition' })
+  @ApiPropertyOptional({
+    description:
+      'ID of the therapy plan item (optional for TOYA-generated exercises)',
+  })
+  @IsOptional()
   @IsString()
-  theraphyPlanItemId: string;
+  theraphyPlanItemId?: string;
 
   @ApiProperty({
     description: 'Order of the exercise in the session',

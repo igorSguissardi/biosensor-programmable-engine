@@ -357,10 +357,17 @@ export default function Agenda() {
 
     try {
       // Verificar se o paciente tem um plano ativo
-      const plansData = await plansService.listPlans(1, 10, selectedAppointment.patientId, true);
+      const plansData = await plansService.listPlans(
+        1,
+        10,
+        selectedAppointment.patientId,
+        true
+      );
 
       if (plansData.items.length === 0) {
-        setError("O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão.");
+        setError(
+          "O paciente não possui um plano terapêutico ativo. Crie um plano antes de iniciar a sessão."
+        );
         return;
       }
 
@@ -368,7 +375,10 @@ export default function Agenda() {
       navigate(`/pacientes/${selectedAppointment.patientId}/sessao`);
       handleCloseModal();
     } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : "Erro ao verificar plano do paciente";
+      const errorMsg =
+        err instanceof Error
+          ? err.message
+          : "Erro ao verificar plano do paciente";
       setError(errorMsg);
     }
   };
@@ -1006,7 +1016,7 @@ export default function Agenda() {
                 currentDate.getMonth() === today.getMonth() &&
                 currentDate.getFullYear() === today.getFullYear();
               const currentTimeLinePosition = isCurrentHourBlock
-                ? (currentMinutes / 60) * 60 // 60px é a altura de cada célula
+                ? (currentMinutes / 60) * 112 // 112px é a altura de cada célula (minHeight)
                 : 0;
 
               return (
@@ -1081,7 +1091,8 @@ export default function Agenda() {
 
                   {/* Day Cells */}
                   {visibleDays.map((dayInfo, dayIdx) => {
-                    const appointment = appointmentsForUI.find(
+                    // Buscar TODOS os agendamentos desta célula (dia + hora)
+                    const appointmentsInCell = appointmentsForUI.filter(
                       (apt) => apt.day === dayInfo.day && apt.hour === hourIdx
                     );
 
@@ -1104,7 +1115,10 @@ export default function Agenda() {
                             ? "rgba(26, 83, 92, 0.02)"
                             : "#FFF",
                           position: "relative",
-                          cursor: appointment ? "pointer" : "default",
+                          cursor:
+                            appointmentsInCell.length > 0
+                              ? "pointer"
+                              : "default",
                           transition: "background-color 0.2s ease",
                           overflow: "visible",
                           "&::after": {
@@ -1117,55 +1131,119 @@ export default function Agenda() {
                             backgroundColor: "#DADCE0",
                           },
                           "&:hover": {
-                            backgroundColor: appointment
-                              ? isToday
-                                ? "rgba(26, 83, 92, 0.08)"
-                                : "#F8F9FA"
-                              : isToday
-                                ? "rgba(26, 83, 92, 0.04)"
-                                : "#F8F9FA",
+                            backgroundColor:
+                              appointmentsInCell.length > 0
+                                ? isToday
+                                  ? "rgba(26, 83, 92, 0.08)"
+                                  : "#F8F9FA"
+                                : isToday
+                                  ? "rgba(26, 83, 92, 0.04)"
+                                  : "#F8F9FA",
                           },
                         }}
                       >
-                        {appointment && (
-                          <Box
-                            onClick={() => handleAppointmentClick(appointment)}
-                            sx={{
-                              width: "100%",
-                              height: `${(100 * appointment.durationMin) / 60}%`,
-                              padding:
-                                appointment.durationMin <= 30
-                                  ? "4px 6px"
-                                  : "8px",
-                              borderRadius: "6px",
-                              backgroundColor: "#1A535C",
-                              borderLeft: "4px solid #0D3D44",
-                              cursor: "pointer",
-                              transition: "all 0.2s ease",
-                              position: "absolute",
-                              zIndex: 1,
-                              display: "flex",
-                              flexDirection: "column",
-                              justifyContent: "space-between",
-                              overflow: "hidden",
-                              "&:hover": {
-                                backgroundColor: "#215761",
-                                transform: "translateY(-1px)",
-                                boxShadow: "0 4px 12px rgba(26, 83, 92, 0.25)",
-                              },
-                            }}
-                          >
-                            <div>
-                              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                        {appointmentsInCell.map((appointment, aptIdx) => {
+                          // Calcular offset de minutos para posicionar corretamente o agendamento
+                          const [hour, minutes] = appointment.startTime
+                            .split(":")
+                            .map(Number);
+                          const minuteOffset = (minutes / 60) * 112; // 112px é a altura da célula
+
+                          // Verificar se há outros agendamentos no MESMO minuto exato
+                          const appointmentsAtSameTime =
+                            appointmentsInCell.filter(
+                              (apt) => apt.startTime === appointment.startTime
+                            );
+                          const totalAtSameTime = appointmentsAtSameTime.length;
+                          const indexAtSameTime =
+                            appointmentsAtSameTime.findIndex(
+                              (apt) => apt.id === appointment.id
+                            );
+
+                          // Calcular largura e posição horizontal apenas para agendamentos no MESMO minuto
+                          const widthPercent =
+                            totalAtSameTime > 1 ? 100 / totalAtSameTime : 100;
+                          const leftPercent =
+                            totalAtSameTime > 1
+                              ? (indexAtSameTime / totalAtSameTime) * 100
+                              : 0;
+
+                          return (
+                            <Box
+                              key={appointment.id}
+                              onClick={() =>
+                                handleAppointmentClick(appointment)
+                              }
+                              sx={{
+                                width: `${widthPercent}%`,
+                                left: `${leftPercent}%`,
+                                height: `${(appointment.durationMin / 60) * 112}px`, // Altura em pixels baseada na duração
+                                top: `${minuteOffset}px`, // Posicionar baseado nos minutos de início
+                                padding:
+                                  appointment.durationMin <= 30
+                                    ? "4px 6px"
+                                    : "8px",
+                                borderRadius: "6px",
+                                backgroundColor: "#1A535C",
+                                borderLeft: "4px solid #0D3D44",
+                                cursor: "pointer",
+                                transition: "all 0.2s ease",
+                                position: "absolute",
+                                zIndex: 1,
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "space-between",
+                                overflow: "hidden",
+                                "&:hover": {
+                                  backgroundColor: "#215761",
+                                  transform: "translateY(-1px)",
+                                  boxShadow:
+                                    "0 4px 12px rgba(26, 83, 92, 0.25)",
+                                },
+                              }}
+                            >
+                              <div>
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 0.5,
+                                  }}
+                                >
+                                  <Typography
+                                    sx={{
+                                      fontFamily: "Montserrat, sans-serif",
+                                      fontSize:
+                                        appointment.durationMin <= 30
+                                          ? "11px"
+                                          : "13px",
+                                      fontWeight: 600,
+                                      color: "#FFF",
+                                      lineHeight:
+                                        appointment.durationMin <= 30
+                                          ? 1.1
+                                          : 1.2,
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    {appointment.patientName}
+                                  </Typography>
+                                </Box>
                                 <Typography
                                   sx={{
-                                    fontFamily: "Montserrat, sans-serif",
+                                    fontFamily: "Roboto, sans-serif",
                                     fontSize:
                                       appointment.durationMin <= 30
-                                        ? "11px"
-                                        : "13px",
-                                    fontWeight: 600,
-                                    color: "#FFF",
+                                        ? "9px"
+                                        : "11px",
+                                    fontWeight: 500,
+                                    color: "rgba(255, 255, 255, 0.9)",
+                                    marginBottom:
+                                      appointment.durationMin <= 30
+                                        ? "1px"
+                                        : "6px",
                                     lineHeight:
                                       appointment.durationMin <= 30 ? 1.1 : 1.2,
                                     overflow: "hidden",
@@ -1173,61 +1251,40 @@ export default function Agenda() {
                                     whiteSpace: "nowrap",
                                   }}
                                 >
-                                  {appointment.patientName}
+                                  {appointment.startTime} -{" "}
+                                  {appointment.endTime}
                                 </Typography>
-                              </Box>
-                              <Typography
+                              </div>
+                              <Chip
+                                label={STATUS_MAP[appointment.status]}
+                                size="small"
                                 sx={{
-                                  fontFamily: "Roboto, sans-serif",
+                                  backgroundColor: "#FFF",
+                                  color:
+                                    appointment.status === "PRESENT"
+                                      ? "#1A535C"
+                                      : "#C23400",
+                                  fontFamily: "Montserrat, sans-serif",
                                   fontSize:
                                     appointment.durationMin <= 30
-                                      ? "9px"
-                                      : "11px",
-                                  fontWeight: 500,
-                                  color: "rgba(255, 255, 255, 0.9)",
-                                  marginBottom:
+                                      ? "8px"
+                                      : "10px",
+                                  fontWeight: 600,
+                                  height:
                                     appointment.durationMin <= 30
-                                      ? "1px"
-                                      : "6px",
-                                  lineHeight:
-                                    appointment.durationMin <= 30 ? 1.1 : 1.2,
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "nowrap",
+                                      ? "16px"
+                                      : "20px",
+                                  "& .MuiChip-label": {
+                                    padding:
+                                      appointment.durationMin <= 30
+                                        ? "0 4px"
+                                        : "0 6px",
+                                  },
                                 }}
-                              >
-                                {appointment.startTime} - {appointment.endTime}
-                              </Typography>
-                            </div>
-                            <Chip
-                              label={STATUS_MAP[appointment.status]}
-                              size="small"
-                              sx={{
-                                backgroundColor: "#FFF",
-                                color:
-                                  appointment.status === "PRESENT"
-                                    ? "#1A535C"
-                                    : "#C23400",
-                                fontFamily: "Montserrat, sans-serif",
-                                fontSize:
-                                  appointment.durationMin <= 30
-                                    ? "8px"
-                                    : "10px",
-                                fontWeight: 600,
-                                height:
-                                  appointment.durationMin <= 30
-                                    ? "16px"
-                                    : "20px",
-                                "& .MuiChip-label": {
-                                  padding:
-                                    appointment.durationMin <= 30
-                                      ? "0 4px"
-                                      : "0 6px",
-                                },
-                              }}
-                            />
-                          </Box>
-                        )}
+                              />
+                            </Box>
+                          );
+                        })}
                       </Box>
                     );
                   })}
@@ -1658,8 +1715,11 @@ export default function Agenda() {
                 disabled={(() => {
                   if (!selectedAppointment) return true;
 
-                  const [day, month, year] = selectedAppointment.date.split("/");
-                  const [startHour, startMin] = selectedAppointment.startTime.split(":").map(Number);
+                  const [day, month, year] =
+                    selectedAppointment.date.split("/");
+                  const [startHour, startMin] = selectedAppointment.startTime
+                    .split(":")
+                    .map(Number);
 
                   const appointmentStart = new Date(
                     Number(year),
@@ -1670,11 +1730,14 @@ export default function Agenda() {
                   );
 
                   const appointmentEnd = new Date(
-                    appointmentStart.getTime() + selectedAppointment.durationMin * 60000
+                    appointmentStart.getTime() +
+                      selectedAppointment.durationMin * 60000
                   );
 
                   const now = new Date();
-                  const earliestStart = new Date(appointmentStart.getTime() - minutesTolerance * 60000);
+                  const earliestStart = new Date(
+                    appointmentStart.getTime() - minutesTolerance * 60000
+                  );
                   const latestEnd = new Date(appointmentEnd.getTime());
 
                   return now < earliestStart || now > latestEnd;

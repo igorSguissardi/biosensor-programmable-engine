@@ -197,7 +197,8 @@ Em ambas as aplicações, a IDE demonstra de forma integrada:
 
 - a execução controlada da aplicação com integração aos sensores ou ao modo de simulação.
 
-A gravação em vídeo dessas execuções está disponível no [link](https://linkdovideo):
+A gravação em vídeo dessas execuções está disponível no [**Vídeo Versão Final da IDE**](https://youtu.be/T36iQX24BMo)
+
 
 
 O vídeo apresenta o fluxo completo de uso da IDE, com narração explicativa e foco na experiência prática, servindo como evidência da estabilidade e da integração técnica do sistema na versão final.

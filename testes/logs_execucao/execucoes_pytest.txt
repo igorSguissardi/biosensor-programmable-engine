@@ -1,0 +1,97 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.6.0 -- /home/inteli/Documentos/2ANO/PROJETO/2025-2B-T11-CC08-G03/src/compilador/venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/inteli/Documentos/2ANO/PROJETO/2025-2B-T11-CC08-G03
+collecting ... collected 51 items
+
+testes/automated/test_analisador_lexico.py::test_lexico_valido[exemplo1_menor_tres.to] [LEXICO] exemplo1_menor_tres.to: 56 tokens | preview=[(INICIA_SESSAO INICIA_SESSAO 1), (T_STRING_LITERAL "Exemplo 1: Encontrar o menor entre três números" 1), (ABRE_CHAVES { 1), (FUNC_MOSTRAR mostrar 2), (T_STRING_LITERAL "=== Encontrar o Menor de Três Números ===" 2)]
+PASSED
+testes/automated/test_analisador_lexico.py::test_lexico_valido[exemplo2_pa.to] [LEXICO] exemplo2_pa.to: 63 tokens | preview=[(INICIA_SESSAO INICIA_SESSAO 1), (T_STRING_LITERAL "Exemplo 2: Soma de Progressão Aritmética" 1), (ABRE_CHAVES { 1), (FUNC_MOSTRAR mostrar 2), (T_STRING_LITERAL "=== Cálculo da Soma de PA ===" 2)]
+PASSED
+testes/automated/test_analisador_lexico.py::test_lexico_erros[pseudocodigos/04_string_nao_fechada_errado.to] [LEXICO][ERRO ESPERADO] pseudocodigos/04_string_nao_fechada_errado.to: Arquivo '/home/inteli/Documentos/2ANO/PROJETO/2025-2B-T11-CC08-G03/testes/pseudocodigos/04_string_nao_fechada_errado.to' - linha 3 - coluna 13 - caractere '"': String não fechada (esperado ")
+PASSED
+testes/automated/test_analisador_lexico.py::test_lexico_erros[pseudocodigos/05_numero_mal_formatado_errado.to] [LEXICO][ERRO ESPERADO] pseudocodigos/05_numero_mal_formatado_errado.to: Arquivo '/home/inteli/Documentos/2ANO/PROJETO/2025-2B-T11-CC08-G03/testes/pseudocodigos/05_numero_mal_formatado_errado.to' - linha 3 - coluna 20 - caractere '123.45.': Número com múltiplos pontos decimais: '123.45.'
+PASSED
+testes/automated/test_analisador_lexico.py::test_lexico_erros[pseudocodigos/06_caractere_invalido_errado.to] [LEXICO][ERRO ESPERADO] pseudocodigos/06_caractere_invalido_errado.to: Arquivo '/home/inteli/Documentos/2ANO/PROJETO/2025-2B-T11-CC08-G03/testes/pseudocodigos/06_caractere_invalido_errado.to' - linha 7 - coluna 19 - caractere '@': Caractere '@' não é válido na linguagem
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_valido[exemplo2_pa.to] [SEMANTICO] exemplo2_pa.to: simbolos=7 -> ['"Exemplo 2: Soma de Progressão Aritmética"', 'a1', 'contador', 'n', 'r', 'soma', 'termo_atual']
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_valido[exemplo4_entrada_while.to] [SEMANTICO] exemplo4_entrada_while.to: simbolos=8 -> ['"Treino com Feedback"', 'conectado', 'forca_alvo', 'forca_polegar', 'max_tentativas', 'objetivo_atingido', 'resposta', 'tentativas']
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo5_erro_semantico_tipo.to] [SEMANTICO][ERRO ESPERADO] exemplo5_erro_semantico_tipo.to: linha 8: Operador "+" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo6_erro_semantico_variaveis.to] [SEMANTICO][ERRO ESPERADO] exemplo6_erro_semantico_variaveis.to: linha 6 - token 'valor_nao_declarado': O identificador "valor_nao_declarado" na linha 6 não foi declarado
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo8_erro_declaracao_duplicada.to] [SEMANTICO][ERRO ESPERADO] exemplo8_erro_declaracao_duplicada.to: linha 7 - token 'idade': O identificador "idade" na linha 7 foi declarado anteriormente
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo9_erro_variavel_nao_inicializada.to] [SEMANTICO][ERRO ESPERADO] exemplo9_erro_variavel_nao_inicializada.to: linha 7 - token 'resultado': O identificador "resultado" na linha 7 não foi declarado
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo10_erro_tipos_incompativeis_aritmetica.to] [SEMANTICO][ERRO ESPERADO] exemplo10_erro_tipos_incompativeis_aritmetica.to: linha 7: Operador "*" requer operandos do tipo "numero", mas recebeu "numero" e "texto"
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo11_erro_tipos_incompativeis_logica.to] [SEMANTICO][ERRO ESPERADO] exemplo11_erro_tipos_incompativeis_logica.to: linha 7: Operador "OU" requer operandos do tipo "logico", mas recebeu "numero" e "texto"
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo12_erro_atribuicao_tipo_incompativel.to] [SEMANTICO][ERRO ESPERADO] exemplo12_erro_atribuicao_tipo_incompativel.to: linha 7 - token 'idade': O identificador "idade" na linha 7 não pode receber uma expressão do tipo "logico"
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo13_erro_comparacao_tipos_diferentes.to] [SEMANTICO][ERRO ESPERADO] exemplo13_erro_comparacao_tipos_diferentes.to: linha 7: Operador "==" requer operandos do mesmo tipo, mas recebeu "numero" e "texto"
+PASSED
+testes/automated/test_analisador_semantico.py::test_semantico_erros[exemplo14_erro_divisao_zero_expressao.to] [SEMANTICO][ERRO ESPERADO] exemplo14_erro_divisao_zero_expressao.to: linha 7: Divisão por zero na linha 7
+PASSED
+testes/automated/test_analisador_sintatico.py::test_sintatico_valido[exemplo1_menor_tres.to] [SINTATICO] exemplo1_menor_tres.to: raiz=sessao, statements=12
+PASSED
+testes/automated/test_analisador_sintatico.py::test_sintatico_valido[exemplo3_contem_digito.to] [SINTATICO] exemplo3_contem_digito.to: raiz=sessao, statements=12
+PASSED
+testes/automated/test_analisador_sintatico.py::test_sintatico_erros[exemplo1_menor_tres_erro.to] [SINTATICO][ERRO ESPERADO] exemplo1_menor_tres_erro.to: linha 17 - token 'FINALIZA_SESSAO': Token inesperado "FINALIZA_SESSAO" na linha 17, tipo esperado: "FECHA_CHAVES"
+PASSED
+testes/automated/test_analisador_sintatico.py::test_sintatico_erros[exemplo2_pa_erro.to] [SINTATICO][ERRO ESPERADO] exemplo2_pa_erro.to: linha 13 - token 'termo_atual': Token inesperado "T_IDENTIFICADOR" na linha 13, tipo esperado: "RECEBA"
+PASSED
+testes/automated/test_analisador_sintatico.py::test_sintatico_erros[exemplo3_contem_digito_erro.to] [SINTATICO][ERRO ESPERADO] exemplo3_contem_digito_erro.to: linha 14 - token 'x_abs': Token inesperado "T_IDENTIFICADOR" na linha 14, tipo esperado: "T_INT_LITERAL ou T_FLOAT_LITERAL"
+PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo1_menor_tres.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo2_pa.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo3_contem_digito.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo4_entrada_while.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo7_divisao_por_um.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo15_operador_nao.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_pipeline_sucesso[exemplo16_exemplo_sessao.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_lexicos[pseudocodigos/04_string_nao_fechada_errado.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_lexicos[pseudocodigos/05_numero_mal_formatado_errado.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_lexicos[pseudocodigos/06_caractere_invalido_errado.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_sintaticos[exemplo1_menor_tres_erro.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_sintaticos[exemplo2_pa_erro.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_sintaticos[exemplo3_contem_digito_erro.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo5_erro_semantico_tipo.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo6_erro_semantico_variaveis.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo8_erro_declaracao_duplicada.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo9_erro_variavel_nao_inicializada.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo10_erro_tipos_incompativeis_aritmetica.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo11_erro_tipos_incompativeis_logica.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo12_erro_atribuicao_tipo_incompativel.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo13_erro_comparacao_tipos_diferentes.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_erros_semanticos[exemplo14_erro_divisao_zero_expressao.to] PASSED
+testes/automated/test_compilador_pipeline.py::test_repita_valor_invalido[exemplo15_erro_repita_menor_zero.to] PASSED
+testes/automated/test_gerador_codigo.py::test_gerador_codigo[exemplo1_menor_tres.to] [GERADOR] exemplo1_menor_tres.to: linhas=46
+// Sessão TOYA: "Exemplo 1: Encontrar o menor entre três números"
+(async () => {
+  // Sistema de Eventos TOYA
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_"Exemplo 1: Encontrar o menor entre três números"_' + Date.now();
+PASSED
+testes/automated/test_gerador_codigo.py::test_gerador_codigo[exemplo15_operador_nao.to] [GERADOR] exemplo15_operador_nao.to: linhas=68
+// Sessão TOYA: "Teste Operador NAO"
+(async () => {
+  // Sistema de Eventos TOYA
+  const toyaEventEmitter = new EventTarget();
+  const sessionId = 'toya_session_"Teste Operador NAO"_' + Date.now();
+PASSED
+testes/automated/test_sensores_aplicacoes.py::test_sensores_e_aplicacoes[sensores/luva.to] [SENSORES/APPS] sensores/luva.to: tokens=329 simbolos=21 js_linhas=240
+PASSED
+testes/automated/test_sensores_aplicacoes.py::test_sensores_e_aplicacoes[sensores/copo.to] [SENSORES/APPS] sensores/copo.to: tokens=598 simbolos=31 js_linhas=330
+PASSED
+testes/automated/test_sensores_aplicacoes.py::test_sensores_e_aplicacoes[sensores/dedal.to] [SENSORES/APPS] sensores/dedal.to: tokens=720 simbolos=31 js_linhas=373
+PASSED
+testes/automated/test_sensores_aplicacoes.py::test_sensores_e_aplicacoes[sensores/botao.to] [SENSORES/APPS] sensores/botao.to: tokens=432 simbolos=18 js_linhas=247
+PASSED
+testes/automated/test_sensores_aplicacoes.py::test_sensores_e_aplicacoes[aplicacoes/exemplo3_loops.to] [SENSORES/APPS] aplicacoes/exemplo3_loops.to: tokens=53 simbolos=3 js_linhas=46
+PASSED
+
+============================== 51 passed in 0.27s ==============================

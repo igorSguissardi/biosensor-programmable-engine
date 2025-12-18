@@ -10,10 +10,7 @@ INICIA_SESSAO "Teste Sensor Dedal - Pincas de Precisao" {
         retorna
     }
 
-    adicionar_luva("Luva Teste Dedal", "direita")
-    calibrar_luva()
-
-    mostrar "Sistema calibrado. Preparando testes de pincas de precisao..."
+    mostrar "Sistema conectado. Preparando testes de pincas de precisao..."
     esperar(1000)
 
     // Teste 1: Pinça Palmar (Polegar + Indicador)

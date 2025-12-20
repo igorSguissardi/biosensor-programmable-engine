@@ -14,7 +14,6 @@ O Rehab Sense também pode ser integrado a dispositivos sensoriais, como a luva 
 
 Este manual foi elaborado para orientar o uso da plataforma no dia a dia, apresentando os principais fluxos de forma simples, direta e sem termos técnicos. Não é necessário conhecimento prévio em programação ou tecnologia para utilizar o sistema.
 
-
 ## **2. Instalação e Acesso**
 
 Esta seção explica como instalar e acessar a plataforma Rehab Sense. A IDE foi desenvolvida como um aplicativo desktop, permitindo seu uso local no computador do terapeuta, sem necessidade de acesso via navegador.
@@ -23,9 +22,9 @@ Esta seção explica como instalar e acessar a plataforma Rehab Sense. A IDE foi
 
 Para utilizar a plataforma, o terapeuta precisa de:
 
-* Computador ou notebook
-* Sistema operacional compatível com o aplicativo (Windows, macOS ou Linux)
-* Conexão com a internet para login, sincronização e uso de recursos de apoio
+- Computador ou notebook
+- Sistema operacional compatível com o aplicativo (Windows, macOS ou Linux)
+- Conexão com a internet para login, sincronização e uso de recursos de apoio
 
 Não é necessário conhecimento técnico ou configuração avançada para instalar e utilizar o sistema.
 
@@ -79,12 +78,12 @@ Esta seção apresenta os conceitos básicos necessários para iniciar o uso do 
 
 A plataforma utiliza alguns conceitos simples para organizar o trabalho clínico e estruturar as sessões terapêuticas.
 
-* **Linguagem (em termos práticos):**
-A “linguagem” da plataforma pode ser entendida apenas como uma forma organizada de descrever exercícios e sessões. Ela garante que as atividades sejam registradas de maneira clara e padronizada, facilitando a execução e o acompanhamento dos atendimentos.
+- **Linguagem (em termos práticos):**
+  A “linguagem” da plataforma pode ser entendida apenas como uma forma organizada de descrever exercícios e sessões. Ela garante que as atividades sejam registradas de maneira clara e padronizada, facilitando a execução e o acompanhamento dos atendimentos.
 
 > O terapeuta não precisa saber programar para utilizá-la, pois a maior parte das interações ocorre por meio de interfaces visuais e blocos prontos.
 
-* **Script de Sessão:**
+- **Script de Sessão:**
   O script de sessão corresponde ao conjunto de exercícios, atividades e orientações que compõem uma sessão terapêutica. Ele organiza a sequência das ações que serão realizadas, ajudando o terapeuta a manter um fluxo lógico durante o atendimento e a registrar de forma estruturada o que foi aplicado ao paciente.
 
 <div align="center">
@@ -144,7 +143,6 @@ O registro pode ser feito tanto no momento da execução da sessão quanto logo 
 
 </div>
 
-
 ### **4.2 Histórico do Paciente**
 
 A plataforma mantém um histórico organizado das sessões realizadas para cada paciente. Esse histórico permite ao terapeuta acessar atendimentos anteriores de forma rápida e clara, facilitando o acompanhamento da evolução ao longo do tratamento.
@@ -167,13 +165,13 @@ Antes de iniciar uma sessão terapêutica que utilize sensores, é necessário g
 ### **Passo a passo para configurar a luva**
 
 1. **Acessar a área de configurações da luva**
-   No painel lateral da plataforma, acesse a opção *Configurações da Luva*. Essa tela é dedicada exclusivamente à conexão e ao teste do dispositivo.
+   No painel lateral da plataforma, acesse a opção _Configurações da Luva_. Essa tela é dedicada exclusivamente à conexão e ao teste do dispositivo.
 
 2. **Garantir que a luva esteja conectada ao computador**
    Antes de prosseguir, verifique se a luva está fisicamente conectada ao computador, conforme a orientação do dispositivo (por cabo ou conexão sem fio, quando disponível).
 
 3. **Escanear dispositivos disponíveis**
-   Na tela de configurações, clique no botão *Escanear Dispositivos*. A plataforma irá buscar automaticamente dispositivos compatíveis conectados ao computador.
+   Na tela de configurações, clique no botão _Escanear Dispositivos_. A plataforma irá buscar automaticamente dispositivos compatíveis conectados ao computador.
 
 4. **Testar a luva e verificar os sensores**
    Após a identificação da luva, o sistema exibirá os dados dos sensores em tempo real. Movimente a mão utilizando a luva e verifique se os valores dos sensores aparecem na tela. Esse teste confirma que o dispositivo está funcionando corretamente.
@@ -196,7 +194,6 @@ Caso a luva não esteja conectada ou não seja identificada pelo sistema, a plat
 
 A plataforma sempre indica visualmente se a sessão está sendo executada com a luva conectada ou em modo de simulação, evitando confusão durante o atendimento.
 
-
 ### Dica importante
 
 Recomenda-se realizar a configuração e o teste da luva antes do início da sessão, especialmente em atendimentos agendados. Esse cuidado reduz interrupções durante a terapia e garante que os exercícios possam ser executados conforme planejado.
@@ -211,15 +208,16 @@ A partir das informações fornecidas pelo terapeuta — como objetivo da sessã
 
 O agente de IA tem como principal função auxiliar na criação estruturada das sessões, transformando descrições simples em um plano terapêutico completo. Entre suas principais contribuições estão:
 
-* Geração automática do código na linguagem da plataforma, sem que o terapeuta precise escrever comandos técnicos.
-* Criação do plano terapêutico do paciente, contendo:
+- Geração automática do código na linguagem da plataforma, sem que o terapeuta precise escrever comandos técnicos.
+- Criação do plano terapêutico do paciente, contendo:
 
-  * Exercícios propostos
-  * Quantidade de repetições
-  * Duração das atividades
-  * Sequência lógica da sessão
-* Adaptação do plano ao contexto de cada paciente, considerando informações fornecidas pelo terapeuta, como nível funcional, objetivos terapêuticos e tipo de intervenção.
-* Organização da sessão em etapas claras, como aquecimento, atividade principal e encerramento, quando aplicável.
+  - Exercícios propostos
+  - Quantidade de repetições
+  - Duração das atividades
+  - Sequência lógica da sessão
+
+- Adaptação do plano ao contexto de cada paciente, considerando informações fornecidas pelo terapeuta, como nível funcional, objetivos terapêuticos e tipo de intervenção.
+- Organização da sessão em etapas claras, como aquecimento, atividade principal e encerramento, quando aplicável.
 
 Esse recurso reduz o tempo de planejamento e ajuda a manter maior padronização e clareza na estrutura das sessões.
 
@@ -236,10 +234,10 @@ Esse recurso reduz o tempo de planejamento e ajuda a manter maior padronização
 
 Mesmo com o apoio da IA, o terapeuta mantém total controle sobre o plano gerado. Por isso, recomenda-se:
 
-* Revisar cuidadosamente o plano terapêutico e os exercícios gerados antes de salvar ou executar a sessão.
-* Ajustar repetições, duração ou atividades conforme a necessidade clínica específica do paciente.
-* Utilizar a IA como ferramenta de apoio ao planejamento, e não como substituição do raciocínio clínico.
-* Evitar inserir informações sensíveis ou dados pessoais excessivos nos textos enviados ao agente de IA, sempre que houver risco.
+- Revisar cuidadosamente o plano terapêutico e os exercícios gerados antes de salvar ou executar a sessão.
+- Ajustar repetições, duração ou atividades conforme a necessidade clínica específica do paciente.
+- Utilizar a IA como ferramenta de apoio ao planejamento, e não como substituição do raciocínio clínico.
+- Evitar inserir informações sensíveis ou dados pessoais excessivos nos textos enviados ao agente de IA, sempre que houver risco.
 
 Essas práticas garantem que a tecnologia seja utilizada de forma responsável e alinhada à prática profissional.
 
@@ -295,19 +293,539 @@ Na tela de login, utilize a opção de recuperação de senha e siga as instruç
 **Como visualizar sessões ou registros antigos?**
 Os registros de sessões podem ser consultados a qualquer momento por meio do histórico do paciente. Basta acessar o perfil do paciente desejado para visualizar atendimentos anteriores de forma organizada.
 
-## **7. Privacidade e Segurança**
+## **7. Como Interpretar os Feedbacks da IDE**
+
+A plataforma Rehab Sense utiliza diferentes tipos de feedback visual para orientar o terapeuta durante o uso do sistema. Compreender essas mensagens ajuda a identificar rapidamente o que está funcionando corretamente e o que precisa de atenção. Esta seção apresenta os principais tipos de feedback e orienta sobre como agir em cada situação.
+
+### **7.1 Tipos de Feedback**
+
+A IDE exibe quatro categorias principais de feedback, diferenciadas por cores e ícones para facilitar a identificação:
+
+#### **Erros de Validação (Vermelho)**
+
+São mensagens que indicam problemas que impedem a execução ou salvamento de uma ação. Quando um erro de validação aparece, é necessário corrigi-lo antes de prosseguir.
+
+| O que significa                    | O que fazer                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| "Campo obrigatório não preenchido" | Preencha o campo indicado antes de salvar                               |
+| "Formato inválido"                 | Verifique se o dado foi inserido no formato correto (ex.: data, número) |
+| "Erro de sintaxe no código"        | Revise o código gerado ou utilize a correção automática da IA           |
+| "Exercício não encontrado"         | Verifique se o exercício foi selecionado corretamente na programação    |
+
+> **Dica:** Os erros de validação são exibidos próximos ao campo ou área que precisa de correção. Leia atentamente a mensagem para identificar exatamente o que precisa ser ajustado.
+
+#### **Alertas e Avisos (Amarelo/Laranja)**
+
+São mensagens que indicam situações que merecem atenção, mas não impedem a continuidade da ação. O terapeuta pode prosseguir, mas é recomendável verificar o alerta.
+
+| O que significa                                     | O que fazer                                                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| "Luva não conectada – executando em modo simulação" | A sessão será executada sem dados reais da luva. Conecte a luva se desejar captura de dados |
+| "Sessão não salva – alterações podem ser perdidas"  | Salve a sessão antes de sair da tela                                                        |
+| "Paciente sem sessões anteriores"                   | Não há histórico para comparação; isso é normal para novos pacientes                        |
+| "Calibração recomendada"                            | A luva pode não estar calibrada; considere recalibrar antes de iniciar                      |
+
+#### **Dicas e Sugestões (Azul)**
+
+São orientações que ajudam o terapeuta a utilizar melhor a plataforma. Não indicam problemas, apenas oportunidades de melhoria ou atalhos úteis.
+
+| O que significa                                             | O que fazer                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| "Você pode usar a IA para gerar este plano automaticamente" | Experimente o recurso de geração automática para agilizar a criação |
+| "Exercício disponível em modelo pronto"                     | Utilize o template disponível para configuração mais rápida         |
+| "Atalho disponível: Ctrl+S para salvar"                     | Use o atalho de teclado para maior produtividade                    |
+
+#### **Indicadores de Estado (Verde/Cinza)**
+
+São indicadores visuais que mostram o status atual do sistema ou de componentes específicos. Não exigem ação, apenas informam a situação.
+
+| O que significa                    | Status                                         |
+| ---------------------------------- | ---------------------------------------------- |
+| "Luva conectada" (verde)           | Dispositivo pronto para uso                    |
+| "Sessão salva com sucesso" (verde) | Dados foram gravados corretamente              |
+| "Sincronizando..." (cinza)         | Sistema está processando informações           |
+| "Modo offline" (cinza)             | Sistema funcionando sem conexão com a internet |
+
+### **7.2 Exemplos Práticos de Feedback**
+
+Para facilitar a compreensão, seguem exemplos de situações comuns e como a plataforma se comunica com o terapeuta:
+
+**Situação 1: Tentativa de salvar sessão incompleta**
+
+- _Feedback exibido:_ "Erro: O campo 'Data da sessão' é obrigatório" (vermelho)
+- _O que fazer:_ Preencha a data da sessão e clique em Salvar novamente
+
+**Situação 2: Luva desconectada durante configuração**
+
+- _Feedback exibido:_ "Aviso: Nenhum dispositivo encontrado. Verifique a conexão da luva" (amarelo)
+- _O que fazer:_ Verifique se a luva está conectada ao computador e clique em Escanear novamente
+
+**Situação 3: Código com erro após edição manual**
+
+- _Feedback exibido:_ "Erro de sintaxe na linha 5. Deseja corrigir automaticamente?" (vermelho com botão de ação)
+- _O que fazer:_ Clique em "Corrigir automaticamente" ou revise manualmente o código
+
+**Situação 4: Sessão executada com sucesso**
+
+- _Feedback exibido:_ "Sessão finalizada e salva com sucesso" (verde)
+- _O que fazer:_ Nenhuma ação necessária; os dados já foram registrados
+
+### **7.3 Boas Práticas**
+
+- Sempre leia completamente as mensagens de feedback antes de tomar uma ação
+- Em caso de erro, verifique primeiro o campo ou área indicada na mensagem
+- Utilize a correção automática da IA quando disponível para erros de código
+- Não ignore alertas amarelos, pois podem indicar situações que afetam a qualidade dos dados
+
+## **8. Visualização de Dados e Calibração da Luva**
+
+Esta seção orienta o terapeuta sobre como visualizar os dados capturados durante as sessões, calibrar a luva sensorial corretamente e validar se as leituras estão funcionando de forma adequada. Essas etapas são importantes para garantir a qualidade das informações registradas e o acompanhamento preciso da evolução do paciente.
+
+### **8.1 Calibração da Luva Sensorial**
+
+A calibração é o processo de ajuste dos sensores da luva para garantir leituras precisas. Recomenda-se realizar a calibração nas seguintes situações:
+
+- Antes do primeiro uso com um novo paciente
+- Quando os valores dos sensores parecerem inconsistentes
+- Após longos períodos sem uso do dispositivo
+- Quando a luva for utilizada por um paciente com características de mão muito diferentes do anterior
+
+#### **Passo a passo para calibração**
+
+1. **Acesse as configurações da luva**
+   No menu lateral, clique em **Configurações da Luva**.
+
+2. **Conecte e identifique o dispositivo**
+   Certifique-se de que a luva está conectada e clique em **Escanear Dispositivos**. Aguarde a identificação.
+
+3. **Inicie o processo de calibração**
+   Clique no botão **Calibrar Luva**. O sistema exibirá instruções na tela.
+
+4. **Posicione a mão em repouso**
+   Peça ao paciente que mantenha a mão relaxada e aberta sobre uma superfície plana. Clique em **Capturar posição de repouso**.
+
+5. **Realize os movimentos de referência**
+   Siga as instruções exibidas na tela para capturar as posições de referência:
+
+   - Mão totalmente aberta
+   - Mão fechada (punho cerrado)
+   - Pinça com polegar e indicador
+   - Extensão máxima dos dedos
+
+6. **Confirme a calibração**
+   Após capturar todas as posições, clique em **Finalizar calibração**. O sistema confirmará que a calibração foi concluída com sucesso.
+
+#### **Como validar se a calibração está correta**
+
+Após a calibração, faça um teste rápido:
+
+1. Peça ao paciente que movimente os dedos lentamente
+2. Observe se os valores exibidos na tela correspondem aos movimentos realizados
+3. Verifique se a mão aberta mostra valores próximos a 0% e a mão fechada mostra valores próximos a 100%
+4. Se os valores não corresponderem, repita o processo de calibração
+
+### **8.2 Validação da Leitura dos Dados**
+
+Antes de iniciar uma sessão terapêutica, é importante validar se os sensores estão capturando dados corretamente. Siga estas orientações:
+
+#### **Verificações básicas**
+
+| Verificação                    | Resultado esperado                            | O que fazer se não funcionar                          |
+| ------------------------------ | --------------------------------------------- | ----------------------------------------------------- |
+| Sensor responde ao movimento   | Valores mudam quando o paciente move os dedos | Verifique a conexão da luva e recalibre               |
+| Valores dentro da faixa normal | Leituras entre 0% e 100%                      | Recalibre a luva se valores estiverem fora da faixa   |
+| Todos os sensores funcionando  | Cada dedo mostra leitura independente         | Verifique se há sensor com defeito ou mal posicionado |
+| Resposta em tempo real         | Movimentos refletem imediatamente na tela     | Verifique a conexão USB ou Bluetooth                  |
+
+#### **O que fazer quando os dados parecem inconsistentes**
+
+- **Valores saltando aleatoriamente:** Verifique se a luva está bem ajustada à mão e se não há interferência nos cabos
+- **Sensor sempre em zero:** O sensor pode estar desconectado ou com defeito; verifique o posicionamento
+- **Valores invertidos:** Recalibre a luva, garantindo que as posições de referência foram capturadas corretamente
+- **Delay na resposta:** Verifique a qualidade da conexão e feche outros programas que possam estar consumindo recursos
+
+### **8.3 Visualização dos Dados da Sessão**
+
+A plataforma oferece diferentes formas de visualizar os dados capturados durante e após as sessões terapêuticas.
+
+#### **Durante a sessão (tempo real)**
+
+- Os valores dos sensores são exibidos em tempo real na tela de execução
+- Gráficos de movimento mostram a amplitude e a velocidade dos movimentos
+- Indicadores visuais mostram se o paciente está atingindo os objetivos do exercício
+
+#### **Após a sessão (histórico)**
+
+Para visualizar os dados de sessões anteriores:
+
+1. Acesse **Pacientes** e selecione o paciente desejado
+2. Clique em **Histórico** para ver a lista de sessões realizadas
+3. Selecione uma sessão específica para ver os detalhes
+
+#### **Informações disponíveis no histórico**
+
+- **Resumo da sessão:** Data, duração total, exercícios realizados
+- **Dados por exercício:** Repetições concluídas, tempo de execução, observações
+- **Gráficos de desempenho:** Amplitude de movimento ao longo do tempo
+- **Comparação entre sessões:** Evolução do paciente entre diferentes atendimentos
+
+### **8.4 Comparação e Evolução**
+
+A plataforma permite comparar o desempenho do paciente ao longo do tempo:
+
+1. No perfil do paciente, acesse a seção **Evolução**
+2. Selecione o período desejado (última semana, último mês, todo o histórico)
+3. Visualize gráficos comparativos mostrando:
+   - Melhora na amplitude de movimento
+   - Aumento no número de repetições concluídas
+   - Redução no tempo necessário para completar exercícios
+   - Tendências de evolução ou estagnação
+
+### **8.5 Exportação de Dados**
+
+Quando necessário, os dados podem ser exportados para análise externa:
+
+1. No histórico do paciente, clique em **Exportar Dados**
+2. Selecione o período e os tipos de dados desejados
+3. Escolha o formato de exportação (CSV ou PDF)
+4. O arquivo será baixado para o computador
+
+> **Observação:** A exportação de dados deve seguir as orientações de privacidade e segurança descritas neste manual.
+
+## **9. Cuidados de Uso e Manutenção**
+
+Para garantir o funcionamento adequado e a durabilidade da luva sensorial e dos demais componentes do sistema Rehab Sense, é fundamental seguir as orientações de uso, limpeza e manutenção descritas nesta seção. Esses cuidados também são importantes para assegurar a higiene entre atendimentos de diferentes pacientes.
+
+### **9.1 Cuidados com a Luva Sensorial**
+
+A luva sensorial é o principal dispositivo de interação com o paciente e requer atenção especial para manter sua funcionalidade e higiene.
+
+#### **Durante o uso**
+
+- Certifique-se de que a luva está bem ajustada à mão do paciente, sem folgas excessivas nem pressão exagerada
+- Evite puxar ou esticar a luva com força ao colocá-la ou retirá-la
+- Não permita que a luva entre em contato com líquidos durante o uso
+- Evite movimentos bruscos que possam danificar os sensores ou cabos
+- Não dobre excessivamente os dedos da luva quando ela não estiver em uso
+
+#### **Armazenamento**
+
+- Guarde a luva em local seco, arejado e protegido da luz solar direta
+- Utilize a embalagem ou estojo fornecido para armazenamento
+- Não coloque objetos pesados sobre a luva guardada
+- Mantenha a luva em temperatura ambiente (evite locais muito quentes ou frios)
+- Guarde a luva com os dedos em posição natural, sem dobras
+
+### **9.2 Higienização entre Pacientes**
+
+A higienização adequada entre atendimentos é essencial para a segurança dos pacientes e do terapeuta. Siga estas orientações:
+
+#### **Procedimento de limpeza padrão**
+
+1. **Desconecte a luva** do computador antes de iniciar a limpeza
+2. **Utilize um pano macio e levemente umedecido** com solução de álcool isopropílico 70% ou produto recomendado pelo fabricante
+3. **Limpe toda a superfície externa da luva**, incluindo os dedos e a palma
+4. **Dê atenção especial às áreas de contato direto** com a pele do paciente
+5. **Aguarde a secagem completa** antes de utilizar novamente (aproximadamente 2-3 minutos)
+6. **Não utilize produtos abrasivos**, alvejantes ou solventes que possam danificar o material
+
+#### **Frequência de higienização**
+
+| Situação                                  | Frequência recomendada                 |
+| ----------------------------------------- | -------------------------------------- |
+| Entre pacientes diferentes                | Sempre, antes de cada novo atendimento |
+| Mesmo paciente (sessões consecutivas)     | Ao menos uma vez ao dia                |
+| Após contato com sudorese excessiva       | Imediatamente após o uso               |
+| Armazenamento prolongado (mais de 7 dias) | Limpar antes de retomar o uso          |
+
+#### **Cuidados adicionais de higiene**
+
+- Solicite que o paciente lave e seque as mãos antes de utilizar a luva
+- Em caso de lesões abertas ou condições dermatológicas, avalie o uso de barreira protetora
+- Mantenha as unhas do paciente aparadas para evitar danos à luva
+- Se necessário, utilize luvas descartáveis finas por baixo da luva sensorial
+
+### **9.3 Cuidados com Cabos e Conexões**
+
+Os cabos e conectores são componentes sensíveis que exigem manuseio cuidadoso.
+
+#### **Boas práticas**
+
+- Ao desconectar cabos, segure sempre pelo conector, nunca pelo fio
+- Evite dobrar cabos em ângulos muito fechados
+- Não enrole cabos com muita força; faça laços amplos e soltos
+- Verifique periodicamente se há sinais de desgaste nos cabos (fios expostos, conectores soltos)
+- Mantenha cabos afastados de fontes de calor e umidade
+
+#### **Sinais de problema nos cabos**
+
+- Conexão intermitente (dados aparecem e desaparecem)
+- Necessidade de manter o cabo em posição específica para funcionar
+- Aquecimento anormal do cabo ou conector
+- Ruídos ou interferências nos dados
+
+> **Importante:** Em caso de qualquer sinal de defeito nos cabos, interrompa o uso e entre em contato com o suporte técnico.
+
+### **9.4 Manutenção Preventiva**
+
+A manutenção preventiva ajuda a prolongar a vida útil dos equipamentos e evitar problemas durante os atendimentos.
+
+#### **Verificações periódicas recomendadas**
+
+| Item                    | Frequência | O que verificar                                             |
+| ----------------------- | ---------- | ----------------------------------------------------------- |
+| Luva sensorial          | Semanal    | Integridade do material, elasticidade, sensores respondendo |
+| Cabos e conectores      | Semanal    | Sinais de desgaste, conexão firme, sem dobras               |
+| Calibração              | Mensal     | Precisão das leituras, resposta dos sensores                |
+| Atualizações do sistema | Mensal     | Verificar se há atualizações disponíveis da plataforma      |
+
+#### **Checklist antes de cada sessão**
+
+- [ ] Luva está limpa e higienizada
+- [ ] Cabos estão íntegros e bem conectados
+- [ ] Bateria do dispositivo está carregada (se aplicável)
+- [ ] Sistema reconhece a luva corretamente
+- [ ] Sensores estão respondendo aos movimentos
+
+### **9.5 Vida Útil dos Componentes**
+
+Os componentes do sistema possuem vida útil estimada que pode variar conforme a intensidade de uso e os cuidados adotados.
+
+| Componente           | Vida útil estimada | Sinais de necessidade de substituição                  |
+| -------------------- | ------------------ | ------------------------------------------------------ |
+| Luva sensorial       | 2-3 anos           | Perda de elasticidade, sensores com falhas recorrentes |
+| Sensores individuais | 3-4 anos           | Leituras inconsistentes após calibração                |
+| Cabos USB            | 2-3 anos           | Conexão intermitente, desgaste visível                 |
+| Conectores           | 3-4 anos           | Folga na conexão, oxidação                             |
+
+> **Dica:** Mantenha um registro das datas de aquisição e manutenções realizadas para acompanhar a vida útil dos equipamentos.
+
+### **9.6 Resolução de Problemas Comuns**
+
+| Problema               | Possível causa                             | Solução                                    |
+| ---------------------- | ------------------------------------------ | ------------------------------------------ |
+| Luva não é reconhecida | Cabo desconectado ou com defeito           | Verifique a conexão; teste com outro cabo  |
+| Sensores não respondem | Calibração incorreta ou sensor com defeito | Recalibre; se persistir, contate o suporte |
+| Valores inconsistentes | Luva mal posicionada ou suja               | Ajuste a luva; limpe os sensores           |
+| Conexão intermitente   | Cabo com defeito ou porta USB com problema | Teste outra porta USB; substitua o cabo    |
+
+## **10. Sugestões de Atividades Terapêuticas**
+
+Esta seção apresenta um catálogo de exercícios e atividades terapêuticas disponíveis na plataforma Rehab Sense. As sugestões são organizadas por tipo de movimento, nível funcional e objetivo terapêutico, auxiliando o terapeuta no planejamento das sessões de forma mais ágil e fundamentada.
+
+### **10.1 Exercícios Pré-Configurados na Plataforma**
+
+A plataforma oferece uma biblioteca de exercícios prontos que podem ser utilizados diretamente ou adaptados conforme a necessidade de cada paciente. Os exercícios estão organizados nas seguintes categorias:
+
+#### **Exercícios de Preensão**
+
+| Exercício                | Descrição                                                                              | Parâmetros padrão              |
+| ------------------------ | -------------------------------------------------------------------------------------- | ------------------------------ |
+| Preensão palmar completa | Fechar todos os dedos contra a palma da mão                                            | 10 repetições, 5 segundos cada |
+| Preensão em gancho       | Flexionar as articulações interfalangeanas mantendo as metacarpofalangeanas estendidas | 8 repetições, 4 segundos cada  |
+| Preensão esférica        | Simular o ato de segurar uma bola                                                      | 10 repetições, 5 segundos cada |
+| Preensão cilíndrica      | Simular o ato de segurar um copo                                                       | 10 repetições, 5 segundos cada |
+
+#### **Exercícios de Pinça**
+
+| Exercício             | Descrição                                            | Parâmetros padrão              |
+| --------------------- | ---------------------------------------------------- | ------------------------------ |
+| Pinça polpa a polpa   | Tocar a ponta do polegar na ponta do indicador       | 12 repetições, 3 segundos cada |
+| Pinça lateral         | Pressionar o polegar contra a lateral do indicador   | 10 repetições, 4 segundos cada |
+| Pinça trípode         | Unir polegar, indicador e médio                      | 10 repetições, 4 segundos cada |
+| Oposição em sequência | Tocar o polegar em cada dedo, do indicador ao mínimo | 5 sequências completas         |
+
+#### **Exercícios de Extensão**
+
+| Exercício                   | Descrição                                    | Parâmetros padrão              |
+| --------------------------- | -------------------------------------------- | ------------------------------ |
+| Extensão completa dos dedos | Abrir completamente todos os dedos           | 10 repetições, 5 segundos cada |
+| Extensão individual         | Estender cada dedo separadamente             | 3 repetições por dedo          |
+| Extensão com resistência    | Abrir os dedos contra resistência imaginária | 8 repetições, 6 segundos cada  |
+| Abdução dos dedos           | Afastar os dedos uns dos outros              | 10 repetições, 4 segundos cada |
+
+#### **Exercícios de Coordenação**
+
+| Exercício             | Descrição                                           | Parâmetros padrão       |
+| --------------------- | --------------------------------------------------- | ----------------------- |
+| Tamborilar            | Alternar a flexão dos dedos em sequência            | 30 segundos contínuos   |
+| Movimentos alternados | Alternar entre mão aberta e fechada                 | 15 repetições           |
+| Oposição rápida       | Tocar o polegar em cada dedo o mais rápido possível | 3 séries de 10 segundos |
+| Coordenação bimanual  | Executar movimentos simétricos com as duas mãos     | 10 repetições           |
+
+### **10.2 Níveis de Dificuldade**
+
+Os exercícios podem ser configurados em diferentes níveis de dificuldade para adequar-se ao estágio funcional do paciente:
+
+#### **Nível Iniciante**
+
+Indicado para pacientes em fase inicial de reabilitação ou com limitações funcionais significativas.
+
+- Menos repetições (5-8 por exercício)
+- Maior tempo de sustentação (6-8 segundos)
+- Pausas mais longas entre repetições
+- Movimentos de menor amplitude
+- Foco em exercícios básicos de preensão e extensão
+
+#### **Nível Intermediário**
+
+Indicado para pacientes com alguma funcionalidade preservada e em fase de progressão.
+
+- Repetições moderadas (10-12 por exercício)
+- Tempo de sustentação padrão (4-5 segundos)
+- Introdução de exercícios de coordenação
+- Combinação de diferentes tipos de preensão
+- Início de exercícios com metas de velocidade
+
+#### **Nível Avançado**
+
+Indicado para pacientes em fase final de reabilitação ou manutenção funcional.
+
+- Maior número de repetições (15-20 por exercício)
+- Tempo de sustentação reduzido (2-3 segundos)
+- Exercícios de coordenação complexa
+- Metas de velocidade e precisão
+- Sequências longas de movimentos variados
+
+### **10.3 Sugestões de Progressão**
+
+A progressão das atividades deve ser individualizada conforme a evolução do paciente. Seguem sugestões gerais de progressão:
+
+#### **Fase 1 — Reconhecimento e Ativação (Semanas 1-2)**
+
+- Foco em exercícios simples de abertura e fechamento da mão
+- Objetivo: familiarização com a luva e ativação muscular básica
+- Exercícios sugeridos:
+  - Preensão palmar completa
+  - Extensão completa dos dedos
+  - Pinça polpa a polpa básica
+
+#### **Fase 2 — Fortalecimento e Amplitude (Semanas 3-4)**
+
+- Aumento gradual do número de repetições
+- Introdução de diferentes tipos de preensão
+- Exercícios sugeridos:
+  - Preensão em gancho
+  - Preensão cilíndrica
+  - Oposição em sequência
+  - Extensão com sustentação
+
+#### **Fase 3 — Coordenação e Velocidade (Semanas 5-6)**
+
+- Foco em movimentos coordenados e rápidos
+- Combinação de exercícios em sequência
+- Exercícios sugeridos:
+  - Tamborilar
+  - Oposição rápida
+  - Movimentos alternados
+  - Sequências personalizadas
+
+#### **Fase 4 — Manutenção e Funcionalidade (Semanas 7+)**
+
+- Exercícios que simulam atividades do dia a dia
+- Metas de desempenho individualizadas
+- Revisão e ajuste contínuo do programa
+
+### **10.4 Adaptações para Casos Específicos**
+
+Alguns pacientes podem necessitar de adaptações específicas nos exercícios. Seguem orientações gerais:
+
+#### **Pacientes com limitação de amplitude**
+
+- Reduzir a amplitude esperada nos exercícios
+- Aumentar o tempo de sustentação para compensar
+- Focar em movimentos parciais que respeitem o limite atual
+- Progressão lenta e gradual
+
+#### **Pacientes com fadiga precoce**
+
+- Reduzir o número de repetições por série
+- Aumentar as pausas entre exercícios
+- Dividir a sessão em blocos menores
+- Priorizar qualidade sobre quantidade
+
+#### **Pacientes com dor**
+
+- Evitar exercícios que provoquem dor
+- Reduzir a intensidade dos movimentos
+- Focar em movimentos suaves e controlados
+- Monitorar constantemente o feedback do paciente
+
+#### **Pacientes com déficit de sensibilidade**
+
+- Reforçar o feedback visual da plataforma
+- Orientar o paciente a observar os movimentos na tela
+- Utilizar exercícios com maior tempo de sustentação
+- Atenção redobrada ao posicionamento da luva
+
+### **10.5 Exemplos de Sessões Completas**
+
+Seguem exemplos de programações completas que podem ser utilizadas como referência ou adaptadas conforme necessário:
+
+#### **Sessão Básica — Iniciante (20 minutos)**
+
+1. Aquecimento: Abertura e fechamento lento (5 repetições)
+2. Preensão palmar completa (8 repetições)
+3. Extensão completa (8 repetições)
+4. Pinça polpa a polpa (10 repetições)
+5. Descanso: 1 minuto
+6. Preensão esférica (8 repetições)
+7. Oposição em sequência (3 sequências)
+8. Relaxamento: Movimentos livres (1 minuto)
+
+#### **Sessão Intermediária — Coordenação (30 minutos)**
+
+1. Aquecimento: Movimentos alternados (10 repetições)
+2. Preensão palmar (10 repetições)
+3. Preensão em gancho (10 repetições)
+4. Pinça trípode (12 repetições)
+5. Descanso: 1 minuto
+6. Oposição em sequência (5 sequências)
+7. Tamborilar (30 segundos)
+8. Extensão com sustentação (8 repetições)
+9. Oposição rápida (2 séries)
+10. Relaxamento: Alongamento suave (2 minutos)
+
+#### **Sessão Avançada — Desempenho (40 minutos)**
+
+1. Aquecimento: Sequência de todos os tipos de preensão (1 série cada)
+2. Preensão cilíndrica com velocidade (15 repetições)
+3. Pinça lateral rápida (15 repetições)
+4. Oposição em sequência cronometrada (objetivo: completar em menos de 10 segundos)
+5. Tamborilar contínuo (1 minuto)
+6. Descanso: 1 minuto
+7. Preensão em gancho com sustentação (12 repetições, 6 segundos cada)
+8. Movimentos alternados rápidos (20 repetições)
+9. Coordenação bimanual (10 repetições)
+10. Sequência personalizada conforme objetivo do paciente
+11. Relaxamento e alongamento (3 minutos)
+
+### **10.6 Utilizando a IA para Criar Exercícios Personalizados**
+
+Além dos exercícios pré-configurados, o terapeuta pode utilizar o recurso de inteligência artificial para gerar programações personalizadas. Basta descrever o objetivo terapêutico em linguagem natural, e a IA estruturará um plano adequado.
+
+**Exemplos de comandos para a IA:**
+
+- "Crie uma sessão de 20 minutos focada em pinça para paciente iniciante"
+- "Monte uma progressão de 4 semanas para fortalecimento de preensão"
+- "Sugira exercícios para paciente com limitação de extensão dos dedos"
+- "Crie uma sessão lúdica com exercícios variados para paciente pediátrico"
+
+> **Lembrete:** Todas as sugestões geradas pela IA devem ser revisadas pelo terapeuta antes da aplicação, garantindo adequação às necessidades específicas do paciente.
+
+## **11. Privacidade e Segurança**
 
 A plataforma Rehab Sense foi desenvolvida com foco na organização e no acompanhamento terapêutico, respeitando princípios básicos de privacidade e uso responsável das informações. Os dados registrados no sistema são utilizados exclusivamente para apoiar o trabalho clínico do terapeuta.
 
 Recomenda-se que o profissional adote as seguintes boas práticas durante o uso da plataforma:
 
-* Evitar inserir informações que identifiquem diretamente o paciente, quando isso não for necessário para o acompanhamento terapêutico.
-* Utilizar a plataforma de forma ética e responsável, seguindo os mesmos cuidados já adotados no atendimento clínico tradicional.
-* Manter suas credenciais de acesso em sigilo e evitar o compartilhamento de contas.
+- Evitar inserir informações que identifiquem diretamente o paciente, quando isso não for necessário para o acompanhamento terapêutico.
+- Utilizar a plataforma de forma ética e responsável, seguindo os mesmos cuidados já adotados no atendimento clínico tradicional.
+- Manter suas credenciais de acesso em sigilo e evitar o compartilhamento de contas.
 
 Essas orientações contribuem para a proteção das informações registradas e para o uso consciente da ferramenta no contexto clínico.
 
-## 8. Considerações Finais
+## **12. Considerações Finais**
 
 O Manual do Terapeuta apresentou de forma clara e acessível os principais fluxos de uso da plataforma Rehab Sense, desde o acesso inicial até a execução e o registro das sessões terapêuticas. O objetivo deste documento foi orientar o profissional no uso cotidiano da ferramenta, sem exigir conhecimentos técnicos ou experiência prévia com tecnologia.
 
@@ -319,7 +837,7 @@ Dessa forma, o Rehab Sense se apresenta como uma solução funcional e acessíve
 
 ---
 
-## 9. Tutorial Guiado de Uso da Plataforma (Passo a Passo Completo)
+## **13. Tutorial Guiado de Uso da Plataforma (Passo a Passo Completo)**
 
 Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado como um passo a passo simples, baseado nas tarefas aplicadas nos testes de usabilidade com terapeutas. A ideia é que o terapeuta consiga seguir essa sequência como um “checklist”, desde o cadastro do paciente até a execução da sessão.
 
@@ -361,9 +879,10 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 2. Clique em **Nova Programação** / **Editar Programação**.
 3. Crie uma programação com exercícios em sequência:
 
-   * Escolha o exercício
-   * Ajuste parâmetros (tempo, repetições, etc.)
-   * Adicione à programação
+   - Escolha o exercício
+   - Ajuste parâmetros (tempo, repetições, etc.)
+   - Adicione à programação
+
 4. Salve a programação.
 5. Verifique se o plano aparece na página do paciente.
 
@@ -382,9 +901,10 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 2. Clique em **Agendar Sessão** / **Agendar Consulta**.
 3. Preencha:
 
-   * Paciente
-   * Data e horário
-   * Observações (opcional)
+   - Paciente
+   - Data e horário
+   - Observações (opcional)
+
 4. Confirme o agendamento.
 5. Verifique se a sessão aparece no calendário.
 
@@ -404,8 +924,9 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 3. Clique em **Escanear Dispositivos**.
 4. Após detectar a luva, faça um teste rápido:
 
-   * Movimente a mão
-   * Verifique se os sensores mostram valores na tela
+   - Movimente a mão
+   - Verifique se os sensores mostram valores na tela
+
 5. Com os sensores respondendo, a luva está pronta para uso.
 
 <div align="center">
@@ -424,9 +945,10 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 3. Clique em **Iniciar Sessão**.
 4. Execute os exercícios conforme a programação:
 
-   * Execute o exercício 1
-   * Se necessário, use a opção de **pular exercício**
-   * Execute o exercício 3
+   - Execute o exercício 1
+   - Se necessário, use a opção de **pular exercício**
+   - Execute o exercício 3
+
 5. Ao final, clique em **Finalizar Sessão**.
 6. Escreva observações clínicas (se necessário) e confirme.
 
@@ -476,9 +998,10 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 1. No menu lateral, acesse **Acessibilidade**.
 2. Ative:
 
-   * **Alto contraste**
-   * **Aumento de texto**
-   * **Libras** (se disponível)
+   - **Alto contraste**
+   - **Aumento de texto**
+   - **Libras** (se disponível)
+
 3. Retorne às telas principais e use normalmente.
 
 <div align="center">
@@ -489,4 +1012,3 @@ Esta seção apresenta um roteiro prático de uso do Rehab Sense, organizado com
 <sup>Fonte: material produzido pelos autores (2025)</sup>
 
 </div>
-
